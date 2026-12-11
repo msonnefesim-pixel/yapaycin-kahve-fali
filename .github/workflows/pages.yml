@@ -26,6 +26,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Generate Android PWA PNG icons
+        run: |
+          python -m pip install --quiet cairosvg pillow
+          python - <<'PY'
+          import cairosvg
+          from PIL import Image
+          from io import BytesIO
+          svg = 'icons/icon.svg'
+          for size in (192, 512):
+              png = cairosvg.svg2png(url=svg, output_width=size, output_height=size)
+              image = Image.open(BytesIO(png)).convert('RGBA')
+              image.save(f'icons/icon-{size}.png', format='PNG', optimize=True)
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
