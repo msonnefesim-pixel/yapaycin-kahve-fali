@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#100820"/><stop offset=".55" stop-color="#512080"/><stop offset="1" stop-color="#160d2d"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff0a5"/><stop offset=".45" stop-color="#ffd36a"/><stop offset="1" stop-color="#b97818"/></linearGradient>
+ <linearGradient id="cup" x2="0" y2="1"><stop stop-color="#fff5df"/><stop offset="1" stop-color="#c7a7e7"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="235" r="190" fill="none" stroke="url(#gold)" stroke-width="5" opacity=".85"/>
+<path d="M83 154 Q55 112 100 83 Q83 125 118 134 M395 120 Q450 84 422 48 Q474 88 427 151" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M128 198 Q128 110 212 93 Q286 78 330 130 Q365 172 343 235 L320 282 L151 282Z" fill="#2878d7" stroke="#9dcaff" stroke-width="6"/>
+<path d="M150 141 Q170 67 270 82 Q325 90 345 144 Q292 116 249 128 Q197 145 150 141Z" fill="#f3dfc0" stroke="url(#gold)" stroke-width="8"/>
+<path d="M229 88 Q255 45 290 81 L275 111Z" fill="#7d35b7" stroke="url(#gold)" stroke-width="7"/>
+<path d="M177 195 Q204 177 226 194 M268 194 Q292 176 315 194" fill="none" stroke="#10102a" stroke-width="13" stroke-linecap="round"/>
+<path d="M207 224 Q250 258 296 220" fill="none" stroke="#172044" stroke-width="13" stroke-linecap="round"/>
+<path d="M195 269 Q255 300 315 265" fill="none" stroke="#143d8b" stroke-width="18" stroke-linecap="round"/>
+<path d="M110 291 Q95 270 73 287 Q47 311 90 337 Q111 348 134 327" fill="none" stroke="#2878d7" stroke-width="27" stroke-linecap="round"/>
+<path d="M125 286 Q255 314 382 286 L359 409 Q255 452 148 409Z" fill="url(#cup)" stroke="url(#gold)" stroke-width="12"/>
+<path d="M382 307 Q456 281 455 340 Q451 393 365 377" fill="none" stroke="url(#gold)" stroke-width="22"/>
+<ellipse cx="254" cy="292" rx="132" ry="29" fill="#fff3d4" stroke="url(#gold)" stroke-width="9"/>
+<ellipse cx="254" cy="292" rx="112" ry="18" fill="#321b29"/>
+<path d="M190 292 Q217 274 240 294 Q266 309 293 286 Q314 272 333 293" fill="none" stroke="#c18a55" stroke-width="9" stroke-linecap="round"/>
+<path d="M178 345 Q255 366 333 345 M169 380 Q255 403 342 380" fill="none" stroke="#61328a" stroke-width="9" stroke-linecap="round"/>
+<path d="M255 270 C211 226 283 215 250 176 C310 211 271 235 291 260" fill="none" stroke="url(#gold)" stroke-width="12" stroke-linecap="round" filter="url(#glow)"/>
+<path d="M91 210 l9 22 22 9 -22 9 -9 22 -9 -22 -22 -9 22 -9Z M404 196 l7 18 18 7 -18 7 -7 18 -7 -18 -18 -7 18 -7Z" fill="url(#gold)"/>
+<text x="256" y="476" text-anchor="middle" font-family="Arial,sans-serif" font-size="38" font-weight="bold" fill="url(#gold)" stroke="#29133f" stroke-width="2" paint-order="stroke">YaPaYCiN</text>
+</svg>
