@@ -8,9 +8,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAPhoto
@@ -77,7 +76,7 @@ fun YaPaYCiNApp() {
             )
         ) {
             Column(
-                modifier = Modifier.fillMaxSize().padding(22.dp),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 22.dp, top = 22.dp, end = 22.dp, bottom = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
@@ -114,33 +113,33 @@ fun YaPaYCiNApp() {
                         }
                         if (photos.isNotEmpty()) {
                             Text("${photos.size}/4 fotoğraf seçildi • Silmek için ✕ işaretine dokun", color = Color(0xFFD8C9F0), style = MaterialTheme.typography.bodySmall)
-                            LazyVerticalGrid(
-                                columns = GridCells.Fixed(2),
-                                modifier = Modifier.heightIn(max = 230.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                items(photos, key = { it.toString() }) { uri ->
-                                    Box {
-                                        AsyncImage(
-                                            model = uri,
-                                            contentDescription = "Kahve fincanı fotoğrafı",
-                                            modifier = Modifier.fillMaxWidth().height(105.dp)
-                                        )
-                                        IconButton(
-                                            onClick = {
-                                                photos.remove(uri)
-                                                message = if (photos.size >= 3) {
-                                                    "Fotoğraf silindi. Falını hazırlayabilirsin."
-                                                } else {
-                                                    "Fotoğraf silindi. Devam etmek için en az 3 fotoğraf gerekli."
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                photos.chunked(2).forEach { photoRow ->
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        photoRow.forEach { uri ->
+                                            Box(modifier = Modifier.weight(1f)) {
+                                                AsyncImage(
+                                                    model = uri,
+                                                    contentDescription = "Kahve fincanı fotoğrafı",
+                                                    modifier = Modifier.fillMaxWidth().height(105.dp)
+                                                )
+                                                IconButton(
+                                                    onClick = {
+                                                        photos.remove(uri)
+                                                        message = if (photos.size >= 3) {
+                                                            "Fotoğraf silindi. Falını hazırlayabilirsin."
+                                                        } else {
+                                                            "Fotoğraf silindi. Devam etmek için en az 3 fotoğraf gerekli."
+                                                        }
+                                                    },
+                                                    modifier = Modifier.align(Alignment.TopEnd).size(32.dp)
+                                                        .background(Color(0xCC160D2D), RoundedCornerShape(50))
+                                                ) {
+                                                    Icon(Icons.Default.Close, contentDescription = "Fotoğrafı sil", tint = Color.White)
                                                 }
-                                            },
-                                            modifier = Modifier.align(Alignment.TopEnd).size(32.dp)
-                                                .background(Color(0xCC160D2D), RoundedCornerShape(50))
-                                        ) {
-                                            Icon(Icons.Default.Close, contentDescription = "Fotoğrafı sil", tint = Color.White)
+                                            }
                                         }
+                                        if (photoRow.size == 1) Spacer(Modifier.weight(1f))
                                     }
                                 }
                             }
