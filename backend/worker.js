@@ -73,9 +73,10 @@ Bu yorum geleneksel ve eğlence amaçlı bir yorumdur; sağlık, ölüm, hamilel
       });
       const result = await response.json();
       if (!response.ok) {
+        const detail = String(result.error?.message || "Google AI servisi yanıt vermedi.").slice(0, 500);
         const message = response.status === 429
-          ? "Ücretsiz kullanım sınırına ulaşıldı. Biraz bekleyip yeniden dene."
-          : "Fal yorumlanırken servis hatası oluştu. Daha sonra tekrar dene.";
+          ? "Gemini kullanım sınırı (429): " + detail
+          : "Gemini servis hatası (HTTP " + response.status + "): " + detail;
         return reply({ error: message }, response.status === 429 ? 429 : 502, origin);
       }
       const reading = (result.candidates?.[0]?.content?.parts || [])
