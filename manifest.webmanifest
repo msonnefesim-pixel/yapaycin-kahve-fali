@@ -1,0 +1,10 @@
+{
+  "name": "YaPaYCiN Kahve Falı",
+  "short_name": "YaPaYCiN",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#160d2d",
+  "theme_color": "#160d2d",
+  "lang": "tr",
+  "icons": []
+}
