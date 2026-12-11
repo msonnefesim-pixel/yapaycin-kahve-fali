@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddAPhoto
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -35,15 +36,33 @@ class MainActivity : ComponentActivity() {
 fun YaPaYCiNApp() {
     val photos = remember { mutableStateListOf<Uri>() }
     var message by remember { mutableStateOf("Fincanının 3 veya 4 fotoğrafını yükle.") }
-    val picker = rememberLauncherForActivityResult(
+
+    val singlePicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { selected ->
+        if (selected != null && photos.size < 4) {
+            photos.add(selected)
+            message = if (photos.size >= 3) {
+                "Harika! Falını hazırlamak için hazırsın."
+            } else {
+                "${photos.size} fotoğraf eklendi. En az 3 fotoğraf gerekli."
+            }
+        } else if (photos.size >= 4) {
+            message = "En fazla 4 fotoğraf ekleyebilirsin."
+        }
+    }
+
+    val multiplePicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetMultipleContents()
     ) { selected ->
-        photos.clear()
-        photos.addAll(selected.take(4))
+        val remaining = 4 - photos.size
+        val additions = selected.distinct().filterNot { it in photos }.take(remaining)
+        photos.addAll(additions)
         message = when {
-            selected.size > 4 -> "En fazla 4 fotoğraf seçebilirsin. İlk 4 fotoğraf eklendi."
-            selected.size >= 3 -> "Harika! Falını hazırlamak için hazırsın."
-            else -> "Devam etmek için en az 3 fotoğraf yükle."
+            selected.isEmpty() -> "Fotoğraf seçilmedi."
+            selected.size > remaining -> "En fazla 4 fotoğraf olabilir. Uygun olan fotoğraflar eklendi."
+            photos.size >= 3 -> "Harika! Falını hazırlamak için hazırsın."
+            else -> "${photos.size} fotoğraf eklendi. En az 3 fotoğraf gerekli."
         }
     }
 
@@ -74,19 +93,55 @@ fun YaPaYCiNApp() {
                         Text("Fincan fotoğraflarını ekle", color = Color.White, style = MaterialTheme.typography.titleLarge)
                         Text("En az 3, en fazla 4 fotoğraf", color = Color(0xFFD8C9F0))
                         Spacer(Modifier.height(14.dp))
-                        Button(onClick = { picker.launch("image/*") }) {
-                            Text(if (photos.isEmpty()) "Fotoğraf seç" else "Fotoğrafları değiştir")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = { if (photos.size < 4) singlePicker.launch("image/*") else message = "En fazla 4 fotoğraf ekleyebilirsin." },
+                                modifier = Modifier.weight(1f),
+                                enabled = photos.size < 4
+                            ) {
+                                Text("Tek tek ekle")
+                            }
+                            OutlinedButton(
+                                onClick = { if (photos.size < 4) multiplePicker.launch("image/*") else message = "En fazla 4 fotoğraf ekleyebilirsin." },
+                                modifier = Modifier.weight(1f),
+                                enabled = photos.size < 4
+                            ) {
+                                Text("Çoklu ekle")
+                            }
                         }
                         if (photos.isNotEmpty()) {
+                            Text("${photos.size}/4 fotoğraf seçildi • Silmek için ✕ işaretine dokun", color = Color(0xFFD8C9F0), style = MaterialTheme.typography.bodySmall)
                             LazyVerticalGrid(
                                 columns = GridCells.Fixed(2),
                                 modifier = Modifier.heightIn(max = 230.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                items(photos) { uri ->
-                                    AsyncImage(model = uri, contentDescription = "Kahve fincanı fotoğrafı",
-                                        modifier = Modifier.fillMaxWidth().height(105.dp))
+                                items(photos, key = { it.toString() }) { uri ->
+                                    Box {
+                                        AsyncImage(
+                                            model = uri,
+                                            contentDescription = "Kahve fincanı fotoğrafı",
+                                            modifier = Modifier.fillMaxWidth().height(105.dp)
+                                        )
+                                        IconButton(
+                                            onClick = {
+                                                photos.remove(uri)
+                                                message = if (photos.size >= 3) {
+                                                    "Fotoğraf silindi. Falını hazırlayabilirsin."
+                                                } else {
+                                                    "Fotoğraf silindi. Devam etmek için en az 3 fotoğraf gerekli."
+                                                }
+                                            },
+                                            modifier = Modifier.align(Alignment.TopEnd).size(32.dp)
+                                                .background(Color(0xCC160D2D), RoundedCornerShape(50))
+                                        ) {
+                                            Icon(Icons.Default.Close, contentDescription = "Fotoğrafı sil", tint = Color.White)
+                                        }
+                                    }
                                 }
                             }
                         }
