@@ -1,0 +1,3 @@
+name = "soft-salad-1050"
+main = "backend/worker.js"
+compatibility_date = "2026-12-11"
