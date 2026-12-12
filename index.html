@@ -19,13 +19,13 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
 @media(max-width:380px){.actions{flex-direction:column}.btn{width:100%}}
 </style>
 </head>
-<body><main><span class="version" aria-label="Uygulama sürümü Y5">Y5</span>
+<body><main><span class="version" aria-label="Uygulama sürümü Y6">Y6</span>
 <div class="genie" aria-hidden="true">🧞</div><h1>YaPaYCiN</h1><h2>KAHVE FALI</h2>
 <p class="tagline">Fincanını göster, hikâyeni YaPaYCiN anlatsın!</p>
 <section class="panel">
 <h3>☕ Fincan fotoğraflarını ekle</h3><p class="sub">En az 3, en fazla 4 fotoğraf</p>
-<div class="actions"><button class="btn primary" id="single">Tek tek ekle</button><button class="btn secondary" id="multiple">Çoklu ekle</button></div>
-<input id="picker" type="file" accept="image/*" hidden><input id="multiPicker" type="file" accept="image/*" multiple hidden>
+<div class="actions"><button class="btn primary" id="camera">📷 Fotoğraf çek</button><button class="btn secondary" id="single">Tek tek ekle</button><button class="btn secondary" id="multiple">Çoklu ekle</button></div>
+<input id="cameraPicker" type="file" accept="image/*" capture="environment" hidden><input id="picker" type="file" accept="image/*" hidden><input id="multiPicker" type="file" accept="image/*" multiple hidden>
 <div id="photos" aria-live="polite"></div><p id="message">Fincanının 3 veya 4 fotoğrafını yükle.</p><section id="result" class="result" hidden aria-live="polite"><h3>☕ YaPaYCiN falın</h3><div id="reading"></div></section>
 </section>
 <button class="btn primary read" id="read" disabled>✨ Falımı hazırla</button>
@@ -36,6 +36,8 @@ const WORKER_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
 const files=[];const photos=document.querySelector('#photos'),message=document.querySelector('#message'),read=document.querySelector('#read'),result=document.querySelector('#result'),reading=document.querySelector('#reading');
 function update(text){photos.replaceChildren();files.forEach((file,index)=>{const card=document.createElement('div');card.className='photo';const img=document.createElement('img');img.alt='Kahve fincanı fotoğrafı';img.src=URL.createObjectURL(file);const x=document.createElement('button');x.className='remove';x.type='button';x.textContent='×';x.setAttribute('aria-label','Bu fotoğrafı sil');x.onclick=()=>{files.splice(index,1);result.hidden=true;update(files.length>=3?'Fotoğraf silindi. Falını hazırlayabilirsin.':'Fotoğraf silindi. Devam etmek için en az 3 fotoğraf gerekli.');};card.append(img,x);photos.append(card);});read.disabled=files.length<3;message.textContent=text||files.length+'/4 fotoğraf seçildi.';}
 function add(list){const incoming=Array.from(list);if(!incoming.length)return;let count=0;for(const f of incoming){if(files.length>=4)break;if(f.type.startsWith('image/')){files.push(f);count++;}}result.hidden=true;update(files.length>=3?'Harika! Falını hazırlamak için hazırsın.':count+' fotoğraf eklendi. En az 3 fotoğraf gerekli.');if(count<incoming.length&&files.length>=4)message.textContent='En fazla 4 fotoğraf olabilir. İlk 4 fotoğraf kullanılıyor.';}
+document.querySelector('#camera').onclick=()=>{if(files.length>=4){update('En fazla 4 fotoğraf ekleyebilirsin.');return;}document.querySelector('#cameraPicker').click();};
+document.querySelector('#cameraPicker').onchange=e=>{add(e.target.files);e.target.value='';};
 document.querySelector('#single').onclick=()=>{if(files.length>=4){update('En fazla 4 fotoğraf ekleyebilirsin.');return;}document.querySelector('#picker').click();};
 document.querySelector('#multiple').onclick=()=>{if(files.length>=4){update('En fazla 4 fotoğraf ekleyebilirsin.');return;}document.querySelector('#multiPicker').click();};
 document.querySelector('#picker').onchange=e=>{add(e.target.files);e.target.value='';};
