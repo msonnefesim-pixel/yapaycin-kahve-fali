@@ -19,19 +19,42 @@ function imageParts(images) {
   return images.map(image => ({ inline_data: { mime_type: image.mimeType, data: image.data } }));
 }
 async function askGemini(env, parts, generationConfig = {}) {
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig })
-  });
-  const result = await response.json();
-  if (!response.ok) {
-    const detail = String(result.error?.message || "Google AI servisi yanıt vermedi.").slice(0, 500);
-    const error = new Error(response.status === 429 ? "Gemini kullanım sınırı (429): " + detail : "Gemini servis hatası (HTTP " + response.status + "): " + detail);
-    error.status = response.status === 429 ? 429 : 502;
-    throw error;
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent";
+  const retryable = new Set([429, 500, 502, 503, 504]);
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+        body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig })
+      });
+      let result = {};
+      try { result = await response.json(); } catch {}
+      if (response.ok) {
+        return (result.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("\n").trim();
+      }
+      const status = response.status;
+      const detail = String(result.error?.message || "Google AI servisi geçici olarak yanıt vermedi.").slice(0, 300);
+      lastError = new Error("Gemini servis hatası (HTTP " + status + "): " + detail);
+      lastError.status = status;
+      if (!retryable.has(status)) throw lastError;
+      if (attempt === 2) break;
+      const retryAfter = Number(response.headers.get("Retry-After"));
+      const delay = Number.isFinite(retryAfter) && retryAfter > 0
+        ? Math.min(retryAfter * 1000, 5000)
+        : 900 * (attempt + 1);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    } catch (error) {
+      if (error.status && !retryable.has(error.status)) throw error;
+      lastError = error;
+      if (attempt === 2) break;
+      await new Promise(resolve => setTimeout(resolve, 900 * (attempt + 1)));
+    }
   }
-  return (result.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("\n").trim();
+  const friendly = new Error("☕ Fal servisimiz şu anda yoğun. Fotoğrafların güvende, lütfen biraz bekleyip tekrar dene.");
+  friendly.status = 503;
+  throw friendly;
 }
 
 export default {
