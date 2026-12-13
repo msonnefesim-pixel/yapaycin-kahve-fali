@@ -82,5 +82,5 @@ async function makeOfflineReading(files,fingerprints){
  return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:annotations.length}};
 }
 
-window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,clearPhotoMemory,makeOfflineReading};
+window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,makeOfflineReading};
 })();
