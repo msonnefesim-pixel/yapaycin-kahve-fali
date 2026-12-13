@@ -126,7 +126,38 @@ export default {
         temperature: 0.65, maxOutputTokens: 1200
       });
       if (!reading) return reply({ error: "Fotoğraflardan okunabilir bir yorum alınamadı. Farklı açıdan fotoğraf deneyebilirsin." }, 502, origin);
-      return reply({ reading }, 200, origin);
+
+      let annotations = [];
+      try {
+        const markPrompt = "Görevin, bu Türk kahvesi fincanı fotoğraflarında gerçekten ve net biçimde seçilebilen şekilleri fotoğraf üzerinde işaretlemek için konumlarını bulmak. " +
+          "Her görseli ayrı ayrı incele. Yalnızca telve izlerinin açıkça benzediği, ayırt edilebilir şekilleri seç; belirsiz lekeleri sembole dönüştürme ve hayal ürünü şekil üretme. " +
+          "Her fotoğraf için en fazla 2 şekil, toplamda en fazla 8 şekil döndür. Hiçbir şekil net değilse boş annotations dizisi döndür. " +
+          "x ve y, şeklin merkez noktasıdır; fotoğrafın sol üst köşesi 0,0 ve sağ alt köşesi 1000,1000 olacak şekilde normalize et. " +
+          "imageIndex sıfırdan başlar ve fotoğraf sırasını belirtir. label kısa Türkçe şekil adı, description ise fincanda nerede olduğunu ve neye benzediğini ihtiyatlı biçimde açıklayan tek cümle olsun. " +
+          "Yalnızca şu JSON biçiminde cevap ver: {\"annotations\":[{\"imageIndex\":0,\"x\":500,\"y\":350,\"label\":\"Kuş benzeri iz\",\"description\":\"Fincanın üst sağında kanatlarını açmış kuşa benzeyen bir telve izi.\"}]}. " +
+          "Tam olarak " + body.images.length + " fotoğraf var; imageIndex bu aralıkta olmalı.";
+        const markText = await askGemini(env, [{ text: markPrompt }, ...photos], {
+          temperature: 0, maxOutputTokens: 500, responseMimeType: "application/json"
+        });
+        let parsedMarks;
+        try { parsedMarks = JSON.parse(markText); }
+        catch {
+          const match = markText.match(/\\{[\\s\\S]*\\}/);
+          if (match) { try { parsedMarks = JSON.parse(match[0]); } catch {} }
+        }
+        if (Array.isArray(parsedMarks?.annotations)) {
+          annotations = parsedMarks.annotations.filter(mark =>
+            Number.isInteger(mark.imageIndex) && mark.imageIndex >= 0 && mark.imageIndex < body.images.length &&
+            Number.isFinite(mark.x) && mark.x >= 0 && mark.x <= 1000 &&
+            Number.isFinite(mark.y) && mark.y >= 0 && mark.y <= 1000 &&
+            typeof mark.label === "string" && mark.label.length <= 45 &&
+            typeof mark.description === "string" && mark.description.length <= 180
+          ).slice(0, 8);
+        }
+      } catch {
+        // Fal metni hazırsa, görsel işaretleme başarısız olsa da falı kullanıcıya ulaştır.
+      }
+      return reply({ reading, annotations }, 200, origin);
     } catch (error) {
       return reply({ error: error.message || "Fal servisine şu anda ulaşılamıyor." }, error.status || 502, origin);
     }
