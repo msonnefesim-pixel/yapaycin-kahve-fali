@@ -118,14 +118,29 @@ export default {
         "Fotoğraflar aynı fincanın farklı açıları olabilir; bunları tek bir fincanın birlikte görülen açıları olarak değerlendir. " +
         "Görünmeyen şekilleri varmış gibi uydurma. Bir şekil net değilse bunu açıkça söyle ve ona kesin anlam yükleme. " +
         "Önce gerçekten görülen 2-4 belirgin şekli ve fincandaki yaklaşık konumlarını belirle; sonra geleneksel kahve falı sembol anlamlarından yararlanarak bunları tutarlı, kişiye özel bir hikâyeye dönüştür. " +
-        "Genel geçer, birbirini tekrarlayan kalıp cümlelerden kaçın. Fotoğrafta yeterli telve görünmüyorsa bunu dürüstçe belirt ve yeni fotoğraf iste. " +
-        'Türkçe yaz. Sıcak, samimi, eğlenceli bir dil kullan. Başlıklar: "Fincanda gördüklerim", "Genel yorum", "Aşk ve ilişkiler", "İş ve para", "Yakın dönem". ' +
-        "Görselde dayanağı olmayan bir başlığı kısa tut; olmayan olayları kesin olacakmış gibi anlatma. " +
-        "Bu yorum geleneksel ve eğlence amaçlıdır; sağlık, ölüm, hamilelik, hukuki veya finansal kararlar hakkında kesin iddialar verme. 350-500 kelimeyi geçme.";
-      const reading = await askGemini(env, [{ text: readingPrompt }, ...photos], {
-        temperature: 0.65, maxOutputTokens: 1200
+        "Genel geçer, birbirini tekrarlayan kalıp cümlelerden kaçın. Fotoğrafta yeterli telve görünmüyorsa bunu dürüstçe belirt. " +
+        "Falın ana yorumunu mutlaka üç ayrı zaman bölümüne ayır: geçmiş, şimdi ve gelecek. " +
+        "Geçmiş bölümünde fincandaki izlerle ilişkilendirilebilen geride kalmış etkileri; şimdi bölümünde mevcut durum ve öne çıkan işaretleri; gelecek bölümünde ise yalnızca sembollerin çağrıştırdığı ihtimalleri anlat. " +
+        "Her bölüm 2-4 cümle olsun. Fotoğraflarda dayanağı olmayan olay, kişi veya kesin gelecek iddiası uydurma. Geleceği kesin olacakmış gibi anlatma. " +
+        "Üç zaman bölümünden sonra kalan ayrıntılı yorumu details alanında ver; burada şu başlıkları koru: Fincanda gördüklerim, Genel yorum, Aşk ve ilişkiler, İş ve para, Yakın dönem. " +
+        "Sıcak, samimi, eğlenceli Türkçe kullan. Bu yorum geleneksel ve eğlence amaçlıdır; sağlık, ölüm, hamilelik, hukuki veya finansal kararlar hakkında kesin iddialar verme. " +
+        "Yalnızca şu JSON biçiminde cevap ver, başka metin ekleme: " +
+        '{"past":"Geçmiş yorumu","present":"Şimdi yorumu","future":"Gelecek yorumu","details":"Diğer fal başlıkları ve ayrıntılı yorum"}. ' +
+        "Dört alanın tamamı Türkçe ve dolu olmalı. Toplam 350-500 kelimeyi geçme.";
+      const readingText = await askGemini(env, [{ text: readingPrompt }, ...photos], {
+        temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json"
       });
-      if (!reading) return reply({ error: "Fotoğraflardan okunabilir bir yorum alınamadı. Farklı açıdan fotoğraf deneyebilirsin." }, 502, origin);
+      let sections;
+      try { sections = JSON.parse(readingText); }
+      catch {
+        const match = readingText.match(/\\{[\\s\\S]*\\}/);
+        if (match) { try { sections = JSON.parse(match[0]); } catch {} }
+      }
+      if (!sections || !["past","present","future","details"].every(key => typeof sections[key] === "string" && sections[key].trim())) {
+        return reply({ error: "Falın üç zaman bölümü hazırlanırken yanıt okunamadı. Biraz bekleyip tekrar deneyebilirsin." }, 502, origin);
+      }
+      const reading = "GEÇMİŞ\\n" + sections.past.trim() + "\\n\\nŞİMDİ\\n" + sections.present.trim() +
+        "\\n\\nGELECEK\\n" + sections.future.trim() + "\\n\\n" + sections.details.trim();
 
       let annotations = [];
       let annotationStatus = "empty";
@@ -171,7 +186,7 @@ export default {
         annotationMessage = String(error?.message || "Bilinmeyen işaretleme hatası").slice(0, 220);
         console.error("Cup annotation request failed:", annotationMessage);
       }
-      return reply({ reading, annotations, annotationStatus, annotationMessage }, 200, origin);
+      return reply({ reading, sections, details: sections.details, annotations, annotationStatus, annotationMessage }, 200, origin);
     } catch (error) {
       return reply({ error: error.message || "Fal servisine şu anda ulaşılamıyor." }, error.status || 502, origin);
     }
