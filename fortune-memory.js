@@ -59,26 +59,54 @@ async function analyzeTelve(file,imageIndex){
 async function makeOfflineReading(files,fingerprints){
  const metrics=[],annotations=[];
  for(let i=0;i<Array.from(files).length;i++){
-  const result=await analyzeTelve(files[i],i);metrics.push(result);annotations.push(...result.marks);
+  const result=await analyzeTelve(files[i],i);
+  metrics.push(result);
+  annotations.push(...result.marks);
  }
- const avg=metrics.reduce((s,m)=>s+m.dark,0)/Math.max(1,metrics.length);
- const spread=metrics.reduce((s,m)=>s+m.contrast,0)/Math.max(1,metrics.length);
- const pools={
-  past:['Geride kalan dönemde bir konuyu kendi içinde tartıp biçmişsin. Her şeyi hemen çözmek yerine zamana bırakman sana iyi gelmiş olabilir.','Geçmişte yarım kalmış bir konuşma ya da ertelenmiş bir karar zihninde yer etmiş. Artık ona bugünkü gözünle bakma zamanı yaklaşıyor.','Son dönemde enerjini birden fazla konuya bölmüş olabilirsin. Önceliklerini sadeleştirmek seni yeniden rahatlatacak.','Bir süredir beklediğin bir gelişme istediğin hızda ilerlememiş. Bu bekleyiş sana neyi gerçekten istediğini göstermiş olabilir.','Yakın geçmişte çevrendeki birinin desteği ya da küçük bir jesti moralini yükseltmiş.'],
-  present:['Şu sıralar önünde birkaç seçenek var gibi. Acele karar vermeden, içine en çok sinen yolu seçmek iyi gelebilir.','Bugünün ana teması denge: başkalarının beklentileriyle kendi ihtiyaçlarını aynı terazide tutmaya çalışıyorsun.','Aklını meşgul eden bir meselede küçük ama somut bir adım atma zamanı. Büyük değişim bazen böyle başlar.','İletişim ve açıklık öne çıkıyor. İçinde tuttuğun bir düşünceyi sakin bir dille paylaşmak rahatlatıcı olabilir.','Kendine ayıracağın kısa bir mola, düşüncelerini toparlamana yardımcı olabilir.'],
-  future:['Önümüzdeki dönemde bir haberleşme veya görüşme için fırsat doğabilir. Sonucu zorlamadan, açık fikirle yaklaş.','Yakın zamanda küçük bir plan değişikliği gündeme gelebilir. Esnek kalman beklenmedik bir kolaylık sağlayabilir.','Önündeki günlerde bir konuyu netleştirme ihtimali var. Karar verirken tutarlı davranışlara da bak.','Yeni bir başlangıç için ufak bir hazırlık yapman gerekebilir. Adım adım ilerlemek daha sağlam hissettirecek.','Sosyal çevrenden gelecek bir davet ya da sohbet moralini tazeleyebilir.'],
-  love:['Aşk ve ilişkilerde açık iletişim öne çıkıyor. Beklentini sakin ve net biçimde anlatmak yanlış anlaşılmaları azaltabilir.','Kalbini yoran bir konuda kendine karşı dürüst olma zamanı. Sana huzur veren bağları beslemek önemli.','Bir ilişkide küçük bir ilgi veya samimi bir konuşma aradaki sıcaklığı artırabilir. Tutarlı davranışlara dikkat et.'],
-  work:['İş ve para tarafında planlı hareket etmek öne çıkıyor. Küçük bir düzenleme bile kontrol hissini artırabilir.','Bir sorumluluğu paylaşmak veya yardım istemek işleri kolaylaştırabilir. Her şeyi tek başına üstlenmek zorunda değilsin.','Harcamalarda öncelik belirlemek ve acele kararları ertelemek daha rahat hissettirebilir.']
- };
+ const count=Math.max(1,metrics.length);
+ const avg=metrics.reduce((s,m)=>s+m.dark,0)/count;
+ const spread=metrics.reduce((s,m)=>s+m.contrast,0)/count;
+ const totalMarks=annotations.length;
+ const elongated=annotations.filter(m=>m.label==='Yol/çizgi benzeri iz').length;
+ const rounded=annotations.filter(m=>m.label==='Yuvarlak telve kümesi').length;
+ const irregular=annotations.filter(m=>m.label==='Düzensiz birleşik şekil').length;
  const hash=(fingerprints||[]).join('').split('').reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
- const pick=(key,offset=0)=>pools[key][(hash+offset+Math.floor(avg*100)+Math.floor(spread))%pools[key].length];
- const sections={past:pick('past'),present:pick('present',3),future:pick('future',7)};
- const shapeSummary=annotations.length
-  ?'Fotoğraflarda '+annotations.length+' belirgin koyu telve alanı seçildi. İşaretler fotoğraf üzerinde gösterildi; bunlar kuş, kalp gibi sembol tanıma sonucu değildir, yalnızca görüntüdeki telve kümelerinin konum ve biçim tarifidir.'
-  :'Fotoğraflarda eşikleme ve alan analiziyle güvenilir biçimde ayrılabilecek belirgin bir telve kümesi bulunamadı. Bu nedenle sembol varmış gibi işaretleme yapılmadı.';
- const details='Yerel görüntü incelemesi\\n'+shapeSummary+'\\n\\nGenel yorum\\n'+(avg>.24?'Görüntülerde koyu alanlar görece yoğun. Bu, zihnini meşgul eden konuları ağır ağır sadeleştirme temasıyla yorumlanabilir.':'Görüntülerde koyu alanlar daha dağınık. Bu, seçenekleri sakinlikle değerlendirme ve küçük adımlara odaklanma temasıyla yorumlanabilir.')+'\\n\\nAşk ve ilişkiler\\n'+pick('love',11)+'\\n\\nİş ve para\\n'+pick('work',17)+'\\n\\nYakın dönem\\n'+sections.future;
- const reading='GEÇMİŞ\\n'+sections.past+'\\n\\nŞİMDİ\\n'+sections.present+'\\n\\nGELECEK\\n'+sections.future+'\\n\\n'+details;
- return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:annotations.length}};
+ const pick=(items,offset=0)=>items[(hash+offset)%items.length];
+ const positions=annotations.map(m=>m.description);
+ const shapeText=totalMarks
+  ? 'Yüklenen '+metrics.length+' fotoğrafın birlikte incelenmesinde '+totalMarks+' telve alanı ayrıştırıldı. Bunların '+elongated+' tanesi uzun/çizgisel, '+rounded+' tanesi yuvarlağa yakın, '+irregular+' tanesi düzensiz kümeler olarak sınıflandı. Bu sınıflama gerçek bir kuş, kalp veya insan silueti tanıdığı anlamına gelmez.'
+  : 'Fotoğraflarda arka plan ve fincan gölgesinden güvenle ayrılabilecek telve alanı bulunamadı. Bu yüzden belirli bir sembol gördüğümü iddia etmiyorum.';
+ const dominant=elongated>rounded&&elongated>irregular?'çizgisel izler':rounded>irregular?'yuvarlak kümeler':irregular?'düzensiz kümeler':'dağınık telve dokusu';
+ const density=avg>.30?'koyu alanların görece yoğun':avg>.16?'orta düzeyde koyu alan içeren':'daha açık ve dağınık';
+ const past=totalMarks
+  ? pick([
+    'Geçmiş bölümünde öne çıkan tema, fincanın farklı açılarında da iz bırakan '+dominant+'. Fal geleneğinde bu görünüm, bir süredir zihninde taşıdığın konuların izlerinin henüz tamamen silinmediği şeklinde okunabilir.',
+    'Fincanın görüntülerinde birden fazla telve kümesi seçiliyor. Bu, geçmişte aynı anda ilgilenmen gereken birkaç başlığın birikmiş olabileceğini düşündüren, sembolik bir anlatım sunuyor.'
+   ],0)
+  : 'Geçmişe dair belirgin bir şekil seçilemediği için bu bölüm daha genel: geride kalan bir konuyu kendi hızında kapatmaya ve bugünkü ihtiyaçlarına göre yeniden değerlendirmeye odaklanabilirsin.';
+ const present=totalMarks
+  ? 'Şu an fincanda '+dominant+' dikkat çekiyor. Telve alanlarının '+density+' olması, falın sembolik dilinde önceliklerini sadeleştirme ve enerjini tek bir noktada toplama temasını öne çıkarıyor. '+pick(['Her şeyi aynı anda çözmek yerine bir konuyu netleştirmen iyi gelebilir.','Aklındaki seçenekleri küçük parçalara ayırıp sırayla ele almak rahatlatıcı olabilir.','İçinde tuttuğun bir düşünceyi uygun zamanda açıkça ifade etmek gündeme gelebilir.'],1)
+  : 'Şimdiki dönemde net bir sembol dayanağı olmadığı için fincanın genel tonuna bakıyorum. Görüntüler '+density+'; bu da acele etmeden düşüncelerini toparlama ve küçük adımlara yönelme temasıyla yorumlanabilir.';
+ const future=elongated
+  ? 'Çizgisel izlerin varlığı fal geleneğinde yol, hareket veya bir görüşmeye hazırlanma çağrışımı taşır. Yakın dönemde bir planı netleştirme ya da kısa bir hareketlilik ihtimali üzerine düşünebilirsin; bu kesin bir gelecek haberi değildir.'
+  : rounded
+   ? 'Yuvarlağa yakın kümeler geleneksel yorumda bir araya gelme, tamamlanma veya bekleyen bir konunun kapanışını çağrıştırır. Önümüzdeki dönemde yarım kalan bir işi toparlamak için fırsat kollayabilirsin.'
+   : 'Gelecek bölümünde net bir sembol seçilemedi. Bu nedenle kesin bir olay söylemek yerine, önündeki günlerde planlarını gözden geçirip sana iyi gelen seçeneğe alan açmanı öneren sakin bir yorum bırakıyorum.';
+ const love=pick([
+  'Aşk ve ilişkiler tarafında küçük işaretlerden büyük sonuçlar çıkarmadan, karşılıklı ve açık iletişime alan aç. Tutarlı davranışlar sözlerden daha çok şey anlatır.',
+  'İlişkilerde yakınlık ve kişisel alan dengesini korumak öne çıkıyor. İçinden geçenleri yumuşak ama net biçimde paylaşmak iyi gelebilir.',
+  'Kalp konularında acele karar yerine gözlem zamanı. Sana huzur veren bağları besle, belirsizlikleri ise konuşarak netleştir.'
+ ],2);
+ const work=pick([
+  'İş ve para konusunda görünen telve kümelerini kesin bir kazanç işareti saymıyorum. Sembolik tema, dağınık işleri sıraya koymak ve küçük ama somut bir adım atmak.',
+  'Sorumlulukları tek başına yüklenmek yerine gerektiğinde destek istemek işleri hafifletebilir. Harcamalarda da önceliklerini belirlemek sana kontrol hissi verir.',
+  'İş tarafında bir görüşme veya planı netleştirme düşüncesi öne çıkabilir. Karar verirken sezgini dinle ama somut koşulları da gözden geçir.'
+ ],3);
+ const evidence=positions.length?positions.map((p,i)=>(i+1)+'. '+p).join('\n'):'Belirgin telve alanı işaretlenmedi.';
+ const details='Yerel telve incelemesi\n'+shapeText+'\n\nFotoğraflarda seçilen alanlar\n'+evidence+'\n\nGenel yorum\n'+ 'Bu yorum, cihazındaki görüntü işleme motorunun koyu alanları ve geometrik biçimleri ayırmasına dayanıyor. Fotoğraflarda '+dominant+' öne çıktı; bu özellikler geleneksel fal diliyle ihtiyatlı biçimde yorumlandı.'+'\n\nAşk ve ilişkiler\n'+love+'\n\nİş ve para\n'+work+'\n\nYakın dönem\n'+future+'\n\nNot: İnternet bağlantısı olmadığında çalışan yerel yorumdur; gerçek sembol tanıma veya kesin gelecek tahmini değildir.';
+ const sections={past,present,future};
+ const reading='GEÇMİŞ\n'+past+'\n\nŞİMDİ\n'+present+'\n\nGELECEK\n'+future+'\n\n'+details;
+ return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:totalMarks,dominantShape:dominant}};
 }
 
 window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,makeOfflineReading};
