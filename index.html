@@ -24,7 +24,7 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
 .main-tabs{display:flex;gap:10px;margin:18px auto 22px;max-width:500px;padding:5px;border:1px solid #765995;border-radius:15px;background:#1b1032}.main-tab{flex:1;border:0;border-radius:11px;padding:12px 8px;background:transparent;color:#e6d9f5;font:700 14px "Nunito",system-ui;cursor:pointer}.main-tab.active{background:var(--gold);color:#27163e;box-shadow:0 3px 12px #09031255}.history-view{min-height:45vh}.history-view .history-panel{margin:0 auto 24px;max-width:560px}.history-panel .sub{text-align:center}
 </style>
 </head>
-<body><main><span class="version" aria-label="Uygulama sürümü Y33">Y33</span>
+<body><main><span class="version" aria-label="Uygulama sürümü Y34">Y34</span>
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>KAHVE FALI</h2>
 <p class="tagline">Fincanını göster, hikâyeni YaPaYCiN anlatsın!</p>
 <nav class="main-tabs" aria-label="Ana menü">
@@ -123,10 +123,10 @@ async function shareFortuneCard(title,content){
   if(!content.trim()){message.textContent='Bu bölümde paylaşılacak bir yorum yok.';return;}
   message.textContent='✨ Fal kartın hazırlanıyor...';
   try{
-    try{await document.fonts.load('31px "Nunito"');await document.fonts.load('800 48px "Nunito"');}catch{}
+    try{await document.fonts.load('31px "Playfair Display"');await document.fonts.load('700 58px "Playfair Display"');}catch{}
     const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');const width=1080;
     let fontSize=31;const maxWidth=790;let lines=[];
-    const makeLines=()=>{lines=[];ctx.font=fontSize+'px "Nunito",system-ui';for(const paragraph of content.split(/\n+/)){if(!paragraph.trim()){lines.push('');continue;}let line='';for(const word of paragraph.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);}};
+    const makeLines=()=>{lines=[];ctx.font=fontSize+'px "Playfair Display",Georgia,serif';for(const paragraph of content.split(/\n+/)){if(!paragraph.trim()){lines.push('');continue;}let line='';for(const word of paragraph.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);}};
     makeLines();while(lines.length*fontSize*1.48>2900&&fontSize>21){fontSize--;makeLines();}
     const height=Math.max(1600,760+lines.length*fontSize*1.48+180);canvas.width=width;canvas.height=Math.ceil(height);
     const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,'#170d31');bg.addColorStop(.42,'#563276');bg.addColorStop(1,'#21113c');ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
@@ -141,10 +141,10 @@ async function shareFortuneCard(title,content){
     ctx.strokeStyle='rgba(255,244,220,.9)';ctx.lineWidth=9;for(let n=0;n<3;n++){ctx.beginPath();ctx.moveTo(-45+n*45,-115);ctx.bezierCurveTo(-75+n*45,-160,-5+n*45,-170,-35+n*45,-210);ctx.stroke();}
     ctx.strokeStyle='#f3d59a';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,105,165,25,0,0,Math.PI*2);ctx.stroke();ctx.restore();
     ctx.strokeStyle='#e8c77f';ctx.lineWidth=5;ctx.strokeRect(34,34,width-68,height-68);ctx.strokeStyle='rgba(255,229,174,.35)';ctx.lineWidth=2;ctx.strokeRect(52,52,width-104,height-104);
-    ctx.textAlign='center';ctx.fillStyle='#ffdc91';ctx.font='800 48px "Nunito",system-ui';ctx.fillText('YaPaYCiN',540,590);ctx.fillStyle='#f5e8ff';ctx.font='26px "Nunito",system-ui';ctx.fillText('KAHVE FALI',540,635);
-    ctx.fillStyle='#ffdc91';ctx.font='900 48px "Nunito",system-ui';ctx.fillText(title,540,710);ctx.strokeStyle='rgba(255,220,145,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(145,755);ctx.lineTo(935,755);ctx.stroke();
-    ctx.textAlign='left';ctx.fillStyle='#fff8ee';ctx.font=fontSize+'px "Nunito",system-ui';let y=815;for(const line of lines){if(line)ctx.fillText(line,145,y);y+=fontSize*1.48;}
-    ctx.textAlign='center';ctx.fillStyle='#f1d8a4';ctx.font='800 25px "Nunito",system-ui';ctx.fillText('Bir fincan, bin hikâye ✨',540,height-95);
+    ctx.textAlign='center';ctx.fillStyle='#ffdc91';ctx.font='800 58px "Playfair Display",Georgia,serif';ctx.fillText('YAPAYCİN',540,610);
+    ctx.strokeStyle='rgba(255,220,145,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(145,675);ctx.lineTo(935,675);ctx.stroke();
+    ctx.textAlign='left';ctx.fillStyle='#fff8ee';ctx.font=fontSize+'px "Playfair Display",Georgia,serif';let y=745;for(const line of lines){if(line)ctx.fillText(line,145,y);y+=fontSize*1.48;}
+    ctx.textAlign='center';ctx.fillStyle='#f1d8a4';ctx.font='600 25px "Playfair Display",Georgia,serif';ctx.fillText('Bir fincan, bin hikâye ✨',540,height-95);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Kart görseli oluşturulamadı.');const file=new File([blob],'yapaycin-fal-karti.png',{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'YaPaYCiN Fal Kartım',text:'YaPaYCiN kahve falımdan bir bölüm ✨'});message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
     else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='yapaycin-fal-karti.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message.textContent='Fal kartın görsel olarak kaydedildi. Galerinden WhatsApp veya Instagram’da paylaşabilirsin. ✨';}
