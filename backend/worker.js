@@ -128,36 +128,50 @@ export default {
       if (!reading) return reply({ error: "Fotoğraflardan okunabilir bir yorum alınamadı. Farklı açıdan fotoğraf deneyebilirsin." }, 502, origin);
 
       let annotations = [];
+      let annotationStatus = "empty";
+      let annotationMessage = "Model bu denemede işaretlenecek kadar belirgin bir telve şekli döndürmedi.";
       try {
-        const markPrompt = "Görevin, bu Türk kahvesi fincanı fotoğraflarında gerçekten ve net biçimde seçilebilen şekilleri fotoğraf üzerinde işaretlemek için konumlarını bulmak. " +
-          "Her görseli ayrı ayrı incele. Yalnızca telve izlerinin açıkça benzediği, ayırt edilebilir şekilleri seç; belirsiz lekeleri sembole dönüştürme ve hayal ürünü şekil üretme. " +
-          "Her fotoğraf için en fazla 2 şekil, toplamda en fazla 8 şekil döndür. Hiçbir şekil net değilse boş annotations dizisi döndür. " +
-          "x ve y, şeklin merkez noktasıdır; fotoğrafın sol üst köşesi 0,0 ve sağ alt köşesi 1000,1000 olacak şekilde normalize et. " +
-          "imageIndex sıfırdan başlar ve fotoğraf sırasını belirtir. label kısa Türkçe şekil adı, description ise fincanda nerede olduğunu ve neye benzediğini ihtiyatlı biçimde açıklayan tek cümle olsun. " +
-          "Yalnızca şu JSON biçiminde cevap ver: {\"annotations\":[{\"imageIndex\":0,\"x\":500,\"y\":350,\"label\":\"Kuş benzeri iz\",\"description\":\"Fincanın üst sağında kanatlarını açmış kuşa benzeyen bir telve izi.\"}]}. " +
-          "Tam olarak " + body.images.length + " fotoğraf var; imageIndex bu aralıkta olmalı.";
+        const markPrompt = "Türk kahvesi fincanı fotoğraflarındaki telve izlerini fotoğraf üzerinde numaralı noktalarla işaretle. " +
+          "Sadece kuş, kalp gibi sembolleri arama: belirgin telve kümeleri, çizgiler, dallanan izler, halka ve yol benzeri izler de işaretlenebilir. " +
+          "Bir şekil telvede gerçekten görülebiliyorsa yaklaşık merkezini işaretle; yalnızca bulanık/gelişigüzel lekeleri işaretleme ve olmayan şekil uydurma. " +
+          "Fotoğrafları sırayla değerlendir; her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. " +
+          "x,y koordinatları 0-1000 aralığında, görselin sol üstü 0,0 ve sağ altı 1000,1000 olacak. imageIndex sıfır tabanlı fotoğraf sırasıdır. " +
+          "label kısa Türkçe isim; description konum ve görünüşü anlatan kısa, ihtiyatlı bir cümle olsun. " +
+          "İşaretlenecek hiçbir iz yoksa annotations boş dizi olsun. Yalnızca geçerli JSON döndür: " +
+          "{\"annotations\":[{\"imageIndex\":0,\"x\":500,\"y\":350,\"label\":\"Dallanan telve izi\",\"description\":\"Fincanın üst sağında dallanır gibi görünen koyu telve kümesi.\"}]}. " +
+          "Tam " + body.images.length + " fotoğraf var; geçersiz imageIndex kullanma.";
         const markText = await askGemini(env, [{ text: markPrompt }, ...photos], {
-          temperature: 0, maxOutputTokens: 500, responseMimeType: "application/json"
+          temperature: 0, maxOutputTokens: 700, responseMimeType: "application/json"
         });
         let parsedMarks;
         try { parsedMarks = JSON.parse(markText); }
         catch {
-          const match = markText.match(/\{[\s\S]*\}/);
+          const match = markText.match(/\\{[\\s\\S]*\\}/);
           if (match) { try { parsedMarks = JSON.parse(match[0]); } catch {} }
         }
-        if (Array.isArray(parsedMarks?.annotations)) {
+        if (!Array.isArray(parsedMarks?.annotations)) {
+          annotationStatus = "invalid_response";
+          annotationMessage = "Şekil işaretleme servisi beklenen JSON listesini döndürmedi.";
+          console.error("Cup annotation response was not a valid annotations array.");
+        } else {
           annotations = parsedMarks.annotations.filter(mark =>
             Number.isInteger(mark.imageIndex) && mark.imageIndex >= 0 && mark.imageIndex < body.images.length &&
             Number.isFinite(mark.x) && mark.x >= 0 && mark.x <= 1000 &&
             Number.isFinite(mark.y) && mark.y >= 0 && mark.y <= 1000 &&
-            typeof mark.label === "string" && mark.label.length <= 45 &&
-            typeof mark.description === "string" && mark.description.length <= 180
+            typeof mark.label === "string" && mark.label.length > 0 && mark.label.length <= 45 &&
+            typeof mark.description === "string" && mark.description.length > 0 && mark.description.length <= 180
           ).slice(0, 8);
+          if (annotations.length) {
+            annotationStatus = "ok";
+            annotationMessage = "";
+          }
         }
-      } catch {
-        // Fal metni hazırsa, görsel işaretleme başarısız olsa da falı kullanıcıya ulaştır.
+      } catch (error) {
+        annotationStatus = "error";
+        annotationMessage = String(error?.message || "Bilinmeyen işaretleme hatası").slice(0, 220);
+        console.error("Cup annotation request failed:", annotationMessage);
       }
-      return reply({ reading, annotations }, 200, origin);
+      return reply({ reading, annotations, annotationStatus, annotationMessage }, 200, origin);
     } catch (error) {
       return reply({ error: error.message || "Fal servisine şu anda ulaşılamıyor." }, error.status || 502, origin);
     }
