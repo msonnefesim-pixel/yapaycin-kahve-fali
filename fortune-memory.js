@@ -23,10 +23,14 @@ async function analyzeTelve(file,imageIndex){
   const seen=new Uint8Array(size*size),components=[];
   for(let start=0;start<gray.length;start++){
    if(seen[start]||gray[start]>threshold)continue;
-   const queue=[start];seen[start]=1;let head=0,minX=size,minY=size,maxX=0,maxY=0,total=0,sx=0,sy=0;
+   const queue=[start];seen[start]=1;let head=0,minX=size,minY=size,maxX=0,maxY=0,total=0,sx=0,sy=0,perimeter=0;
    while(head<queue.length){
     const at=queue[head++],x=at%size,y=Math.floor(at/size);total++;sx+=x;sy+=y;
     if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+     const nx=x+dx,ny=y+dy;
+     if(nx<0||ny<0||nx>=size||ny>=size||gray[ny*size+nx]>threshold)perimeter++;
+    }
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
      if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=size||ny>=size)continue;
      const ni=ny*size+nx;if(!seen[ni]&&gray[ni]<=threshold){seen[ni]=1;queue.push(ni);}
@@ -34,15 +38,20 @@ async function analyzeTelve(file,imageIndex){
    }
    if(total>=9&&total<=Math.floor(size*size*.24)){
     const w=maxX-minX+1,h=maxY-minY+1,ratio=Math.max(w,h)/Math.max(1,Math.min(w,h));
-    components.push({total,minX,minY,maxX,maxY,w,h,ratio,cx:sx/total,cy:sy/total});
+    const fill=total/(w*h),circularity=(4*Math.PI*total)/(perimeter*perimeter);
+    components.push({total,minX,minY,maxX,maxY,w,h,ratio,fill,circularity,perimeter,cx:sx/total,cy:sy/total});
    }
   }
   components.sort((a,b)=>b.total-a.total);
-  const selected=components.slice(0,2),marks=selected.map((c,n)=>{
+  const selected=components.slice(0,3),marks=selected.map((c,n)=>{
    const zoneX=c.cx<size*.34?'sol tarafında':c.cx>size*.66?'sağ tarafında':'orta bölümünde';
    const zoneY=c.cy<size*.34?'üst kısımda':c.cy>size*.66?'alt kısımda':'orta seviyede';
-   const label=c.ratio>2.35?'Çizgisel telve izi':c.total>95?'Yoğun telve kümesi':'Küçük telve kümesi';
-   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,description:'Fincan görüntüsünün '+zoneY+' '+zoneX+' görünen, yaklaşık '+Math.round(c.total)+' piksellik koyu telve alanı.'};
+   let label,meaning,confidence;
+   if(c.ratio>=2.5){label='Yol/çizgi benzeri iz';meaning='Fal geleneğinde yol ve ilerleyiş çağrışımıyla okunabilir';confidence=Math.min(.92,.58+c.ratio*.07);}
+   else if(c.circularity>=.34&&c.fill>=.48){label='Yuvarlak telve kümesi';meaning='Bir araya gelme veya tamamlanma çağrışımı taşıyabilir';confidence=Math.min(.88,.55+c.circularity*.35);}
+   else if(c.fill<.38||c.circularity<.16){label='Düzensiz birleşik şekil';meaning='Birden fazla konunun iç içe geçmesi çağrışımıyla yorumlanabilir';confidence=.58;}
+   else{label='Yoğun telve biçimi';meaning='Belirgin bir sembole benzetmek için yeterli şekil özelliği yok';confidence=.5;}
+   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,description:'Fincan görüntüsünün '+zoneY+' '+zoneX+' görünen telve alanı. '+meaning+'. Bu, geometrik benzerliktir; kesin sembol tanısı değildir.'};
   });
   return {dark:gray.filter(v=>v<105).length/(size*size),contrast:std,marks,components:components.length};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
@@ -69,7 +78,7 @@ async function makeOfflineReading(files,fingerprints){
   :'Fotoğraflarda eşikleme ve alan analiziyle güvenilir biçimde ayrılabilecek belirgin bir telve kümesi bulunamadı. Bu nedenle sembol varmış gibi işaretleme yapılmadı.';
  const details='Yerel görüntü incelemesi\\n'+shapeSummary+'\\n\\nGenel yorum\\n'+(avg>.24?'Görüntülerde koyu alanlar görece yoğun. Bu, zihnini meşgul eden konuları ağır ağır sadeleştirme temasıyla yorumlanabilir.':'Görüntülerde koyu alanlar daha dağınık. Bu, seçenekleri sakinlikle değerlendirme ve küçük adımlara odaklanma temasıyla yorumlanabilir.')+'\\n\\nAşk ve ilişkiler\\n'+pick('love',11)+'\\n\\nİş ve para\\n'+pick('work',17)+'\\n\\nYakın dönem\\n'+sections.future;
  const reading='GEÇMİŞ\\n'+sections.past+'\\n\\nŞİMDİ\\n'+sections.present+'\\n\\nGELECEK\\n'+sections.future+'\\n\\n'+details;
- return {reading,sections,details,annotations:annotations.slice(0,6),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:annotations.length}};
+ return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:annotations.length}};
 }
 
 window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,makeOfflineReading};
