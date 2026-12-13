@@ -36,7 +36,7 @@ async function askGemini(env, parts, generationConfig = {}) {
       }
       const status = response.status;
       const detail = String(result.error?.message || "Google AI servisi geçici olarak yanıt vermedi.").slice(0, 300);
-      lastError = new Error("Gemini servis hatası (HTTP " + status + "): " + detail);
+      lastError = new Error("Fal servisi şu anda yanıt veremedi. Lütfen biraz sonra tekrar dene.");
       lastError.status = status;
       if (!retryable.has(status)) throw lastError;
       if (attempt === 2) break;
