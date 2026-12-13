@@ -142,7 +142,7 @@ export default {
         let parsedMarks;
         try { parsedMarks = JSON.parse(markText); }
         catch {
-          const match = markText.match(/\\{[\\s\\S]*\\}/);
+          const match = markText.match(/\{[\s\S]*\}/);
           if (match) { try { parsedMarks = JSON.parse(match[0]); } catch {} }
         }
         if (Array.isArray(parsedMarks?.annotations)) {
