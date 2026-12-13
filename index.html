@@ -19,7 +19,7 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
 @media(max-width:380px){.actions{flex-direction:column}.btn{width:100%}}
 </style>
 </head>
-<body><main><span class="version" aria-label="Uygulama sürümü Y17">Y17</span>
+<body><main><span class="version" aria-label="Uygulama sürümü Y18">Y18</span>
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>KAHVE FALI</h2>
 <p class="tagline">Fincanını göster, hikâyeni YaPaYCiN anlatsın!</p>
 <section class="genie-talk" aria-live="polite"><div class="genie-face" aria-hidden="true">🧞‍♂️</div><div class="genie-words"><strong>Fal Cini fısıldıyor</strong><span id="genieMessage">Hoş geldin! Fincanındaki sırları birlikte keşfedelim. ☕</span></div><button type="button" id="genieSpeak">Bir sır söyle ✨</button></section>
@@ -30,7 +30,7 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
 <div id="photos" aria-live="polite"></div><div id="visualMarks" class="visual-marks" hidden aria-live="polite"><h4>🔎 Fincanda işaretlenen şekiller</h4><div id="visualMarkList"></div></div><p id="message">Fincanının 3 veya 4 fotoğrafını yükle.</p><section id="result" class="result" hidden aria-live="polite"><h3>☕ YaPaYCiN falın</h3><div id="reading"></div><div class="result-tools"><div class="font-tools"><span>Yazı boyutu</span><button type="button" id="fontDown" aria-label="Yazıyı küçült">−</button><span id="fontSizeLabel">15 px</span><button type="button" id="fontUp" aria-label="Yazıyı büyüt">+</button></div><button type="button" class="share-btn" id="share">↗ Falımı paylaş</button></div></section>
 </section>
 <button class="btn primary read" id="read" disabled>✨ Falımı hazırla</button>
-<section class="daily-card" aria-live="polite"><div class="daily-kicker">✨ Her güne bir fincan sır</div><h3>🌙 Günün Falı</h3><div class="daily-date" id="dailyDate"></div><div class="daily-reading" id="dailyReading"></div><div class="daily-sign">Fal Cini’nden gününe tatlı bir not 🧞‍♂️</div></section>
+<section class="daily-card" aria-live="polite"><div class="daily-kicker">✨ Her güne ilham veren bir cümle</div><h3>☀️ Günün Sözü</h3><div class="daily-date" id="dailyDate"></div><div class="daily-reading" id="dailyReading"></div><div class="daily-sign">Fal Cini’nden gününe tatlı bir hatırlatma 🧞‍♂️</div></section>
 <p class="foot">YaPaYCiN • Bir fincan, bin hikâye</p>
 </main>
 <script>
@@ -40,37 +40,37 @@ const genieLines=['Ben fincanın başındayım, sen de kahveni kap gel! ☕','Te
 
 document.querySelector('#genieSpeak').onclick=()=>{genieLineIndex=(genieLineIndex+1)%genieLines.length;genieMessage.textContent=genieLines[genieLineIndex];};
 const dailyFortunes=[
-'Bugün beklemediğin küçük bir haber yüzünü güldürebilir. Acele etme; güzel şeyler bazen kapıyı usulca çalar. 🌷',
-'Aklındaki bir konu yavaş yavaş netleşiyor. Bugün kendine biraz zaman ayır; cevabın içinden gelebilir. ✨',
-'Bir süredir ertelediğin küçük bir adım için güzel bir gün. Kocaman bir değişim, minicik bir başlangıçla gelir. 🍀',
-'Bugün bir sohbetin içinden tatlı bir sürpriz çıkabilir. Dinle, gülümse ve güzel tesadüflere açık ol. ☕',
-'Kalbini yoran bir düşünce hafiflemeye başlayabilir. Her şeyi bugün çözmek zorunda değilsin. 🌙',
-'Bugünün işareti: anahtar. Kapalı sandığın bir kapı için yeni bir fikir bulabilirsin. 🔑',
-'Bir dostundan gelecek sıcak bir söz gününü güzelleştirebilir. Sen de birinin gününe ışık ol. 💛',
-'Bugün küçük mutlulukları fark etme günü. Büyük haberleri beklerken güzellikleri kaçırma. 🌼',
-'Bir planın yönü değişebilir; bu her zaman kötüye işaret değildir. Bazen en güzel yol, sonradan keşfedilendir. 🦋',
-'Bugün içinden gelen yaratıcı fikri bir kenara not et. Yakın zamanda işine yarayabilir. ✍️',
-'Gönül tarafında tatlı bir hareketlilik var. Bir gülümseme, uzun bir konuşmanın başlangıcı olabilir. 💌',
-'Bugün kendine iyi davran. Bir fincan kahve, biraz huzur ve derin bir nefes de güzel bir başlangıçtır. ☕',
-'Beklediğin bir konuda ufak bir ilerleme görebilirsin. Sabır, bazen en sessiz ama en güçlü yol arkadaşıdır. 🌟',
-'Bugün eski bir anı aklına düşebilir. Geçmişe gülümse, ama güzel enerjini bugüne sakla. 🌸',
-'Bir seçim yapman gerekirse, seni daha huzurlu hissettiren yolu düşün. İç sesin bugün sakin bir rehber olabilir. 🕊️',
-'Bugün telefonuna düşen bir mesaj yüzünde tebessüm bırakabilir. Güzel haberlerin yolunu açık tut. 📩',
-'Küçük bir düzenleme zihnini de toparlayabilir. Bugün bir köşeyi değil, kendine biraz alan aç. 🌿',
-'Şans bugün ayrıntılarda saklı. Gözünün önündeki küçük fırsatı fark etmeyi unutma. 🍀',
-'Bir süredir konuşulmayan bir konu yeniden açılabilir. Tatlı dil, düğümü çözmenin güzel yollarından biridir. 💬',
-'Bugün kendini başkalarıyla kıyaslama. Senin hikâyenin ritmi sana özel; kendi yolunda ilerle. ⭐',
-'Günün sembolü kuş: ferahlık ve haber. Biraz açık hava, biraz hareket sana iyi gelebilir. 🕊️',
-'Bugün güzel bir fikir, sıradan bir anda aklına gelebilir. İlhamın nereden geleceğini küçümseme. 💡',
-'Birine edeceğin küçük bir iyilik, günün en güzel anına dönüşebilir. İyilik bazen dönüp dolaşıp gülümseme olur. 💜',
-'Bugün acele kararlar yerine sakin bir değerlendirme seç. Her şeyin bir zamanı var. ⏳',
-'Gönlünde tuttuğun bir dileği hatırla. Bugün onun için atabileceğin küçücük bir adım belirle. 🌠',
-'Evinde veya işinde ufak bir yenilik havası esebilir. Değişime tatlı bir yer aç. 🪴',
-'Bugün bir karşılaşma ya da sohbet sana yeni bir bakış açısı kazandırabilir. Merakını canlı tut. 👀',
-'Kendine ayırdığın zaman boşa gitmez. Bugün biraz dinlenmek de ilerlemenin bir parçası. 🌙',
-'Bir süredir bekleyen işlerden biri için hareket zamanı yaklaşabilir. Hazırlığını yap, telaşını değil. 📚',
-'Bugünün küçük sırrı: güzel bir şey fark etmek için bazen sadece yavaşlamak gerekir. ✨',
-'Bir tebessümün düşündüğünden daha fazla kapı açabilir. Bugün neşeni yanında taşı. 😊'
+"“Kendine inandığın gün, yolun yarısını geçmişsindir.” ✨",
+"“Güzel şeyler, sabırla büyüyen küçük adımlardan doğar.” 🌱",
+"“Kalbinin yorulduğu yerde kendine biraz şefkat göster.” 💛",
+"“Her yeni gün, hikâyene başka bir cümle ekleme fırsatıdır.” ☀️",
+"“Bazen en büyük cesaret, yeniden başlamayı seçmektir.” 🦋",
+"“Küçük mutlulukları fark edenin günü hiç de küçük olmaz.” 🌼",
+"“Kendine verdiğin sözleri tutmak, özsaygının en güzel hâlidir.” 🌟",
+"“Huzur, her şeyi kontrol etmekte değil; bazen akışa güvenmektedir.” 🌙",
+"“Bir tebessüm, iki insan arasında kurulmuş en güzel köprüdür.” 😊",
+"“Bugün kendin için de güzel bir şey yapmayı unutma.” ☕",
+"“Hayallerine giden yol, attığın ilk küçük adımla başlar.” 🚶",
+"“İyi kalpli olmak, dünyaya bırakabileceğin en güzel izlerden biridir.” 💐",
+"“Dünü değiştiremezsin ama bugüne vereceğin yön senin elinde.” 🌿",
+"“Bazen yavaşlamak da ilerlemenin bir parçasıdır.” 🍃",
+"“İçindeki ışığı başkasının gölgesine göre ölçme.” ✨",
+"“Güzel bir söz, bazen bütün günün rengini değiştirir.” 💌",
+"“Kendini başkalarıyla değil, dünkü hâlinle kıyasla.” 🌻",
+"“Umut, karanlıkta bile yol aramaktan vazgeçmemektir.” 🌠",
+"“Sevgi, en çok küçük ve içten davranışlarda görünür.” ❤️",
+"“Her şeyi hemen çözmek zorunda değilsin; nefes al.” 🕊️",
+"“Bir kapı kapandığında, kendine yeni yollar keşfetme izni ver.” 🚪",
+"“Gülümsemek, kendine ve dünyaya verdiğin minicik bir hediyedir.” 😄",
+"“En değerli yolculuklardan biri, kendini tanıma yolculuğudur.” 🧡",
+"“Bugünün güzelliği, kusursuz olmasında değil; sana ait olmasında.” 🌷",
+"“Nazik ol; herkes görünmeyen bir mücadele veriyor olabilir.” 🤍",
+"“Bir hayalin varsa, ona bugün küçücük de olsa yer aç.” 📖",
+"“Minnettarlık, sıradan bir günü bile güzelleştirebilir.” 🌺",
+"“Kendi değerini, başkasının davranışlarına emanet etme.” 💎",
+"“Bazen en güzel cevap, sakin kalabilmektir.” 🌊",
+"“Güzel başlangıçlar için mükemmel zamanı bekleme.” 🌈",
+"“Kendine iyi davran; sen de kendi hayatının önemli bir parçasısın.” 💜"
 ];
 function showDailyFortune(){const now=new Date();const dateKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();const index=((dateKey*37+Math.floor(dateKey/7))%dailyFortunes.length);document.querySelector('#dailyDate').textContent=now.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.querySelector('#dailyReading').textContent=dailyFortunes[index];}
 showDailyFortune();
@@ -121,7 +121,11 @@ document.querySelector('#multiple').onclick=()=>{if(files.length>=4){update('En 
 document.querySelector('#picker').onchange=e=>{add(e.target.files);e.target.value='';};
 document.querySelector('#multiPicker').onchange=e=>{add(e.target.files);e.target.value='';};
 function makeJpeg(file){return new Promise((resolve,reject)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=async()=>{try{let scale=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight));const canvas=document.createElement('canvas');let blob=null;for(let attempt=0;attempt<5;attempt++){canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);const quality=[0.82,0.76,0.68,0.60,0.54][attempt];blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',quality));if(blob&&blob.size<2800000)break;scale*=0.78;}URL.revokeObjectURL(url);if(!blob){reject(new Error('Fotoğraf küçültülemedi.'));return;}const reader=new FileReader();reader.onload=()=>resolve({mimeType:'image/jpeg',data:String(reader.result).split(',')[1]});reader.onerror=()=>reject(new Error('Fotoğraf okunamadı.'));reader.readAsDataURL(blob);}catch(e){URL.revokeObjectURL(url);reject(e);}};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Fotoğraf açılamadı. JPG veya PNG fotoğraf deneyebilirsin.'));};img.src=url;});}
-read.onclick=async()=>{if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';visualAnnotations=[];visualMarks.hidden=true;result.hidden=true;message.textContent='✨ Fincanının sır perdesi aralanıyor… Telveler usulca dile geliyor. Biraz sabır, güzel haberler fincanında saklı. ☕';try{const images=await Promise.all(files.map(makeJpeg));const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images})});let data={};try{data=await response.json();}catch{}if(!response.ok)throw new Error(data.error||'Fal hazırlanırken bir sorun oluştu.');if(!data.reading)throw new Error('Yapay zekâdan fal metni alınamadı. Tekrar deneyebilirsin.');reading.replaceChildren();if(data.sections&&typeof data.sections==='object'){[['Geçmiş','past'],['Şimdi','present'],['Gelecek','future']].forEach(([title,key])=>{const section=document.createElement('section');section.className='fortune-section';const heading=document.createElement('h4');heading.textContent=title;const paragraph=document.createElement('p');paragraph.textContent=String(data.sections[key]||'');const cardButton=document.createElement('button');cardButton.type='button';cardButton.className='card-action';cardButton.textContent='✨ Bu bölümü görsel kart yap ve paylaş';cardButton.onclick=()=>shareFortuneCard(title,paragraph.textContent);section.append(heading,paragraph,cardButton);reading.append(section);});if(data.details){const details=document.createElement('div');details.className='fortune-details';details.textContent=String(data.details);const detailsButton=document.createElement('button');detailsButton.type='button';detailsButton.className='card-action';detailsButton.textContent='✨ Diğer yorumları görsel kart yap';detailsButton.onclick=()=>shareFortuneCard('Diğer yorumlar',details.textContent);reading.append(details,detailsButton);}}else{reading.textContent=data.reading;}if(data.sections){const allParts=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Diğer yorumlar',data.details]].filter(item=>String(item[1]||'').trim());const allButton=document.createElement('button');allButton.type='button';allButton.className='card-action';allButton.textContent='🌙 Tüm falımı tek görsel kart yap ve paylaş';allButton.onclick=()=>shareFortuneCard('Falımın tamamı',allParts.map(([name,value])=>name+'\\n'+String(value)).join('\\n\\n'));reading.append(allButton);}visualAnnotations=Array.isArray(data.annotations)?data.annotations.filter(mark=>Number.isInteger(mark.imageIndex)&&mark.imageIndex>=0&&mark.imageIndex<files.length&&Number.isFinite(mark.x)&&mark.x>=0&&mark.x<=1000&&Number.isFinite(mark.y)&&mark.y>=0&&mark.y<=1000&&typeof mark.label==='string'&&typeof mark.description==='string').slice(0,8):[];update();result.hidden=false;message.textContent=visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; şekil işaretleme servisi hata verdi: '+(data.annotationMessage||'Ayrıntı alınamadı'):data.annotationStatus==='invalid_response'?'Falın hazır; şekil işaretleme servisi geçerli sonuç döndürmedi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';}catch(error){message.textContent=error.message||'☕ Fal servisine şu anda ulaşılamıyor. Fotoğrafların güvende, biraz bekleyip tekrar dene.';}finally{read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}};
+let notificationPermission='default';let pendingFortuneNotification=null;let appRegistration=null;
+if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(reg=>{appRegistration=reg;}).catch(()=>{});
+async function askNotificationPermission(){if(!('Notification' in window)||!('serviceWorker' in navigator))return false;if(Notification.permission==='granted')return true;if(Notification.permission==='denied')return false;try{return await Notification.requestPermission()==='granted';}catch{return false;}}
+function scheduleFortuneNotification(){if(notificationPermission!==true||!appRegistration)return;clearTimeout(pendingFortuneNotification);pendingFortuneNotification=setTimeout(async()=>{try{await appRegistration.showNotification('Kahve falın hazır! ☕',{body:'Fincanındaki sırları keşfetmek için YaPaYCiN’e dön. 🧞‍♂️',icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:'yapaycin-fal-hazir',data:{url:'./'}});}catch{}},5*60*1000);}
+read.onclick=async()=>{if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}notificationPermission=await askNotificationPermission();read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';visualAnnotations=[];visualMarks.hidden=true;result.hidden=true;message.textContent='✨ Fincanının sır perdesi aralanıyor… Telveler usulca dile geliyor. Biraz sabır, güzel haberler fincanında saklı. ☕';try{const images=await Promise.all(files.map(makeJpeg));const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images})});let data={};try{data=await response.json();}catch{}if(!response.ok)throw new Error(data.error||'Fal hazırlanırken bir sorun oluştu.');if(!data.reading)throw new Error('Yapay zekâdan fal metni alınamadı. Tekrar deneyebilirsin.');reading.replaceChildren();if(data.sections&&typeof data.sections==='object'){[['Geçmiş','past'],['Şimdi','present'],['Gelecek','future']].forEach(([title,key])=>{const section=document.createElement('section');section.className='fortune-section';const heading=document.createElement('h4');heading.textContent=title;const paragraph=document.createElement('p');paragraph.textContent=String(data.sections[key]||'');const cardButton=document.createElement('button');cardButton.type='button';cardButton.className='card-action';cardButton.textContent='✨ Bu bölümü görsel kart yap ve paylaş';cardButton.onclick=()=>shareFortuneCard(title,paragraph.textContent);section.append(heading,paragraph,cardButton);reading.append(section);});if(data.details){const details=document.createElement('div');details.className='fortune-details';details.textContent=String(data.details);const detailsButton=document.createElement('button');detailsButton.type='button';detailsButton.className='card-action';detailsButton.textContent='✨ Diğer yorumları görsel kart yap';detailsButton.onclick=()=>shareFortuneCard('Diğer yorumlar',details.textContent);reading.append(details,detailsButton);}}else{reading.textContent=data.reading;}if(data.sections){const allParts=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Diğer yorumlar',data.details]].filter(item=>String(item[1]||'').trim());const allButton=document.createElement('button');allButton.type='button';allButton.className='card-action';allButton.textContent='🌙 Tüm falımı tek görsel kart yap ve paylaş';allButton.onclick=()=>shareFortuneCard('Falımın tamamı',allParts.map(([name,value])=>name+'\\n'+String(value)).join('\\n\\n'));reading.append(allButton);}visualAnnotations=Array.isArray(data.annotations)?data.annotations.filter(mark=>Number.isInteger(mark.imageIndex)&&mark.imageIndex>=0&&mark.imageIndex<files.length&&Number.isFinite(mark.x)&&mark.x>=0&&mark.x<=1000&&Number.isFinite(mark.y)&&mark.y>=0&&mark.y<=1000&&typeof mark.label==='string'&&typeof mark.description==='string').slice(0,8):[];update();result.hidden=false;scheduleFortuneNotification();message.textContent=visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; şekil işaretleme servisi hata verdi: '+(data.annotationMessage||'Ayrıntı alınamadı'):data.annotationStatus==='invalid_response'?'Falın hazır; şekil işaretleme servisi geçerli sonuç döndürmedi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';}catch(error){message.textContent=error.message||'☕ Fal servisine şu anda ulaşılamıyor. Fotoğrafların güvende, biraz bekleyip tekrar dene.';}finally{read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}};
 
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(registration=>registration.update()).catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(registration=>{appRegistration=registration;registration.update();}).catch(()=>{}));
 </script></body></html>
