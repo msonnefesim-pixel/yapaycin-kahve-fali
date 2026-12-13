@@ -77,6 +77,28 @@ async function makeOfflineReading(files,fingerprints){
   ? 'Yüklenen '+metrics.length+' fotoğrafın birlikte incelenmesinde '+totalMarks+' telve alanı ayrıştırıldı. Bunların '+elongated+' tanesi uzun/çizgisel, '+rounded+' tanesi yuvarlağa yakın, '+irregular+' tanesi düzensiz kümeler olarak sınıflandı. Bu sınıflama gerçek bir kuş, kalp veya insan silueti tanıdığı anlamına gelmez.'
   : 'Fotoğraflarda arka plan ve fincan gölgesinden güvenle ayrılabilecek telve alanı bulunamadı. Bu yüzden belirli bir sembol gördüğümü iddia etmiyorum.';
  const dominant=elongated>rounded&&elongated>irregular?'çizgisel izler':rounded>irregular?'yuvarlak kümeler':irregular?'düzensiz kümeler':'dağınık telve dokusu';
+ const photoRows=metrics.map((m,i)=>{
+  const labels=m.marks.map(x=>x.label);
+  const photoDominant=labels.length
+   ? (labels.filter(x=>x==='Yol/çizgi benzeri iz').length>=labels.filter(x=>x==='Yuvarlak telve kümesi').length&&labels.filter(x=>x==='Yol/çizgi benzeri iz').length>=labels.filter(x=>x==='Düzensiz birleşik şekil').length?'çizgisel izler'
+    :labels.filter(x=>x==='Yuvarlak telve kümesi').length>=labels.filter(x=>x==='Düzensiz birleşik şekil').length?'yuvarlak kümeler':'düzensiz kümeler')
+   :'belirgin ayrışan telve alanı yok';
+  const tone=m.dark>.30?'koyu':m.dark>.16?'orta yoğunlukta':'daha açık';
+  return (i+1)+'. fotoğraf: '+tone+' telve dokusu, '+m.marks.length+' ayrıştırılmış alan; baskın görünüm '+photoDominant+'.';
+ });
+ const darkValues=metrics.map(m=>m.dark);
+ const darkRange=Math.max(...darkValues)-Math.min(...darkValues);
+ const markCounts=metrics.map(m=>m.marks.length);
+ const markRange=Math.max(...markCounts)-Math.min(...markCounts);
+ const photoComparison=metrics.length>1
+  ? (darkRange<.045&&markRange===0
+    ? 'Fotoğraflar arasında telve yoğunluğu ve ayrıştırılan alan sayısı birbirine yakın; farklı açılar benzer bir genel görünüm veriyor.'
+    : darkValues[darkValues.length-1]>darkValues[0]+.045
+     ? 'Son fotoğraflarda koyu telve oranı ilk fotoğrafa göre daha yüksek. Bu, açı ve ışık farkından da kaynaklanabileceği için tek başına fincanın başka bir bölümünde daha fazla telve olduğu şeklinde kesin yorumlanamaz.'
+     : darkValues[darkValues.length-1]<darkValues[0]-.045
+      ? 'Son fotoğraflarda koyu telve oranı ilk fotoğrafa göre daha düşük. Işık ve çekim açısı bu farkı etkileyebilir; bu yüzden değişimi temkinli değerlendiriyorum.'
+      : 'Fotoğraflar arasında telve kümelerinin sayısı veya biçimi değişiyor. Ayrı görüntüler aynı fincanın farklı açılarını gösterdiğinden bu farkları tek bir bütünün parçaları olarak ele alıyorum.')
+  : 'Tek fotoğraf yüklendiği için fotoğraflar arası karşılaştırma yapılamadı.';
  const density=avg>.30?'koyu alanların görece yoğun':avg>.16?'orta düzeyde koyu alan içeren':'daha açık ve dağınık';
  const past=totalMarks
   ? pick([
@@ -103,7 +125,7 @@ async function makeOfflineReading(files,fingerprints){
   'İş tarafında bir görüşme veya planı netleştirme düşüncesi öne çıkabilir. Karar verirken sezgini dinle ama somut koşulları da gözden geçir.'
  ],3);
  const evidence=positions.length?positions.map((p,i)=>(i+1)+'. '+p).join('\n'):'Belirgin telve alanı işaretlenmedi.';
- const details='Yerel telve incelemesi\n'+shapeText+'\n\nFotoğraflarda seçilen alanlar\n'+evidence+'\n\nGenel yorum\n'+ 'Bu yorum, cihazındaki görüntü işleme motorunun koyu alanları ve geometrik biçimleri ayırmasına dayanıyor. Fotoğraflarda '+dominant+' öne çıktı; bu özellikler geleneksel fal diliyle ihtiyatlı biçimde yorumlandı.'+'\n\nAşk ve ilişkiler\n'+love+'\n\nİş ve para\n'+work+'\n\nYakın dönem\n'+future+'\n\nNot: İnternet bağlantısı olmadığında çalışan yerel yorumdur; gerçek sembol tanıma veya kesin gelecek tahmini değildir.';
+ const details='Yerel telve incelemesi\n'+shapeText+'\n\nFotoğraf fotoğraf inceleme\n'+photoRows.join('\n')+'\n\nFotoğrafların birlikte karşılaştırması\n'+photoComparison+'\n\nFotoğraflarda seçilen alanlar\n'+evidence+'\n\nGenel yorum\n'+ 'Bu yorum, cihazındaki görüntü işleme motorunun koyu alanları ve geometrik biçimleri ayırmasına dayanıyor. Fotoğraflarda '+dominant+' öne çıktı; bu özellikler geleneksel fal diliyle ihtiyatlı biçimde yorumlandı.'+'\n\nAşk ve ilişkiler\n'+love+'\n\nİş ve para\n'+work+'\n\nYakın dönem\n'+future+'\n\nNot: İnternet bağlantısı olmadığında çalışan yerel yorumdur; gerçek sembol tanıma veya kesin gelecek tahmini değildir.';
  const sections={past,present,future};
  const reading='GEÇMİŞ\n'+past+'\n\nŞİMDİ\n'+present+'\n\nGELECEK\n'+future+'\n\n'+details;
  return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:totalMarks,dominantShape:dominant}};
