@@ -131,5 +131,7 @@ async function makeOfflineReading(files,fingerprints){
  return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:totalMarks,dominantShape:dominant}};
 }
 
-window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,makeOfflineReading};
+function getHistory(){return readHistory().map(item=>({...item}));}
+function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
+window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading};
 })();
