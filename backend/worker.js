@@ -4,7 +4,7 @@ const MODEL = "gemini-3.5-flash-lite";
 function cors(origin) {
   return {
     "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin"
   };
@@ -60,6 +60,44 @@ async function askGemini(env, parts, generationConfig = {}) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
+    const url = new URL(request.url);
+
+    if (url.pathname === "/jobs" && request.method === "POST") {
+      if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
+      if (!env.FORTUNE_JOBS) return reply({ error: "Kalıcı fal altyapısı henüz etkinleştirilmedi." }, 503, origin);
+      let body;
+      try {
+        const raw = await request.text();
+        if (raw.length > 15000000) return reply({ error: "Fotoğraflar çok büyük. Daha küçük fotoğraflar seç." }, 413, origin);
+        body = JSON.parse(raw);
+      } catch { return reply({ error: "İstek okunamadı." }, 400, origin); }
+      if (!Array.isArray(body.images) || body.images.length < 3 || body.images.length > 4 ||
+          body.images.some(image => !image || !["image/jpeg","image/png","image/webp"].includes(image.mimeType) ||
+            typeof image.data !== "string" || image.data.length > 5000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(image.data))) {
+        return reply({ error: "Fal için uygun biçimde 3 veya 4 fotoğraf gerekli." }, 400, origin);
+      }
+      const id = crypto.randomUUID();
+      const token = crypto.randomUUID() + crypto.randomUUID();
+      const stub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName(id));
+      const created = await stub.fetch("https://fortune-job/create", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, token, images: body.images })
+      });
+      if (!created.ok) return reply({ error: "Fal işlemi başlatılamadı. Lütfen tekrar dene." }, 503, origin);
+      return reply({ jobId: id, accessToken: token, status: "queued" }, 202, origin);
+    }
+
+    if (url.pathname.startsWith("/jobs/") && request.method === "GET") {
+      if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
+      if (!env.FORTUNE_JOBS) return reply({ error: "Kalıcı fal altyapısı henüz etkinleştirilmedi." }, 503, origin);
+      const id = url.pathname.slice("/jobs/".length);
+      const token = url.searchParams.get("token") || "";
+      if (!/^[0-9a-f-]{36}$/i.test(id) || token.length < 32 || token.length > 100) return reply({ error: "Fal kaydı bulunamadı." }, 404, origin);
+      const stub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName(id));
+      const result = await stub.fetch("https://fortune-job/status?token=" + encodeURIComponent(token));
+      return new Response(result.body, { status: result.status, headers: { ...cors(origin), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+    }
+
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
     if (origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
     if (request.method !== "POST") return reply({ error: "Yalnızca POST isteği kabul edilir." }, 405, origin);
@@ -198,3 +236,43 @@ export default {
     }
   }
 };
+
+// Kalıcı fal işi: uygulama kapansa da Durable Object alarmı işlemi sürdürür.
+export class FortuneJob {
+  constructor(state, env) { this.state = state; this.env = env; }
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname === "/create" && request.method === "POST") {
+      if (await this.state.storage.get("job")) return new Response("exists", { status: 409 });
+      const job = await request.json();
+      await this.state.storage.put("job", { id: job.id, token: job.token, status: "queued", images: job.images, createdAt: Date.now() });
+      await this.state.storage.setAlarm(Date.now() + 1000);
+      return Response.json({ ok: true });
+    }
+    if (url.pathname === "/status" && request.method === "GET") {
+      const job = await this.state.storage.get("job");
+      if (!job || url.searchParams.get("token") !== job.token) return Response.json({ error: "Fal kaydı bulunamadı." }, { status: 404 });
+      const response = { jobId: job.id, status: job.status };
+      if (job.status === "done") response.result = job.result;
+      if (job.status === "error") response.error = job.error;
+      return Response.json(response, { headers: { "Cache-Control": "no-store" } });
+    }
+    return new Response("Not found", { status: 404 });
+  }
+  async alarm() {
+    const job = await this.state.storage.get("job");
+    if (!job || job.status === "done" || job.status === "error") return;
+    try {
+      job.status = "processing"; await this.state.storage.put("job", job);
+      const parts = job.images.map(image => ({ inline_data: { mime_type: image.mimeType, data: image.data } }));
+      const prompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının yorumcususun. Fotoğrafları aynı kahve içiminin farklı açıları olarak birlikte incele. Telvede gerçekten görülen şekilleri anlat; görünmeyen sembol uydurma. Sıcak, samimi ve kişiye özel Türkçe kullan. Geçmiş, şimdi ve gelecek için ayrı yorumlar yap; gelecek hakkında kesin iddia verme. Aşk ve ilişkiler, iş ve para, yakın dönem başlıklarını da ekle. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında kesin iddia verme. Bu yorum eğlence amaçlıdır. Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"details\":\"...\"}. Dört alan da Türkçe ve dolu olmalı; toplam 350-500 kelimeyi geçme.";
+      const answer = await askGemini(this.env, [{ text: prompt }, ...parts], { temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json" });
+      let sections;
+      try { sections = JSON.parse(answer); } catch { const match = answer.match(/\\{[\\s\\S]*\\}/); if (match) sections = JSON.parse(match[0]); }
+      if (!sections || !["past","present","future","details"].every(key => typeof sections[key] === "string" && sections[key].trim())) throw new Error("Fal sonucu okunamadı; lütfen yeniden dene.");
+      job.result = { sections, reading: "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\n" + sections.details };
+      job.status = "done"; job.completedAt = Date.now(); delete job.images;
+      await this.state.storage.put("job", job);
+    } catch (error) { job.status = "error"; job.error = String(error?.message || "Fal hazırlanırken bir hata oluştu.").slice(0, 240); delete job.images; await this.state.storage.put("job", job); }
+  }
+}
