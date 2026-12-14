@@ -190,7 +190,7 @@ export default {
       let annotationStatus = "empty";
       let annotationMessage = "Model bu denemede işaretlenecek kadar belirgin bir telve şekli döndürmedi.";
       try {
-        const markPrompt = "Türk kahvesi fincanı ve varsa fincan tabağı fotoğraflarındaki belirgin telve izlerini işaretle. Gerçekten görülen telve kümeleri, çizgiler, dallanan izler ve halkaları seç; olmayan şekil uydurma. Her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. x,y koordinatları 0-1000 aralığında; imageIndex sıfır tabanlı fotoğraf sırasıdır. label kısa Türkçe isim, description konum ve görünüşü anlatan ihtiyatlı bir cümle olsun. Yalnızca JSON döndür: {\"annotations\":[{\"imageIndex\":0,\"x\":500,\"y\":350,\"label\":\"Dallanan telve izi\",\"description\":\"Fincanın üst sağında dallanır gibi görünen koyu telve kümesi.\"}]}. Fotoğraf sayısı " + job.images.length + ".";
+        const markPrompt = "Türk kahvesi fincanı ve varsa fincan tabağı fotoğraflarındaki belirgin telve izlerini işaretle. Gerçekten görülen telve kümeleri, çizgiler, dallanan izler ve halkaları seç; olmayan şekil uydurma. Her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. x,y koordinatları 0-1000 aralığında; imageIndex sıfır tabanlı fotoğraf sırasıdır. label kısa Türkçe isim, description konum ve görünüşü anlatan ihtiyatlı bir cümle olsun. Yalnızca JSON nesnesi döndür; nesnede annotations dizisi ve her elemanda imageIndex, x, y, label, description alanları bulunsun. Fotoğraf sayısı " + job.images.length + ".";
           "Sadece kuş, kalp gibi sembolleri arama: belirgin telve kümeleri, çizgiler, dallanan izler, halka ve yol benzeri izler de işaretlenebilir. " +
           "Bir şekil telvede gerçekten görülebiliyorsa yaklaşık merkezini işaretle; yalnızca bulanık/gelişigüzel lekeleri işaretleme ve olmayan şekil uydurma. " +
           "Fotoğrafları sırayla değerlendir; her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. " +
@@ -205,7 +205,7 @@ export default {
         let parsedMarks;
         try { parsedMarks = JSON.parse(markText); }
         catch {
-        try { parsed = JSON.parse(markText); } catch { const match = markText.match(/\{[\s\S]*\}/); if (match) parsed = JSON.parse(match[0]); }
+        try { parsed = JSON.parse(markText); } catch { parsed = null; }
           if (match) { try { parsedMarks = JSON.parse(match[0]); } catch {} }
         }
         if (!Array.isArray(parsedMarks?.annotations)) {
