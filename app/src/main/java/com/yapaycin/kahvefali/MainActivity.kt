@@ -2,6 +2,7 @@ package com.yapaycin.kahvefali
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -99,10 +100,15 @@ fun YaPaYCiNApp() {
     var busy by remember { mutableStateOf(false) }
     var savedReading by remember { mutableStateOf("") }
     var showReading by remember { mutableStateOf(false) }
+    var activeTab by remember { mutableStateOf("home") }
+    var historyItems by remember { mutableStateOf(listOf<JSONObject>()) }
+    var selectedHistory by remember { mutableStateOf<JSONObject?>(null) }
 
     LaunchedEffect(Unit) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         savedReading = prefs.getString("fortune_reading", "") ?: ""
+        val storedHistory = try { JSONArray(prefs.getString("fortune_history", "[]")) } catch (_: Exception) { JSONArray() }
+        historyItems = (0 until storedHistory.length()).mapNotNull { storedHistory.optJSONObject(it) }
         if (savedReading.isNotBlank()) message = "Falın hazır. Güzel okumalar! ☕"
         else if (prefs.getString("fortune_job_id", null) != null) message = "Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin."
     }
@@ -146,6 +152,11 @@ fun YaPaYCiNApp() {
                 Text("YaPaYCiN", style = MaterialTheme.typography.headlineLarge, color = Color(0xFFFFD36A))
                 Text("KAHVE FALI", style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Text("Fincanını göster, hikâyeni YaPaYCiN anlatsın!", color = Color(0xFFE7DDF8))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = { activeTab = "home"; selectedHistory = null }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (activeTab == "home") Color(0xFFFFD36A) else Color(0xFF49316B), contentColor = if (activeTab == "home") Color(0xFF27163E) else Color.White)) { Text("☕ Fal Bak") }
+                    Button(onClick = { activeTab = "history"; selectedHistory = null; val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("fortune_history", "[]"); val arr = try { JSONArray(raw) } catch (_: Exception) { JSONArray() }; historyItems = (0 until arr.length()).mapNotNull { arr.optJSONObject(it) } }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = if (activeTab == "history") Color(0xFFFFD36A) else Color(0xFF49316B), contentColor = if (activeTab == "history") Color(0xFF27163E) else Color.White)) { Text("📜 Fal Geçmişim") }
+                }
+                if (activeTab == "home") {
                 Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF28164A))) {
                     Column(Modifier.padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.AddAPhoto, contentDescription = null, tint = Color(0xFFFFD36A), modifier = Modifier.size(38.dp))
@@ -216,6 +227,49 @@ fun YaPaYCiNApp() {
                         Text(if (showReading) "Falımı gizle" else "Hazır falımı oku")
                     }
                     if (showReading) Text(savedReading, color = Color.White, style = MaterialTheme.typography.bodyLarge)
+                }
+                } else {
+                    if (selectedHistory == null) {
+                        Text("Fal Geçmişim", color = Color(0xFFFFD36A), style = MaterialTheme.typography.headlineSmall)
+                        Text("Son 20 falın bu cihazda saklanır.", color = Color(0xFFD8C9F0))
+                        if (historyItems.isEmpty()) Text("Henüz kayıtlı falın yok. İlk falını hazırladığında burada göreceksin. ☕", color = Color.White)
+                        historyItems.forEach { item ->
+                            val result = item.optJSONObject("result") ?: JSONObject()
+                            val date = java.text.SimpleDateFormat("dd.MM.yyyy • HH:mm", java.util.Locale("tr", "TR")).format(java.util.Date(item.optLong("createdAt")))
+                            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF28164A)), modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("☕ $date", color = Color(0xFFFFD36A), style = MaterialTheme.typography.titleMedium)
+                                    Text(result.optString("reading", "Fal yorumu"), color = Color.White, maxLines = 2)
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Button(onClick = { selectedHistory = item }, modifier = Modifier.weight(1f)) { Text("Falımı aç") }
+                                        OutlinedButton(onClick = {
+                                            val updated = historyItems.filterNot { it.optString("id") == item.optString("id") }
+                                            historyItems = updated
+                                            val arr = JSONArray(); updated.forEach { arr.put(it) }
+                                            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("fortune_history", arr.toString()).apply()
+                                        }) { Text("Sil") }
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        val item = selectedHistory!!
+                        val result = item.optJSONObject("result") ?: JSONObject()
+                        Text("Geçmiş falın", color = Color(0xFFFFD36A), style = MaterialTheme.typography.headlineSmall)
+                        val sections = result.optJSONObject("sections")
+                        if (sections != null) {
+                            listOf("Geçmiş" to "past", "Şimdi" to "present", "Gelecek" to "future").forEach { (heading, key) ->
+                                Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF28164A)), modifier = Modifier.fillMaxWidth()) { Column(Modifier.padding(14.dp)) { Text(heading, color = Color(0xFFFFD36A), style = MaterialTheme.typography.titleMedium); Text(sections.optString(key), color = Color.White) } }
+                            }
+                            if (result.optString("details").isNotBlank()) Text(result.optString("details"), color = Color.White)
+                        } else Text(result.optString("reading"), color = Color.White)
+                        Button(onClick = { selectedHistory = null }, modifier = Modifier.fillMaxWidth()) { Text("← Fal listesine dön") }
+                        OutlinedButton(onClick = {
+                            val shareText = "YaPaYCiN Kahve Falı\n\n" + result.optString("reading", result.toString())
+                            val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_TEXT, shareText) }
+                            context.startActivity(Intent.createChooser(send, "Falını paylaş"))
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Falımı paylaş") }
+                    }
                 }
                 Text("YaPaYCiN • Bir fincan, bin hikâye", color = Color(0xFFB9A7D5), style = MaterialTheme.typography.labelMedium)
             }
