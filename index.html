@@ -153,7 +153,8 @@ async function shareFortuneCard(title,content){
     ctx.textAlign='left';ctx.fillStyle='#fff8ee';ctx.font=fontSize+'px "Playfair Display",Georgia,serif';let y=745;for(const line of lines){if(line)ctx.fillText(line,145,y);y+=fontSize*1.48;}
     ctx.textAlign='center';ctx.fillStyle='#f1d8a4';ctx.font='600 25px "Playfair Display",Georgia,serif';ctx.fillText('Bir fincan, bin hikâye ✨',540,height-95);
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Kart görseli oluşturulamadı.');const file=new File([blob],'yapaycin-fal-karti.png',{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'YaPaYCiN Fal Kartım',text:'YaPaYCiN kahve falımdan bir bölüm ✨'});message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
+    if(window.YaPaYCiNNative){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});window.YaPaYCiNNative.shareFortuneCard(String(dataUrl).split(',')[1]);message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
+    else if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'YaPaYCiN Fal Kartım',text:'YaPaYCiN kahve falımdan bir bölüm ✨'});message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
     else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='yapaycin-fal-karti.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message.textContent='Fal kartın görsel olarak kaydedildi. Galerinden WhatsApp veya Instagram’da paylaşabilirsin. ✨';}
   }catch(error){if(error.name!=='AbortError')message.textContent='Fal kartı hazırlanamadı. Tekrar deneyebilirsin.';}
 }
