@@ -3,6 +3,11 @@ package com.yapaycin.kahvefali
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.util.Base64
+import java.io.File
+import java.io.FileOutputStream
+import androidx.core.content.FileProvider
 import android.app.DownloadManager
 import android.os.Environment
 import android.webkit.URLUtil
@@ -116,6 +121,25 @@ class MainActivity : ComponentActivity() {
             if (Build.VERSION.SDK_INT >= 33 &&
                 ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
             ) this@MainActivity.runOnUiThread { ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4201) }
+        }
+
+        @JavascriptInterface
+        fun shareFortuneCard(base64: String) {
+            try {
+                if (base64.length > 12000000) return
+                val bytes = Base64.decode(base64, Base64.DEFAULT)
+                val file = File(context.cacheDir, "yapaycin-fal-karti-${System.currentTimeMillis()}.png")
+                FileOutputStream(file).use { it.write(bytes) }
+                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "image/png"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                this@MainActivity.runOnUiThread {
+                    startActivity(Intent.createChooser(send, "Fal kartını paylaş"))
+                }
+            } catch (_: Exception) { }
         }
 
         @JavascriptInterface
