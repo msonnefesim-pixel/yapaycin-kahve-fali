@@ -167,7 +167,7 @@ export default {
         "Geçmiş bölümünde fincandaki izlerle ilişkilendirilebilen geride kalmış etkileri; şimdi bölümünde mevcut durum ve öne çıkan işaretleri; gelecek bölümünde ise yalnızca sembollerin çağrıştırdığı ihtimalleri anlat. " +
         "Her bölüm 2-4 cümle olsun. Fotoğraflarda dayanağı olmayan olay, kişi veya kesin gelecek iddiası uydurma. Geleceği kesin olacakmış gibi anlatma. " +
         "Üç zaman bölümünden sonra kalan ayrıntılı yorumu details alanında ver; burada şu başlıkları koru: Fincanda gördüklerim, Genel yorum, Aşk ve ilişkiler, İş ve para, Yakın dönem. " +
-        "Sıcak, samimi, eğlenceli Türkçe kullan. Bu yorum geleneksel ve eğlence amaçlıdır; sağlık, ölüm, hamilelik, hukuki veya finansal kararlar hakkında kesin iddialar verme. " +
+        "Sıcak, samimi, eğlenceli Türkçe kullan. Sağlık, ölüm, hamilelik, hukuki veya finansal kararlar hakkında kesin iddialar verme. " +
         "Yalnızca şu JSON biçiminde cevap ver, başka metin ekleme: " +
         '{"past":"Geçmiş yorumu","present":"Şimdi yorumu","future":"Gelecek yorumu","details":"Diğer fal başlıkları ve ayrıntılı yorum"}. ' +
         "Dört alanın tamamı Türkçe ve dolu olmalı. Toplam 350-500 kelimeyi geçme.";
@@ -278,7 +278,7 @@ export class FortuneJob {
           !validation.roles.includes("cup") || validation.cupPresent !== true) {
         throw new Error("En az bir fotoğrafta telvesi görünen Türk kahvesi fincanı bulunmalı. Tabak fotoğrafı isteğe bağlıdır.");
       }
-      const prompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının yorumcususun. Fotoğrafları aynı kahve içiminin farklı açıları olarak birlikte incele. Telvede gerçekten görülen şekilleri anlat; görünmeyen sembol uydurma. Sıcak, samimi ve kişiye özel Türkçe kullan. Geçmiş, şimdi ve gelecek için ayrı yorumlar yap; gelecek hakkında kesin iddia verme. Aşk ve ilişkiler, iş ve para, yakın dönem başlıklarını da ekle. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında kesin iddia verme. Bu yorum eğlence amaçlıdır. Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"details\":\"...\"}. Dört alan da Türkçe ve dolu olmalı; toplam 350-500 kelimeyi geçme.";
+      const prompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının yorumcususun. Fotoğrafları aynı kahve içiminin farklı açıları olarak birlikte incele. Telvede gerçekten görülen şekilleri anlat; görünmeyen sembol uydurma. Sıcak, samimi ve kişiye özel Türkçe kullan. Geçmiş, şimdi ve gelecek için ayrı yorumlar yap; gelecek hakkında kesin iddia verme. Aşk ve ilişkiler, iş ve para, yakın dönem başlıklarını da ekle. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında kesin iddia verme. Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"details\":\"...\"}. Dört alan da Türkçe ve dolu olmalı; toplam 350-500 kelimeyi geçme.";
       const answer = await askGemini(this.env, [{ text: prompt }, ...parts], { temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json" });
       let sections;
       try { sections = JSON.parse(answer); } catch { const match = answer.match(/\\{[\\s\\S]*\\}/); if (match) sections = JSON.parse(match[0]); }
