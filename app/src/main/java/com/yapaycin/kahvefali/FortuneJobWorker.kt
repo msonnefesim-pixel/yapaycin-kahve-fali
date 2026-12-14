@@ -34,7 +34,15 @@ class FortuneJobWorker(appContext: Context, params: WorkerParameters) : Coroutin
                     "done" -> {
                         val result = json.optJSONObject("result") ?: JSONObject()
                         val reading = result.optString("reading")
-                        applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                        val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                        val oldHistory = try { org.json.JSONArray(prefs.getString("fortune_history", "[]")) } catch (_: Exception) { org.json.JSONArray() }
+                        val history = org.json.JSONArray().put(JSONObject().put("id", jobId).put("createdAt", System.currentTimeMillis()).put("result", result))
+                        for (index in 0 until minOf(oldHistory.length(), 19)) {
+                            val old = oldHistory.optJSONObject(index) ?: continue
+                            if (old.optString("id") != jobId) history.put(old)
+                        }
+                        prefs.edit()
+                            .putString("fortune_history", history.toString())
                             .putString("fortune_reading", reading)
                             .putString("fortune_result", result.toString())
                             .putString("fortune_status", "done")
