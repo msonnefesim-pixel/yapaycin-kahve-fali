@@ -86,14 +86,17 @@ export default {
 
     const photos = imageParts(body.images);
     try {
-      const checkText = "Görevin yalnızca görsellerin Türk kahvesi falı için uygun olup olmadığını denetlemek. " +
-        "Her görseli ayrı ayrı değerlendir. Bir görseli valid true saymak için o fotoğrafta gerçekten Türk kahvesi içilmiş bir fincanın içi ve fincanın içinde/duvarlarında görülebilen kahve telvesi veya telve izleri açıkça seçilmelidir. " +
-        "Mandal, başka eşya, insan, hayvan, manzara, yemek, ekran görüntüsü, çizim, yapay görsel, normal kahve kupası, boş/temiz fincan veya telvesi görünmeyen fotoğraf kesinlikle geçersizdir. " +
-        "Tabak tek başına yeterli değildir. Kahve fincanı olduğu belirsizse veya telve görünmüyorsa geçersiz say. " +
-        "Fotoğraflar farklı açılardan aynı fincanı gösterebilir; yine de HER fotoğraf kendi içinde fincan ve telve içermelidir. " +
+      const checkText = "Görevin görsellerin Türk kahvesi falı için uygun bir fotoğraf seti olup olmadığını denetlemek. " +
+        "Fotoğraflar aynı kahve içimine ait fincanın farklı açıları ve fincan tabağı olabilir. " +
+        "Fincan fotoğrafında Türk kahvesi fincanının içi ve içinde/duvarlarında görülebilen gerçek kahve telvesi veya telve izleri açıkça seçilmelidir. " +
+        "Tabak fotoğrafı da geçerlidir: Türk kahvesi fincanına ait tabakta kahve telvesi, kahve kalıntısı veya telvenin bıraktığı belirgin izler görünüyorsa valid true say. " +
+        "Tabak fotoğrafında fincan bulunması gerekmez; tabağın üzerinde fincandan dökülmüş telve izleri bulunması yeterlidir. " +
+        "Ancak tüm fotoğraf setinde en az bir gerçek Türk kahvesi fincanının içi ve görünür telvesi bulunmalıdır; yalnızca tabak fotoğraflarından oluşan set geçersizdir. " +
+        "Boş/temiz tabak, boş/temiz fincan, normal kahve kupası, telvesiz yüzey, başka eşya, insan, hayvan, manzara, yemek, ekran görüntüsü, çizim veya yapay görsel geçersizdir. " +
+        "Her fotoğrafı kendi içeriğine göre değerlendir; fincan fotoğrafı fincan ve telve, tabak fotoğrafı ise Türk kahvesi tabağı ve görünür telve/kalıntı izi içermelidir. " +
         "Yalnızca şu JSON biçiminde cevap ver, başka metin yazma: " +
-        '{"valid":[true,false,true],"reason":"short Turkish reason"}. ' +
-        "valid dizisinde tam olarak " + body.images.length + " boolean olmalı. Her görselin sırasını koru.";
+        '{"valid":[true,false,true],"cupPresent":true,"reason":"short Turkish reason"}. ' +
+        "valid dizisinde tam olarak " + body.images.length + " boolean olmalı; cupPresent tüm sette en az bir fincanın içi ve telvesi açıkça görüldüğünde true olmalı. Her görselin sırasını koru.";
       const check = await askGemini(env, [{ text: checkText }, ...photos], {
         temperature: 0, maxOutputTokens: 200, responseMimeType: "application/json"
       });
@@ -109,13 +112,16 @@ export default {
         return reply({ error: "Fotoğrafları güvenilir biçimde kontrol edemedim. Lütfen fincan ve telve net görünecek şekilde tekrar yükle." }, 422, origin);
       }
       if (valid.some(value => value !== true)) {
-        return reply({ error: "Bu görsel kahve falı için uygun değil. Lütfen telvesi görünen bir Türk kahvesi fincanı fotoğrafı yükleyin." }, 422, origin);
+        return reply({ error: "Fotoğraflardan biri uygun değil. Fincan veya tabağın üzerindeki kahve telvesi net görünecek şekilde tekrar yükleyin." }, 422, origin);
+      }
+      if (verdict.cupPresent !== true) {
+        return reply({ error: "Fotoğraf setinde telvesi görünen en az bir fincanın içi bulunmalı. Fincan fotoğrafını da ekleyin." }, 422, origin);
       }
 
       const readingPrompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının dikkatli yorumcususun. " +
-        "Ön kontrol tüm fotoğrafların Türk kahvesi fincanı ve görünür telve içerdiğini doğruladı. " +
-        "Yalnızca gönderilen fincan fotoğraflarında gerçekten seçilebilen telve izlerini incele. " +
-        "Fotoğraflar aynı fincanın farklı açıları olabilir; bunları tek bir fincanın birlikte görülen açıları olarak değerlendir. " +
+        "Ön kontrol fotoğraf setinde en az bir telveli fincan ve varsa aynı kahve içimine ait telveli fincan tabağı fotoğrafları bulunduğunu doğruladı. " +
+        "Hem fincanın içindeki ve duvarlarındaki telve izlerini hem de tabaktaki kahve telvesi/kalıntı izlerini incele. " +
+        "Fotoğrafları aynı kahve içiminin parçaları olarak birlikte değerlendir; fincan ve tabak izlerini birbiriyle ilişkilendir, farklı açılardaki aynı izleri ayrı semboller gibi tekrarlama. " +
         "Görünmeyen şekilleri varmış gibi uydurma. Bir şekil net değilse bunu açıkça söyle ve ona kesin anlam yükleme. " +
         "Önce gerçekten görülen 2-4 belirgin şekli ve fincandaki yaklaşık konumlarını belirle; sonra geleneksel kahve falı sembol anlamlarından yararlanarak bunları tutarlı, kişiye özel bir hikâyeye dönüştür. " +
         "Genel geçer, birbirini tekrarlayan kalıp cümlelerden kaçın. Fotoğrafta yeterli telve görünmüyorsa bunu dürüstçe belirt. " +
@@ -146,7 +152,7 @@ export default {
       let annotationStatus = "empty";
       let annotationMessage = "Model bu denemede işaretlenecek kadar belirgin bir telve şekli döndürmedi.";
       try {
-        const markPrompt = "Türk kahvesi fincanı fotoğraflarındaki telve izlerini fotoğraf üzerinde numaralı noktalarla işaretle. " +
+        const markPrompt = "Türk kahvesi fincanı ve fincan tabağı fotoğraflarındaki belirgin kahve telvesi izlerini fotoğraf üzerinde numaralı noktalarla işaretle. " +
           "Sadece kuş, kalp gibi sembolleri arama: belirgin telve kümeleri, çizgiler, dallanan izler, halka ve yol benzeri izler de işaretlenebilir. " +
           "Bir şekil telvede gerçekten görülebiliyorsa yaklaşık merkezini işaretle; yalnızca bulanık/gelişigüzel lekeleri işaretleme ve olmayan şekil uydurma. " +
           "Fotoğrafları sırayla değerlendir; her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. " +
