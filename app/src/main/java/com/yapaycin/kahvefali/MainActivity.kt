@@ -131,22 +131,37 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun shareFortuneCard(base64: String) {
+        fun shareFortuneCard(base64: String, mimeType: String) {
             try {
-                if (base64.length > 12000000) return
+                if (base64.length > 25000000) {
+                    this@MainActivity.runOnUiThread {
+                        Toast.makeText(context, "Görsel çok büyük. Daha kısa bir bölüm paylaşmayı dene.", Toast.LENGTH_LONG).show()
+                    }
+                    return
+                }
+                val safeMime = if (mimeType == "image/jpeg") "image/jpeg" else "image/png"
+                val extension = if (safeMime == "image/jpeg") "jpg" else "png"
                 val bytes = Base64.decode(base64, Base64.DEFAULT)
-                val file = File(context.cacheDir, "yapaycin-fal-karti-${System.currentTimeMillis()}.png")
+                val file = File(context.cacheDir, "yapaycin-fal-karti-${System.currentTimeMillis()}.$extension")
                 FileOutputStream(file).use { it.write(bytes) }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                 val send = Intent(Intent.ACTION_SEND).apply {
-                    type = "image/png"
+                    type = safeMime
                     putExtra(Intent.EXTRA_STREAM, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 this@MainActivity.runOnUiThread {
-                    startActivity(Intent.createChooser(send, "Fal kartını paylaş"))
+                    try {
+                        startActivity(Intent.createChooser(send, "Fal kartını paylaş"))
+                    } catch (_: Exception) {
+                        Toast.makeText(context, "Paylaşım menüsü açılamadı.", Toast.LENGTH_LONG).show()
+                    }
                 }
-            } catch (_: Exception) { }
+            } catch (_: Exception) {
+                this@MainActivity.runOnUiThread {
+                    Toast.makeText(context, "Fal kartı hazırlanamadı. Tekrar deneyebilirsin.", Toast.LENGTH_LONG).show()
+                }
+            }
         }
 
         @JavascriptInterface
