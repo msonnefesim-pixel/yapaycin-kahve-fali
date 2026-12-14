@@ -20,6 +20,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.WebResourceRequest
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,6 +50,12 @@ class MainActivity : ComponentActivity() {
         webView.settings.allowFileAccess = false
         webView.addJavascriptInterface(FortuneBridge(this), "YaPaYCiNNative")
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val target = request.url
+                if (target.host == "msonnefesim-pixel.github.io" && target.path.startsWith("/yapaycin-kahve-fali")) return false
+                startActivity(Intent(Intent.ACTION_VIEW, target))
+                return true
+            }
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
                 deliverSavedFortune()
