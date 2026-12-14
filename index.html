@@ -171,7 +171,83 @@ let notificationPermission='default';let appRegistration=null;
 if('serviceWorker' in navigator)navigator.serviceWorker.ready.then(reg=>{appRegistration=reg;}).catch(()=>{});
 async function askNotificationPermission(){if(!('Notification' in window)||!('serviceWorker' in navigator))return false;if(Notification.permission==='granted')return true;if(Notification.permission==='denied')return false;try{return await Notification.requestPermission()==='granted';}catch{return false;}}
 async function scheduleFortuneNotification(){if(notificationPermission!==true||!appRegistration)return;try{await appRegistration.showNotification('Kahve falın hazır! ☕',{body:'Fincanındaki sırları keşfetmek için YaPaYCiN’e dön. 🧞‍♂️',icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:'yapaycin-fal-hazir',data:{url:'./'}});}catch{}}
-read.onclick=async()=>{if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}let currentPhotoFingerprints=[];try{currentPhotoFingerprints=await YaPaYCiNFalMemory.fingerprintFiles(files);const previousFortune=YaPaYCiNFalMemory.findRepeat(currentPhotoFingerprints);if(previousFortune){message.textContent='Bu fincanı daha önce '+YaPaYCiNFalMemory.dateLabel(previousFortune)+' tarihinde yorumlamıştık. Aynı fincana yeni bir hikâye uydurmak istemiyorum. ☕';return;}}catch(error){if(error.message&&error.message.includes('Bu fincanı daha önce'))throw error;currentPhotoFingerprints=[];}let responseStatus=0;notificationPermission=await askNotificationPermission();read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';visualAnnotations=[];visualMarks.hidden=true;result.hidden=true;message.textContent='✨ Fincanının sır perdesi aralanıyor… Telveler usulca dile geliyor. Biraz sabır, güzel haberler fincanında saklı. ☕';try{const images=await Promise.all(files.map(makeJpeg));const response=await fetch(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images})});responseStatus=response.status;let data={};try{data=await response.json();}catch{}if(!response.ok)throw new Error(data.error||'Fal hazırlanırken bir sorun oluştu.');if(!data.reading)throw new Error('Yapay zekâdan fal metni alınamadı. Tekrar deneyebilirsin.');reading.replaceChildren();if(data.sections&&typeof data.sections==='object'){[['Geçmiş','past'],['Şimdi','present'],['Gelecek','future']].forEach(([title,key])=>{const section=document.createElement('section');section.className='fortune-section';const heading=document.createElement('h4');heading.textContent=title;const paragraph=document.createElement('p');paragraph.textContent=String(data.sections[key]||'');const cardButton=document.createElement('button');cardButton.type='button';cardButton.className='card-action';cardButton.textContent='✨ Bu bölümü görsel kart yap ve paylaş';cardButton.onclick=()=>shareFortuneCard(title,paragraph.textContent);section.append(heading,paragraph,cardButton);reading.append(section);});if(data.details){const details=document.createElement('div');details.className='fortune-details';details.textContent=String(data.details);const detailsButton=document.createElement('button');detailsButton.type='button';detailsButton.className='card-action';detailsButton.textContent='✨ Diğer yorumları görsel kart yap';detailsButton.onclick=()=>shareFortuneCard('Diğer yorumlar',details.textContent);reading.append(details,detailsButton);}}else{reading.textContent=data.reading;}if(data.sections){const allParts=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Diğer yorumlar',data.details]].filter(item=>String(item[1]||'').trim());const allButton=document.createElement('button');allButton.type='button';allButton.className='card-action';allButton.textContent='🌙 Tüm falımı tek görsel kart yap ve paylaş';allButton.onclick=()=>shareFortuneCard('Falımın tamamı',allParts.map(([name,value])=>name+'\\n'+String(value)).join('\\n\\n'));reading.append(allButton);}visualAnnotations=Array.isArray(data.annotations)?data.annotations.filter(mark=>Number.isInteger(mark.imageIndex)&&mark.imageIndex>=0&&mark.imageIndex<files.length&&Number.isFinite(mark.x)&&mark.x>=0&&mark.x<=1000&&Number.isFinite(mark.y)&&mark.y>=0&&mark.y<=1000&&typeof mark.label==='string'&&typeof mark.description==='string').slice(0,8):[];update();result.hidden=false;if(currentPhotoFingerprints.length)YaPaYCiNFalMemory.save(currentPhotoFingerprints,{reading:data.reading,sections:data.sections||null,details:data.details||''});renderFortuneHistory();scheduleFortuneNotification();message.textContent=visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; şekil işaretleme servisi hata verdi: '+(data.annotationMessage||'Ayrıntı alınamadı'):data.annotationStatus==='invalid_response'?'Falın hazır; şekil işaretleme servisi geçerli sonuç döndürmedi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';}catch(error){if(currentPhotoFingerprints.length&&(responseStatus===0||responseStatus===429||responseStatus>=500)){try{const fallback=await YaPaYCiNFalMemory.makeOfflineReading(files,currentPhotoFingerprints);reading.replaceChildren();[['Geçmiş','past'],['Şimdi','present'],['Gelecek','future']].forEach(([title,key])=>{const section=document.createElement('section');section.className='fortune-section';const heading=document.createElement('h4');heading.textContent=title;const paragraph=document.createElement('p');paragraph.textContent=fallback.sections[key];const cardButton=document.createElement('button');cardButton.type='button';cardButton.className='card-action';cardButton.textContent='✨ Bu bölümü görsel kart yap ve paylaş';cardButton.onclick=()=>shareFortuneCard(title,paragraph.textContent);section.append(heading,paragraph,cardButton);reading.append(section);});const details=document.createElement('div');details.className='fortune-details';details.textContent=fallback.details;const detailsButton=document.createElement('button');detailsButton.type='button';detailsButton.className='card-action';detailsButton.textContent='✨ Diğer yorumları görsel kart yap';detailsButton.onclick=()=>shareFortuneCard('Diğer yorumlar',fallback.details);reading.append(details,detailsButton);const allButton=document.createElement('button');allButton.type='button';allButton.className='card-action';allButton.textContent='🌙 Tüm falımı tek görsel kart yap ve paylaş';allButton.onclick=()=>shareFortuneCard('Falımın tamamı',fallback.reading);reading.append(allButton);visualAnnotations=Array.isArray(fallback.annotations)?fallback.annotations.filter(mark=>Number.isInteger(mark.imageIndex)&&mark.imageIndex>=0&&mark.imageIndex<files.length&&Number.isFinite(mark.x)&&mark.x>=0&&mark.x<=1000&&Number.isFinite(mark.y)&&mark.y>=0&&mark.y<=1000&&typeof mark.label==='string'&&typeof mark.description==='string').slice(0,9):[];update();result.hidden=false;YaPaYCiNFalMemory.save(currentPhotoFingerprints,fallback);renderFortuneHistory();scheduleFortuneNotification();message.textContent='YaPaYCiN senin için çalışıyor... Fincandaki telve yoğunluğu ve görüntü dağılımına göre inceleniyor, sabrın için teşekkürler.';}catch(localError){message.textContent='Yerel fal motoru da fotoğrafları işleyemedi. '+(localError.message||'Tekrar deneyebilirsin.');}}else{message.textContent=error.message||'☕ Fal servisine şu anda ulaşılamıyor. Fotoğrafların güvende, biraz bekleyip tekrar dene.';}}finally{read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}};
+
+function displayFortuneResult(data,fingerprints){
+ if(!data||!data.reading){message.textContent='Fal sonucu okunamadı.';return;}
+ reading.replaceChildren();
+ if(data.sections&&typeof data.sections==='object'){
+  [['Geçmiş','past'],['Şimdi','present'],['Gelecek','future']].forEach(([title,key])=>{
+   const section=document.createElement('section');section.className='fortune-section';
+   const heading=document.createElement('h4');heading.textContent=title;
+   const paragraph=document.createElement('p');paragraph.textContent=String(data.sections[key]||'');
+   const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent='✨ Bu bölümü görsel kart yap ve paylaş';share.onclick=()=>shareFortuneCard(title,paragraph.textContent);
+   section.append(heading,paragraph,share);reading.append(section);
+  });
+  if(data.details){const details=document.createElement('div');details.className='fortune-details';details.textContent=String(data.details);const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent='✨ Diğer yorumları görsel kart yap';share.onclick=()=>shareFortuneCard('Diğer yorumlar',details.textContent);reading.append(details,share);}
+  const all=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Diğer yorumlar',data.details]].filter(x=>String(x[1]||'').trim());
+  const allButton=document.createElement('button');allButton.type='button';allButton.className='card-action';allButton.textContent='🌙 Tüm falımı tek görsel kart yap ve paylaş';allButton.onclick=()=>shareFortuneCard('Falımın tamamı',all.map(([name,value])=>name+'\n'+String(value)).join('\n\n'));reading.append(allButton);
+ }else reading.textContent=String(data.reading);
+ visualAnnotations=Array.isArray(data.annotations)?data.annotations.filter(mark=>Number.isInteger(mark.imageIndex)&&mark.imageIndex>=0&&mark.imageIndex<files.length&&Number.isFinite(mark.x)&&mark.x>=0&&mark.x<=1000&&Number.isFinite(mark.y)&&mark.y>=0&&mark.y<=1000&&typeof mark.label==='string'&&typeof mark.description==='string').slice(0,8):[];
+ update();result.hidden=false;
+ if(fingerprints&&fingerprints.length)YaPaYCiNFalMemory.save(fingerprints,{reading:data.reading,sections:data.sections||null,details:data.details||''});
+ renderFortuneHistory();scheduleFortuneNotification();
+ message.textContent=visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; telve işaretleme servisi hata verdi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';
+ read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
+}
+async function pollPersistentJob(jobId,token,fingerprints){
+ for(let attempt=0;attempt<90;attempt++){
+  try{
+   const response=await fetch(WORKER_URL+'jobs/'+encodeURIComponent(jobId)+'?token='+encodeURIComponent(token),{cache:'no-store'});
+   const data=await response.json();
+   if(response.ok&&data.status==='done'){
+    displayFortuneResult(data.result,fingerprints);
+    if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(jobId);
+    return;
+   }
+   if(data.status==='error'){message.textContent=data.error||'Fal hazırlanırken bir sorun oluştu.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';return;}
+  }catch{}
+  await new Promise(resolve=>setTimeout(resolve,6000));
+ }
+ message.textContent='Falın sunucuda hazırlanmaya devam ediyor. Uygulamayı kapatabilirsin; hazır olduğunda bildirim gelecek.';
+}
+window.onNativeFortuneReady=function(raw){
+ try{const payload=typeof raw==='string'?JSON.parse(raw):raw;displayFortuneResult(payload.result,payload.fingerprints||[]);if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(payload.jobId||'');}
+ catch(error){message.textContent='Hazır fal kaydı açılırken bir sorun oluştu.';}
+};
+window.onNativeJobState=function(raw){
+ try{const job=typeof raw==='string'?JSON.parse(raw):raw;if(job&&job.jobId&&job.token){message.textContent='Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin.';read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';pollPersistentJob(job.jobId,job.token,job.fingerprints||[]);}}
+ catch{}
+};
+read.onclick=async()=>{
+ if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}
+ let fingerprints=[];
+ try{
+  fingerprints=await YaPaYCiNFalMemory.fingerprintFiles(files);
+  const previous=YaPaYCiNFalMemory.findRepeat(fingerprints);
+  if(previous){message.textContent='Bu fincanı daha önce '+YaPaYCiNFalMemory.dateLabel(previous)+' tarihinde yorumlamıştık. Aynı fincana yeni bir hikâye uydurmak istemiyorum. ☕';return;}
+ }catch(error){fingerprints=[];}
+ notificationPermission=await askNotificationPermission();
+ read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';visualAnnotations=[];visualMarks.hidden=true;result.hidden=true;
+ message.textContent='✨ Fotoğrafların güvenli şekilde aktarılıyor…';
+ let responseStatus=0,submitted=false;
+ try{
+  const images=await Promise.all(files.map(makeJpeg));
+  const response=await fetch(WORKER_URL+'jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images})});
+  responseStatus=response.status;const data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Fal işlemi başlatılamadı.');
+  if(!data.jobId||!data.accessToken)throw new Error('Fal işi başlatılamadı.');
+  submitted=true;
+  const job={jobId:data.jobId,token:data.accessToken,fingerprints};
+  if(window.YaPaYCiNNative)window.YaPaYCiNNative.startFortuneJob(job.jobId,job.token,JSON.stringify(fingerprints));
+  message.textContent='Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin; hazır olunca bildirim gelecek. ☕';
+  pollPersistentJob(job.jobId,job.token,fingerprints);
+ }catch(error){
+  if(!submitted&&fingerprints.length&&(responseStatus===0||responseStatus===429||responseStatus>=500)){
+   try{const fallback=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);displayFortuneResult(fallback,fingerprints);message.textContent='İnternet bağlantısı olmadığı için falın cihazında hazırlandı. Bu yerel yorum, telve yoğunluğu ve geometrik şekillere dayanır.';}
+   catch(localError){message.textContent='Yerel fal motoru da fotoğrafları işleyemedi. '+(localError.message||'Tekrar deneyebilirsin.');read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
+  }else{message.textContent=error.message||'Fal servisine ulaşılamadı.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
+ }
+};
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(registration=>{appRegistration=registration;registration.update();}).catch(()=>{}));
 </script></body></html>
