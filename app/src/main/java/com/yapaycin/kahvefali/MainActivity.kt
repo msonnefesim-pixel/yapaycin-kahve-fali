@@ -2,6 +2,8 @@ package com.yapaycin.kahvefali
 
 import android.Manifest
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -37,6 +39,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 
@@ -53,11 +56,18 @@ private const val PREFS = "yapaycin_fortune"
 private suspend fun submitFortune(context: Context, uris: List<Uri>): Pair<String, String> = withContext(Dispatchers.IO) {
     val images = JSONArray()
     uris.forEach { uri ->
-        val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
-        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        val original = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
             ?: throw IllegalStateException("Fotoğraf okunamadı.")
-        val safeMime = if (mime in listOf("image/jpeg", "image/png", "image/webp")) mime else "image/jpeg"
-        images.put(JSONObject().put("mimeType", safeMime).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
+        val bitmap = BitmapFactory.decodeByteArray(original, 0, original.size)
+            ?: throw IllegalStateException("Fotoğraf biçimi okunamadı.")
+        val maxSide = 1600
+        val scale = minOf(1f, maxSide.toFloat() / maxOf(bitmap.width, bitmap.height))
+        val resized = if (scale < 1f) Bitmap.createScaledBitmap(bitmap, (bitmap.width * scale).toInt(), (bitmap.height * scale).toInt(), true) else bitmap
+        val output = ByteArrayOutputStream()
+        resized.compress(Bitmap.CompressFormat.JPEG, 82, output)
+        if (resized !== bitmap) resized.recycle()
+        bitmap.recycle()
+        images.put(JSONObject().put("mimeType", "image/jpeg").put("data", Base64.encodeToString(output.toByteArray(), Base64.NO_WRAP)))
     }
     val payload = JSONObject().put("images", images).toString()
     val connection = (URL("$API_URL/jobs").openConnection() as HttpURLConnection).apply {
