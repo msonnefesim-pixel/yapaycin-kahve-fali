@@ -283,7 +283,21 @@ export class FortuneJob {
       let sections;
       try { sections = JSON.parse(answer); } catch { const match = answer.match(/\\{[\\s\\S]*\\}/); if (match) sections = JSON.parse(match[0]); }
       if (!sections || !["past","present","future","details"].every(key => typeof sections[key] === "string" && sections[key].trim())) throw new Error("Fal sonucu okunamadı; lütfen yeniden dene.");
-      job.result = { sections, reading: "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\n" + sections.details };
+      const reading = "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\n" + sections.details;
+      let annotations = [];
+      let annotationStatus = "empty";
+      let annotationMessage = "Bu falda işaretlenecek kadar belirgin telve izi bulunamadı.";
+      try {
+        const markPrompt = "Türk kahvesi fincanı ve varsa fincan tabağı fotoğraflarındaki belirgin telve izlerini işaretle. Gerçekten görülen telve kümeleri, çizgiler, dallanan izler ve halkaları seç; olmayan şekil uydurma. Her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. x,y koordinatları 0-1000 aralığında; imageIndex sıfır tabanlı fotoğraf sırasıdır. label kısa Türkçe isim, description konum ve görünüşü anlatan ihtiyatlı bir cümle olsun. Yalnızca JSON döndür: {\\"annotations\\":[{\\"imageIndex\\":0,\\"x\\":500,\\"y\\":350,\\"label\\":\\"Dallanan telve izi\\",\\"description\\":\\"Fincanın üst sağında dallanır gibi görünen koyu telve kümesi.\\"}]}. Fotoğraf sayısı " + job.images.length + ".";
+        const markText = await askGemini(this.env, [{ text: markPrompt }, ...parts], { temperature: 0, maxOutputTokens: 700, responseMimeType: "application/json" });
+        let parsed;
+        try { parsed = JSON.parse(markText); } catch { const match = markText.match(/\\{[\\s\\S]*\\}/); if (match) parsed = JSON.parse(match[0]); }
+        if (Array.isArray(parsed?.annotations)) {
+          annotations = parsed.annotations.filter(mark => Number.isInteger(mark.imageIndex) && mark.imageIndex >= 0 && mark.imageIndex < job.images.length && Number.isFinite(mark.x) && mark.x >= 0 && mark.x <= 1000 && Number.isFinite(mark.y) && mark.y >= 0 && mark.y <= 1000 && typeof mark.label === "string" && mark.label.length > 0 && mark.label.length <= 45 && typeof mark.description === "string" && mark.description.length > 0 && mark.description.length <= 180).slice(0, 8);
+          if (annotations.length) { annotationStatus = "ok"; annotationMessage = ""; }
+        } else { annotationStatus = "invalid_response"; }
+      } catch (error) { annotationStatus = "error"; annotationMessage = String(error?.message || "Telve işaretleme hatası").slice(0, 180); }
+      job.result = { sections, reading, details: sections.details, annotations, annotationStatus, annotationMessage };
       job.status = "done"; job.completedAt = Date.now(); delete job.images;
       await this.state.storage.put("job", job);
     } catch (error) { job.status = "error"; job.error = String(error?.message || "Fal hazırlanırken bir hata oluştu.").slice(0, 240); delete job.images; await this.state.storage.put("job", job); }
