@@ -1,7 +1,11 @@
 package com.yapaycin.kahvefali
 
+import android.Manifest
+import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.util.Base64
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -22,7 +26,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.work.Data
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import coil.compose.AsyncImage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,36 +47,72 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+private const val API_URL = "https://soft-salad-1050.msonnefesim.workers.dev"
+private const val PREFS = "yapaycin_fortune"
+
+private suspend fun submitFortune(context: Context, uris: List<Uri>): Pair<String, String> = withContext(Dispatchers.IO) {
+    val images = JSONArray()
+    uris.forEach { uri ->
+        val mime = context.contentResolver.getType(uri) ?: "image/jpeg"
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("Fotoğraf okunamadı.")
+        val safeMime = if (mime in listOf("image/jpeg", "image/png", "image/webp")) mime else "image/jpeg"
+        images.put(JSONObject().put("mimeType", safeMime).put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
+    }
+    val payload = JSONObject().put("images", images).toString()
+    val connection = (URL("$API_URL/jobs").openConnection() as HttpURLConnection).apply {
+        requestMethod = "POST"
+        connectTimeout = 30000
+        readTimeout = 60000
+        doOutput = true
+        setRequestProperty("Content-Type", "application/json")
+    }
+    try {
+        connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+        val code = connection.responseCode
+        val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+        val response = stream?.bufferedReader()?.use { it.readText() } ?: "{}"
+        val json = JSONObject(response)
+        if (code !in 200..299) throw IllegalStateException(json.optString("error", "Fal işlemi başlatılamadı."))
+        Pair(json.getString("jobId"), json.getString("accessToken"))
+    } finally {
+        connection.disconnect()
+    }
+}
+
 @Composable
 fun YaPaYCiNApp() {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val photos = remember { mutableStateListOf<Uri>() }
+    val scope = rememberCoroutineScope()
     var message by remember { mutableStateOf("Fincanının 3 veya 4 fotoğrafını yükle.") }
+    var busy by remember { mutableStateOf(false) }
+    var savedReading by remember { mutableStateOf("") }
+    var showReading by remember { mutableStateOf(false) }
 
-    val singlePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { selected ->
-        if (selected != null && photos.size < 4) {
-            photos.add(selected)
-            message = if (photos.size >= 3) {
-                "Harika! Falını hazırlamak için hazırsın."
-            } else {
-                "${photos.size} fotoğraf eklendi. En az 3 fotoğraf gerekli."
-            }
-        } else if (photos.size >= 4) {
-            message = "En fazla 4 fotoğraf ekleyebilirsin."
-        }
+    LaunchedEffect(Unit) {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        savedReading = prefs.getString("fortune_reading", "") ?: ""
+        if (savedReading.isNotBlank()) message = "Falın hazır. Güzel okumalar! ☕"
+        else if (prefs.getString("fortune_job_id", null) != null) message = "Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin."
     }
 
-    val multiplePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetMultipleContents()
-    ) { selected ->
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
+    val singlePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { selected ->
+        if (selected != null && photos.size < 4) {
+            photos.add(selected)
+            message = if (photos.size >= 3) "Harika! Falını hazırlayabilirsin." else "${photos.size} fotoğraf eklendi. En az 3 fotoğraf gerekli."
+        }
+    }
+    val multiplePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { selected ->
         val remaining = 4 - photos.size
-        val additions = selected.distinct().filterNot { it in photos }.take(remaining)
-        photos.addAll(additions)
+        photos.addAll(selected.distinct().filterNot { it in photos }.take(remaining))
         message = when {
             selected.isEmpty() -> "Fotoğraf seçilmedi."
-            selected.size > remaining -> "En fazla 4 fotoğraf olabilir. Uygun olan fotoğraflar eklendi."
-            photos.size >= 3 -> "Harika! Falını hazırlamak için hazırsın."
+            photos.size >= 3 -> "Harika! Falını hazırlayabilirsin."
             else -> "${photos.size} fotoğraf eklendi. En az 3 fotoğraf gerekli."
         }
     }
@@ -70,13 +122,12 @@ fun YaPaYCiNApp() {
         background = Color(0xFF160D2D),
         surface = Color(0xFF28164A)
     )) {
-        Box(
-            modifier = Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color(0xFF100820), Color(0xFF32145A), Color(0xFF160D2D)))
-            )
-        ) {
+        Box(Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color(0xFF100820), Color(0xFF32145A), Color(0xFF160D2D)))
+        )) {
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 22.dp, top = 22.dp, end = 22.dp, bottom = 32.dp),
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+                    .padding(start = 22.dp, top = 22.dp, end = 22.dp, bottom = 32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
@@ -92,24 +143,9 @@ fun YaPaYCiNApp() {
                         Text("Fincan fotoğraflarını ekle", color = Color.White, style = MaterialTheme.typography.titleLarge)
                         Text("En az 3, en fazla 4 fotoğraf", color = Color(0xFFD8C9F0))
                         Spacer(Modifier.height(14.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = { if (photos.size < 4) singlePicker.launch("image/*") else message = "En fazla 4 fotoğraf ekleyebilirsin." },
-                                modifier = Modifier.weight(1f),
-                                enabled = photos.size < 4
-                            ) {
-                                Text("Tek tek ekle")
-                            }
-                            OutlinedButton(
-                                onClick = { if (photos.size < 4) multiplePicker.launch("image/*") else message = "En fazla 4 fotoğraf ekleyebilirsin." },
-                                modifier = Modifier.weight(1f),
-                                enabled = photos.size < 4
-                            ) {
-                                Text("Çoklu ekle")
-                            }
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { if (photos.size < 4) singlePicker.launch("image/*") }, modifier = Modifier.weight(1f), enabled = photos.size < 4 && !busy) { Text("Tek tek ekle") }
+                            OutlinedButton(onClick = { if (photos.size < 4) multiplePicker.launch("image/*") }, modifier = Modifier.weight(1f), enabled = photos.size < 4 && !busy) { Text("Çoklu ekle") }
                         }
                         if (photos.isNotEmpty()) {
                             Text("${photos.size}/4 fotoğraf seçildi • Silmek için ✕ işaretine dokun", color = Color(0xFFD8C9F0), style = MaterialTheme.typography.bodySmall)
@@ -117,24 +153,9 @@ fun YaPaYCiNApp() {
                                 photos.chunked(2).forEach { photoRow ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                         photoRow.forEach { uri ->
-                                            Box(modifier = Modifier.weight(1f)) {
-                                                AsyncImage(
-                                                    model = uri,
-                                                    contentDescription = "Kahve fincanı fotoğrafı",
-                                                    modifier = Modifier.fillMaxWidth().height(105.dp)
-                                                )
-                                                IconButton(
-                                                    onClick = {
-                                                        photos.remove(uri)
-                                                        message = if (photos.size >= 3) {
-                                                            "Fotoğraf silindi. Falını hazırlayabilirsin."
-                                                        } else {
-                                                            "Fotoğraf silindi. Devam etmek için en az 3 fotoğraf gerekli."
-                                                        }
-                                                    },
-                                                    modifier = Modifier.align(Alignment.TopEnd).size(32.dp)
-                                                        .background(Color(0xCC160D2D), RoundedCornerShape(50))
-                                                ) {
+                                            Box(Modifier.weight(1f)) {
+                                                AsyncImage(model = uri, contentDescription = "Kahve fincanı fotoğrafı", modifier = Modifier.fillMaxWidth().height(105.dp))
+                                                IconButton(onClick = { photos.remove(uri) }, modifier = Modifier.align(Alignment.TopEnd).size(32.dp).background(Color(0xCC160D2D), RoundedCornerShape(50))) {
                                                     Icon(Icons.Default.Close, contentDescription = "Fotoğrafı sil", tint = Color.White)
                                                 }
                                             }
@@ -148,14 +169,43 @@ fun YaPaYCiNApp() {
                     }
                 }
                 Button(
-                    onClick = { message = "Fotoğraflar hazır! Yapay zekâ fal motoru bir sonraki geliştirme aşamasında bağlanacak." },
-                    enabled = photos.size >= 3,
+                    onClick = {
+                        if (Build.VERSION.SDK_INT >= 33) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        scope.launch {
+                            busy = true
+                            message = "Fotoğrafların güvenli şekilde sunucuya aktarılıyor..."
+                            try {
+                                val (jobId, token) = submitFortune(context, photos.toList())
+                                context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                                    .putString("fortune_job_id", jobId)
+                                    .putString("fortune_job_token", token)
+                                    .putString("fortune_status", "queued").apply()
+                                val request = OneTimeWorkRequestBuilder<FortuneJobWorker>()
+                                    .setInputData(workDataOf(FortuneJobWorker.KEY_JOB_ID to jobId, FortuneJobWorker.KEY_TOKEN to token))
+                                    .build()
+                                WorkManager.getInstance(context).enqueueUniqueWork("fortune-$jobId", ExistingWorkPolicy.REPLACE, request)
+                                photos.clear()
+                                message = "Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin; hazır olunca bildirim gelecek. ☕"
+                            } catch (error: Exception) {
+                                message = error.message ?: "Bağlantı kurulamadı. Lütfen tekrar dene."
+                            } finally { busy = false }
+                        }
+                    },
+                    enabled = photos.size in 3..4 && !busy,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp)
                 ) {
-                    Icon(Icons.Default.AutoAwesome, contentDescription = null)
+                    if (busy) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Icon(Icons.Default.AutoAwesome, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Falımı hazırla")
+                    Text(if (busy) "Gönderiliyor..." else "Falımı hazırla")
+                }
+
+                if (savedReading.isNotBlank()) {
+                    OutlinedButton(onClick = { showReading = !showReading }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (showReading) "Falımı gizle" else "Hazır falımı oku")
+                    }
+                    if (showReading) Text(savedReading, color = Color.White, style = MaterialTheme.typography.bodyLarge)
                 }
                 Text("YaPaYCiN • Bir fincan, bin hikâye", color = Color(0xFFB9A7D5), style = MaterialTheme.typography.labelMedium)
             }
