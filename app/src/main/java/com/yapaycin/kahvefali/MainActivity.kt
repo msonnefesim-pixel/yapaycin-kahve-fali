@@ -3,6 +3,10 @@ package com.yapaycin.kahvefali
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.app.DownloadManager
+import android.os.Environment
+import android.webkit.URLUtil
+import android.widget.Toast
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -54,6 +58,15 @@ class MainActivity : ComponentActivity() {
                 return true
             }
         }
+        webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            val request = DownloadManager.Request(Uri.parse(url))
+                .setMimeType(mimeType)
+                .addRequestHeader("User-Agent", userAgent)
+                .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, URLUtil.guessFileName(url, contentDisposition, mimeType))
+            (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+            Toast.makeText(this, "Fal kartın indiriliyor ☕", Toast.LENGTH_SHORT).show()
+        }
         setContentView(webView)
         webView.loadUrl("https://msonnefesim-pixel.github.io/yapaycin-kahve-fali/")
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -102,7 +115,7 @@ class MainActivity : ComponentActivity() {
             WorkManager.getInstance(context).enqueueUniqueWork("fortune-$jobId", ExistingWorkPolicy.KEEP, request)
             if (Build.VERSION.SDK_INT >= 33 &&
                 ActivityCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
-            ) ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4201)
+            ) this@MainActivity.runOnUiThread { ActivityCompat.requestPermissions(this@MainActivity, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4201) }
         }
 
         @JavascriptInterface
