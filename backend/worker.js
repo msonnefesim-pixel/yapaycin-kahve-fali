@@ -86,17 +86,16 @@ export default {
 
     const photos = imageParts(body.images);
     try {
-      const checkText = "Görevin görsellerin Türk kahvesi falı için uygun bir fotoğraf seti olup olmadığını denetlemek. " +
-        "Fotoğraflar aynı kahve içimine ait fincanın farklı açıları ve fincan tabağı olabilir. " +
-        "Fincan fotoğrafında Türk kahvesi fincanının içi ve içinde/duvarlarında görülebilen gerçek kahve telvesi veya telve izleri açıkça seçilmelidir. " +
-        "Tabak fotoğrafı da geçerlidir: Türk kahvesi fincanına ait tabakta kahve telvesi, kahve kalıntısı veya telvenin bıraktığı belirgin izler görünüyorsa valid true say. " +
-        "Tabak fotoğrafında fincan bulunması gerekmez; tabağın üzerinde fincandan dökülmüş telve izleri bulunması yeterlidir. " +
-        "Ancak tüm fotoğraf setinde en az bir gerçek Türk kahvesi fincanının içi ve görünür telvesi bulunmalıdır; yalnızca tabak fotoğraflarından oluşan set geçersizdir. " +
-        "Boş/temiz tabak, boş/temiz fincan, normal kahve kupası, telvesiz yüzey, başka eşya, insan, hayvan, manzara, yemek, ekran görüntüsü, çizim veya yapay görsel geçersizdir. " +
-        "Her fotoğrafı kendi içeriğine göre değerlendir; fincan fotoğrafı fincan ve telve, tabak fotoğrafı ise Türk kahvesi tabağı ve görünür telve/kalıntı izi içermelidir. " +
-        "Yalnızca şu JSON biçiminde cevap ver, başka metin yazma: " +
-        '{"valid":[true,false,true],"cupPresent":true,"reason":"short Turkish reason"}. ' +
-        "valid dizisinde tam olarak " + body.images.length + " boolean olmalı; cupPresent tüm sette en az bir fincanın içi ve telvesi açıkça görüldüğünde true olmalı. Her görselin sırasını koru.";
+      const checkText = "Görevin her fotoğrafın Türk kahvesi falı setine ait olup olmadığını sınıflandırmak. " +
+        "Fotoğraflar aynı kahve içimine ait fincanın farklı açıları ve isteğe bağlı fincan tabağı fotoğraflarıdır. " +
+        "Her görsel için role alanına yalnızca cup veya saucer yaz. cup: Türk kahvesi fincanının içi/duvarları ve gerçek telvesi görünür. " +
+        "saucer: Türk kahvesi fincan tabağı ve üzerinde fincandan dökülmüş gerçek telve, kahve kalıntısı veya belirgin telve izi görünür. " +
+        "ÖNEMLİ: Tabak fotoğrafında fincanın görünmesi şart DEĞİLDİR. Telveli tabak tek başına geçerli bir saucer fotoğrafıdır; fincan fotoğrafı gibi değerlendirme. " +
+        "Tüm sette en az bir cup rolünde, içindeki telvesi açıkça görünen gerçek Türk kahvesi fincanı bulunmalıdır. Tabak zorunlu değildir; hiç tabak fotoğrafı olmaması tamamen normaldir. " +
+        "Boş/temiz tabak, telvesiz fincan, normal kupa, başka eşya, insan, hayvan, manzara, yemek, ekran görüntüsü, çizim veya yapay görseli invalid say. " +
+        "Sadece şu JSON biçiminde cevap ver: " +
+        '{"roles":["cup","cup","saucer"],"cupPresent":true,"reason":"kısa Türkçe açıklama"}. ' +
+        "roles dizisi tam olarak " + body.images.length + " elemanlı olmalı ve fotoğraf sırasını korumalı. Her eleman cup veya saucer olmalı; alakasız görsel varsa invalid yaz. cupPresent en az bir geçerli cup fotoğrafı varsa true olmalı.";
       const check = await askGemini(env, [{ text: checkText }, ...photos], {
         temperature: 0, maxOutputTokens: 200, responseMimeType: "application/json"
       });
@@ -107,15 +106,16 @@ export default {
         const match = check.match(/\{[\s\S]*\}/);
         if (match) { try { verdict = JSON.parse(match[0]); } catch {} }
       }
-      const valid = verdict?.valid;
-      if (!Array.isArray(valid) || valid.length !== body.images.length || valid.some(value => typeof value !== "boolean")) {
+      const roles = verdict?.roles;
+      if (!Array.isArray(roles) || roles.length !== body.images.length ||
+          roles.some(role => !["cup", "saucer", "invalid"].includes(role))) {
         return reply({ error: "Fotoğrafları güvenilir biçimde kontrol edemedim. Lütfen fincan ve telve net görünecek şekilde tekrar yükle." }, 422, origin);
       }
-      if (valid.some(value => value !== true)) {
-        return reply({ error: "Fotoğraflardan biri uygun değil. Fincan veya tabağın üzerindeki kahve telvesi net görünecek şekilde tekrar yükleyin." }, 422, origin);
+      if (roles.some(role => role === "invalid")) {
+        return reply({ error: "Fotoğraflardan biri kahve fincanı veya telveli fincan tabağı olarak tanınmadı. Alakasız görselleri çıkarıp tekrar dene." }, 422, origin);
       }
-      if (verdict.cupPresent !== true) {
-        return reply({ error: "Fotoğraf setinde telvesi görünen en az bir fincanın içi bulunmalı. Fincan fotoğrafını da ekleyin." }, 422, origin);
+      if (!roles.includes("cup") || verdict.cupPresent !== true) {
+        return reply({ error: "En az bir fotoğrafta içi ve telvesi görünen Türk kahvesi fincanı bulunmalı. Tabak fotoğrafı isteğe bağlıdır." }, 422, origin);
       }
 
       const readingPrompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının dikkatli yorumcususun. " +
