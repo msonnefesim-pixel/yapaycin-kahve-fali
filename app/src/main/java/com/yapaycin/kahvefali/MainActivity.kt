@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val target = request.url
-                if (target.host == "msonnefesim-pixel.github.io" && target.path.startsWith("/yapaycin-kahve-fali")) return false
+                if (target.host == "msonnefesim-pixel.github.io" && (target.path ?: "").startsWith("/yapaycin-kahve-fali")) return false
                 startActivity(Intent(Intent.ACTION_VIEW, target))
                 return true
             }
