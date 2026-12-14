@@ -79,7 +79,7 @@ class FortuneJobWorker(appContext: Context, params: WorkerParameters) : Coroutin
         }
         val pending = PendingIntent.getActivity(applicationContext, 1001, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Kahve falın hazır ☕")
             .setContentText("YaPaYCiN falını senin için tamamladı. Açıp okuyabilirsin.")
             .setContentIntent(pending)
