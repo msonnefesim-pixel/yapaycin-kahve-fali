@@ -174,7 +174,7 @@ async function askNotificationPermission(){if(!('Notification' in window)||!('se
 async function scheduleFortuneNotification(){if(notificationPermission!==true||!appRegistration)return;try{await appRegistration.showNotification('Kahve falın hazır! ☕',{body:'Fincanındaki sırları keşfetmek için YaPaYCiN’e dön. 🧞‍♂️',icon:'./icons/icon-192.png',badge:'./icons/icon-192.png',tag:'yapaycin-fal-hazir',data:{url:'./'}});}catch{}}
 
 function displayFortuneResult(data,fingerprints){
- if(!data||!data.reading){message.textContent='Fal sonucu okunamadı.';return;}
+ if(!data||!data.reading){message.textContent='Fal sonucu okunamadı.';return false;}
  reading.replaceChildren();
  if(data.sections&&typeof data.sections==='object'){
   [['Geçmiş','past'],['Şimdi','present'],['Gelecek','future']].forEach(([title,key])=>{
@@ -194,6 +194,7 @@ function displayFortuneResult(data,fingerprints){
  renderFortuneHistory();scheduleFortuneNotification();
  message.textContent=visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; telve işaretleme servisi hata verdi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';
  read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
+ return true;
 }
 const activeFortunePolls=new Set();
 async function pollPersistentJob(jobId,token,fingerprints){
@@ -217,12 +218,13 @@ async function pollPersistentJob(jobId,token,fingerprints){
  }finally{activeFortunePolls.delete(jobId);}
 }
 window.onNativeFortuneReady=function(raw){
- try{const payload=typeof raw==='string'?JSON.parse(raw):raw;displayFortuneResult(payload.result,payload.fingerprints||[]);if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(payload.jobId||'');}
- catch(error){message.textContent='Hazır fal kaydı açılırken bir sorun oluştu.';}
+ try{const payload=typeof raw==='string'?JSON.parse(raw):raw;const shown=displayFortuneResult(payload.result,payload.fingerprints||[]);if(shown&&window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(payload.jobId||'');return shown===true;}
+ catch(error){message.textContent='Hazır fal kaydı açılırken bir sorun oluştu.';return false;}
 };
 window.onNativeJobState=function(raw){
- try{const job=typeof raw==='string'?JSON.parse(raw):raw;if(job&&job.jobId&&job.token){message.textContent='Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin.';read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';pollPersistentJob(job.jobId,job.token,job.fingerprints||[]);}}
+ try{const job=typeof raw==='string'?JSON.parse(raw):raw;if(job&&job.jobId&&job.token){message.textContent='Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin.';read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';pollPersistentJob(job.jobId,job.token,job.fingerprints||[]);return true;}}
  catch{}
+ return false;
 };
 read.onclick=async()=>{
  if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}
