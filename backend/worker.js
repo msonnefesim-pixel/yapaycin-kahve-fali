@@ -265,8 +265,8 @@ export class FortuneJob {
     try {
       job.status = "processing"; await this.state.storage.put("job", job);
       const parts = job.images.map(image => ({ inline_data: { mime_type: image.mimeType, data: image.data } }));
-      const validationPrompt = "Her fotoğrafı Türk kahvesi falı için sınıflandır. Fincan içi ve gerçek telve görünüyorsa cup; fincan tabağında gerçek telve/kalıntı varsa saucer; diğer her şey invalid. Tabak fotoğrafında fincanın görünmesi gerekmez; tabak isteğe bağlıdır. En az bir cup fotoğrafında iç telve açıkça görünmelidir. Boş/temiz tabak geçersizdir. Fotoğraf sırasını koru ve yalnızca JSON döndür: " +
-        '{"roles":["cup","cup","saucer"],"cupPresent":true}. roles dizisi tam olarak ' + job.images.length + ' elemanlı olsun.';
+      const validationPrompt = "Fotoğrafları sırayla sınıflandır. Türk kahvesi fincanının içi/duvarlarında gerçek telve görünüyorsa cup; fincan tabağında kahve telvesi veya belirgin kahve kalıntısı görünüyorsa saucer; kahve falıyla ilgisiz görselse invalid yaz. Tabakta fincanın görünmesi gerekmez. Aynı fincanın birden fazla açıdan çekilmiş olması normaldir. En az bir fotoğraf cup olmalı; diğer fotoğraflar cup veya saucer olabilir. Boş/temiz tabak invalid. Yalnızca JSON döndür: " +
+        '{"roles":["cup","cup","saucer"]}. roles dizisi tam olarak ' + job.images.length + ' elemanlı olsun ve fotoğraf sırasını korusun. Ek alan üretme.';
       const validationText = await askGemini(this.env, [{ text: validationPrompt }, ...parts], {
         temperature: 0, maxOutputTokens: 180, responseMimeType: "application/json"
       });
@@ -275,8 +275,8 @@ export class FortuneJob {
       catch { const match = validationText.match(/\\{[\\s\\S]*\\}/); if (match) validation = JSON.parse(match[0]); }
       if (!Array.isArray(validation?.roles) || validation.roles.length !== job.images.length ||
           validation.roles.some(role => !["cup", "saucer"].includes(role)) ||
-          !validation.roles.includes("cup") || validation.cupPresent !== true) {
-        throw new Error("En az bir fotoğrafta telvesi görünen Türk kahvesi fincanı bulunmalı. Tabak fotoğrafı isteğe bağlıdır.");
+          !validation.roles.includes("cup")) {
+        throw new Error("Fotoğraflar doğrulanamadı. En az bir net, telveli fincan fotoğrafı gerekli; telveli tabak fotoğrafı da fincanla birlikte yorumlanır. Lütfen fotoğrafları yeniden seç.");
       }
       const prompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının yorumcususun. Fotoğrafları aynı kahve içiminin farklı açıları olarak birlikte incele. Telvede gerçekten görülen şekilleri anlat; görünmeyen sembol uydurma. Sıcak, samimi ve kişiye özel Türkçe kullan. Geçmiş, şimdi ve gelecek için ayrı yorumlar yap; gelecek hakkında kesin iddia verme. Aşk ve ilişkiler, iş ve para, yakın dönem başlıklarını da ekle. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında kesin iddia verme. Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"details\":\"...\"}. Dört alan da Türkçe ve dolu olmalı; toplam 350-500 kelimeyi geçme.";
       const answer = await askGemini(this.env, [{ text: prompt }, ...parts], { temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json" });
