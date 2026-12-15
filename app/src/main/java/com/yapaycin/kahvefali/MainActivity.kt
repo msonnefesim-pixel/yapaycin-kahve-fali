@@ -15,6 +15,8 @@ import android.widget.Toast
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -35,6 +37,7 @@ import org.json.JSONObject
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     private val imagePicker = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         filePathCallback?.onReceiveValue(uris.toTypedArray())
@@ -93,15 +96,20 @@ class MainActivity : ComponentActivity() {
         if (::webView.isInitialized) webView.post { deliverSavedFortune(); deliverActiveJob() }
     }
 
-    private fun deliverSavedFortune() {
+    private fun deliverSavedFortune(attempt: Int = 0) {
+        if (!::webView.isInitialized || isFinishing || isDestroyed) return
         val prefs = getSharedPreferences(FortuneJobWorker.PREFS, Context.MODE_PRIVATE)
         val result = prefs.getString("fortune_pending_result", null) ?: return
         val jobId = prefs.getString("fortune_pending_job_id", "") ?: ""
         val fingerprints = prefs.getString("fortune_pending_fingerprints", "[]") ?: "[]"
         val payload = JSONObject().put("jobId", jobId).put("result", JSONObject(result)).put("fingerprints", JSONArray(fingerprints))
-        webView.evaluateJavascript("window.onNativeFortuneReady && window.onNativeFortuneReady(${JSONObject.quote(payload.toString())});", null)
+        val script = "if(typeof window.onNativeFortuneReady==='function'){window.onNativeFortuneReady(" + JSONObject.quote(payload.toString()) + ")===true?'shown':'retry'}else'retry'"
+        webView.evaluateJavascript(script) { value ->
+            if (value != "\"shown\"" && attempt < 30) {
+                mainHandler.postDelayed({ deliverSavedFortune(attempt + 1) }, 500)
+            }
+        }
     }
-
     private fun deliverActiveJob() {
         val prefs = getSharedPreferences(FortuneJobWorker.PREFS, Context.MODE_PRIVATE)
         val id = prefs.getString("fortune_active_job_id", null) ?: return
