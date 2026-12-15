@@ -58,6 +58,7 @@ class FortuneJobWorker(appContext: Context, params: WorkerParameters) : Coroutin
                         applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                             .putString("fortune_status", "error").putString("fortune_error", message)
                             .remove("fortune_active_job_id").remove("fortune_active_job_token").remove("fortune_active_fingerprints").apply()
+                        showErrorNotification(message)
                         return Result.failure()
                     }
                 }
@@ -88,6 +89,30 @@ class FortuneJobWorker(appContext: Context, params: WorkerParameters) : Coroutin
             .build()
         if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(applicationContext, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
             try { manager.notify(1001, notification) } catch (_: SecurityException) { }
+        }
+    }
+
+
+    private fun showErrorNotification(message: String) {
+        val manager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            manager.createNotificationChannel(NotificationChannel(CHANNEL, "Kahve falı bildirimleri", NotificationManager.IMPORTANCE_DEFAULT))
+        }
+        val intent = Intent(applicationContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pending = PendingIntent.getActivity(applicationContext, 1002, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val notification = NotificationCompat.Builder(applicationContext, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Fal hazırlanamadı")
+            .setContentText(message.take(120))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setContentIntent(pending)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build()
+        if (Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(applicationContext, android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try { manager.notify(1002, notification) } catch (_: SecurityException) { }
         }
     }
 
