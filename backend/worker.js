@@ -81,7 +81,7 @@ export default {
       const stub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName(id));
       const created = await stub.fetch("https://fortune-job/create", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, token, images: body.images })
+        body: JSON.stringify({ id, token, images: body.images, language: body.language === "en" ? "en" : "tr" })
       });
       if (!created.ok) return reply({ error: "Fal işlemi başlatılamadı. Lütfen tekrar dene." }, 503, origin);
       return reply({ jobId: id, accessToken: token, status: "queued" }, 202, origin);
@@ -175,7 +175,7 @@ export default {
         "Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin ya da yönlendirme yapma. " +
         "Yalnızca şu JSON biçiminde cevap ver, başka metin ekleme: " +
         '{"past":"Geçmiş yorumu","present":"Şimdi yorumu","future":"Gelecek yorumu","money":"Para Falı yorumu","details":"Fincan ve tabak gözlemi; Aşk/ilişkiler; Yakın dönem"}. ' +
-        "Dört alanın tamamı Türkçe ve dolu olmalı. Toplam 180-260 kelimeyi hedefle.";
+        (job.language === "en" ? "All fields must be complete and written in English. Aim for 180-260 words total." : "Dört alanın tamamı Türkçe ve dolu olmalı. Toplam 180-260 kelimeyi hedefle.");
       const readingText = await askGemini(env, [{ text: readingPrompt }, ...photos], {
         temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json"
       });
@@ -195,7 +195,7 @@ export default {
       let annotationStatus = "empty";
       let annotationMessage = "Model bu denemede işaretlenecek kadar belirgin bir telve şekli döndürmedi.";
       try {
-        const markPrompt = "Türk kahvesi fincanı ve varsa fincan tabağı fotoğraflarındaki belirgin telve izlerini işaretle. Gerçekten görülen telve kümeleri, çizgiler, dallanan izler ve halkaları seç; olmayan şekil uydurma. Her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. x,y koordinatları 0-1000 aralığında; imageIndex sıfır tabanlı fotoğraf sırasıdır. label kısa Türkçe isim, description konum ve görünüşü anlatan ihtiyatlı bir cümle olsun. Yalnızca JSON nesnesi döndür; nesnede annotations dizisi ve her elemanda imageIndex, x, y, label, description alanları bulunsun. Fotoğraf sayısı " + job.images.length + ".";
+        const markPrompt = "Türk kahvesi fincanı ve varsa fincan tabağı fotoğraflarındaki belirgin telve izlerini işaretle. Gerçekten görülen telve kümeleri, çizgiler, dallanan izler ve halkaları seç; olmayan şekil uydurma. Her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. x,y koordinatları 0-1000 aralığında; imageIndex sıfır tabanlı fotoğraf sırasıdır. label " + (job.language === "en" ? "a short English name" : "kısa Türkçe isim") + ", description " + (job.language === "en" ? "a cautious sentence describing position and appearance" : "konum ve görünüşü anlatan ihtiyatlı bir cümle") + " olsun. Yalnızca JSON nesnesi döndür; nesnede annotations dizisi ve her elemanda imageIndex, x, y, label, description alanları bulunsun. Fotoğraf sayısı " + job.images.length + ".";
           "Sadece kuş, kalp gibi sembolleri arama: belirgin telve kümeleri, çizgiler, dallanan izler, halka ve yol benzeri izler de işaretlenebilir. " +
           "Bir şekil telvede gerçekten görülebiliyorsa yaklaşık merkezini işaretle; yalnızca bulanık/gelişigüzel lekeleri işaretleme ve olmayan şekil uydurma. " +
           "Fotoğrafları sırayla değerlendir; her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. " +
@@ -250,7 +250,7 @@ export class FortuneJob {
     if (url.pathname === "/create" && request.method === "POST") {
       if (await this.state.storage.get("job")) return new Response("exists", { status: 409 });
       const job = await request.json();
-      await this.state.storage.put("job", { id: job.id, token: job.token, status: "queued", images: job.images, createdAt: Date.now() });
+      await this.state.storage.put("job", { id: job.id, token: job.token, status: "queued", images: job.images, language: job.language === "en" ? "en" : "tr", createdAt: Date.now() });
       await this.state.storage.setAlarm(Date.now() + 1000);
       return Response.json({ ok: true });
     }
@@ -294,13 +294,13 @@ export class FortuneJob {
         "Bu ücretsiz temel fal yorumudur: kısa ama anlamlı, fotoğrafa dayalı ve samimi olmalı; uzunlukla değer üretmeye çalışma. " +
         "Geçmiş, şimdi ve gelecek farklı şeyler anlatsın: geçmiş geride kalan temayı, şimdi mevcut durumu, gelecek sembollerin çağrıştırdığı ihtimali anlatsın. Aynı haber, yol, fırsat, ferahlama veya döngü fikrini bölümler arasında tekrarlama. " +
         "past, present ve future alanlarının her biri 2-3 cümle olsun. money alanında fincan veya varsa tabakta gerçekten görülen belirgin telve izine dayanarak para ve iş temasını 2-3 cümlede ayrı yorumla. Belirgin bir işaret yoksa bunu dürüstçe söyle; para sembolü uydurma. Kesin kazanç, borç kapanması, yatırım veya finansal karar tavsiyesi verme. details alanında önce " + (validation.roles.includes("saucer") ? "fincan-tabak gözlemini" : "yalnızca fincan gözlemini") + " 1-2 cümlede özetle; ardından yalnızca Aşk/ilişkiler ve Yakın dönem başlıklarına tek, özgün kısa cümle yaz. Para Falı yorumunu details içinde tekrarlama. " +
-        "Kişiye özel, doğal Türkçe kullan; klişe teselliler, kesin tarih/kişi/olay iddiaları ve fotoğrafta dayanağı olmayan ayrıntılardan kaçın. Geleceği kesinmiş gibi sunma. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin/yönlendirme yapma. " +
+        (job.language === "en" ? "Use natural, warm English and make the reading feel personal. Avoid clichés, definite dates/people/events, and details unsupported by the photos. Do not present the future as certain. Do not make predictions or give guidance about health, death, pregnancy, or legal/financial decisions. " : "Kişiye özel, doğal Türkçe kullan; klişe teselliler, kesin tarih/kişi/olay iddiaları ve fotoğrafta dayanağı olmayan ayrıntılardan kaçın. Geleceği kesinmiş gibi sunma. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin/yönlendirme yapma. ") +
         "Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"money\":\"...\",\"details\":\"...\"}. Dört alan Türkçe ve dolu olsun; toplam 180-260 kelimeyi hedefle.";
       const answer = await askGemini(this.env, [{ text: prompt }, ...parts], { temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json" });
       let sections;
       try { sections = JSON.parse(answer); } catch { const match = answer.match(/\\{[\\s\\S]*\\}/); if (match) sections = JSON.parse(match[0]); }
       if (!sections || !["past","present","future","details"].every(key => typeof sections[key] === "string" && sections[key].trim())) throw new Error("Fal sonucu okunamadı; lütfen yeniden dene.");
-      const reading = "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\nPARA FALI\\n" + sections.money + "\\n\\n" + sections.details;
+      const reading = (job.language === "en" ? "PAST\\n" + sections.past + "\\n\\nPRESENT\\n" + sections.present + "\\n\\nFUTURE\\n" + sections.future + "\\n\\nMONEY READING\\n" + sections.money + "\\n\\n" : "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\nPARA FALI\\n" + sections.money + "\\n\\n") + sections.details;
       let annotations = [];
       let annotationStatus = "empty";
       let annotationMessage = "Bu falda işaretlenecek kadar belirgin telve izi bulunamadı.";
