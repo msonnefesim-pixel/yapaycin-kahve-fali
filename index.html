@@ -454,8 +454,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
  const observer=new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length||r.type==="characterData"))translateTree(document.body);});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
  window.YaPaYCinLanguage={get:()=>lang,translate,apply:applyLanguage};
- window.__yapaycinDailyIndex=null;window.__yapaycinLuckState=null;window.__yapaycinLuckRound=null;
- window.__yapaycinDailyArrays={dailyTr,dailyEn,luckTr,luckEn,trSymbols,enSymbols};
+  window.__yapaycinDailyArrays={dailyTr,dailyEn,luckTr,luckEn,trSymbols,enSymbols};
  document.addEventListener("DOMContentLoaded",applyLanguage);
  setTimeout(applyLanguage,0);
 })();
