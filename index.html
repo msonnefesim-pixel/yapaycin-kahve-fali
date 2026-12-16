@@ -97,7 +97,7 @@ const dailyFortunes=[
 ];
 function showDailyFortune(){const now=new Date();const dateKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();const index=((dateKey*37+Math.floor(dateKey/7))%dailyFortunes.length);document.querySelector('#dailyDate').textContent=now.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.querySelector('#dailyReading').textContent=dailyFortunes[index];}
 showDailyFortune();
-document.querySelector("#shareDaily").onclick=()=>shareFortuneCard("Günün Sözü",document.querySelector("#dailyDate").textContent+"\\n\\n"+document.querySelector("#dailyReading").textContent+"\\n\\nFal Cini’nden gününe tatlı bir hatırlatma 🧞‍♂️");
+document.querySelector("#shareDaily").onclick=()=>shareFortuneCard("Günün Sözü",document.querySelector("#dailyDate").textContent+"\n\n"+document.querySelector("#dailyReading").textContent+"\n\nFal Cini’nden gününe tatlı bir hatırlatma 🧞‍♂️");
 const luckDeck=[
  {symbol:"Anahtar",icon:"🗝️",messages:["Bir süredir beklettiğin bir konu için yeni bir çözüm yolu beliriyor. Küçük bir adım, düşündüğünden daha fazla kapı açabilir.","Önüne gelecek bir seçenek sana yeni bir başlangıç hissi verebilir. Acele etmeden fırsatın sana gerçekten uyup uymadığına bak.","Kilitli sandığın bir meselede farklı bir yaklaşım işe yarayabilir. Bugün aklına düşen fikri not et."]},
  {symbol:"Yıldız",icon:"⭐",messages:["Uzun zamandır önem verdiğin bir hedef yeniden gündemine gelebilir. Küçük ilerlemeyi de başarı say.","Birinden alacağın içten bir destek moralini yükseltebilir. Güzel gelişmeyi küçümseme.","Kendini gösterebileceğin sakin ama etkili bir an yakalayabilirsin. Hazırlığını tamamla, parlamak için acele etme."]},
@@ -122,7 +122,7 @@ function initLuckCards(){luckState=readLuckState();if(!luckState){luckRound=[0,1
 function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();}
 document.querySelector("#luckAgain").hidden=true;
 initLuckCards();
-document.querySelector("#shareLuck").onclick=()=>{if(luckState?.selected)shareFortuneCard("Şans Kartım · "+luckState.symbol,luckState.symbol+"\\n\\n"+luckState.message+"\\n\\nBugünün şans kartı 🍀");};
+document.querySelector("#shareLuck").onclick=()=>{if(luckState?.selected)shareFortuneCard("Şans Kartım · "+luckState.symbol,luckState.symbol+"\n\n"+luckState.message+"\n\nBugünün şans kartı 🍀");};
 function renderFortuneHistory(){
  const list=document.querySelector("#historyList");list.replaceChildren();const records=YaPaYCiNFalMemory.getHistory();
  if(!records.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent="Henüz kayıtlı falın yok. İlk falını hazırladığında burada görünecek. ☕";list.append(empty);return;}
