@@ -149,7 +149,7 @@ function renderHistoryDetail(item,sections,lang){
 }
 async function openHistoryItem(item){
  activeHistoryItem=item;const detail=document.querySelector("#historyDetail");detail.hidden=false;
- const lang=window.YaPaYCinLanguage?.get()||"tr";const source=item.language==="en"?"en":item.language==="tr"?"tr":(/^PAST\\b/.test(String(item.reading||""))?"en":"tr");
+ const lang=window.YaPaYCinLanguage?.get()||"tr";const source=item.language==="en"?"en":item.language==="tr"?"tr":(/^PAST\b/.test(String(item.reading||""))?"en":"tr");
  renderHistoryDetail(item,item.sections,source);
  if(source!==lang&&item.sections){
   const token=++historyTranslationToken;const root=document.querySelector("#historyReading");
@@ -175,7 +175,7 @@ window.__yapaycinOnLanguageChange=async function(targetLanguage){
   }
  }
  if(activeHistoryItem&&!document.querySelector("#historyDetail").hidden){
-  const item=activeHistoryItem,source=item.language==="en"?"en":item.language==="tr"?"tr":(/^PAST\\b/.test(String(item.reading||""))?"en":"tr");
+  const item=activeHistoryItem,source=item.language==="en"?"en":item.language==="tr"?"tr":(/^PAST\b/.test(String(item.reading||""))?"en":"tr");
   const token=++historyTranslationToken;
   if(source===targetLanguage)renderHistoryDetail(item,item.sections,source);
   else if(item.sections){try{const translated=await translateFortuneSections(item.sections,source,targetLanguage,"history-"+item.id);if(token===historyTranslationToken&&activeHistoryItem?.id===item.id)renderHistoryDetail(item,translated,targetLanguage);}catch(error){if(token===historyTranslationToken)renderHistoryDetail(item,item.sections,source);}}
