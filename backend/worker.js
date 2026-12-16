@@ -296,6 +296,18 @@ export class FortuneJob {
         "past, present ve future alanlarının her biri 2-3 cümle olsun. money alanında fincan veya varsa tabakta gerçekten görülen belirgin telve izine dayanarak para ve iş temasını 2-3 cümlede ayrı yorumla. Belirgin bir işaret yoksa bunu dürüstçe söyle; para sembolü uydurma. Kesin kazanç, borç kapanması, yatırım veya finansal karar tavsiyesi verme. details alanında önce " + (validation.roles.includes("saucer") ? "fincan-tabak gözlemini" : "yalnızca fincan gözlemini") + " 1-2 cümlede özetle; ardından yalnızca Aşk/ilişkiler ve Yakın dönem başlıklarına tek, özgün kısa cümle yaz. Para Falı yorumunu details içinde tekrarlama. " +
         (job.language === "en" ? "Use natural, warm English and make the reading feel personal. Avoid clichés, definite dates/people/events, and details unsupported by the photos. Do not present the future as certain. Do not make predictions or give guidance about health, death, pregnancy, or legal/financial decisions. " : "Kişiye özel, doğal Türkçe kullan; klişe teselliler, kesin tarih/kişi/olay iddiaları ve fotoğrafta dayanağı olmayan ayrıntılardan kaçın. Geleceği kesinmiş gibi sunma. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin/yönlendirme yapma. ") +
         "Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"money\":\"...\",\"details\":\"...\"}. " + (job.language === "en" ? "All five fields must be complete and written in English; aim for 180-260 words total." : "Dört alan Türkçe ve dolu olsun; toplam 180-260 kelimeyi hedefle.");
+      const readingText = await askGemini(this.env, [{ text: prompt }, ...parts], {
+        temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json"
+      });
+      let sections;
+      try { sections = JSON.parse(readingText); }
+      catch {
+        const match = readingText.match(/\\{[\\s\\S]*\\}/);
+        if (match) { try { sections = JSON.parse(match[0]); } catch {} }
+      }
+      if (!sections || !["past", "present", "future", "money", "details"].every(key => typeof sections[key] === "string" && sections[key].trim())) {
+        throw new Error(job.language === "en" ? "The reading response could not be parsed. Please try again." : "Fal yanıtı okunamadı. Lütfen tekrar dene.");
+      }
       const reading = (job.language === "en" ? "PAST\\n" + sections.past + "\\n\\nPRESENT\\n" + sections.present + "\\n\\nFUTURE\\n" + sections.future + "\\n\\nMONEY READING\\n" + sections.money + "\\n\\n" : "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\nPARA FALI\\n" + sections.money + "\\n\\n") + sections.details;
       let annotations = [];
       let annotationStatus = "empty";
