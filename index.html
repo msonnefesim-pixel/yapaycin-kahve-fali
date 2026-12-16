@@ -64,7 +64,7 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
  <button type="button" class="personal-main-btn" id="openPersonal">KİŞİYE ÖZEL FALIMI KEŞFET</button>
  <section id="personalIntro" class="personal-inner" hidden>
   <div class="personal-cup">☕</div><h3>Bu kez falın tamamen sana özel!</h3>
-  <p>Fincanının fotoğraflarını yükle. YaPaYCiN senin için geçmişini, bugününü ve geleceğine dair merak ettiklerini kapsamlı şekilde yorumlasın.</p>
+  <p>Fincanının fotoğraflarını yükle. YaPaYCiN fincanının bütününü yorumlayıp sana özel bir fal hazırlasın.</p>
   <strong>☕ En fazla 6 fotoğraf yükleyebilirsin.</strong>
   <button type="button" class="personal-main-btn" id="personalStart">SEÇ</button>
  </section>
@@ -354,8 +354,8 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
  if(isPersonal)renderPersonalHistory();else renderFortuneHistory();scheduleFortuneNotification();
  shareCardCache.clear();
  if(data.sections&&typeof data.sections==='object'){
-  const warm=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Para Falı',data.sections.money]];
-  const full=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Para Falı',data.sections.money]].filter(x=>String(x[1]||'').trim()).map(([name,value])=>name+'\n'+String(value)).join('\n\n');
+  const warm=isPersonal?[['Para Falı',data.sections.money],['Aşk ve İlişkiler',data.sections.love],['Yakın Dönem',data.sections.nearFuture]]:[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Para Falı',data.sections.money]];
+  const full=warm.filter(x=>String(x[1]||'').trim()).map(([name,value])=>name+'\n'+String(value)).join('\n\n');
   warm.push(['Falımın tamamı',full]);warmShareCards(warm);
  }else warmShareCards([['Falımın tamamı',data.reading]]);
  targetMessage.textContent=isPersonal?'Kişiye özel falın hazır! ☕':visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; telve işaretleme servisi hata verdi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';
@@ -465,7 +465,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
  "🔎 Fincanda işaretlenen şekiller":"🔎 Shapes marked in your cup","Fincanının 3 veya 4 fotoğrafını yükle.":"Upload 3 or 4 photos of your cup.",
  "☕ YaPaYCiN falın":"☕ Your YaPaYCiN reading","Yazı boyutu":"Text size","Yazıyı küçült":"Decrease text size","Yazıyı büyüt":"Increase text size","↗ Falımı paylaş":"↗ Share my reading",
  "✨ Falımı hazırla":"✨ Prepare my reading",
- "✨ Kişiye Özel Fal":"✨ Personal Fortune","Sana özel, daha kapsamlı ve ayrıntılı bir fal deneyimi.":"A more detailed reading created just for you.","KİŞİYE ÖZEL FALIMI KEŞFET":"EXPLORE MY PERSONAL FORTUNE","Bu kez falın tamamen sana özel!":"This time, your reading is all about you!","Fincanının fotoğraflarını yükle. YaPaYCiN senin için geçmişini, bugününü ve geleceğine dair merak ettiklerini kapsamlı şekilde yorumlasın.":"Upload photos of your cup. YaPaYCiN will prepare a detailed reading about your past, present, and what may lie ahead.","☕ En fazla 6 fotoğraf yükleyebilirsin.":"☕ You can upload up to 6 photos.","SEÇ":"SELECT","📷 Fotoğraflarını ekle":"📷 Add your photos","En az 3, en fazla 6 fotoğraf yükleyebilirsin.":"Upload at least 3 and up to 6 photos.","📷 Fotoğraf çek":"📷 Take a photo","Fotoğraf seç":"Choose photos","En az 3, en fazla 6 fotoğraf ekle.":"Add at least 3 and up to 6 photos.","📤 Fotoğrafları Yükle":"✨ Prepare my personal reading","← Geri dön":"← Go back","✨ Keşfet":"✨ Discover","Günün küçük sürprizleri ve güzel mesajları burada.":"Your little daily surprises and lovely messages are here.",
+ "✨ Kişiye Özel Fal":"✨ Personal Fortune","Sana özel, daha kapsamlı ve ayrıntılı bir fal deneyimi.":"A more detailed reading created just for you.","KİŞİYE ÖZEL FALIMI KEŞFET":"EXPLORE MY PERSONAL FORTUNE","Bu kez falın tamamen sana özel!":"This time, your reading is all about you!","Fincanının fotoğraflarını yükle. YaPaYCiN senin için geçmişini, bugününü ve geleceğine dair merak ettiklerini kapsamlı şekilde yorumlasın.":"Upload photos of your cup. YaPaYCiN will read the cup as a whole and prepare a personal coffee fortune reading.","☕ En fazla 6 fotoğraf yükleyebilirsin.":"☕ You can upload up to 6 photos.","SEÇ":"SELECT","📷 Fotoğraflarını ekle":"📷 Add your photos","En az 3, en fazla 6 fotoğraf yükleyebilirsin.":"Upload at least 3 and up to 6 photos.","📷 Fotoğraf çek":"📷 Take a photo","Fotoğraf seç":"Choose photos","En az 3, en fazla 6 fotoğraf ekle.":"Add at least 3 and up to 6 photos.","📤 Fotoğrafları Yükle":"✨ Prepare my personal reading","← Geri dön":"← Go back","✨ Keşfet":"✨ Discover","Günün küçük sürprizleri ve güzel mesajları burada.":"Your little daily surprises and lovely messages are here.",
  "✨ Her güne ilham veren bir cümle":"✨ A little inspiration for every day","☀️ Günün Sözü":"☀️ Quote of the Day","Fal Cini’nden gününe tatlı bir hatırlatma 🧞‍♂️":"A little reminder from the Fortune Genie 🧞‍♂️","💌 Günün Sözünü Paylaş":"💌 Share Today's Quote",
  "🍀 Şans Kartım":"🍀 My Lucky Card","Bir kart seç, sana özel kısa mesajını keşfet.":"Choose one card and discover your personal message.","Kart 1":"Card 1","Kart 2":"Card 2","Kart 3":"Card 3",
  "Bugünün kartı":"Today's card","Bugünkü kart hakkını kullandın. Yeni kart yarın açılacak. 🌙":"You've used today's card. A new card will be available tomorrow. 🌙","💌 Şans Kartımı Paylaş":"💌 Share My Lucky Card",
