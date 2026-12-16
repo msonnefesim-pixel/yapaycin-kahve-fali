@@ -62,6 +62,28 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const url = new URL(request.url);
 
+    if (url.pathname === "/translate" && request.method === "POST") {
+      if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
+      if (!env.GEMINI_API_KEY) return reply({ error: "Çeviri servisi henüz yapılandırılmadı." }, 503, origin);
+      let body;
+      try { body = await request.json(); } catch { return reply({ error: "Çeviri isteği okunamadı." }, 400, origin); }
+      const source = body.sourceLanguage === "en" ? "English" : "Turkish";
+      const target = body.targetLanguage === "en" ? "English" : "Turkish";
+      const sections = body.sections;
+      if (!sections || typeof sections !== "object" || Object.keys(sections).length > 12 ||
+          Object.values(sections).some(value => typeof value !== "string" || value.length > 5000)) {
+        return reply({ error: "Çevrilecek fal metni uygun değil." }, 400, origin);
+      }
+      try {
+        const prompt = "Translate the following coffee fortune reading from " + source + " into " + target + ". Preserve the exact JSON keys and meaning. Translate every sentence and heading; do not leave words in the source language. Keep it warm, natural, concise and faithful. Do not add predictions or new details. Return only valid JSON with the same keys and string values.\\n" + JSON.stringify(sections);
+        const translatedText = await askGemini(env, [{ text: prompt }], { temperature: 0.1, maxOutputTokens: 1800, responseMimeType: "application/json" });
+        let translated;
+        try { translated = JSON.parse(translatedText); } catch { const match = translatedText.match(/\\{[\\s\\S]*\\}/); if (match) { try { translated = JSON.parse(match[0]); } catch {} } }
+        if (!translated || Object.keys(sections).some(key => typeof translated[key] !== "string" || !translated[key].trim())) return reply({ error: "Fal çevirisi tamamlanamadı. Tekrar deneyebilirsin." }, 502, origin);
+        return reply({ sections: translated }, 200, origin);
+      } catch (error) { return reply({ error: error.message || "Fal çevrilemedi." }, error.status || 502, origin); }
+    }
+
     if (url.pathname === "/jobs" && request.method === "POST") {
       if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
       if (!env.FORTUNE_JOBS) return reply({ error: "Kalıcı fal altyapısı henüz etkinleştirilmedi." }, 503, origin);
@@ -293,9 +315,9 @@ export class FortuneJob {
         "Yalnızca fotoğraflarda gerçekten seçilebilen 2-3 belirgin telve izini kullan. Her iz için görünüşünü ve yaklaşık konumunu (ağız/üst duvar/orta duvar/dip; tabakta merkez/kenar) belirt. Şekil veya konum net değilse tahmin yürütme. " +
         "Bu ücretsiz temel fal yorumudur: kısa ama anlamlı, fotoğrafa dayalı ve samimi olmalı; uzunlukla değer üretmeye çalışma. " +
         "Geçmiş, şimdi ve gelecek farklı şeyler anlatsın: geçmiş geride kalan temayı, şimdi mevcut durumu, gelecek sembollerin çağrıştırdığı ihtimali anlatsın. Aynı haber, yol, fırsat, ferahlama veya döngü fikrini bölümler arasında tekrarlama. " +
-        "past, present ve future alanlarının her biri 2-3 cümle olsun. money alanında fincan veya varsa tabakta gerçekten görülen belirgin telve izine dayanarak para ve iş temasını 2-3 cümlede ayrı yorumla. Belirgin bir işaret yoksa bunu dürüstçe söyle; para sembolü uydurma. Kesin kazanç, borç kapanması, yatırım veya finansal karar tavsiyesi verme. details alanında önce " + (validation.roles.includes("saucer") ? "fincan-tabak gözlemini" : "yalnızca fincan gözlemini") + " 1-2 cümlede özetle; ardından yalnızca Aşk/ilişkiler ve Yakın dönem başlıklarına tek, özgün kısa cümle yaz. Para Falı yorumunu details içinde tekrarlama. " +
+        "past, present ve future alanlarının her biri 2-3 cümle olsun. money alanında fincan veya varsa tabakta gerçekten görülen belirgin telve izine dayanarak para ve iş temasını 2-3 cümlede ayrı yorumla. Belirgin bir işaret yoksa bunu dürüstçe söyle; para sembolü uydurma. Kesin kazanç, borç kapanması, yatırım veya finansal karar tavsiyesi verme. love alanında aşk ve ilişkiler temasını 1-2 özgün cümleyle yorumla. nearFuture alanında yakın döneme ilişkin tek, ihtiyatlı cümle yaz. details alanında yalnızca " + (validation.roles.includes("saucer") ? "fincan-tabak gözlemini" : "yalnızca fincan gözlemini") + " 1-2 cümlede özetle; aşk, yakın dönem veya para yorumlarını burada tekrarlama. " +
         (job.language === "en" ? "Use natural, warm English and make the reading feel personal. Avoid clichés, definite dates/people/events, and details unsupported by the photos. Do not present the future as certain. Do not make predictions or give guidance about health, death, pregnancy, or legal/financial decisions. " : "Kişiye özel, doğal Türkçe kullan; klişe teselliler, kesin tarih/kişi/olay iddiaları ve fotoğrafta dayanağı olmayan ayrıntılardan kaçın. Geleceği kesinmiş gibi sunma. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin/yönlendirme yapma. ") +
-        "Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"money\":\"...\",\"details\":\"...\"}. " + (job.language === "en" ? "All five fields must be complete and written in English; aim for 180-260 words total." : "Dört alan Türkçe ve dolu olsun; toplam 180-260 kelimeyi hedefle.");
+        "Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"money\":\"...\",\"love\":\"...\",\"nearFuture\":\"...\",\"details\":\"...\"}. " + (job.language === "en" ? "All seven fields must be complete and entirely in English; aim for 160-230 words total." : "Yedi alanın tamamı Türkçe ve dolu olmalı; toplam 160-230 kelimeyi hedefle.");
       const readingText = await askGemini(this.env, [{ text: prompt }, ...parts], {
         temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json"
       });
@@ -305,10 +327,10 @@ export class FortuneJob {
         const match = readingText.match(/\\{[\\s\\S]*\\}/);
         if (match) { try { sections = JSON.parse(match[0]); } catch {} }
       }
-      if (!sections || !["past", "present", "future", "money", "details"].every(key => typeof sections[key] === "string" && sections[key].trim())) {
+      if (!sections || !["past", "present", "future", "money", "love", "nearFuture", "details"].every(key => typeof sections[key] === "string" && sections[key].trim())) {
         throw new Error(job.language === "en" ? "The reading response could not be parsed. Please try again." : "Fal yanıtı okunamadı. Lütfen tekrar dene.");
       }
-      const reading = (job.language === "en" ? "PAST\\n" + sections.past + "\\n\\nPRESENT\\n" + sections.present + "\\n\\nFUTURE\\n" + sections.future + "\\n\\nMONEY READING\\n" + sections.money + "\\n\\n" : "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\nPARA FALI\\n" + sections.money + "\\n\\n") + sections.details;
+      const reading = (job.language === "en" ? "PAST\\n" + sections.past + "\\n\\nPRESENT\\n" + sections.present + "\\n\\nFUTURE\\n" + sections.future + "\\n\\nMONEY READING\\n" + sections.money + "\\n\\nLOVE & RELATIONSHIPS\\n" + sections.love + "\\n\\nNEAR FUTURE\\n" + sections.nearFuture + "\\n\\nCUP OBSERVATION\\n" + sections.details : "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\nPARA FALI\\n" + sections.money + "\\n\\nAŞK VE İLİŞKİLER\\n" + sections.love + "\\n\\nYAKIN DÖNEM\\n" + sections.nearFuture + "\\n\\nFİNCAN GÖZLEMİ\\n" + sections.details);
       let annotations = [];
       let annotationStatus = "empty";
       let annotationMessage = "Bu falda işaretlenecek kadar belirgin telve izi bulunamadı.";
