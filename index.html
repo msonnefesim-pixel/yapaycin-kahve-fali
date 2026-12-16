@@ -316,6 +316,7 @@ function displayFortuneResult(data,fingerprints){
  }else warmShareCards([['Falımın tamamı',data.reading]]);
  message.textContent=visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; telve işaretleme servisi hata verdi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';
  read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
+ if(!data.__translated&&currentFortuneSourceLanguage!==(window.YaPaYCinLanguage?.get()||'tr'))setTimeout(()=>window.__yapaycinOnLanguageChange?.(window.YaPaYCinLanguage?.get()||'tr'),0);
  return true;
 }
 const activeFortunePolls=new Set();
