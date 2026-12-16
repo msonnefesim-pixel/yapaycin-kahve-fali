@@ -170,11 +170,11 @@ export default {
         "Yalnızca fotoğraflarda gerçekten seçilebilen 2-3 belirgin telve izini kullan. Her iz için türünü ve yaklaşık konumunu (ağız/üst duvar/orta duvar/dip; tabakta merkez/kenar) belirt. Konum veya şekil net değilse tahmin yürütme; bunu dürüstçe söyle. " +
         "Ücretsiz temel fal yorumunda amaç kısa ama anlamlı bir okuma sunmaktır: fotoğrafa dayalı gözlem, üç zaman bölümü ve kısa konu başlıkları. Uzunlukla değer üretmeye çalışma. " +
         "Geçmiş, şimdi ve gelecek birbirinden farklı işlev taşısın: geçmiş geride kalan temayı, şimdi mevcut gerilimi veya fırsatı, gelecek ise sembollerin çağrıştırdığı olasılığı anlatsın. Aynı haber, yol, fırsat, ferahlama veya döngü fikrini birden fazla bölümde tekrarlama. " +
-        "Past, present ve future alanlarının her biri 2-3 cümle olsun. details alanında önce " + (roles.includes("saucer") ? "'Fincan ve tabak' gözlemini" : "'Fincan gözlemi'ni") + " 1-2 cümlede özetle; sonra Aşk/ilişkiler, İş/para ve Yakın dönem başlıklarının her birine yalnızca 1 özgün, kısa cümle yaz. Zaman bölümlerindeki cümleleri details içinde yeniden anlatma. " +
+        "Past, present ve future alanlarının her biri 2-3 cümle olsun. money alanında fincan veya varsa tabakta gerçekten görülen belirgin telve izine dayanarak para ve iş temasını 2-3 cümlede ayrı yorumla. Belirgin bir işaret yoksa bunu dürüstçe söyle; para sembolü uydurma. Kesin kazanç, borç kapanması, yatırım veya finansal karar tavsiyesi verme. details alanında önce " + (roles.includes("saucer") ? "'Fincan ve tabak' gözlemini" : "'Fincan gözlemi'ni") + " 1-2 cümlede özetle; sonra yalnızca Aşk/ilişkiler ve Yakın dönem başlıklarına birer özgün kısa cümle yaz. Zaman bölümlerini ve Para Falı yorumunu details içinde tekrarlama. " +
         "Kişiye özel ol, sıcak ve doğal Türkçe kullan; genellemeler, klişe teselliler, kesin tarih/kişi/olay iddiaları ve fotoğrafta dayanağı olmayan ayrıntılardan kaçın. Geleceği kesinmiş gibi sunma. " +
         "Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin ya da yönlendirme yapma. " +
         "Yalnızca şu JSON biçiminde cevap ver, başka metin ekleme: " +
-        '{"past":"Geçmiş yorumu","present":"Şimdi yorumu","future":"Gelecek yorumu","details":"Fincan ve tabak gözlemi; Aşk/ilişkiler; İş/para; Yakın dönem"}. ' +
+        '{"past":"Geçmiş yorumu","present":"Şimdi yorumu","future":"Gelecek yorumu","money":"Para Falı yorumu","details":"Fincan ve tabak gözlemi; Aşk/ilişkiler; Yakın dönem"}. ' +
         "Dört alanın tamamı Türkçe ve dolu olmalı. Toplam 180-260 kelimeyi hedefle.";
       const readingText = await askGemini(env, [{ text: readingPrompt }, ...photos], {
         temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json"
@@ -185,11 +185,11 @@ export default {
         const match = readingText.match(/\\{[\\s\\S]*\\}/);
         if (match) { try { sections = JSON.parse(match[0]); } catch {} }
       }
-      if (!sections || !["past","present","future","details"].every(key => typeof sections[key] === "string" && sections[key].trim())) {
+      if (!sections || !["past","present","future","money","details"].every(key => typeof sections[key] === "string" && sections[key].trim())) {
         return reply({ error: "Falın üç zaman bölümü hazırlanırken yanıt okunamadı. Biraz bekleyip tekrar deneyebilirsin." }, 502, origin);
       }
       const reading = "GEÇMİŞ\\n" + sections.past.trim() + "\\n\\nŞİMDİ\\n" + sections.present.trim() +
-        "\\n\\nGELECEK\\n" + sections.future.trim() + "\\n\\n" + sections.details.trim();
+        "\\n\\nGELECEK\\n" + sections.future.trim() + "\\n\\nPARA FALI\\n" + sections.money.trim() + "\\n\\n" + sections.details.trim();
 
       let annotations = [];
       let annotationStatus = "empty";
@@ -293,14 +293,14 @@ export class FortuneJob {
         "Yalnızca fotoğraflarda gerçekten seçilebilen 2-3 belirgin telve izini kullan. Her iz için görünüşünü ve yaklaşık konumunu (ağız/üst duvar/orta duvar/dip; tabakta merkez/kenar) belirt. Şekil veya konum net değilse tahmin yürütme. " +
         "Bu ücretsiz temel fal yorumudur: kısa ama anlamlı, fotoğrafa dayalı ve samimi olmalı; uzunlukla değer üretmeye çalışma. " +
         "Geçmiş, şimdi ve gelecek farklı şeyler anlatsın: geçmiş geride kalan temayı, şimdi mevcut durumu, gelecek sembollerin çağrıştırdığı ihtimali anlatsın. Aynı haber, yol, fırsat, ferahlama veya döngü fikrini bölümler arasında tekrarlama. " +
-        "past, present ve future alanlarının her biri 2-3 cümle olsun. details alanında önce " + (validation.roles.includes("saucer") ? "fincan-tabak gözlemini" : "yalnızca fincan gözlemini") + " 1-2 cümlede özetle; ardından Aşk/ilişkiler, İş/para ve Yakın dönem başlıklarının her birine tek, özgün ve kısa cümle yaz. Önceki bölümlerdeki yorumları details içinde yeniden anlatma. " +
+        "past, present ve future alanlarının her biri 2-3 cümle olsun. money alanında fincan veya varsa tabakta gerçekten görülen belirgin telve izine dayanarak para ve iş temasını 2-3 cümlede ayrı yorumla. Belirgin bir işaret yoksa bunu dürüstçe söyle; para sembolü uydurma. Kesin kazanç, borç kapanması, yatırım veya finansal karar tavsiyesi verme. details alanında önce " + (validation.roles.includes("saucer") ? "fincan-tabak gözlemini" : "yalnızca fincan gözlemini") + " 1-2 cümlede özetle; ardından yalnızca Aşk/ilişkiler ve Yakın dönem başlıklarına tek, özgün kısa cümle yaz. Para Falı yorumunu details içinde tekrarlama. " +
         "Kişiye özel, doğal Türkçe kullan; klişe teselliler, kesin tarih/kişi/olay iddiaları ve fotoğrafta dayanağı olmayan ayrıntılardan kaçın. Geleceği kesinmiş gibi sunma. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin/yönlendirme yapma. " +
-        "Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"details\":\"...\"}. Dört alan Türkçe ve dolu olsun; toplam 180-260 kelimeyi hedefle.";
+        "Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"money\":\"...\",\"details\":\"...\"}. Dört alan Türkçe ve dolu olsun; toplam 180-260 kelimeyi hedefle.";
       const answer = await askGemini(this.env, [{ text: prompt }, ...parts], { temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json" });
       let sections;
       try { sections = JSON.parse(answer); } catch { const match = answer.match(/\\{[\\s\\S]*\\}/); if (match) sections = JSON.parse(match[0]); }
       if (!sections || !["past","present","future","details"].every(key => typeof sections[key] === "string" && sections[key].trim())) throw new Error("Fal sonucu okunamadı; lütfen yeniden dene.");
-      const reading = "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\n" + sections.details;
+      const reading = "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\nPARA FALI\\n" + sections.money + "\\n\\n" + sections.details;
       let annotations = [];
       let annotationStatus = "empty";
       let annotationMessage = "Bu falda işaretlenecek kadar belirgin telve izi bulunamadı.";
