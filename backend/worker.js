@@ -111,17 +111,19 @@ export default {
         if (raw.length > 15000000) return reply({ error: "Fotoğraflar çok büyük. Daha küçük fotoğraflar seç." }, 413, origin);
         body = JSON.parse(raw);
       } catch { return reply({ error: "İstek okunamadı." }, 400, origin); }
-      if (!Array.isArray(body.images) || body.images.length < 3 || body.images.length > 4 ||
+      const isPersonal = body.kind === "personal";
+      if (!Array.isArray(body.images) || body.images.length < 3 || body.images.length > (isPersonal ? 6 : 4) ||
+          (body.kind && !["personal","standard"].includes(body.kind)) ||
           body.images.some(image => !image || !["image/jpeg","image/png","image/webp"].includes(image.mimeType) ||
             typeof image.data !== "string" || image.data.length > 5000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(image.data))) {
-        return reply({ error: "Fal için uygun biçimde 3 veya 4 fotoğraf gerekli." }, 400, origin);
+        return reply({ error: isPersonal ? "Kişiye özel fal için 3 ile 6 fotoğraf gerekli." : "Fal için uygun biçimde 3 veya 4 fotoğraf gerekli." }, 400, origin);
       }
       const id = crypto.randomUUID();
       const token = crypto.randomUUID() + crypto.randomUUID();
       const stub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName(id));
       const created = await stub.fetch("https://fortune-job/create", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, token, images: body.images, language: body.language === "en" ? "en" : "tr" })
+        body: JSON.stringify({ id, token, images: body.images, kind: isPersonal ? "personal" : "standard", language: body.language === "en" ? "en" : "tr" })
       });
       if (!created.ok) return reply({ error: "Fal işlemi başlatılamadı. Lütfen tekrar dene." }, 503, origin);
       return reply({ jobId: id, accessToken: token, status: "queued" }, 202, origin);
@@ -290,7 +292,7 @@ export class FortuneJob {
     if (url.pathname === "/create" && request.method === "POST") {
       if (await this.state.storage.get("job")) return new Response("exists", { status: 409 });
       const job = await request.json();
-      await this.state.storage.put("job", { id: job.id, token: job.token, status: "queued", images: job.images, language: job.language === "en" ? "en" : "tr", createdAt: Date.now() });
+      await this.state.storage.put("job", { id: job.id, token: job.token, status: "queued", images: job.images, kind: job.kind === "personal" ? "personal" : "standard", language: job.language === "en" ? "en" : "tr", createdAt: Date.now() });
       await this.state.storage.setAlarm(Date.now() + 1000);
       return Response.json({ ok: true });
     }
