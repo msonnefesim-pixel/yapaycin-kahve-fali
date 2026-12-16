@@ -36,6 +36,7 @@ class FortuneJobWorker(appContext: Context, params: WorkerParameters) : Coroutin
                         val result = json.optJSONObject("result") ?: JSONObject()
                         val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                         val fingerprints = inputData.getString(KEY_FINGERPRINTS) ?: "[]"
+                        val kind = inputData.getString(KEY_KIND) ?: "standard"
                         val alreadyShown = prefs.getString("fortune_ack_job_id", null) == jobId
                         val edit = prefs.edit()
                             .putString("fortune_reading", result.optString("reading"))
@@ -44,10 +45,12 @@ class FortuneJobWorker(appContext: Context, params: WorkerParameters) : Coroutin
                             .remove("fortune_active_job_id")
                             .remove("fortune_active_job_token")
                             .remove("fortune_active_fingerprints")
+                            .remove("fortune_active_job_kind")
                         if (!alreadyShown) {
                             edit.putString("fortune_pending_result", result.toString())
                                 .putString("fortune_pending_fingerprints", fingerprints)
                                 .putString("fortune_pending_job_id", jobId)
+                                .putString("fortune_pending_kind", kind)
                         }
                         edit.apply()
                         if (!alreadyShown) showReadyNotification()
@@ -57,7 +60,7 @@ class FortuneJobWorker(appContext: Context, params: WorkerParameters) : Coroutin
                         val message = json.optString("error", "Fal hazırlanırken bir sorun oluştu.")
                         applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
                             .putString("fortune_status", "error").putString("fortune_error", message)
-                            .remove("fortune_active_job_id").remove("fortune_active_job_token").remove("fortune_active_fingerprints").apply()
+                            .remove("fortune_active_job_id").remove("fortune_active_job_token").remove("fortune_active_fingerprints").remove("fortune_active_job_kind").apply()
                         showErrorNotification(message)
                         return Result.failure()
                     }
@@ -120,6 +123,7 @@ class FortuneJobWorker(appContext: Context, params: WorkerParameters) : Coroutin
         const val KEY_JOB_ID = "job_id"
         const val KEY_TOKEN = "access_token"
         const val KEY_FINGERPRINTS = "photo_fingerprints"
+        const val KEY_KIND = "fortune_kind"
         const val PREFS = "yapaycin_fortune"
         const val CHANNEL = "fortune_ready"
     }
