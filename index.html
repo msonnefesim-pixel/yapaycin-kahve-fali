@@ -123,7 +123,7 @@ function renderLuckState(){
 function langMessageForLuck(){if(!luckState?.selected)return "";if(window.YaPaYCinLanguage?.get()!=="en")return luckState.message;const cardIndex=luckRound[luckState.position],messageIndex=Number(luckState.messageKey?.split("-").pop()||0);return window.__yapaycinDailyArrays?.luckEn?.[cardIndex]?.[messageIndex]||luckState.message;}
 function initLuckCards(){luckState=readLuckState();if(!luckState){luckRound=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,3);luckState={day:localDayKey(),round:luckRound,selected:false};saveLuckState(luckState);}else luckRound=luckState.round;window.__yapaycinLuckState=luckState;window.__yapaycinLuckRound=luckRound;renderLuckState();if(luckState?.selected)warmQuoteCard(luckState.message);}
 function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};window.__yapaycinLuckState=luckState;window.__yapaycinLuckRound=luckRound;saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();window.YaPaYCinLanguage?.apply();warmQuoteCard(langMessageForLuck());}
-function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();warmQuoteCard(choice.message);}
+function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();window.YaPaYCinLanguage?.apply();warmQuoteCard(langMessageForLuck());}
 document.querySelector("#luckAgain").hidden=true;
 initLuckCards();
 document.querySelector("#shareLuck").onclick=()=>{if(luckState?.selected)shareQuoteCard(langMessageForLuck());};
@@ -392,6 +392,32 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
  const trSymbols=["Anahtar","Yıldız","Kuş","Yonca","Güneş","Yol"],enSymbols=["Key","Star","Bird","Clover","Sun","Path"];
  const langKey="yapaycinLanguageV1";
  let lang=localStorage.getItem(langKey)==="en"?"en":"tr";
+ Object.assign(trToEn,{
+ "Ben fincanın başındayım, sen de kahveni kap gel! ☕":"I'm here by the cup—bring your coffee along! ☕",
+ "Telveler bazen susar; ben biraz gevezeyimdir. 😄":"Sometimes the coffee grounds are quiet; I'm the chatty one. 😄",
+ "Güzel bir yorum için önce fincanın içindeki izlere bakalım. ✨":"For a thoughtful reading, let's first look at the patterns inside your cup. ✨",
+ "Merak etme, ben sır tutarım… fincanın anlattıkları hariç! 🤭":"Don't worry, I can keep a secret… except what your cup tells me! 🤭",
+ "Bugün fincanın hangi hikâyeyi anlatacak, birlikte görelim. 🌙":"Let's see what story your cup has to tell today. 🌙",
+ "Bir dilek tut bakalım; fincanın hikâyesine öyle başlayalım. ✨":"Make a wish, and let's begin your cup's story. ✨",
+ "Kahven soğumadan sırları konuşalım mı? ☕":"Shall we uncover the secrets before your coffee gets cold? ☕",
+ "Ben küçük bir fincanın içinden kocaman hikâyeler çıkarırım. 🧞‍♂️":"I find big stories inside a little coffee cup. 🧞‍♂️",
+ "Bazen en güzel haber, hiç beklemediğin bir sohbetten gelir. 💌":"Sometimes the loveliest news comes from an unexpected conversation. 💌",
+ "Fincanına dikkatli bakıyorum; aceleye getirmek yok. 🔎":"I'm taking a careful look at your cup; no need to rush. 🔎",
+ "Bugün kendine de biraz güzellik ayırmayı unutma. 💜":"Remember to save a little kindness for yourself today. 💜",
+ "Her telve izi bir hikâye değil; ben de olmayanı var demem. 😉":"Not every coffee-ground mark tells a story; I won't invent what isn't there. 😉",
+ "Şöyle güzel bir kahve kokusu geldi mi, ben hemen uyanırım!":"The moment I smell lovely coffee, I'm wide awake!",
+ "Aklındaki soruyu kalbinden geçir; şimdi fincanı inceleyelim. 🌙":"Hold your question in your heart; now let's look at your cup. 🌙",
+ "Yol uzun olsa da küçük bir adım her şeyi değiştirebilir.":"Even on a long journey, one small step can change everything.",
+ "Ben hazırım, fincanın da hazırsa başlayalım! ☕":"I'm ready—if your cup is ready, let's begin! ☕",
+ "Biraz merak, biraz kahve, bolca sohbet… İşte benim işim. 😄":"A little curiosity, some coffee, and plenty of conversation… That's my kind of magic. 😄",
+ "Bugün yüzünü güldürecek küçük bir şey bulmanı dilerim. ✨":"I hope you find a little something that makes you smile today. ✨",
+ "Sırları anlatırım ama kahvenin hatırını da bilirim. 🤫":"I'll tell the secrets, but I always respect a good cup of coffee. 🤫",
+ "Fincanını bana emanet et; gördüğümü dikkatle anlatayım.":"Leave your cup with me; I'll carefully share what I see.",
+ "Bazen beklemek de yol almanın bir parçasıdır. 🌿":"Sometimes waiting is part of moving forward. 🌿",
+ "Güzel şeyler için önce kendine inanmayı dene. 💫":"For good things to happen, start by believing in yourself. 💫",
+ "Benim sihirli lambam yok ama fincanım var! 🤣":"I may not have a magic lamp, but I do have a coffee cup! 🤣",
+ "Hazırsan telvelerin izini birlikte sürelim. 🧞‍♂️":"If you're ready, let's follow the coffee grounds together. 🧞‍♂️"
+ });
  const enToTr=Object.fromEntries(Object.entries(trToEn).map(([a,b])=>[b,a]));
  function translate(value){if(lang==="tr")return enToTr[value]||value;return trToEn[value]||value;}
  function translateTree(root){
