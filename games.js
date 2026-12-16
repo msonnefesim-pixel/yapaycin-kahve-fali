@@ -1,12 +1,12 @@
 (()=> {
  const $=id=>document.getElementById(id),picker=$("gamePicker"),stage=$("gameStage");
- const panels={mines:$("minesPanel"),colors:$("colorsPanel"),snake:$("snakePanel")};
+ const panels={mines:$("minesPanel"),colors:$("colorsPanel"),snake:$("snakePanel"),match3:$("match3Panel")};
  let current="";
  function openGame(name){
   current=name;picker.hidden=true;stage.hidden=false;Object.entries(panels).forEach(([k,v])=>v.hidden=k!==name);
-  const info={mines:["💣 Mayın Tarlası","Sayılar çevredeki mayınları gösterir. Uzun basarak bayrak koy."],colors:["🟣 Renk Patlatma","Aynı renkten bitişik en az iki topa dokun."],snake:["🐍 Yılan","Yemleri topla; duvarlara ve kendi gövdene çarpma."]};
+  const info={mines:["💣 Mayın Tarlası","Sayılar çevredeki mayınları gösterir. Uzun basarak bayrak koy."],colors:["🟣 Renk Patlatma","Aynı renkten bitişik en az iki topa dokun."],snake:["🐍 Yılan","Yemleri topla; duvarlara ve kendi gövdene çarpma."],match3:["🍬 3’lü Eşleştirme","Yan yana iki taşı değiştir. Yatay veya dikey en az üç aynı renk taşı patlat!"]};
   $("gameTitle").textContent=info[name][0];$("gameHelp").textContent=info[name][1];
-  if(name==="mines")newMines();if(name==="colors")newColors();if(name==="snake")resetSnake();
+  if(name==="mines")newMines();if(name==="colors")newColors();if(name==="snake")resetSnake();if(name==="match3")newMatch3();
  }
  picker.addEventListener("click",e=>{const b=e.target.closest("[data-game]");if(b)openGame(b.dataset.game);});
  $("gameBack").onclick=()=>{stopSnake();stage.hidden=true;picker.hidden=false;current="";};
@@ -46,6 +46,69 @@
   if(!moves)$("colorMessage").textContent=grid.every(row=>row.every(v=>v<0))?"Harika! Kazandın!":"Hamle kalmadı. Oyun bitti.";
  }
  $("colorRestart").onclick=newColors;
+ // 3'lü Eşleştirme
+ const matchColors=["#f04f68","#4d9fe8","#f2b84b","#5bc98a","#a77bea","#f28ac2"];
+ let matchGrid=[],matchScore=0,matchMoves=0,matchSelected=null,matchBusy=false;
+ function randomMatchColor(){return Math.floor(Math.random()*matchColors.length);}
+ function newMatch3(){
+  matchGrid=Array.from({length:8},()=>Array.from({length:8},()=>randomMatchColor()));
+  // Başlangıç tahtasında hazır eşleşme bırakma.
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+   while((x>=2&&matchGrid[y][x]===matchGrid[y][x-1]&&matchGrid[y][x]===matchGrid[y][x-2])||(y>=2&&matchGrid[y][x]===matchGrid[y-1][x]&&matchGrid[y][x]===matchGrid[y-2][x]))matchGrid[y][x]=randomMatchColor();
+  }
+  matchScore=0;matchMoves=0;matchSelected=null;matchBusy=false;
+  $("match3Score").textContent="Puan: 0";$("match3Moves").textContent="Hamle: 0";
+  $("match3Message").textContent="Bir taşa dokun, sonra yanındaki taşla yer değiştir. Üç aynı renk yan yana gelince patlar!";
+  drawMatch3();
+ }
+ function findMatch3(){
+  const found=new Set();
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+   const v=matchGrid[y][x];let end=x+1;while(v>=0&&end<8&&matchGrid[y][end]===v)end++;
+   if(v>=0&&end-x>=3)for(let xx=x;xx<end;xx++)found.add(y*8+xx);
+   end=y+1;while(v>=0&&end<8&&matchGrid[end][x]===v)end++;
+   if(v>=0&&end-y>=3)for(let yy=y;yy<end;yy++)found.add(yy*8+x);
+  }
+  return found;
+ }
+ function drawMatch3(){
+  const board=$("match3Board");board.replaceChildren();
+  matchGrid.forEach((row,y)=>row.forEach((v,x)=>{
+   const b=document.createElement("button");b.type="button";b.className="match-gem"+(matchSelected&&matchSelected.y===y&&matchSelected.x===x?" selected":"");
+   b.style.background=matchColors[v];b.setAttribute("aria-label","Renk "+(v+1));b.addEventListener("click",()=>tapMatch3(y,x));board.append(b);
+  }));
+ }
+ function tapMatch3(y,x){
+  if(matchBusy)return;
+  if(!matchSelected){matchSelected={y,x};drawMatch3();return;}
+  const a=matchSelected;matchSelected=null;
+  if(a.y===y&&a.x===x){drawMatch3();return;}
+  if(Math.abs(a.y-y)+Math.abs(a.x-x)!==1){matchSelected={y,x};drawMatch3();return;}
+  const temp=matchGrid[a.y][a.x];matchGrid[a.y][a.x]=matchGrid[y][x];matchGrid[y][x]=temp;
+  let hits=findMatch3();
+  if(!hits.size){
+   const back=matchGrid[a.y][a.x];matchGrid[a.y][a.x]=matchGrid[y][x];matchGrid[y][x]=back;
+   $("match3Message").textContent="Bu değişiklik eşleşme oluşturmadı. Başka iki taş dene!";
+   drawMatch3();return;
+  }
+  matchMoves++;matchBusy=true;$("match3Moves").textContent="Hamle: "+matchMoves;
+  resolveMatch3(hits);
+ }
+ function resolveMatch3(hits){
+  while(hits.size){
+   matchScore+=hits.size*10;
+   for(const k of hits)matchGrid[Math.floor(k/8)][k%8]=-1;
+   for(let x=0;x<8;x++){
+    const remain=[];for(let y=7;y>=0;y--)if(matchGrid[y][x]>=0)remain.push(matchGrid[y][x]);
+    for(let y=7;y>=0;y--)matchGrid[y][x]=remain[7-y]??randomMatchColor();
+   }
+   hits=findMatch3();
+  }
+  matchBusy=false;$("match3Score").textContent="Puan: "+matchScore;
+  $("match3Message").textContent="Güzel hamle! Devam et, yeni eşleşmeler zincirleme patlayabilir. 🍬";
+  drawMatch3();
+ }
+ $("match3Restart").onclick=newMatch3;
  // Nokia tarzı Yılan
  const W=15,H=20;let snake=[],food,dir="right",next="right",timer=null,running=false,points=0,best=Number(localStorage.getItem("yapaycinSnakeBest")||0),touch=null;
  function resetSnake(){stopSnake();snake=[{x:5,y:10},{x:4,y:10},{x:3,y:10}];dir=next="right";points=0;$("snakeScore").textContent="Puan: 0";$("snakeBest").textContent="Rekor: "+best;placeFood();drawSnake();$("snakeStart").textContent="Başlat";}
