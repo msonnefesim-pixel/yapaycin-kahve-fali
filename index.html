@@ -127,11 +127,57 @@ function revealLuckCard(position){if(luckState?.selected||luckState?.day!==local
 document.querySelector("#luckAgain").hidden=true;
 initLuckCards();
 document.querySelector("#shareLuck").onclick=()=>{if(luckState?.selected)shareQuoteCard(langMessageForLuck());};
+async function translateFortuneSections(sections,sourceLanguage,targetLanguage,cacheKey){
+ const key=cacheKey+"|"+targetLanguage;
+ if(fortuneTranslationCache.has(key))return fortuneTranslationCache.get(key);
+ const response=await fetch(WORKER_URL+"translate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sections,sourceLanguage,targetLanguage})});
+ const data=await response.json();
+ if(!response.ok||!data.sections)throw new Error(data.error||"Fal çevrilemedi.");
+ fortuneTranslationCache.set(key,data.sections);return data.sections;
+}
+const fortuneTranslationCache=new Map();
+let currentFortuneOriginal=null,currentFortuneSourceLanguage="tr",currentFortuneTranslationToken=0,activeHistoryItem=null,historyTranslationToken=0;
+function historySectionLabels(lang){return lang==="en"?{past:"Past",present:"Present",future:"Future",money:"Money Reading",love:"Love & Relationships",nearFuture:"Near Future",details:"Cup Observation"}:{past:"Geçmiş",present:"Şimdi",future:"Gelecek",money:"Para Falı",love:"Aşk ve İlişkiler",nearFuture:"Yakın Dönem",details:"Fincan Gözlemi"};}
+function renderHistoryDetail(item,sections,lang){
+ const root=document.querySelector("#historyReading");root.replaceChildren();const labels=historySectionLabels(lang);
+ if(sections&&typeof sections==="object"){
+  ["past","present","future","money","love","nearFuture"].forEach(key=>{if(!String(sections[key]||"").trim())return;const section=document.createElement("section");section.className="fortune-section";const heading=document.createElement("h4");heading.textContent=labels[key];const paragraph=document.createElement("p");paragraph.textContent=String(sections[key]);section.append(heading,paragraph);const share=document.createElement("button");share.type="button";share.className="card-action";share.textContent=lang==="en"?"✨ Share this section as an image":"✨ Bu bölümü görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard(labels[key],paragraph.textContent);section.append(share);root.append(section);});
+  if(sections.details||item.details){const detail=document.createElement("div");detail.className="fortune-details";detail.textContent=String(sections.details||item.details||"");root.append(detail);}
+ }else root.textContent=String(item.reading||"");
+ const full=sections?Object.entries(sections).filter(([k,v])=>String(v||"").trim()).map(([k,v])=>(labels[k]||k)+"\n"+v).join("\n\n"):String(item.reading||"");
+ const shareAll=document.createElement("button");shareAll.type="button";shareAll.className="card-action";shareAll.textContent=lang==="en"?"🌙 Share the complete reading as one image":"🌙 Tüm falımı tek görsel kart yap ve paylaş";shareAll.onclick=()=>shareFortuneCard(lang==="en"?"My complete reading":"Falımın tamamı",full);root.append(shareAll);
+}
+async function openHistoryItem(item){
+ activeHistoryItem=item;const detail=document.querySelector("#historyDetail");detail.hidden=false;
+ const lang=window.YaPaYCinLanguage?.get()||"tr";const source=item.language==="en"?"en":"tr";
+ renderHistoryDetail(item,item.sections,source);
+ if(source!==lang&&item.sections){
+  const token=++historyTranslationToken;const root=document.querySelector("#historyReading");
+  const loading=document.createElement("p");loading.textContent=lang==="en"?"Translating your reading…":"Falın seçtiğin dile çevriliyor…";root.prepend(loading);
+  try{const translated=await translateFortuneSections(item.sections,source,lang,"history-"+item.id);if(token===historyTranslationToken&&activeHistoryItem?.id===item.id)renderHistoryDetail(item,translated,lang);}
+  catch(error){if(token===historyTranslationToken){const note=document.createElement("p");note.textContent=lang==="en"?"Translation could not be completed. Showing the original reading.":"Çeviri tamamlanamadı. Falın orijinal dili gösteriliyor.";root.prepend(note);}}
+ }
+ if(history.state?.yapaycinView!=="detail")history.pushState({yapaycinView:"detail"},"","#fal-detay");detail.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function renderFortuneHistory(){
  const list=document.querySelector("#historyList");list.replaceChildren();const records=YaPaYCiNFalMemory.getHistory();
- if(!records.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent="Henüz kayıtlı falın yok. İlk falını hazırladığında burada görünecek. ☕";list.append(empty);return;}
- records.forEach(item=>{const card=document.createElement("article");card.className="history-item";const date=document.createElement("div");date.className="history-date";date.textContent=YaPaYCiNFalMemory.dateLabel(item);const preview=document.createElement("p");preview.className="history-preview";const full=String(item.reading||"");preview.textContent=full.slice(0,180)+(full.length>180?"…":"");const actions=document.createElement("div");actions.className="history-actions";const open=document.createElement("button");open.type="button";open.textContent="Falımı aç";open.onclick=()=>{const historyReading=document.querySelector("#historyReading");const historyDetail=document.querySelector("#historyDetail");historyReading.replaceChildren();if(item.sections&&typeof item.sections==="object"){[["Geçmiş","past"],["Şimdi","present"],["Gelecek","future"],["Para Falı","money"]].filter(([title,key])=>String(item.sections[key]||"").trim()).forEach(([title,key])=>{const section=document.createElement("section");section.className="fortune-section";const heading=document.createElement("h4");heading.textContent=title;const paragraph=document.createElement("p");paragraph.textContent=String(item.sections[key]||"");section.append(heading,paragraph);const shareSection=document.createElement("button");shareSection.type="button";shareSection.className="card-action";shareSection.textContent="✨ Bu bölümü görsel kart yap ve paylaş";shareSection.onclick=()=>shareFortuneCard(title,paragraph.textContent);section.append(shareSection);historyReading.append(section);});if(item.details){const details=document.createElement("div");details.className="fortune-details";details.textContent=String(item.details);historyReading.append(details);const shareDetails=document.createElement("button");shareDetails.type="button";shareDetails.className="card-action";shareDetails.textContent="✨ Diğer yorumları görsel kart yap ve paylaş";shareDetails.onclick=()=>shareFortuneCard("Diğer yorumlar",details.textContent);historyReading.append(shareDetails);}}else{historyReading.textContent=full;}const shareAll=document.createElement("button");shareAll.type="button";shareAll.className="card-action";shareAll.textContent="🌙 Tüm falımı tek görsel kart yap ve paylaş";shareAll.onclick=()=>shareFortuneCard("Falımın tamamı",full);historyReading.append(shareAll);if(history.state?.yapaycinView!=="detail")history.pushState({yapaycinView:"detail"},"","#fal-detay");historyDetail.hidden=false;historyDetail.scrollIntoView({behavior:"smooth",block:"start"});};const remove=document.createElement("button");remove.type="button";remove.textContent="Sil";remove.onclick=()=>{if(YaPaYCiNFalMemory.removeHistory(item.id))renderFortuneHistory();};actions.append(open,remove);card.append(date,preview,actions);list.append(card);});
+ if(!records.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent=window.YaPaYCinLanguage?.get()==="en"?"No saved readings yet. Your first reading will appear here. ☕":"Henüz kayıtlı falın yok. İlk falını hazırladığında burada görünecek. ☕";list.append(empty);return;}
+ records.forEach(item=>{const card=document.createElement("article");card.className="history-item";const date=document.createElement("div");date.className="history-date";date.textContent=YaPaYCiNFalMemory.dateLabel(item);const preview=document.createElement("p");preview.className="history-preview";const full=String(item.reading||"");preview.textContent=full.slice(0,180)+(full.length>180?"…":"");const actions=document.createElement("div");actions.className="history-actions";const open=document.createElement("button");open.type="button";open.textContent=window.YaPaYCinLanguage?.get()==="en"?"Open reading":"Falımı aç";open.onclick=()=>openHistoryItem(item);const remove=document.createElement("button");remove.type="button";remove.textContent=window.YaPaYCinLanguage?.get()==="en"?"Delete":"Sil";remove.onclick=()=>{if(YaPaYCiNFalMemory.removeHistory(item.id))renderFortuneHistory();};actions.append(open,remove);card.append(date,preview,actions);list.append(card);});
 }
+window.__yapaycinOnLanguageChange=async function(targetLanguage){
+ if(currentFortuneOriginal&& !document.querySelector("#result").hidden){
+  const token=++currentFortuneTranslationToken;
+  if(targetLanguage===currentFortuneSourceLanguage)displayFortuneResult({...currentFortuneOriginal,__translated:true},null);
+  else{
+   message.textContent=targetLanguage==="en"?"Translating your reading…":"Falın seçtiğin dile çevriliyor…";
+   try{const translated=await translateFortuneSections(currentFortuneOriginal.sections,currentFortuneSourceLanguage,targetLanguage,"current-reading");if(token===currentFortuneTranslationToken)displayFortuneResult({...currentFortuneOriginal,sections:translated,details:translated.details||"",__translated:true},null);}
+   catch(error){if(token===currentFortuneTranslationToken)message.textContent=targetLanguage==="en"?"Translation failed; the original reading is still available.":"Çeviri yapılamadı; falının orijinali korunuyor.";}
+  }
+ }
+ if(activeHistoryItem&&!document.querySelector("#historyDetail").hidden)openHistoryItem(activeHistoryItem);
+ renderFortuneHistory();
+};
+
 function showAppView(view){
  const homeOpen=view==="home",exploreOpen=view==="explore",historyOpen=view==="history";
  document.querySelector("#homeView").hidden=!homeOpen;document.querySelector("#exploreView").hidden=!exploreOpen;document.querySelector("#historyView").hidden=!historyOpen;
@@ -243,22 +289,18 @@ async function scheduleFortuneNotification(){if(notificationPermission!==true||!
 
 function displayFortuneResult(data,fingerprints){
  if(!data||!data.reading){message.textContent='Fal sonucu okunamadı.';return false;}
+ if(!data.__translated){currentFortuneOriginal={...data};currentFortuneSourceLanguage=data.language==="en"?"en":(localStorage.getItem("yapaycinLanguageV1")==="en"?"en":"tr");}
  reading.replaceChildren();
  if(data.sections&&typeof data.sections==='object'){
-  [['Geçmiş','past'],['Şimdi','present'],['Gelecek','future'],['Para Falı','money']].forEach(([title,key])=>{
-   const section=document.createElement('section');section.className='fortune-section';
-   const heading=document.createElement('h4');heading.textContent=title;
-   const paragraph=document.createElement('p');paragraph.textContent=String(data.sections[key]||'');
-   const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent='✨ Bu bölümü görsel kart yap ve paylaş';share.onclick=()=>shareFortuneCard(title,paragraph.textContent);
-   section.append(heading,paragraph,share);reading.append(section);
-  });
-  if(data.details){const details=document.createElement('div');details.className='fortune-details';details.textContent=String(data.details);const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent='✨ Diğer yorumları görsel kart yap';share.onclick=()=>shareFortuneCard('Diğer yorumlar',details.textContent);reading.append(details,share);}
-  const all=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Para Falı',data.sections.money],['Diğer yorumlar',data.details]].filter(x=>String(x[1]||'').trim());
-  const allButton=document.createElement('button');allButton.type='button';allButton.className='card-action';allButton.textContent='🌙 Tüm falımı tek görsel kart yap ve paylaş';allButton.onclick=()=>shareFortuneCard('Falımın tamamı',all.map(([name,value])=>name+'\n'+String(value)).join('\n\n'));reading.append(allButton);
+  const lang=window.YaPaYCinLanguage?.get()||"tr",labels=historySectionLabels(lang);
+  ["past","present","future","money","love","nearFuture"].forEach(key=>{if(!String(data.sections[key]||"").trim())return;const title=labels[key];const section=document.createElement('section');section.className='fortune-section';const heading=document.createElement('h4');heading.textContent=title;const paragraph=document.createElement('p');paragraph.textContent=String(data.sections[key]);const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent=lang==="en"?"✨ Share this section as an image":"✨ Bu bölümü görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard(title,paragraph.textContent);section.append(heading,paragraph,share);reading.append(section);});
+  if(data.details){const details=document.createElement('div');details.className='fortune-details';details.textContent=String(data.sections.details||data.details);const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent=lang==="en"?"✨ Share cup observations as an image":"✨ Fincan gözlemini görsel kart yap";share.onclick=()=>shareFortuneCard(labels.details,details.textContent);reading.append(details,share);}
+  const all=Object.entries(data.sections).filter(([key,value])=>String(value||"").trim()).map(([key,value])=>[(labels[key]||key),value]);
+  const allButton=document.createElement('button');allButton.type='button';allButton.className='card-action';allButton.textContent=lang==="en"?"🌙 Share the complete reading as one image":"🌙 Tüm falımı tek görsel kart yap ve paylaş";allButton.onclick=()=>shareFortuneCard(lang==="en"?"My complete reading":"Falımın tamamı",all.map(([name,value])=>name+'\n'+String(value)).join('\n\n'));reading.append(allButton);
  }else reading.textContent=String(data.reading);
  visualAnnotations=Array.isArray(data.annotations)?data.annotations.filter(mark=>Number.isInteger(mark.imageIndex)&&mark.imageIndex>=0&&mark.imageIndex<files.length&&Number.isFinite(mark.x)&&mark.x>=0&&mark.x<=1000&&Number.isFinite(mark.y)&&mark.y>=0&&mark.y<=1000&&typeof mark.label==='string'&&typeof mark.description==='string').slice(0,8):[];
  update();result.hidden=false;
- if(fingerprints&&fingerprints.length)YaPaYCiNFalMemory.save(fingerprints,{reading:data.reading,sections:data.sections||null,details:data.details||''});
+ if(fingerprints&&fingerprints.length)YaPaYCiNFalMemory.save(fingerprints,{reading:data.reading,sections:data.sections||null,details:data.details||'',language:data.language||currentFortuneSourceLanguage});
  renderFortuneHistory();scheduleFortuneNotification();
  shareCardCache.clear();
  if(data.sections&&typeof data.sections==='object'){
