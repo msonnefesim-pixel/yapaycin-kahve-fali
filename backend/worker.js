@@ -355,7 +355,42 @@ export class FortuneJob {
       const personalPrompt = job.language === "en"
         ? "You are YaPaYCiN, a warm and thoughtful Turkish coffee fortune reader. Study all uploaded cup and saucer photos together as one reading. First verify that the photos are genuinely related to Turkish coffee; reject unrelated images. Never describe grounds, lines, stains, shapes, photo numbers, or cup appearance to the user. Write a detailed, personal-feeling reading in six distinct sections: past, present, future, money and work, love and relationships, and near future. Each section must focus on its own topic and avoid repeating ideas. Be warm, fluent, and substantial, around 400-500 words total, with 4-6 meaningful sentences per section. Do not invent biography, names, exact dates, amounts, guarantees, or definite events. Do not give health, death, pregnancy, legal, or financial-decision advice. Return only JSON with keys past,present,future,money,love,nearFuture,details; details must be an empty string."
         : "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının kişiye özel, dikkatli ve yaratıcı yorumcususun. Yüklenen tüm fincan ve varsa tabak fotoğraflarını aynı kahve içiminin parçaları olarak birlikte incele; ilgisiz görselleri kabul etme. Fotoğraflardan elde ettiğin sembolik ipuçlarını yalnızca kendi yorum sürecinde kullan; kullanıcıya telve, çizgi, leke, şekil, fotoğraf numarası veya fincanın fiziksel görünüşünü ASLA anlatma. Doğrudan kullanıcıya seslenen, sıcak, doğal ve gerçekten farklı hissettiren altı bölüm yaz: Geçmiş, Şimdi, Gelecek, Para ve İş, Aşk ve İlişkiler, Yakın Dönem. EN ÖNEMLİ KURAL: Her falı sıfırdan kur; hazır fal metni, ezber giriş, ezber kapanış veya önceki bir bölümün başka kelimelerle tekrarı kullanma. Özellikle şu klişeleri otomatik üretme: geçmişte çok yorulmak/sorumluluk taşımak/kırgınlık biriktirmek; şimdi kararsız olmak/taşların yerine oturmasını beklemek/kendine zaman ayırmak; gelecekte güzel haber/yeni kapı/fırsat/ferahlama; parada toplu para/rahatlama/beklenmedik masraf; aşkta yalnızlara yeni tanışma ve ilişkisi olanlara bağların güçlenmesi; yakında dosttan sürpriz veya sevindirici haber. Bu temaları ancak fotoğrafların özgün sembolik çağrışımı gerçekten destekliyorsa ve her seferinde farklı, ölçülü bir yorumla kullan. Her bölüme ayrı bir bakış açısı ver: Geçmişte belirli bir alışkanlığın, kararın veya deneyimin bugüne bıraktığı iz; Şimdi bölümünde şu an değerlendirilebilecek somut bir konu veya iki seçenek arasındaki gerilim; Gelecekte henüz kesinleşmemiş bir yön değişikliği veya gelişme ihtimali; Para ve İş bölümünde kaynakları, emeği, iş düzenini veya maddi öncelikleri ilgilendiren özgün bir tema; Aşk bölümünde iletişim, güven, yakınlık, sınırlar veya karşılıklı beklentilerden fotoğrafların çağrıştırdığı bir tanesi; Yakın Dönem bölümünde önceki beş bölümde hiç kullanılmamış küçük ama belirgin ayrı bir tema. Aynı ana fikri iki bölümde kullanma. Her bölümde farklı fiiller, farklı cümle yapıları ve farklı duygusal ton kullan; altı paragrafı aynı 'seni bekleyen...' kalıbıyla başlatma veya bitirme. Kullanıcının yalnız, ilişkisi olan, borçlu, iş arayan, kırgın ya da belirli bir olay yaşamış olduğunu varsayma; bu durumları iki seçenekli klişe kalıplarla da otomatik varsayma. Fotoğrafların desteklemediği biyografi, kişi, olay, haber, yolculuk, miktar, tarih veya garanti uydurma. Belirsizliği doğal fal diliyle ifade et; her cümleyi 'olabilir' diye zayıflatma ama kesin kehanet de verme. Sırf uzunluk için aynı fikri genişletme. Toplam 400-500 kelimeyi hedefle; altı bölümün her biri 4-6 anlamlı ve birbirini tamamlayan cümle içersin. Sağlık, ölüm, hamilelik, hukuki konu veya finansal karar tavsiyesi verme. Yalnızca JSON döndür: past,present,future,money,love,nearFuture,details anahtarları bulunsun; details boş string olsun.";
-      const finalPrompt = (job.kind === "personal" ? personalPrompt : prompt) + "\n\n" + buildCoffeeSymbolReference();
+      let personalEvidenceText = "";
+      if (job.kind === "personal") {
+        job.stage = "Kişiye özel semboller inceleniyor";
+        await this.state.storage.put("job", job);
+        const evidencePrompt = "Türk kahvesi falı için yüklenen tüm fotoğrafları birlikte ve dikkatle incele. Fotoğraf rolleri: " + photoRoleGuide + " " + saucerRule + " " +
+          "Yalnızca gerçekten seçilebilen telve biçimlerini kaydet; belirsiz izleri hayvan, insan, nesne veya harf gibi adlandırma. Aynı izin farklı açılardaki tekrarlarını tek işaret say. En fazla 6, en az 0 gözlem üret; sırf sayı tamamlansın diye şekil uydurma. " +
+          "Her gözlemde imageIndex (0 tabanlı), region (ağız/üst duvar/orta duvar/dip veya tabak merkezi/kenarı), visualMark (kısa ve tarafsız biçim tarifi), confidence (0 ile 1 arası), folkloreMeaning (bu biçimin geleneksel fal çağrışımı; kesinlik değil) ve suggestedTheme (geçmiş/şimdi/gelecek/para-iş/aşk/yakın dönem alanlarından yalnızca biri) olsun. " +
+          "Aynı suggestedTheme değerini iki gözleme verme. Fotoğraflar net sembol göstermiyorsa observations boş dizi olabilir; o durumda yalnızca gerçekten görülen yoğunluk, dağılma veya yön gibi genel özellikleri not et, sembol adı uydurma. " +
+          "Yalnızca JSON döndür: {\\"observations\\":[{\\"imageIndex\\":0,\\"region\\":\\"orta duvar\\",\\"visualMark\\":\\"...\\",\\"confidence\\":0.8,\\"folkloreMeaning\\":\\"...\\",\\"suggestedTheme\\":\\"şimdi\\"}]}. Fotoğraf sayısı " + job.images.length + ".";
+        const evidenceResponse = await askGemini(this.env, [{ text: evidencePrompt }, ...parts], {
+          temperature: 0.15, maxOutputTokens: 900, responseMimeType: "application/json"
+        });
+        let evidence;
+        try { evidence = JSON.parse(evidenceResponse); }
+        catch {
+          const match = evidenceResponse.match(/\\{[\\s\\S]*\\}/);
+          if (match) { try { evidence = JSON.parse(match[0]); } catch {} }
+        }
+        const allowedThemes = new Set(["geçmiş", "şimdi", "gelecek", "para-iş", "aşk", "yakın dönem"]);
+        const observations = Array.isArray(evidence?.observations)
+          ? evidence.observations.filter(item =>
+              Number.isInteger(item.imageIndex) && item.imageIndex >= 0 && item.imageIndex < job.images.length &&
+              typeof item.region === "string" && item.region.length <= 40 &&
+              typeof item.visualMark === "string" && item.visualMark.trim().length > 0 && item.visualMark.length <= 100 &&
+              Number.isFinite(item.confidence) && item.confidence >= 0.55 && item.confidence <= 1 &&
+              typeof item.folkloreMeaning === "string" && item.folkloreMeaning.trim().length > 0 && item.folkloreMeaning.length <= 180 &&
+              allowedThemes.has(item.suggestedTheme)
+            ).slice(0, 6)
+          : [];
+        personalEvidenceText = "FOTOĞRAFLARDAN ÇIKARILAN İÇ GÖZLEM VERİSİ (kullanıcıya gösterme): " +
+          JSON.stringify({ observations }) +
+          " Bu veriyi kişiye özel falın dayanağı olarak kullan. Her bölüm yalnızca kendi suggestedTheme alanına atanmış gözlem varsa onu kullanabilir; aynı gözlemi başka bölüme taşıma. Gözlem yoksa sembol uydurma; o bölümde kesin kişisel olay iddiası yerine kısa, özgün ve ihtiyatlı bir geleneksel fal yorumu yap. visualMark ve region ifadelerini nihai falda aynen tekrar etme; folklorik anlamı doğal, sıcak ve doğrudan kullanıcıya seslenen bir yorumla aktar. Altı bölümün her birinde farklı ana fikir bulunmalı.";
+      }
+      const finalPrompt = (job.kind === "personal" ? personalPrompt : prompt) +
+        (personalEvidenceText ? "\\n\\n" + personalEvidenceText : "") +
+        "\\n\\n" + buildCoffeeSymbolReference();
       const readingText = await askGemini(this.env, [{ text: finalPrompt }, ...parts], {
         temperature: job.kind === "personal" ? 0.82 : 0.65, maxOutputTokens: 1800, responseMimeType: "application/json"
       });
