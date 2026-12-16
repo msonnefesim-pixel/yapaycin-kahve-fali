@@ -24,9 +24,11 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
 @media(max-width:380px){.actions{flex-direction:column}.btn{width:100%}}
 .history-panel{margin:22px 0;padding:18px;border:1px solid rgba(224,197,255,.22);border-radius:18px;background:rgba(35,20,57,.72);text-align:left}.history-panel h3{margin:0 0 6px;text-align:center}.history-item{padding:13px 0;border-bottom:1px solid rgba(224,197,255,.16)}.history-item:last-child{border-bottom:0}.history-date{font-size:12px;color:#d8c4ed}.history-preview{font-size:13px;line-height:1.5;margin:6px 0 10px;color:#f5eaff}.history-actions{display:flex;gap:8px;flex-wrap:wrap}.history-actions button{border:1px solid #b99bd8;border-radius:10px;padding:8px 12px;background:#493263;color:#fff;font:inherit;font-size:12px;cursor:pointer}.history-empty{font-size:13px;color:#c8b5dc;text-align:center;padding:12px 0}
 .main-tabs{display:flex;gap:10px;margin:18px auto 22px;max-width:500px;padding:5px;border:1px solid #765995;border-radius:15px;background:#1b1032}.main-tab{flex:1;border:0;border-radius:11px;padding:12px 8px;background:transparent;color:#e6d9f5;font:700 14px "Nunito",system-ui;cursor:pointer}.main-tab.active{background:var(--gold);color:#27163e;box-shadow:0 3px 12px #09031255}.history-view{min-height:45vh}.explore-view{min-height:45vh;max-width:560px;margin:0 auto}.explore-heading{margin:8px 0 4px;color:#ff9aa8;font-size:22px}.explore-intro{margin:0 0 18px;color:#e7cbd0;font-size:13px}.explore-view .daily-card,.explore-view .luck-card{margin-left:0;margin-right:0}.luck-choice:disabled{opacity:.58}.luck-choice.chosen{opacity:1}.luck-locked{margin:12px 0 0;color:#ffb7c1;font-size:13px;font-weight:800}.history-view .history-panel{margin:0 auto 24px;max-width:560px}.history-panel .sub{text-align:center}
+
+.language-switch{position:absolute;top:12px;left:12px;display:flex;gap:4px;padding:4px;border:1px solid #9b7ac0;border-radius:999px;background:#28164a;z-index:5}.language-switch button{border:0;border-radius:999px;padding:6px 10px;background:transparent;color:#e7ddf8;font:900 12px "Nunito",sans-serif;cursor:pointer}.language-switch button.active{background:#ffd36a;color:#27163e;box-shadow:0 2px 8px #0005}main{padding-top:34px}
 </style>
 </head>
-<body><main><span class="version" aria-label="Uygulama sürümü Y38">Y38</span>
+<body><main><div class="language-switch" role="group" aria-label="Language"><button type="button" id="langTR" class="active" aria-pressed="true">🇹🇷 TR</button><button type="button" id="langEN" aria-pressed="false">🇬🇧 EN</button></div><span class="version" aria-label="Uygulama sürümü Y38">Y38</span>
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>KAHVE FALI</h2>
 <p class="tagline">Fincanını göster, hikâyeni YaPaYCiN anlatsın!</p>
 <nav class="main-tabs" aria-label="Ana menü">
@@ -95,7 +97,7 @@ const dailyFortunes=[
 "“Güzel başlangıçlar için mükemmel zamanı bekleme.” 🌈",
 "“Kendine iyi davran; sen de kendi hayatının önemli bir parçasısın.” 💜"
 ];
-function showDailyFortune(){const now=new Date();const dateKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();const index=((dateKey*37+Math.floor(dateKey/7))%dailyFortunes.length);document.querySelector('#dailyDate').textContent=now.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.querySelector('#dailyReading').textContent=dailyFortunes[index];}
+function showDailyFortune(){const now=new Date();const dateKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();const index=((dateKey*37+Math.floor(dateKey/7))%dailyFortunes.length);window.__yapaycinDailyIndex=index;document.querySelector('#dailyDate').textContent=now.toLocaleDateString(localStorage.getItem('yapaycinLanguageV1')==='en'?'en-US':'tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.querySelector('#dailyReading').textContent=localStorage.getItem('yapaycinLanguageV1')==='en'?window.__yapaycinDailyArrays?.dailyEn?.[index]||dailyFortunes[index]:dailyFortunes[index];}
 showDailyFortune();
 document.querySelector("#shareDaily").onclick=()=>shareQuoteCard(document.querySelector("#dailyReading").textContent);
 const luckDeck=[
@@ -115,11 +117,11 @@ function renderLuckState(){
  const buttons=[...document.querySelectorAll(".luck-choice")],backs=["✦","☾","✧"];
  buttons.forEach((button,index)=>{const card=luckDeck[luckRound[index]];button.disabled=!!luckState?.selected;button.classList.toggle("chosen",!!luckState?.selected&&luckState.position===index);button.innerHTML=luckState?.selected&&luckState.position===index?'<span class="luck-back">'+card.icon+'</span>'+card.symbol:'<span class="luck-back">'+backs[index]+'</span>Kart '+(index+1);button.onclick=()=>revealLuckCard(index);});
  const result=document.querySelector("#luckResult"),again=document.querySelector("#luckAgain"),share=document.querySelector("#shareLuck");result.replaceChildren();again.hidden=true;share.hidden=!luckState?.selected;
- if(luckState?.selected){const title=document.createElement("strong");title.textContent=luckState.symbol+" · Bugünün kartı";result.replaceChildren(title,document.createTextNode(luckState.message));result.hidden=false;const lock=document.createElement("div");lock.className="luck-locked";lock.textContent="Bugünkü kart hakkını kullandın. Yeni kart yarın açılacak. 🌙";result.append(lock);}
+ if(luckState?.selected){const title=document.createElement("strong");const cardIndex=luckRound[luckState.position];const arrays=window.__yapaycinDailyArrays;title.textContent=(localStorage.getItem('yapaycinLanguageV1')==='en'?arrays.enSymbols:arrays.trSymbols)[cardIndex]+" · "+(localStorage.getItem('yapaycinLanguageV1')==='en'?"Today's card":"Bugünün kartı");const messageText=localStorage.getItem('yapaycinLanguageV1')==='en'?arrays.luckEn[cardIndex][luckState.messageKey?.split('-').pop()|0]:luckState.message;result.replaceChildren(title,document.createTextNode(messageText));result.hidden=false;const lock=document.createElement("div");lock.className="luck-locked";lock.textContent="Bugünkü kart hakkını kullandın. Yeni kart yarın açılacak. 🌙";result.append(lock);}
  else result.hidden=true;
 }
-function initLuckCards(){luckState=readLuckState();if(!luckState){luckRound=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,3);luckState={day:localDayKey(),round:luckRound,selected:false};saveLuckState(luckState);}else luckRound=luckState.round;renderLuckState();if(luckState?.selected)warmQuoteCard(luckState.message);}
-function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();warmQuoteCard(choice.message);}
+function initLuckCards(){luckState=readLuckState();if(!luckState){luckRound=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,3);luckState={day:localDayKey(),round:luckRound,selected:false};saveLuckState(luckState);}else luckRound=luckState.round;window.__yapaycinLuckState=luckState;window.__yapaycinLuckRound=luckRound;renderLuckState();if(luckState?.selected)warmQuoteCard(luckState.message);}
+function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};window.__yapaycinLuckState=luckState;window.__yapaycinLuckRound=luckRound;saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();warmQuoteCard(choice.message);}
 function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();warmQuoteCard(choice.message);}
 document.querySelector("#luckAgain").hidden=true;
 initLuckCards();
@@ -315,7 +317,7 @@ read.onclick=async()=>{
  let responseStatus=0,submitted=false;
  try{
   const images=await Promise.all(files.map(makeJpeg));
-  const response=await fetch(WORKER_URL+'jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images})});
+  const response=await fetch(WORKER_URL+'jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images,language:localStorage.getItem('yapaycinLanguageV1')==='en'?'en':'tr'})});
   responseStatus=response.status;const data=await response.json();
   if(!response.ok)throw new Error(data.error||'Fal işlemi başlatılamadı.');
   if(!data.jobId||!data.accessToken)throw new Error('Fal işi başlatılamadı.');
@@ -333,4 +335,101 @@ read.onclick=async()=>{
 };
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(registration=>{appRegistration=registration;registration.update();}).catch(()=>{}));
-</script></body></html>
+</script>
+
+<script>
+(function(){
+ const trToEn = {
+ "KAHVE FALI":"COFFEE FORTUNE",
+ "Fincanını göster, hikâyeni YaPaYCiN anlatsın!":"Show your cup and let YaPaYCiN tell its story!",
+ "☕ Fal Bak":"☕ Read My Cup","✨ Keşfet":"✨ Discover","📚 Fal Geçmişim":"📚 My Readings",
+ "Fal Cini fısıldıyor":"The Fortune Genie whispers","Hoş geldin! Fincanındaki sırları birlikte keşfedelim. ☕":"Welcome! Let's discover the secrets in your cup. ☕","Bir sır söyle ✨":"Tell me a secret ✨",
+ "☕ Fincan fotoğraflarını ekle":"☕ Add cup photos","En az 3, en fazla 4 fotoğraf":"3 to 4 photos required",
+ "📷 Fotoğraf çek":"📷 Take a photo","Tek tek ekle":"Add one by one","Çoklu ekle":"Add multiple",
+ "🔎 Fincanda işaretlenen şekiller":"🔎 Shapes marked in your cup","Fincanının 3 veya 4 fotoğrafını yükle.":"Upload 3 or 4 photos of your cup.",
+ "☕ YaPaYCiN falın":"☕ Your YaPaYCiN reading","Yazı boyutu":"Text size","Yazıyı küçült":"Decrease text size","Yazıyı büyüt":"Increase text size","↗ Falımı paylaş":"↗ Share my reading",
+ "✨ Falımı hazırla":"✨ Prepare my reading","✨ Keşfet":"✨ Discover","Günün küçük sürprizleri ve güzel mesajları burada.":"Your little daily surprises and lovely messages are here.",
+ "✨ Her güne ilham veren bir cümle":"✨ A little inspiration for every day","☀️ Günün Sözü":"☀️ Quote of the Day","Fal Cini’nden gününe tatlı bir hatırlatma 🧞‍♂️":"A little reminder from the Fortune Genie 🧞‍♂️","💌 Günün Sözünü Paylaş":"💌 Share Today's Quote",
+ "🍀 Şans Kartım":"🍀 My Lucky Card","Bir kart seç, sana özel kısa mesajını keşfet.":"Choose one card and discover your personal message.","Kart 1":"Card 1","Kart 2":"Card 2","Kart 3":"Card 3",
+ "Bugünün kartı":"Today's card","Bugünkü kart hakkını kullandın. Yeni kart yarın açılacak. 🌙":"You've used today's card. A new card will be available tomorrow. 🌙","💌 Şans Kartımı Paylaş":"💌 Share My Lucky Card",
+ "📚 Fal Geçmişim":"📚 My Reading History","Son 20 falın bu cihazda saklanır.":"Your last 20 readings are saved on this device.","☕ Geçmişteki falın":"☕ Previous reading","← Fal listesine dön":"← Back to readings",
+ "YaPaYCiN • Bir fincan, bin hikâye":"YaPaYCiN • One cup, a thousand stories",
+ "Geçmiş":"Past","Şimdi":"Present","Gelecek":"Future","Para Falı":"Money Reading","Aşk/ilişkiler":"Love & Relationships","Yakın dönem":"Near Future","Fincan gözlemi":"Cup Observation","Fincan ve tabak":"Cup and Saucer",
+ "✨ Bu bölümü görsel kart yap ve paylaş":"✨ Share this section as an image","✨ Diğer yorumları görsel kart yap":"✨ Share other insights as an image","🌙 Tüm falımı tek görsel kart yap ve paylaş":"🌙 Share my full reading as one image","Diğer yorumlar":"Other Insights","Falımın tamamı":"My Full Reading",
+ "Fal sonucu okunamadı.":"The reading could not be loaded.","Falın hazırlanıyor...":"Preparing your reading...","✨ Fotoğrafların güvenli şekilde aktarılıyor…":"✨ Your photos are being securely uploaded…",
+ "Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin; hazır olunca bildirim gelecek. ☕":"Your reading is being prepared. You can close the app; we'll notify you when it's ready. ☕",
+ "Fal işlemi başlatılamadı.":"Could not start the reading.","Fal işi başlatılamadı.":"Could not start the reading.","Fal servisine ulaşılamadı.":"Could not reach the reading service.",
+ "İnternet bağlantısı olmadığı için falın cihazında hazırlandı. Bu yerel yorum, telve yoğunluğu ve geometrik şekillere dayanır.":"Your reading was prepared on your device because there was no internet connection. This local reading is based on coffee-ground density and geometric shapes.",
+ "Yerel fal motoru da fotoğrafları işleyemedi. ":"The offline reading engine could not process the photos either. ","Tekrar deneyebilirsin.":"You can try again.",
+ "Sil":"Delete","Aç":"Open","Fal listesine dön":"Back to readings","Henüz fal geçmişin yok.":"You don't have any saved readings yet.",
+ "Bugün":"Today","Fincan fotoğrafı gerekli":"A cup photo is required","Fotoğraf ekle":"Add photos",
+ "Anahtar":"Key","Yıldız":"Star","Kuş":"Bird","Yonca":"Clover","Güneş":"Sun","Yol":"Path",
+ "🗝️":"🗝️"
+ };
+ const dailyTr = [
+ "“Kendine inandığın gün, yolun yarısını geçmişsindir.” ✨","“Güzel şeyler, sabırla büyüyen küçük adımlardan doğar.” 🌱","“Kalbinin yorulduğu yerde kendine biraz şefkat göster.” 💛","“Her yeni gün, hikâyene başka bir cümle ekleme fırsatıdır.” ☀️","“Bazen en büyük cesaret, yeniden başlamayı seçmektir.” 🦋","“Küçük mutlulukları fark edenin günü hiç de küçük olmaz.” 🌼","“Kendine verdiğin sözleri tutmak, özsaygının en güzel hâlidir.” 🌟","“Huzur, her şeyi kontrol etmekte değil; bazen akışa güvenmektedir.” 🌙","“Bir tebessüm, iki insan arasında kurulmuş en güzel köprüdür.” 😊","“Bugün kendin için de güzel bir şey yapmayı unutma.” ☕","“Hayallerine giden yol, attığın ilk küçük adımla başlar.” 🚶","“İyi kalpli olmak, dünyaya bırakabileceğin en güzel izlerden biridir.” 💐","“Dünü değiştiremezsin ama bugüne vereceğin yön senin elinde.” 🌿","“Bazen yavaşlamak da ilerlemenin bir parçasıdır.” 🍃","“İçindeki ışığı başkasının gölgesine göre ölçme.” ✨","“Güzel bir söz, bazen bütün günün rengini değiştirir.” 💌","“Kendini başkalarıyla değil, dünkü hâlinle kıyasla.” 🌻","“Umut, karanlıkta bile yol aramaktan vazgeçmemektir.” 🌠","“Sevgi, en çok küçük ve içten davranışlarda görünür.” ❤️","“Her şeyi hemen çözmek zorunda değilsin; nefes al.” 🕊️","“Bir kapı kapandığında, kendine yeni yollar keşfetme izni ver.” 🚪","“Gülümsemek, kendine ve dünyaya verdiğin minicik bir hediyedir.” 😄","“En değerli yolculuklardan biri, kendini tanıma yolculuğudur.” 🧡","“Bugünün güzelliği, kusursuz olmasında değil; sana ait olmasında.” 🌷","“Nazik ol; herkes görünmeyen bir mücadele veriyor olabilir.” 🤍","“Bir hayalin varsa, ona bugün küçücük de olsa yer aç.” 📖","“Minnettarlık, sıradan bir günü bile güzelleştirebilir.” 🌺","“Kendi değerini, başkasının davranışlarına emanet etme.” 💎","“Bazen en güzel cevap, sakin kalabilmektir.” 🌊","“Güzel başlangıçlar için mükemmel zamanı bekleme.” 🌈","“Kendine iyi davran; sen de kendi hayatının önemli bir parçasısın.” 💜"
+ ];
+ const dailyEn = [
+ "“The day you believe in yourself, you're already halfway there.” ✨","“Beautiful things grow from small steps taken with patience.” 🌱","“When your heart feels tired, show yourself some kindness.” 💛","“Every new day gives you a chance to add another line to your story.” ☀️","“Sometimes the greatest courage is choosing to begin again.” 🦋","“A day feels bigger when you notice its little joys.” 🌼","“Keeping promises to yourself is a beautiful form of self-respect.” 🌟","“Peace isn't about controlling everything; sometimes it's about trusting the flow.” 🌙","“A smile is one of the loveliest bridges between two people.” 😊","“Do something kind for yourself today, too.” ☕","“The road to your dreams begins with your first small step.” 🚶","“Kindness is one of the most beautiful traces you can leave in the world.” 💐","“You can't change yesterday, but you can shape the direction of today.” 🌿","“Slowing down can also be part of moving forward.” 🍃","“Don't measure your inner light by someone else's shadow.” ✨","“A kind word can change the colour of an entire day.” 💌","“Compare yourself with who you were yesterday, not with others.” 🌻","“Hope means never giving up on finding a way, even in the dark.” 🌠","“Love is most visible in small, sincere gestures.” ❤️","“You don't have to solve everything at once. Breathe.” 🕊️","“When one door closes, allow yourself to discover new paths.” 🚪","“A smile is a tiny gift you give yourself and the world.” 😄","“One of life's most meaningful journeys is getting to know yourself.” 🧡","“Today's beauty lies not in perfection, but in the fact that it is yours.” 🌷","“Be gentle; everyone may be facing a struggle you cannot see.” 🤍","“If you have a dream, make a little room for it today.” 📖","“Gratitude can make an ordinary day beautiful.” 🌺","“Don't place your worth in someone else's hands.” 💎","“Sometimes the best answer is staying calm.” 🌊","“Don't wait for the perfect moment to make a beautiful start.” 🌈","“Be kind to yourself; you are an important part of your own life.” 💜"
+ ];
+ const luckTr = [
+ ["Bir süredir beklettiğin bir konu için yeni bir çözüm yolu beliriyor. Küçük bir adım, düşündüğünden daha fazla kapı açabilir.","Önüne gelecek bir seçenek sana yeni bir başlangıç hissi verebilir. Acele etmeden fırsatın sana gerçekten uyup uymadığına bak.","Kilitli sandığın bir meselede farklı bir yaklaşım işe yarayabilir. Bugün aklına düşen fikri not et."],
+ ["Uzun zamandır önem verdiğin bir hedef yeniden gündemine gelebilir. Küçük ilerlemeyi de başarı say.","Birinden alacağın içten bir destek moralini yükseltebilir. Güzel gelişmeyi küçümseme.","Kendini gösterebileceğin sakin ama etkili bir an yakalayabilirsin. Hazırlığını tamamla, parlamak için acele etme."],
+ ["Beklediğin bir konuşma daha yumuşak bir havada gerçekleşebilir. Önce dinlemek, söylemek istediklerini kolaylaştıracak.","Uzakta kalan biriyle yeniden iletişim kurma fikri gündeme gelebilir. İlk adımı atıp atmamak sana kalmış.","Küçük bir haber planlarında değişiklik yaratabilir. Duyduğunu hemen kesin kabul etmeden ayrıntısını öğren."],
+ ["Günün şansı büyük bir olaydan çok, tam zamanında fark ettiğin küçük bir ayrıntıda saklı olabilir.","Plansız gelişen kısa bir karşılaşma sana iyi gelebilir. Günün akışına biraz esneklik bırak.","Bir süredir görmezden geldiğin küçük bir kolaylık işini hafifletebilir. Çevrendeki pratik çözümlere dikkat et."],
+ ["Enerjini toparlayacağın, kendine daha açık davranacağın bir alan oluşuyor. Bugün seni gerçekten neyin rahatlattığını fark et.","Üzerinde ağırlık yapan bir konu daha anlaşılır hâle gelebilir. Her şeyi aynı anda çözmeye çalışma; bir noktadan başla.","Neşeni geri getiren bir uğraşa yeniden zaman ayırabilirsin. Küçük bir keyif bile günün havasını değiştirebilir."],
+ ["İki seçenek arasında kaldıysan önce hangisinin günlük hayatına daha uygun olduğuna bak. Netlik, küçük bir kararla başlayabilir.","Alıştığın düzenin dışında bir fikir dikkatini çekebilir. Hemen karar vermeden önce kendine düşünme payı tanı.","Kısa bir hareketlilik ya da plan değişikliği gündeme gelebilir. Esnek kalırsan yeni duruma daha rahat uyum sağlarsın."]
+ ];
+ const luckEn = [
+ ["A new solution may appear for something you've been putting off. One small step could open more doors than you expect.","An option may bring the feeling of a fresh start. Take your time and see whether it truly suits you.","A different approach may help with something that seemed stuck. Make a note of the idea that comes to you today."],
+ ["A goal you've cared about for a long time may return to your attention. Count small progress as a success, too.","Sincere support from someone may lift your spirits. Don't overlook the good moment.","You may find a quiet but meaningful moment to show what you can do. Be ready, without rushing to shine."],
+ ["A conversation you've been waiting for may happen in a gentler atmosphere. Listening first can make it easier to say what you mean.","You may think about reconnecting with someone far away. Whether to make the first move is up to you.","A small piece of news may change your plans. Learn the details before treating it as certain."],
+ ["Today's luck may be found not in a big event, but in a small detail you notice at just the right time.","An unexpected brief encounter may brighten your day. Leave a little room for spontaneity.","A small convenience you've overlooked may make things easier. Notice practical solutions around you."],
+ ["You may find space to regain your energy and be more open with yourself. Notice what truly helps you relax today.","Something weighing on you may become clearer. Don't try to solve everything at once; start with one point.","You may make time again for something that brings you joy. Even a small pleasure can change the feel of the day."],
+ ["If you're between two options, first consider which fits your everyday life better. Clarity can begin with a small decision.","An idea outside your usual routine may catch your attention. Give yourself time to think before deciding.","A little activity or a change of plans may come up. Staying flexible can help you adapt more easily."]
+ ];
+ const trSymbols=["Anahtar","Yıldız","Kuş","Yonca","Güneş","Yol"],enSymbols=["Key","Star","Bird","Clover","Sun","Path"];
+ const langKey="yapaycinLanguageV1";
+ let lang=localStorage.getItem(langKey)==="en"?"en":"tr";
+ const enToTr=Object.fromEntries(Object.entries(trToEn).map(([a,b])=>[b,a]));
+ function translate(value){if(lang==="tr")return enToTr[value]||value;return trToEn[value]||value;}
+ function translateTree(root){
+   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+   nodes.forEach(node=>{const p=node.parentElement;if(!p||p.closest("script,style"))return;const raw=node.nodeValue.trim();if(!raw)return;const leading=node.nodeValue.match(/^\s*/)?.[0]||"",trailing=node.nodeValue.match(/\s*$/)?.[0]||"";const translated=translate(raw);if(translated!==raw)node.nodeValue=leading+translated+trailing;});
+   root.querySelectorAll("[aria-label],[title],[placeholder]").forEach(el=>["aria-label","title","placeholder"].forEach(a=>{const v=el.getAttribute(a);if(v)el.setAttribute(a,translate(v));}));
+ }
+ function applyLanguage(){
+   document.documentElement.lang=lang;
+   document.querySelector("#langTR").classList.toggle("active",lang==="tr");
+   document.querySelector("#langEN").classList.toggle("active",lang==="en");
+   document.querySelector("#langTR").setAttribute("aria-pressed",String(lang==="tr"));
+   document.querySelector("#langEN").setAttribute("aria-pressed",String(lang==="en"));
+   translateTree(document.body);
+   document.querySelector("#dailyDate").textContent=new Date().toLocaleDateString(lang==="en"?"en-US":"tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+   const idx=window.__yapaycinDailyIndex;
+   if(Number.isInteger(idx))document.querySelector("#dailyReading").textContent=(lang==="en"?dailyEn:dailyTr)[idx];
+   const state=window.__yapaycinLuckState;
+   if(state?.selected){
+     const cardIndex=window.__yapaycinLuckRound?.[state.position];
+     if(Number.isInteger(cardIndex)){
+       document.querySelector("#luckResult").replaceChildren();
+       const title=document.createElement("strong");title.textContent=(lang==="en"?enSymbols:trSymbols)[cardIndex]+" · "+(lang==="en"?"Today's card":"Bugünün kartı");
+       document.querySelector("#luckResult").append(title,document.createTextNode(state.message));
+     }
+   }
+ }
+ document.addEventListener("click",e=>{
+   const target=e.target.closest("#langTR,#langEN");if(!target)return;
+   lang=target.id==="langEN"?"en":"tr";localStorage.setItem(langKey,lang);applyLanguage();
+ });
+ const observer=new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length||r.type==="characterData"))translateTree(document.body);});
+ observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ window.YaPaYCinLanguage={get:()=>lang,translate};
+ window.__yapaycinDailyIndex=null;window.__yapaycinLuckState=null;window.__yapaycinLuckRound=null;
+ window.__yapaycinDailyArrays={dailyTr,dailyEn,luckTr,luckEn,trSymbols,enSymbols};
+ document.addEventListener("DOMContentLoaded",applyLanguage);
+ setTimeout(applyLanguage,0);
+})();
+</script>
+</body></html>
