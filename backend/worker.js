@@ -21,8 +21,9 @@ function imageParts(images) {
 async function askGemini(env, parts, generationConfig = {}) {
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent";
   const retryable = new Set([429, 500, 502, 503, 504]);
-  let lastError;
-  for (let attempt = 0; attempt < 3; attempt++) {
+  let lastStatus = 0;
+  let lastDetail = "";
+  for (let attempt = 0; attempt < 5; attempt++) {
     try {
       const response = await fetch(url, {
         method: "POST",
@@ -34,26 +35,43 @@ async function askGemini(env, parts, generationConfig = {}) {
       if (response.ok) {
         return (result.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("\n").trim();
       }
-      const status = response.status;
-      const detail = String(result.error?.message || "Google AI servisi geçici olarak yanıt vermedi.").slice(0, 300);
-      lastError = new Error("Fal servisi şu anda yanıt veremedi. Lütfen biraz sonra tekrar dene.");
-      lastError.status = status;
-      if (!retryable.has(status)) throw lastError;
-      if (attempt === 2) break;
-      const retryAfter = Number(response.headers.get("Retry-After"));
-      const delay = Number.isFinite(retryAfter) && retryAfter > 0
-        ? Math.min(retryAfter * 1000, 5000)
-        : 900 * (attempt + 1);
+      lastStatus = response.status;
+      lastDetail = String(result.error?.message || "Google AI servisi geçici olarak yanıt vermedi.").slice(0, 300);
+      if (!retryable.has(lastStatus)) {
+        const error = new Error("Fal servisi isteği kabul etmedi. Lütfen biraz sonra tekrar dene.");
+        error.status = lastStatus;
+        throw error;
+      }
+      if (attempt === 4) break;
+      const retryInfo = Array.isArray(result.error?.details)
+        ? result.error.details.find(item => String(item["@type"] || "").includes("RetryInfo"))?.retryDelay
+        : "";
+      const retryInfoSeconds = typeof retryInfo === "string" && /^\d+(?:\.\d+)?s$/.test(retryInfo)
+        ? Number.parseFloat(retryInfo)
+        : 0;
+      const retryHeader = response.headers.get("Retry-After") || "";
+      const headerSeconds = retryHeader
+        ? (Number.isFinite(Number(retryHeader)) && Number(retryHeader) > 0
+            ? Number(retryHeader)
+            : Math.max(0, (Date.parse(retryHeader) - Date.now()) / 1000))
+        : 0;
+      const backoffSeconds = lastStatus === 429
+        ? Math.min(3 * (2 ** attempt), 30)
+        : Math.min(1 * (2 ** attempt), 8);
+      const delay = Math.min(Math.max(retryInfoSeconds, headerSeconds, backoffSeconds) * 1000, 60000);
       await new Promise(resolve => setTimeout(resolve, delay));
     } catch (error) {
       if (error.status && !retryable.has(error.status)) throw error;
-      lastError = error;
-      if (attempt === 2) break;
-      await new Promise(resolve => setTimeout(resolve, 900 * (attempt + 1)));
+      lastDetail = String(error?.message || "Ağ bağlantısı hatası").slice(0, 300);
+      if (attempt === 4) break;
+      await new Promise(resolve => setTimeout(resolve, Math.min(1000 * (2 ** attempt), 8000)));
     }
   }
-  const friendly = new Error("☕ Fal servisimiz şu anda yoğun. Fotoğrafların güvende, lütfen biraz bekleyip tekrar dene.");
-  friendly.status = 503;
+  console.error("Gemini request exhausted retries:", { status: lastStatus, detail: lastDetail });
+  const friendly = new Error(lastStatus === 429
+    ? "☕ Fal servisi şu anda kullanım sınırına ulaştı. Biraz bekleyip tekrar deneyebilirsin; fotoğrafların güvende."
+    : "☕ Fal servisi geçici olarak yanıt vermiyor. Biraz bekleyip tekrar deneyebilirsin; fotoğrafların güvende.");
+  friendly.status = lastStatus || 503;
   throw friendly;
 }
 
