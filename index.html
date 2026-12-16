@@ -96,7 +96,7 @@ const dailyFortunes=[
 "“Kendine iyi davran; sen de kendi hayatının önemli bir parçasısın.” 💜"
 ];
 function showDailyFortune(){const now=new Date();const dateKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();const index=((dateKey*37+Math.floor(dateKey/7))%dailyFortunes.length);document.querySelector('#dailyDate').textContent=now.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.querySelector('#dailyReading').textContent=dailyFortunes[index];}
-showDailyFortune();warmQuoteCard(document.querySelector("#dailyReading").textContent);
+showDailyFortune();
 document.querySelector("#shareDaily").onclick=()=>shareQuoteCard(document.querySelector("#dailyReading").textContent);
 const luckDeck=[
  {symbol:"Anahtar",icon:"🗝️",messages:["Bir süredir beklettiğin bir konu için yeni bir çözüm yolu beliriyor. Küçük bir adım, düşündüğünden daha fazla kapı açabilir.","Önüne gelecek bir seçenek sana yeni bir başlangıç hissi verebilir. Acele etmeden fırsatın sana gerçekten uyup uymadığına bak.","Kilitli sandığın bir meselede farklı bir yaklaşım işe yarayabilir. Bugün aklına düşen fikri not et."]},
@@ -205,6 +205,7 @@ async function shareQuoteCard(content){
   else{const url=URL.createObjectURL(card.blob),a=document.createElement('a');a.href=url;a.download='yapaycin-guzel-soz.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
  }catch(error){if(error.name!=='AbortError')console.error('Paylaşım görseli hazırlanamadı.',error);}
 }
+warmQuoteCard(document.querySelector("#dailyReading").textContent);
 function getShareCard(title,content){
  const key=JSON.stringify([title,content]);
  if(!shareCardCache.has(key))shareCardCache.set(key,buildShareCard(title,content).catch(error=>{shareCardCache.delete(key);throw error;}));
