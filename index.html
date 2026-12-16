@@ -417,7 +417,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
        document.querySelector("#luckResult").replaceChildren();
        const title=document.createElement("strong");title.textContent=(lang==="en"?enSymbols:trSymbols)[cardIndex]+" · "+(lang==="en"?"Today's card":"Bugünün kartı");
        const msgIndex=Number(state.messageKey?.split("-").pop()||0);
-       document.querySelector("#luckResult").append(title,document.createTextNode(lang==="en"?luckEn[cardIndex][msgIndex]:state.message));
+       document.querySelector("#luckResult").append(title,document.createTextNode(lang==="en"?luckEn[cardIndex][msgIndex]:state.message));warmQuoteCard(lang==="en"?luckEn[cardIndex][msgIndex]:state.message);
      }
    }
  }
