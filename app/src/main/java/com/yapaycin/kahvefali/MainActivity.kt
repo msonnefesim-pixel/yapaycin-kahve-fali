@@ -39,9 +39,32 @@ class MainActivity : ComponentActivity() {
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
+    private var pendingCameraUri: Uri? = null
+
     private val imagePicker = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
         filePathCallback?.onReceiveValue(uris.toTypedArray())
         filePathCallback = null
+    }
+
+    private val cameraCapture = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        val result = if (success) pendingCameraUri?.let { arrayOf(it) } else null
+        filePathCallback?.onReceiveValue(result)
+        filePathCallback = null
+        pendingCameraUri = null
+    }
+
+    private fun launchCameraCapture() {
+        try {
+            val photoFile = File.createTempFile("yapaycin-camera-", ".jpg", cacheDir)
+            val photoUri = FileProvider.getUriForFile(this, "$packageName.fileprovider", photoFile)
+            pendingCameraUri = photoUri
+            cameraCapture.launch(photoUri)
+        } catch (_: Exception) {
+            filePathCallback?.onReceiveValue(null)
+            filePathCallback = null
+            pendingCameraUri = null
+            Toast.makeText(this, "Kamera açılamadı. Tekrar deneyebilirsin.", Toast.LENGTH_LONG).show()
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -69,7 +92,11 @@ class MainActivity : ComponentActivity() {
             override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 filePathCallback?.onReceiveValue(null)
                 filePathCallback = callback
-                imagePicker.launch("image/*")
+                if (params.isCaptureEnabled) {
+                    launchCameraCapture()
+                } else {
+                    imagePicker.launch("image/*")
+                }
                 return true
             }
         }
