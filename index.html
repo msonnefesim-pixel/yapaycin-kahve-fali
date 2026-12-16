@@ -187,7 +187,7 @@ async function buildQuoteCard(content){
  ctx.strokeStyle='rgba(255,190,198,.42)';ctx.lineWidth=2;ctx.strokeRect(42,42,width-84,height-84);
  ctx.strokeStyle='rgba(255,190,198,.18)';ctx.lineWidth=1;ctx.strokeRect(58,58,width-116,height-116);
  let size=48,lines=[];const maxWidth=700;
- const wrap=()=>{lines=[];ctx.font='600 '+size+'px "Nunito",Georgia,serif';for(const paragraph of String(content||'').split(/\\n+/)){let line='';for(const word of paragraph.split(/\\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);}};
+ const wrap=()=>{lines=[];ctx.font='600 '+size+'px "Nunito",Georgia,serif';for(const paragraph of String(content||'').split(/\n+/)){let line='';for(const word of paragraph.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);}};
  wrap();while(lines.length*size*1.55>700&&size>30){size-=2;wrap();}
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff1f3';ctx.shadowColor='rgba(255,120,145,.22)';ctx.shadowBlur=14;const lineHeight=size*1.55;let y=height/2-(lines.length-1)*lineHeight/2;for(const line of lines){ctx.fillText(line,width/2,y,maxWidth);y+=lineHeight;}ctx.shadowBlur=0;
  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.82));if(!blob)throw new Error('Görsel oluşturulamadı.');
