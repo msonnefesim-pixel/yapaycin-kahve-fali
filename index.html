@@ -332,7 +332,18 @@ async function pollPersistentJob(jobId,token,fingerprints){
      if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(jobId);
      return;
     }
-    if(data.status==='error'){message.textContent=data.error||'Fal hazırlanırken bir sorun oluştu.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';return;}
+    if(data.status==='error'){
+     message.textContent='✨ YaPaYCiN senin için çalışıyor…';
+     try{
+      const fallback=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);
+      displayFortuneResult(fallback,fingerprints);
+     }catch(localError){
+      message.textContent='Falın şu anda hazırlanamadı. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';
+      read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
+     }
+     if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(jobId);
+     return;
+    }
    }catch{}
    await new Promise(resolve=>setTimeout(resolve,6000));
   }
@@ -373,8 +384,8 @@ read.onclick=async()=>{
   pollPersistentJob(job.jobId,job.token,fingerprints);
  }catch(error){
   if(!submitted&&fingerprints.length&&(responseStatus===0||responseStatus===429||responseStatus>=500)){
-   try{const fallback=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);displayFortuneResult(fallback,fingerprints);message.textContent='İnternet bağlantısı olmadığı için falın cihazında hazırlandı. Bu yerel yorum, telve yoğunluğu ve geometrik şekillere dayanır.';}
-   catch(localError){message.textContent='Yerel fal motoru da fotoğrafları işleyemedi. '+(localError.message||'Tekrar deneyebilirsin.');read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
+   try{const fallback=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);displayFortuneResult(fallback,fingerprints);}
+    catch(localError){message.textContent='Falın şu anda hazırlanamadı. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
   }else{message.textContent=error.message||'Fal servisine ulaşılamadı.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
  }
 };
