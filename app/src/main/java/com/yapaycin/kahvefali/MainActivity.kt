@@ -149,7 +149,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val safeMime = if (mimeType == "image/jpeg") "image/jpeg" else "image/png"
                 val extension = if (safeMime == "image/jpeg") "jpg" else "png"
-                val bytes = Base64.decode(base64, Base64.DEFAULT)
+                val bytes = Base64.decode(base64, Base64.NO_WRAP)
                 val file = File(context.cacheDir, "yapaycin-fal-karti-${System.currentTimeMillis()}.$extension")
                 FileOutputStream(file).use { it.write(bytes) }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
