@@ -149,7 +149,7 @@ function renderHistoryDetail(item,sections,lang){
 }
 async function openHistoryItem(item){
  activeHistoryItem=item;const detail=document.querySelector("#historyDetail");detail.hidden=false;
- const lang=window.YaPaYCinLanguage?.get()||"tr";const source=item.language==="en"?"en":"tr";
+ const lang=window.YaPaYCinLanguage?.get()||"tr";const source=item.language==="en"?"en":item.language==="tr"?"tr":(/^PAST\\b/.test(String(item.reading||""))?"en":"tr");
  renderHistoryDetail(item,item.sections,source);
  if(source!==lang&&item.sections){
   const token=++historyTranslationToken;const root=document.querySelector("#historyReading");
@@ -170,11 +170,16 @@ window.__yapaycinOnLanguageChange=async function(targetLanguage){
   if(targetLanguage===currentFortuneSourceLanguage)displayFortuneResult({...currentFortuneOriginal,__translated:true},null);
   else{
    message.textContent=targetLanguage==="en"?"Translating your reading…":"Falın seçtiğin dile çevriliyor…";
-   try{const translated=await translateFortuneSections(currentFortuneOriginal.sections,currentFortuneSourceLanguage,targetLanguage,"current-reading");if(token===currentFortuneTranslationToken)displayFortuneResult({...currentFortuneOriginal,sections:translated,details:translated.details||"",__translated:true},null);}
+   try{const sourceSections={...(currentFortuneOriginal.sections||{}),...(currentFortuneOriginal.details?{details:currentFortuneOriginal.details}:{})};const translated=await translateFortuneSections(sourceSections,currentFortuneSourceLanguage,targetLanguage,"current-reading");if(token===currentFortuneTranslationToken)displayFortuneResult({...currentFortuneOriginal,sections:translated,details:translated.details||currentFortuneOriginal.details||"",__translated:true},null);}
    catch(error){if(token===currentFortuneTranslationToken)message.textContent=targetLanguage==="en"?"Translation failed; the original reading is still available.":"Çeviri yapılamadı; falının orijinali korunuyor.";}
   }
  }
- if(activeHistoryItem&&!document.querySelector("#historyDetail").hidden)openHistoryItem(activeHistoryItem);
+ if(activeHistoryItem&&!document.querySelector("#historyDetail").hidden){
+  const item=activeHistoryItem,source=item.language==="en"?"en":item.language==="tr"?"tr":(/^PAST\\b/.test(String(item.reading||""))?"en":"tr");
+  const token=++historyTranslationToken;
+  if(source===targetLanguage)renderHistoryDetail(item,item.sections,source);
+  else if(item.sections){try{const translated=await translateFortuneSections(item.sections,source,targetLanguage,"history-"+item.id);if(token===historyTranslationToken&&activeHistoryItem?.id===item.id)renderHistoryDetail(item,translated,targetLanguage);}catch(error){if(token===historyTranslationToken)renderHistoryDetail(item,item.sections,source);}}
+ }
  renderFortuneHistory();
 };
 
@@ -488,7 +493,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
  }
  document.addEventListener("click",e=>{
    const target=e.target.closest("#langTR,#langEN");if(!target)return;
-   lang=target.id==="langEN"?"en":"tr";localStorage.setItem(langKey,lang);applyLanguage();
+   lang=target.id==="langEN"?"en":"tr";localStorage.setItem(langKey,lang);applyLanguage();window.__yapaycinOnLanguageChange?.(lang);
  });
  const observer=new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length||r.type==="characterData"))translateTree(document.body);});
  observer.observe(document.body,{subtree:true,childList:true,characterData:true});
