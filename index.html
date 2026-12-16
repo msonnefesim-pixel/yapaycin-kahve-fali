@@ -126,37 +126,51 @@ let readingFontSize=15;const fontSizeLabel=document.querySelector('#fontSizeLabe
 function setReadingFontSize(size){readingFontSize=Math.max(13,Math.min(25,size));reading.style.fontSize=readingFontSize+'px';fontSizeLabel.textContent=readingFontSize+' px';}
 document.querySelector('#fontDown').onclick=()=>setReadingFontSize(readingFontSize-1);
 document.querySelector('#fontUp').onclick=()=>setReadingFontSize(readingFontSize+1);
+const shareCardCache=new Map();
+async function buildShareCard(title,content){
+ const width=1080,scale=.74,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+ let fontSize=31,lines=[];const maxWidth=790;
+ const makeLines=()=>{lines=[];ctx.font=fontSize+'px "Playfair Display",Georgia,serif';for(const paragraph of content.split(/\n+/)){if(!paragraph.trim()){lines.push('');continue;}let line='';for(const word of paragraph.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);}};
+ makeLines();while(lines.length*fontSize*1.48>2900&&fontSize>21){fontSize--;makeLines();}
+ const height=Math.max(1600,760+lines.length*fontSize*1.48+180);canvas.width=Math.round(width*scale);canvas.height=Math.ceil(height*scale);ctx.setTransform(scale,0,0,scale,0,0);
+ const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,'#08090d');bg.addColorStop(.42,'#351018');bg.addColorStop(1,'#0b0b10');ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
+ const glow=ctx.createRadialGradient(540,250,20,540,250,620);glow.addColorStop(0,'rgba(190,35,55,.26)');glow.addColorStop(1,'rgba(190,35,55,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,width,850);
+ for(let n=0;n<95;n++){const x=(n*197+73)%width,y=(n*317+41)%(height-80),r=n%5===0?4:2;ctx.fillStyle=n%3===0?'rgba(255,105,125,.85)':'rgba(255,255,255,.62)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+ ctx.fillStyle='#f3e8e9';ctx.beginPath();ctx.arc(880,170,72,0,Math.PI*2);ctx.fill();ctx.fillStyle='#241016';ctx.beginPath();ctx.arc(910,140,68,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='rgba(255,100,120,.24)';ctx.lineWidth=3;for(let n=0;n<9;n++){const x=90+n*112;ctx.beginPath();ctx.moveTo(x,360);ctx.quadraticCurveTo(x+35,325,x+70,360);ctx.stroke();}
+ ctx.save();ctx.translate(540,310);ctx.fillStyle='rgba(12,5,25,.35)';ctx.beginPath();ctx.ellipse(0,112,170,28,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='#d6a3a8';ctx.lineWidth=17;ctx.beginPath();ctx.ellipse(115,12,70,72,-.15,-1.2,1.2);ctx.stroke();
+ const cup=ctx.createLinearGradient(-100,-65,100,90);cup.addColorStop(0,'#fff0f0');cup.addColorStop(1,'#a85c69');ctx.fillStyle=cup;ctx.beginPath();ctx.moveTo(-125,-65);ctx.lineTo(125,-65);ctx.lineTo(95,75);ctx.quadraticCurveTo(0,112,-95,75);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#301017';ctx.beginPath();ctx.ellipse(0,-65,125,28,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4b2028';ctx.beginPath();ctx.ellipse(0,-67,103,18,0,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle='rgba(255,238,240,.9)';ctx.lineWidth=9;for(let n=0;n<3;n++){ctx.beginPath();ctx.moveTo(-45+n*45,-115);ctx.bezierCurveTo(-75+n*45,-160,-5+n*45,-170,-35+n*45,-210);ctx.stroke();}
+ ctx.strokeStyle='#d6a3a8';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,105,165,25,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+ ctx.strokeStyle='#bd3448';ctx.lineWidth=5;ctx.strokeRect(34,34,width-68,height-68);ctx.strokeStyle='rgba(255,229,174,.35)';ctx.lineWidth=2;ctx.strokeRect(52,52,width-104,height-104);
+ ctx.textAlign='center';ctx.fillStyle='#ff657a';ctx.font='800 58px "Playfair Display",Georgia,serif';ctx.fillText('YAPAYCİN',540,610);
+ ctx.strokeStyle='rgba(255,100,120,.72)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(145,675);ctx.lineTo(935,675);ctx.stroke();
+ ctx.textAlign='left';ctx.fillStyle='#fff4f5';ctx.font=fontSize+'px "Playfair Display",Georgia,serif';let y=745;for(const line of lines){if(line)ctx.fillText(line,145,y);y+=fontSize*1.48;}
+ ctx.textAlign='center';ctx.fillStyle='#e2b9bf';ctx.font='600 25px "Playfair Display",Georgia,serif';ctx.fillText('Bir fincan, bin hikâye ✨',540,height-95);
+ const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.66));if(!blob)throw new Error('Kart görseli oluşturulamadı.');
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);});
+ return {blob,base64:dataUrl};
+}
+function getShareCard(title,content){
+ const key=JSON.stringify([title,content]);
+ if(!shareCardCache.has(key))shareCardCache.set(key,buildShareCard(title,content).catch(error=>{shareCardCache.delete(key);throw error;}));
+ return shareCardCache.get(key);
+}
+function warmShareCards(items){
+ setTimeout(()=>{items.forEach(([title,content])=>{if(String(content||'').trim())getShareCard(title,String(content)).catch(()=>{});});},700);
+}
 async function shareFortuneCard(title,content){
-  if(!content.trim()){message.textContent='Bu bölümde paylaşılacak bir yorum yok.';return;}
-  message.textContent='✨ Fal kartın hazırlanıyor...';
-  try{
-    // Harici font yüklenmesini bekleme; paylaşım gecikmesin.
-    const width=1080;const scale=.74;const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');
-    let fontSize=31;const maxWidth=790;let lines=[];
-    const makeLines=()=>{lines=[];ctx.font=fontSize+'px "Playfair Display",Georgia,serif';for(const paragraph of content.split(/\n+/)){if(!paragraph.trim()){lines.push('');continue;}let line='';for(const word of paragraph.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);}};
-    makeLines();while(lines.length*fontSize*1.48>2900&&fontSize>21){fontSize--;makeLines();}
-    const height=Math.max(1600,760+lines.length*fontSize*1.48+180);canvas.width=Math.round(width*scale);canvas.height=Math.ceil(height*scale);ctx.setTransform(scale,0,0,scale,0,0);
-    const bg=ctx.createLinearGradient(0,0,width,height);bg.addColorStop(0,'#08090d');bg.addColorStop(.42,'#351018');bg.addColorStop(1,'#0b0b10');ctx.fillStyle=bg;ctx.fillRect(0,0,width,height);
-    const glow=ctx.createRadialGradient(540,250,20,540,250,620);glow.addColorStop(0,'rgba(190,35,55,.26)');glow.addColorStop(1,'rgba(190,35,55,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,width,850);
-    for(let n=0;n<95;n++){const x=(n*197+73)%width,y=(n*317+41)%(height-80),r=n%5===0?4:2;ctx.fillStyle=n%3===0?'rgba(255,105,125,.85)':'rgba(255,255,255,.62)';ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-    ctx.fillStyle='#f3e8e9';ctx.beginPath();ctx.arc(880,170,72,0,Math.PI*2);ctx.fill();ctx.fillStyle='#241016';ctx.beginPath();ctx.arc(910,140,68,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(255,100,120,.24)';ctx.lineWidth=3;for(let n=0;n<9;n++){const x=90+n*112;ctx.beginPath();ctx.moveTo(x,360);ctx.quadraticCurveTo(x+35,325,x+70,360);ctx.stroke();}
-    ctx.save();ctx.translate(540,310);ctx.fillStyle='rgba(12,5,25,.35)';ctx.beginPath();ctx.ellipse(0,112,170,28,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='#d6a3a8';ctx.lineWidth=17;ctx.beginPath();ctx.ellipse(115,12,70,72,-.15,-1.2,1.2);ctx.stroke();
-    const cup=ctx.createLinearGradient(-100,-65,100,90);cup.addColorStop(0,'#fff0f0');cup.addColorStop(1,'#a85c69');ctx.fillStyle=cup;ctx.beginPath();ctx.moveTo(-125,-65);ctx.lineTo(125,-65);ctx.lineTo(95,75);ctx.quadraticCurveTo(0,112,-95,75);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#301017';ctx.beginPath();ctx.ellipse(0,-65,125,28,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#4b2028';ctx.beginPath();ctx.ellipse(0,-67,103,18,0,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle='rgba(255,238,240,.9)';ctx.lineWidth=9;for(let n=0;n<3;n++){ctx.beginPath();ctx.moveTo(-45+n*45,-115);ctx.bezierCurveTo(-75+n*45,-160,-5+n*45,-170,-35+n*45,-210);ctx.stroke();}
-    ctx.strokeStyle='#d6a3a8';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(0,105,165,25,0,0,Math.PI*2);ctx.stroke();ctx.restore();
-    ctx.strokeStyle='#bd3448';ctx.lineWidth=5;ctx.strokeRect(34,34,width-68,height-68);ctx.strokeStyle='rgba(255,229,174,.35)';ctx.lineWidth=2;ctx.strokeRect(52,52,width-104,height-104);
-    ctx.textAlign='center';ctx.fillStyle='#ff657a';ctx.font='800 58px "Playfair Display",Georgia,serif';ctx.fillText('YAPAYCİN',540,610);
-    ctx.strokeStyle='rgba(255,100,120,.72)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(145,675);ctx.lineTo(935,675);ctx.stroke();
-    ctx.textAlign='left';ctx.fillStyle='#fff4f5';ctx.font=fontSize+'px "Playfair Display",Georgia,serif';let y=745;for(const line of lines){if(line)ctx.fillText(line,145,y);y+=fontSize*1.48;}
-    ctx.textAlign='center';ctx.fillStyle='#e2b9bf';ctx.font='600 25px "Playfair Display",Georgia,serif';ctx.fillText('Bir fincan, bin hikâye ✨',540,height-95);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.66));if(!blob)throw new Error('Kart görseli oluşturulamadı.');const file=new File([blob],'yapaycin-fal-karti.jpg',{type:'image/jpeg'});
-    if(window.YaPaYCiNNative){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});window.YaPaYCiNNative.shareFortuneCard(String(dataUrl).split(',')[1],'image/jpeg');message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
-    else if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'YaPaYCiN Fal Kartım',text:'YaPaYCiN kahve falımdan bir bölüm ✨'});message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
-    else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='yapaycin-fal-karti.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message.textContent='Fal kartın görsel olarak kaydedildi. Galerinden WhatsApp veya Instagram’da paylaşabilirsin. ✨';}
-  }catch(error){if(error.name!=='AbortError')message.textContent='Fal kartı hazırlanamadı. Tekrar deneyebilirsin.';}
+ if(!content.trim()){message.textContent='Bu bölümde paylaşılacak bir yorum yok.';return;}
+ message.textContent='✨ Fal kartın hazırlanıyor...';
+ try{
+  const card=await getShareCard(title,content);
+  const file=new File([card.blob],'yapaycin-fal-karti.jpg',{type:'image/jpeg'});
+  if(window.YaPaYCiNNative){window.YaPaYCiNNative.shareFortuneCard(card.base64,'image/jpeg');message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
+  else if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'YaPaYCiN Fal Kartım',text:'YaPaYCiN kahve falımdan bir bölüm ✨'});message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
+  else{const url=URL.createObjectURL(card.blob);const a=document.createElement('a');a.href=url;a.download='yapaycin-fal-karti.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message.textContent='Fal kartın görsel olarak kaydedildi. Galerinden WhatsApp veya Instagram’da paylaşabilirsin. ✨';}
+ }catch(error){if(error.name!=='AbortError')message.textContent='Fal kartı hazırlanamadı. Tekrar deneyebilirsin.';}
 }
 document.querySelector('#share').onclick=()=>shareFortuneCard('Falımın tamamı',reading.innerText||reading.textContent||'');
 function update(text){photos.replaceChildren();visualMarkList.replaceChildren();visualMarks.hidden=visualAnnotations.length===0;files.forEach((file,index)=>{const card=document.createElement('div');card.className='photo';const img=document.createElement('img');img.alt='Kahve fincanı fotoğrafı';img.src=URL.createObjectURL(file);const photoMarks=visualAnnotations.filter(mark=>mark.imageIndex===index);if(photoMarks.length){const overlay=document.createElement('div');overlay.className='photo-markers';photoMarks.forEach(mark=>{const pin=document.createElement('span');pin.className='photo-marker';pin.textContent=String(visualAnnotations.indexOf(mark)+1);pin.style.left=(mark.x/10)+'%';pin.style.top=(mark.y/10)+'%';pin.title=mark.label;overlay.append(pin);});card.append(overlay);}const x=document.createElement('button');x.className='remove';x.type='button';x.textContent='×';x.setAttribute('aria-label','Bu fotoğrafı sil');x.onclick=()=>{files.splice(index,1);visualAnnotations=[];visualMarks.hidden=true;result.hidden=true;update(files.length>=3?'Fotoğraf silindi. Falını hazırlayabilirsin.':'Fotoğraf silindi. Devam etmek için en az 3 fotoğraf gerekli.');};card.prepend(img);card.append(x);photos.append(card);});visualAnnotations.forEach((mark,index)=>{const item=document.createElement('p');item.className='visual-mark-item';const strong=document.createElement('strong');strong.textContent=(index+1)+'. fotoğraf '+(mark.imageIndex+1)+' — '+mark.label;item.append(strong,document.createTextNode(': '+mark.description));visualMarkList.append(item);});read.disabled=files.length<3;message.textContent=text||files.length+'/4 fotoğraf seçildi.';}
@@ -192,6 +206,13 @@ function displayFortuneResult(data,fingerprints){
  update();result.hidden=false;
  if(fingerprints&&fingerprints.length)YaPaYCiNFalMemory.save(fingerprints,{reading:data.reading,sections:data.sections||null,details:data.details||''});
  renderFortuneHistory();scheduleFortuneNotification();
+ shareCardCache.clear();
+ if(data.sections&&typeof data.sections==='object'){
+  const warm=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future]];
+  if(data.details)warm.push(['Diğer yorumlar',data.details]);
+  const full=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Diğer yorumlar',data.details]].filter(x=>String(x[1]||'').trim()).map(([name,value])=>name+'\n'+String(value)).join('\n\n');
+  warm.push(['Falımın tamamı',full]);warmShareCards(warm);
+ }else warmShareCards([['Falımın tamamı',data.reading]]);
  message.textContent=visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; telve işaretleme servisi hata verdi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';
  read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
  return true;
