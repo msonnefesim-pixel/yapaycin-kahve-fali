@@ -35,7 +35,17 @@ async function askGemini(env, parts, generationConfig = {}) {
       let result = {};
       try { result = await response.json(); } catch {}
       if (response.ok) {
-        return (result.candidates?.[0]?.content?.parts || []).map(part => part.text || "").join("\n").trim();
+        const candidate = result.candidates?.[0];
+        const text = (candidate?.content?.parts || []).map(part => part.text || "").join("\n").trim();
+        if (text) return text;
+        const blockReason = result.promptFeedback?.blockReason || "";
+        const finishReason = candidate?.finishReason || "";
+        const detail = blockReason ? "İstek güvenlik filtresine takıldı (" + blockReason + ")."
+          : finishReason ? "Yanıt tamamlanamadı (" + finishReason + ")."
+          : "Yapay zekâ servisi boş yanıt döndürdü.";
+        const error = new Error(detail);
+        error.status = 502;
+        throw error;
       }
       lastStatus = response.status;
       lastDetail = String(result.error?.message || "Google AI servisi geçici olarak yanıt vermedi.").slice(0, 300);
@@ -235,6 +245,7 @@ export default {
       const reading = "GEÇMİŞ\\n" + sections.past.trim() + "\\n\\nŞİMDİ\\n" + sections.present.trim() +
         "\\n\\nGELECEK\\n" + sections.future.trim() + "\\n\\nPARA FALI\\n" + sections.money.trim();
 
+      job.stage = "Telve işaretleri hazırlanıyor"; await this.state.storage.put("job", job);
       let annotations = [];
       let annotationStatus = "empty";
       let annotationMessage = "Model bu denemede işaretlenecek kadar belirgin bir telve şekli döndürmedi.";
@@ -312,7 +323,7 @@ export class FortuneJob {
     const job = await this.state.storage.get("job");
     if (!job || job.status === "done" || job.status === "error") return;
     try {
-      job.status = "processing"; await this.state.storage.put("job", job);
+      job.status = "processing"; job.stage = "Fotoğraflar kontrol ediliyor"; await this.state.storage.put("job", job);
       const parts = job.images.map(image => ({ inline_data: { mime_type: image.mimeType, data: image.data } }));
       const validationPrompt = "Fotoğrafları sırayla sınıflandır. Türk kahvesi fincanının içi/duvarlarında gerçek telve görünüyorsa cup; fincan tabağında kahve telvesi veya belirgin kahve kalıntısı görünüyorsa saucer; kahve falıyla ilgisiz görselse invalid yaz. Tabakta fincanın görünmesi gerekmez. Aynı fincanın birden fazla açıdan çekilmiş olması normaldir. En az bir fotoğraf cup olmalı; diğer fotoğraflar cup veya saucer olabilir. Boş/temiz tabak invalid. Yalnızca JSON döndür: " +
         '{"roles":["cup","cup","saucer"]}. roles dizisi tam olarak ' + job.images.length + ' elemanlı olsun ve fotoğraf sırasını korusun. Ek alan üretme.';
@@ -327,6 +338,7 @@ export class FortuneJob {
           !validation.roles.includes("cup")) {
         throw new Error("Fotoğraflar doğrulanamadı. En az bir net, telveli fincan fotoğrafı gerekli; telveli tabak fotoğrafı da fincanla birlikte yorumlanır. Lütfen fotoğrafları yeniden seç.");
       }
+      job.stage = "Fal yorumu hazırlanıyor"; await this.state.storage.put("job", job);
       const photoRoleGuide = validation.roles.map((role, index) =>
         "Fotoğraf " + (index + 1) + ": " + (role === "cup" ? "YALNIZCA FİNCAN fotoğrafı; tabak değildir." : "TELVELİ FİNCAN TABAĞI fotoğrafı.")
       ).join(" ");
@@ -371,8 +383,17 @@ export class FortuneJob {
         } else { annotationStatus = "invalid_response"; }
       } catch (error) { annotationStatus = "error"; annotationMessage = String(error?.message || "Telve işaretleme hatası").slice(0, 180); }
       job.result = { sections, reading, details: sections.details, language: job.language, annotations, annotationStatus, annotationMessage };
-      job.status = "done"; job.completedAt = Date.now(); delete job.images;
+      job.status = "done"; job.stage = "Tamamlandı"; job.completedAt = Date.now(); delete job.images;
       await this.state.storage.put("job", job);
-    } catch (error) { job.status = "error"; job.error = String(error?.message || "Fal hazırlanırken bir hata oluştu.").slice(0, 240); delete job.images; await this.state.storage.put("job", job); }
+    } catch (error) {
+      const detail = String(error?.message || "Fal hazırlanırken bir hata oluştu.").slice(0, 200);
+      job.status = "error";
+      job.error = (job.stage || "Fal hazırlanıyor") + ": " + detail;
+      job.failedAt = Date.now();
+      console.error("Fortune job failed:", { jobId: job.id, kind: job.kind, stage: job.stage || "", status: error?.status || 0, error: detail });
+      // Fotoğraflar hata kaydında tutulmaz; kullanıcı verisini gereksiz yere saklamayız.
+      delete job.images;
+      await this.state.storage.put("job", job);
+    }
   }
 }
