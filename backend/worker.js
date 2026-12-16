@@ -363,7 +363,7 @@ export class FortuneJob {
           "Yalnızca gerçekten seçilebilen telve biçimlerini kaydet; belirsiz izleri hayvan, insan, nesne veya harf gibi adlandırma. Aynı izin farklı açılardaki tekrarlarını tek işaret say. En fazla 6, en az 0 gözlem üret; sırf sayı tamamlansın diye şekil uydurma. " +
           "Her gözlemde imageIndex (0 tabanlı), region (ağız/üst duvar/orta duvar/dip veya tabak merkezi/kenarı), visualMark (kısa ve tarafsız biçim tarifi), confidence (0 ile 1 arası), folkloreMeaning (bu biçimin geleneksel fal çağrışımı; kesinlik değil) ve suggestedTheme (geçmiş/şimdi/gelecek/para-iş/aşk/yakın dönem alanlarından yalnızca biri) olsun. " +
           "Aynı suggestedTheme değerini iki gözleme verme. Fotoğraflar net sembol göstermiyorsa observations boş dizi olabilir; o durumda yalnızca gerçekten görülen yoğunluk, dağılma veya yön gibi genel özellikleri not et, sembol adı uydurma. " +
-          "Yalnızca JSON döndür: {\\"observations\\":[{\\"imageIndex\\":0,\\"region\\":\\"orta duvar\\",\\"visualMark\\":\\"...\\",\\"confidence\\":0.8,\\"folkloreMeaning\\":\\"...\\",\\"suggestedTheme\\":\\"şimdi\\"}]}. Fotoğraf sayısı " + job.images.length + ".";
+          "Yalnızca JSON döndür: {\"observations\":[{\"imageIndex\":0,\"region\":\"orta duvar\",\"visualMark\":\"...\",\"confidence\":0.8,\"folkloreMeaning\":\"...\",\"suggestedTheme\":\"şimdi\"}]}. Fotoğraf sayısı " + job.images.length + ".";
         const evidenceResponse = await askGemini(this.env, [{ text: evidencePrompt }, ...parts], {
           temperature: 0.15, maxOutputTokens: 900, responseMimeType: "application/json"
         });
