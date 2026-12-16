@@ -156,13 +156,21 @@ export default {
         return reply({ error: "En az bir fotoğrafta içi ve telvesi görünen Türk kahvesi fincanı bulunmalı. Tabak fotoğrafı isteğe bağlıdır." }, 422, origin);
       }
 
+      const photoRoleGuide = roles.map((role, index) =>
+        "Fotoğraf " + (index + 1) + ": " + (role === "cup" ? "YALNIZCA FİNCAN fotoğrafı; tabak değildir." : "TELVELİ FİNCAN TABAĞI fotoğrafı.")
+      ).join(" ");
+      const saucerRule = roles.includes("saucer")
+        ? "Tabak yorumu yalnızca yukarıda tabak olarak işaretlenen fotoğrafa dayanabilir. Fincan fotoğraflarından tabak şekli çıkarma."
+        : "BU YÜKLEMEDE HİÇ TABAK FOTOĞRAFI YOK. Tabak, tabak telvesi, tabak halkası veya tabağa ait izlerden kesinlikle söz etme; fincan fotoğraflarını tabak gibi yorumlama. details bölümünde yalnızca 'Fincan gözlemi' başlığını kullan.";
+
       const readingPrompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının dikkatli ve gözlemci yorumcususun. " +
-        "Ön kontrol, fotoğraf setinde en az bir telveli fincan ve varsa aynı içime ait telveli tabak bulunduğunu doğruladı. " +
+        "Fotoğraf rolleri: " + photoRoleGuide + " " + saucerRule + " " +
+        "Ön kontrol, fotoğrafların rollerini belirledi. Yukarıdaki fotoğraf rolleri kesin kabul edilmeli; rolü fincan olan görselden tabak yorumu çıkarılmamalı. " +
         "Önce fincanı, sonra tabağı ayrı ayrı incele; ardından ikisini aynı kahve içiminin parçaları olarak ilişkilendir. Farklı açılardaki aynı izi yeni sembol gibi sayma. " +
         "Yalnızca fotoğraflarda gerçekten seçilebilen 2-3 belirgin telve izini kullan. Her iz için türünü ve yaklaşık konumunu (ağız/üst duvar/orta duvar/dip; tabakta merkez/kenar) belirt. Konum veya şekil net değilse tahmin yürütme; bunu dürüstçe söyle. " +
         "Ücretsiz temel fal yorumunda amaç kısa ama anlamlı bir okuma sunmaktır: fotoğrafa dayalı gözlem, üç zaman bölümü ve kısa konu başlıkları. Uzunlukla değer üretmeye çalışma. " +
         "Geçmiş, şimdi ve gelecek birbirinden farklı işlev taşısın: geçmiş geride kalan temayı, şimdi mevcut gerilimi veya fırsatı, gelecek ise sembollerin çağrıştırdığı olasılığı anlatsın. Aynı haber, yol, fırsat, ferahlama veya döngü fikrini birden fazla bölümde tekrarlama. " +
-        "Past, present ve future alanlarının her biri 2-3 cümle olsun. details alanında önce 'Fincan ve tabak' gözlemini 1-2 cümlede özetle; sonra Aşk/ilişkiler, İş/para ve Yakın dönem başlıklarının her birine yalnızca 1 özgün, kısa cümle yaz. Zaman bölümlerindeki cümleleri details içinde yeniden anlatma. " +
+        "Past, present ve future alanlarının her biri 2-3 cümle olsun. details alanında önce " + (roles.includes("saucer") ? "'Fincan ve tabak' gözlemini" : "'Fincan gözlemi'ni") + " 1-2 cümlede özetle; sonra Aşk/ilişkiler, İş/para ve Yakın dönem başlıklarının her birine yalnızca 1 özgün, kısa cümle yaz. Zaman bölümlerindeki cümleleri details içinde yeniden anlatma. " +
         "Kişiye özel ol, sıcak ve doğal Türkçe kullan; genellemeler, klişe teselliler, kesin tarih/kişi/olay iddiaları ve fotoğrafta dayanağı olmayan ayrıntılardan kaçın. Geleceği kesinmiş gibi sunma. " +
         "Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin ya da yönlendirme yapma. " +
         "Yalnızca şu JSON biçiminde cevap ver, başka metin ekleme: " +
@@ -275,11 +283,17 @@ export class FortuneJob {
           !validation.roles.includes("cup")) {
         throw new Error("Fotoğraflar doğrulanamadı. En az bir net, telveli fincan fotoğrafı gerekli; telveli tabak fotoğrafı da fincanla birlikte yorumlanır. Lütfen fotoğrafları yeniden seç.");
       }
-      const prompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının dikkatli ve gözlemci yorumcususun. Fotoğrafları önce ayrı ayrı, sonra aynı kahve içiminin parçaları olarak birlikte incele. Fincan ve tabağı ayrı değerlendir; farklı açılardaki aynı izi tekrar sembol sayma. " +
+      const photoRoleGuide = validation.roles.map((role, index) =>
+        "Fotoğraf " + (index + 1) + ": " + (role === "cup" ? "YALNIZCA FİNCAN fotoğrafı; tabak değildir." : "TELVELİ FİNCAN TABAĞI fotoğrafı.")
+      ).join(" ");
+      const saucerRule = validation.roles.includes("saucer")
+        ? "Tabak yorumu yalnızca yukarıda tabak olarak işaretlenen fotoğrafa dayanabilir. Fincan fotoğraflarından tabak şekli çıkarma."
+        : "BU YÜKLEMEDE HİÇ TABAK FOTOĞRAFI YOK. Tabak, tabak telvesi, tabak halkası veya tabağa ait izlerden kesinlikle söz etme; fincan fotoğraflarını tabak gibi yorumlama. details bölümünde yalnızca 'Fincan gözlemi' başlığını kullan.";
+      const prompt = "Sen YaPaYCiN adlı Türk kahvesi falı uygulamasının dikkatli ve gözlemci yorumcususun. Fotoğraf rolleri: " + photoRoleGuide + " " + saucerRule + " Fotoğrafları önce ayrı ayrı, sonra aynı kahve içiminin parçaları olarak birlikte incele; yalnızca gerçekten yüklenen tabak fotoğrafını tabak olarak değerlendir. Farklı açılardaki aynı izi tekrar sembol sayma. " +
         "Yalnızca fotoğraflarda gerçekten seçilebilen 2-3 belirgin telve izini kullan. Her iz için görünüşünü ve yaklaşık konumunu (ağız/üst duvar/orta duvar/dip; tabakta merkez/kenar) belirt. Şekil veya konum net değilse tahmin yürütme. " +
         "Bu ücretsiz temel fal yorumudur: kısa ama anlamlı, fotoğrafa dayalı ve samimi olmalı; uzunlukla değer üretmeye çalışma. " +
         "Geçmiş, şimdi ve gelecek farklı şeyler anlatsın: geçmiş geride kalan temayı, şimdi mevcut durumu, gelecek sembollerin çağrıştırdığı ihtimali anlatsın. Aynı haber, yol, fırsat, ferahlama veya döngü fikrini bölümler arasında tekrarlama. " +
-        "past, present ve future alanlarının her biri 2-3 cümle olsun. details alanında önce fincan-tabak gözlemini 1-2 cümlede özetle; ardından Aşk/ilişkiler, İş/para ve Yakın dönem başlıklarının her birine tek, özgün ve kısa cümle yaz. Önceki bölümlerdeki yorumları details içinde yeniden anlatma. " +
+        "past, present ve future alanlarının her biri 2-3 cümle olsun. details alanında önce " + (validation.roles.includes("saucer") ? "fincan-tabak gözlemini" : "yalnızca fincan gözlemini") + " 1-2 cümlede özetle; ardından Aşk/ilişkiler, İş/para ve Yakın dönem başlıklarının her birine tek, özgün ve kısa cümle yaz. Önceki bölümlerdeki yorumları details içinde yeniden anlatma. " +
         "Kişiye özel, doğal Türkçe kullan; klişe teselliler, kesin tarih/kişi/olay iddiaları ve fotoğrafta dayanağı olmayan ayrıntılardan kaçın. Geleceği kesinmiş gibi sunma. Sağlık, ölüm, hamilelik veya hukuki/finansal kararlar hakkında tahmin/yönlendirme yapma. " +
         "Yalnızca şu JSON biçiminde cevap ver: {\"past\":\"...\",\"present\":\"...\",\"future\":\"...\",\"details\":\"...\"}. Dört alan Türkçe ve dolu olsun; toplam 180-260 kelimeyi hedefle.";
       const answer = await askGemini(this.env, [{ text: prompt }, ...parts], { temperature: 0.65, maxOutputTokens: 1500, responseMimeType: "application/json" });
