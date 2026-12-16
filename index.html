@@ -32,6 +32,34 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
 .main-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:18px auto 22px;max-width:500px;padding:5px;border:1px solid #765995;border-radius:15px;background:#1b1032}.main-tab{position:relative;min-width:0;border:0;border-radius:11px;padding:12px 5px;background:transparent;color:#e6d9f5;font:800 13px "Nunito",system-ui;cursor:pointer}.main-tab.active{background:linear-gradient(135deg,#a92d43,#641b2b);color:white;box-shadow:0 3px 12px #09031255}.personal-ready-badge{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:999px;background:#ff5268;color:#fff;font-size:9px;font-weight:900;line-height:1.35;white-space:nowrap;vertical-align:middle;box-shadow:0 0 10px #ff526866}.personal-ready-badge[hidden]{display:none}.history-view,.games-view{min-height:45vh}.games-view{max-width:560px;margin:auto}.games-heading{color:#ff9aa8;font-size:23px}.games-intro,.game-help,.game-note{color:#e7cbd0;font-size:13px;line-height:1.5}.game-picker{display:grid;gap:12px}.game-tile{display:grid;grid-template-columns:48px 1fr;grid-template-rows:auto auto;gap:3px 10px;text-align:left;align-items:center;padding:15px;border:1px solid #a94355;border-radius:16px;background:linear-gradient(145deg,#4b1422,#1b0b12);color:#fff0f2}.game-tile span{grid-row:1/3;font-size:32px;text-align:center}.game-tile strong{color:#ff9aa8;font-size:16px}.game-tile small{color:#e7cbd0;font-size:12px}.game-stage{margin-top:14px;padding:14px;border:1px solid #a94355;border-radius:18px;background:#1b0b12}.game-back,.game-action,.game-controls select{border:1px solid #a94355;border-radius:9px;background:#401522;color:#fff0f2;padding:8px 10px;font:800 12px Nunito,sans-serif}.game-back{display:block;margin-bottom:10px}.game-stage h3{color:#ff9aa8}.game-controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px 0}.game-status{background:#431522;color:#ffb7c1;border-radius:9px;padding:8px;font-size:12px;font-weight:900}.mine-board{display:grid;grid-template-columns:repeat(var(--cols,8),1fr);gap:4px;max-width:390px;margin:12px auto}.mine-cell{aspect-ratio:1;min-width:0;padding:0;border:1px solid #b84d61;border-radius:6px;background:#762338;color:white;font-weight:900}.mine-cell.open{background:#241018}.color-board{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;max-width:390px;margin:12px auto}.color-ball{aspect-ratio:1;border:2px solid #ffffff44;border-radius:50%;box-shadow:inset -4px -5px 8px #0005,inset 3px 3px 6px #fff5;padding:0}.color-ball.empty{visibility:hidden}.snake-board{display:grid;grid-template-columns:repeat(15,1fr);gap:2px;max-width:390px;margin:12px auto;padding:5px;background:#080d0c;border:1px solid #52665a;touch-action:none}.snake-cell{aspect-ratio:1;background:#13231d}.snake-cell.body{background:#5dc47a;border-radius:3px}.snake-cell.head{background:#a5f3ad}.snake-cell.food{background:#ff6478;border-radius:50%}.bubble-canvas{display:block;width:100%;max-width:320px;height:auto;margin:12px auto;border:1px solid #a94355;border-radius:14px;background:radial-gradient(circle at 50% 0%,#3b1425,#10080d 72%);touch-action:none}.match-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:390px;margin:12px auto;padding:7px;border:1px solid #743044;border-radius:13px;background:#10080d}.match-gem{aspect-ratio:1;min-width:0;padding:0;border:2px solid #ffffff55;border-radius:11px;box-shadow:inset 2px 3px 5px #fff5,inset -3px -4px 6px #0005;cursor:pointer;touch-action:manipulation}.match-gem.selected{outline:3px solid #fff;outline-offset:1px;transform:scale(.91)}.match-gem:active{transform:scale(.9)}.snake-pad{display:grid;justify-items:center;gap:5px}.snake-pad div{display:flex;gap:7px}.snake-pad button{width:45px;height:40px;border:1px solid #a94355;border-radius:9px;background:#401522;color:white;font-size:18px}@media(min-width:430px){.game-picker{grid-template-columns:repeat(2,1fr)}.game-tile:last-child{grid-column:1/-1}}.explore-view{min-height:45vh;max-width:560px;margin:0 auto}.explore-heading{margin:8px 0 4px;color:#ff9aa8;font-size:22px}.explore-intro{margin:0 0 18px;color:#e7cbd0;font-size:13px}.explore-view .daily-card,.explore-view .luck-card{margin-left:0;margin-right:0}.luck-choice:disabled{opacity:.58}.luck-choice.chosen{opacity:1}.luck-locked{margin:12px 0 0;color:#ffb7c1;font-size:13px;font-weight:800}.history-view .history-panel{margin:0 auto 24px;max-width:560px}.history-panel .sub{text-align:center}
 
 .language-switch{position:absolute;top:12px;left:12px;display:flex;gap:4px;padding:4px;border:1px solid #9b7ac0;border-radius:999px;background:#28164a;z-index:5}.language-switch button{border:0;border-radius:999px;padding:6px 10px;background:transparent;color:#e7ddf8;font:900 12px "Nunito",sans-serif;cursor:pointer}.language-switch button.active{background:#ffd36a;color:#27163e;box-shadow:0 2px 8px #0005}main{padding-top:34px}
+
+:root{--theme-accent:#a92d43;--theme-deep:#100820;--theme-mid:#32145a;--theme-panel:#28164a;--theme-border:#63458c;--theme-soft:#49316b;--theme-contrast:#fff}
+body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,var(--theme-deep))}
+.panel,.main-tabs,.history-panel{background:var(--theme-panel);border-color:var(--theme-border)}
+.genie-talk{background:linear-gradient(130deg,var(--theme-soft),var(--theme-panel));border-color:var(--theme-border)}
+.main-tab.active,.personal-main-btn{background:linear-gradient(135deg,var(--theme-accent),var(--theme-deep));border-color:var(--theme-accent)}
+.btn.primary,.share-btn{background:var(--theme-accent);color:var(--theme-contrast)}
+.btn.secondary,.font-tools button,.card-action{background:var(--theme-soft);border-color:var(--theme-border)}
+.result,.visual-marks{background:var(--theme-deep);border-color:var(--theme-border)}
+.daily-card{background:radial-gradient(circle at 90% 0%,var(--theme-soft) 0,transparent 42%),linear-gradient(140deg,var(--theme-panel),var(--theme-deep) 78%);border-color:var(--theme-border)}
+.fortune-section{background:linear-gradient(145deg,var(--theme-panel),var(--theme-deep));border-color:var(--theme-border)}
+.luck-card,.personal-entry{background:radial-gradient(circle at 50% 0%,var(--theme-soft) 0,transparent 58%),linear-gradient(145deg,var(--theme-panel),var(--theme-deep));border-color:var(--theme-border)}
+.personal-inner,.game-stage{background:var(--theme-deep);border-color:var(--theme-border)}
+.game-tile{background:linear-gradient(145deg,var(--theme-soft),var(--theme-deep));border-color:var(--theme-border)}
+.settings-view{max-width:560px;margin:0 auto;min-height:45vh}
+.settings-panel{padding:22px 16px;border:1px solid var(--theme-border);border-radius:22px;background:var(--theme-panel);box-shadow:0 18px 45px #08031266}
+.settings-heading{margin:0 0 5px;color:var(--theme-accent);font-size:23px;font-weight:900}
+.settings-intro{margin:0 0 20px;color:var(--muted);font-size:13px}
+.color-wheel-wrap{display:grid;place-items:center;padding:12px 0 18px}
+.color-wheel{position:relative;width:min(76vw,280px);aspect-ratio:1;border-radius:50%;background:conic-gradient(red,#ff8c00,#ffe600,#48d65a,#00d5c8,#168cff,#583bff,#b52bdb,#ff2b86,red);cursor:crosshair;touch-action:manipulation;box-shadow:0 8px 28px #0006,inset 0 0 0 2px #ffffff35}
+.color-wheel:before{content:"";position:absolute;inset:27%;border-radius:50%;background:var(--theme-panel);border:2px solid #ffffff25;box-shadow:0 0 0 5px #0002}
+.color-wheel-center{position:absolute;inset:27%;z-index:1;display:grid;place-content:center;gap:3px;pointer-events:none;color:#fff;font-weight:900;font-size:16px}
+.color-wheel-center small{font-size:11px;font-weight:700;opacity:.8}
+.theme-current{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 16px;color:#fff;font-size:13px;font-weight:800}
+.theme-current-swatch{width:28px;height:28px;border:2px solid #ffffffaa;border-radius:50%;box-shadow:0 2px 8px #0005}
+.theme-custom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--theme-border);border-radius:13px;background:var(--theme-deep);color:#fff;font-size:13px;font-weight:800}
+.theme-custom input{width:52px;height:42px;padding:2px;border:1px solid #ffffff55;border-radius:9px;background:transparent}
+.theme-reset{width:100%;margin-top:12px;padding:12px;border:1px solid var(--theme-border);border-radius:11px;background:var(--theme-soft);color:#fff;font:800 13px "Nunito",sans-serif}
 </style>
 </head>
 <body><main><div class="language-switch" role="group" aria-label="Language"><button type="button" id="langTR" class="active" aria-pressed="true">🇹🇷 TR</button><button type="button" id="langEN" aria-pressed="false">🇬🇧 EN</button></div><span class="version" aria-label="Uygulama sürümü Y40">Y40</span>
@@ -43,6 +71,7 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
  <button type="button" class="main-tab" id="exploreTab" aria-pressed="false">✨ Keşfet</button>
  <button type="button" class="main-tab" id="historyTab" aria-pressed="false">📚 Fal Geçmişim</button>
  <button type="button" class="main-tab" id="gamesTab" aria-pressed="false">🎮 Oyunlar</button>
+ <button type="button" class="main-tab" id="settingsTab" aria-pressed="false">⚙️ Ayarlar</button>
 </nav>
 <div id="homeView" class="home-view">
 
@@ -88,6 +117,7 @@ main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-
  <section class="history-panel" id="historyPanel"><h3>📚 Fal Geçmişim</h3><p class="sub">Son 20 falın bu cihazda saklanır.</p><div id="historyList"></div></section>
  <section id="historyDetail" class="result" hidden aria-live="polite"><h3>☕ Geçmişteki falın</h3><div id="historyReading"></div><button type="button" class="card-action" id="backToHistory">← Fal listesine dön</button></section>
 </section>
+<section class="settings-view" id="settingsView" hidden><section class="settings-panel"><h3 class="settings-heading">🎨 Renk Teması</h3><p class="settings-intro">Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.</p><div class="color-wheel-wrap"><div class="color-wheel" id="colorWheel" role="slider" tabindex="0" aria-label="Renk halkası. İstediğin renge dokun." aria-valuetext="Bordo"><div class="color-wheel-center"><span>Rengini</span><span>Seç</span><small id="wheelColorName">Bordo</small></div></div></div><div class="theme-current"><span class="theme-current-swatch" id="themeCurrentSwatch"></span><span id="themeCurrentLabel">Seçili renk: Bordo</span></div><label class="theme-custom"><span>🎨 Daha fazla renk tonu seç</span><input type="color" id="customThemeColor" value="#a92d43" aria-label="Özel renk seç"></label><button type="button" class="theme-reset" id="resetTheme">Varsayılan bordo-kırmızı temaya dön</button></section></section>
 <p class="foot">YaPaYCiN • Bir fincan, bin hikâye</p>
 </main>
 <script src="./fortune-memory.js?v=35"></script>
@@ -226,9 +256,9 @@ window.__yapaycinOnLanguageChange=async function(targetLanguage){
 };
 
 function showAppView(view){
- const homeOpen=view==="home",personalOpen=view==="personal",exploreOpen=view==="explore",historyOpen=view==="history",gamesOpen=view==="games";
- document.querySelector("#homeView").hidden=!homeOpen;document.querySelector("#personalView").hidden=!personalOpen;document.querySelector("#exploreView").hidden=!exploreOpen;document.querySelector("#historyView").hidden=!historyOpen;document.querySelector("#gamesView").hidden=!gamesOpen;
- [["homeTab",homeOpen],["personalTab",personalOpen],["exploreTab",exploreOpen],["historyTab",historyOpen],["gamesTab",gamesOpen]].forEach(([id,active])=>{const tab=document.querySelector("#"+id);tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active));});
+ const homeOpen=view==="home",personalOpen=view==="personal",exploreOpen=view==="explore",historyOpen=view==="history",gamesOpen=view==="games",settingsOpen=view==="settings";
+ document.querySelector("#homeView").hidden=!homeOpen;document.querySelector("#personalView").hidden=!personalOpen;document.querySelector("#exploreView").hidden=!exploreOpen;document.querySelector("#historyView").hidden=!historyOpen;document.querySelector("#gamesView").hidden=!gamesOpen;document.querySelector("#settingsView").hidden=!settingsOpen;
+ [["homeTab",homeOpen],["personalTab",personalOpen],["exploreTab",exploreOpen],["historyTab",historyOpen],["gamesTab",gamesOpen],["settingsTab",settingsOpen]].forEach(([id,active])=>{const tab=document.querySelector("#"+id);tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active));});
  if(historyOpen)renderFortuneHistory();if(personalOpen)renderPersonalHistory();if(exploreOpen)initLuckCards();window.scrollTo({top:0,behavior:"smooth"});
 }
 document.querySelector("#homeTab").onclick=()=>{history.replaceState({yapaycinView:"home"},"",location.pathname);showAppView("home");};
@@ -238,10 +268,11 @@ document.querySelector("#personalTab").onclick=()=>{setPersonalReadyBadge(false)
 document.querySelector("#exploreTab").onclick=()=>{history.pushState({yapaycinView:"explore"},"","#kesfet");showAppView("explore");};
 document.querySelector("#historyTab").onclick=()=>{history.pushState({yapaycinView:"history"},"","#fal-gecmisim");showAppView("history");};
 document.querySelector("#gamesTab").onclick=()=>{history.pushState({yapaycinView:"games"},"","#oyunlar");showAppView("games");};
+document.querySelector("#settingsTab").onclick=()=>{history.pushState({yapaycinView:"settings"},"","#ayarlar");showAppView("settings");};
 window.addEventListener("popstate",()=>{
  const detail=document.querySelector("#historyDetail");
  if(!document.querySelector("#historyView").hidden&&!detail.hidden){detail.hidden=true;document.querySelector("#historyPanel").scrollIntoView({behavior:"smooth",block:"start"});return;}
- showAppView(location.hash==="#kesfet"?"explore":location.hash==="#fal-gecmisim"?"history":location.hash==="#oyunlar"?"games":"home");
+ showAppView(location.hash==="#kesfet"?"explore":location.hash==="#fal-gecmisim"?"history":location.hash==="#oyunlar"?"games":location.hash==="#ayarlar"?"settings":"home");
 });
 document.querySelector("#backToHistory").onclick=()=>{document.querySelector("#historyDetail").hidden=true;document.querySelector("#historyPanel").scrollIntoView({behavior:"smooth",block:"start"});};
 renderFortuneHistory();
@@ -501,6 +532,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
  ["If you're between two options, first consider which fits your everyday life better. Clarity can begin with a small decision.","An idea outside your usual routine may catch your attention. Give yourself time to think before deciding.","A little activity or a change of plans may come up. Staying flexible can help you adapt more easily."]
  ];
  const trSymbols=["Anahtar","Yıldız","Kuş","Yonca","Güneş","Yol"],enSymbols=["Key","Star","Bird","Clover","Sun","Path"];
+ Object.assign(trToEn,{"⚙️ Ayarlar":"⚙️ Settings","🎨 Renk Teması":"🎨 Color Theme","Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.":"Choose the app color and make YaPaYCiN your own.","Rengini":"Choose your","Seç":"Color","Seçili renk: Bordo":"Selected color: Burgundy","🎨 Daha fazla renk tonu seç":"🎨 Choose another color shade","Varsayılan bordo-kırmızı temaya dön":"Restore default burgundy-red theme"});
  const langKey="yapaycinLanguageV1";
  let lang=localStorage.getItem(langKey)==="en"?"en":"tr";
  Object.assign(trToEn,{
@@ -537,7 +569,19 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
    nodes.forEach(node=>{const p=node.parentElement;if(!p||p.closest("script,style"))return;const raw=node.nodeValue.trim();if(!raw)return;const leading=node.nodeValue.match(/^\s*/)?.[0]||"",trailing=node.nodeValue.match(/\s*$/)?.[0]||"";const translated=translate(raw);if(translated!==raw)node.nodeValue=leading+translated+trailing;});
    root.querySelectorAll("[aria-label],[title],[placeholder]").forEach(el=>["aria-label","title","placeholder"].forEach(a=>{const v=el.getAttribute(a);if(v)el.setAttribute(a,translate(v));}));
  }
- function applyLanguage(){
+ 
+const themeStorageKey="yapaycinThemeColorV1",defaultThemeColor="#a92d43";
+function hexMix(a,b,t){const x=a.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),y=b.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));return "#"+x.map((v,i)=>Math.round(v*(1-t)+y[i]*t).toString(16).padStart(2,"0")).join("");}
+function readableOn(hex){const n=hex.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));return (n[0]*299+n[1]*587+n[2]*114)/1000>155?"#21151a":"#ffffff";}
+function colorName(hex){const names={"#a92d43":"Bordo","#d62839":"Kırmızı","#111111":"Siyah","#2563eb":"Mavi","#7c3aed":"Mor","#16a34a":"Yeşil","#f97316":"Turuncu","#ec4899":"Pembe"};return names[hex.toLowerCase()]||"Özel renk";}
+function applyThemeColor(color,save=true){if(!/^#[0-9a-f]{6}$/i.test(color))color=defaultThemeColor;const root=document.documentElement.style;root.setProperty("--theme-accent",color);root.setProperty("--theme-deep",hexMix(color,"#100820",.84));root.setProperty("--theme-mid",hexMix(color,"#100820",.48));root.setProperty("--theme-panel",hexMix(color,"#100820",.78));root.setProperty("--theme-border",hexMix(color,"#ffffff",.24));root.setProperty("--theme-soft",hexMix(color,"#ffffff",.10));root.setProperty("--theme-contrast",readableOn(color));document.querySelector("#themeCurrentSwatch").style.background=color;const name=colorName(color);document.querySelector("#themeCurrentLabel").textContent=(lang==="en"?"Selected color: ":"Seçili renk: ")+name;document.querySelector("#wheelColorName").textContent=name;document.querySelector("#customThemeColor").value=color;document.querySelector("#colorWheel").setAttribute("aria-valuetext",name);document.querySelector('meta[name="theme-color"]').setAttribute("content",hexMix(color,"#100820",.48));if(save)localStorage.setItem(themeStorageKey,color);}
+function hslHex(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>{const c=l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return Math.round(255*c).toString(16).padStart(2,"0");};return "#"+f(0)+f(8)+f(4);}
+function chooseWheelColor(event){const wheel=document.querySelector("#colorWheel"),r=wheel.getBoundingClientRect(),dx=event.clientX-(r.left+r.width/2),dy=event.clientY-(r.top+r.height/2),radius=Math.hypot(dx,dy);if(radius<r.width*.25||radius>r.width*.52)return;const hue=(Math.atan2(dy,dx)*180/Math.PI+90+360)%360;applyThemeColor(hslHex(hue,78,48));}
+document.querySelector("#colorWheel").addEventListener("pointerdown",chooseWheelColor);
+document.querySelector("#customThemeColor").addEventListener("input",event=>applyThemeColor(event.target.value));
+document.querySelector("#resetTheme").addEventListener("click",()=>applyThemeColor(defaultThemeColor));
+applyThemeColor(localStorage.getItem(themeStorageKey)||defaultThemeColor,false);
+function applyLanguage(){
    document.documentElement.lang=lang;
    document.querySelector("#langTR").classList.toggle("active",lang==="tr");
    document.querySelector("#langEN").classList.toggle("active",lang==="en");
