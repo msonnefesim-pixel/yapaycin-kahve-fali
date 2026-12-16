@@ -370,7 +370,7 @@ export class FortuneJob {
         let evidence;
         try { evidence = JSON.parse(evidenceResponse); }
         catch {
-          const match = evidenceResponse.match(/\\{[\\s\\S]*\\}/);
+          const match = evidenceResponse.match(/\{[\s\S]*\}/);
           if (match) { try { evidence = JSON.parse(match[0]); } catch {} }
         }
         const allowedThemes = new Set(["geçmiş", "şimdi", "gelecek", "para-iş", "aşk", "yakın dönem"]);
@@ -389,8 +389,8 @@ export class FortuneJob {
           " Bu veriyi kişiye özel falın dayanağı olarak kullan. Her bölüm yalnızca kendi suggestedTheme alanına atanmış gözlem varsa onu kullanabilir; aynı gözlemi başka bölüme taşıma. Gözlem yoksa sembol uydurma; o bölümde kesin kişisel olay iddiası yerine kısa, özgün ve ihtiyatlı bir geleneksel fal yorumu yap. visualMark ve region ifadelerini nihai falda aynen tekrar etme; folklorik anlamı doğal, sıcak ve doğrudan kullanıcıya seslenen bir yorumla aktar. Altı bölümün her birinde farklı ana fikir bulunmalı.";
       }
       const finalPrompt = (job.kind === "personal" ? personalPrompt : prompt) +
-        (personalEvidenceText ? "\\n\\n" + personalEvidenceText : "") +
-        "\\n\\n" + buildCoffeeSymbolReference();
+        (personalEvidenceText ? "\n\n" + personalEvidenceText : "") +
+        "\n\n" + buildCoffeeSymbolReference();
       const readingText = await askGemini(this.env, [{ text: finalPrompt }, ...parts], {
         temperature: job.kind === "personal" ? 0.82 : 0.65, maxOutputTokens: 1800, responseMimeType: "application/json"
       });
