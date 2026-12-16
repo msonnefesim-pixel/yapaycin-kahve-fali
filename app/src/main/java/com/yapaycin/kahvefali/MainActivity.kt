@@ -41,9 +41,30 @@ class MainActivity : ComponentActivity() {
 
     private var pendingCameraUri: Uri? = null
 
-    private val imagePicker = registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { uris ->
-        filePathCallback?.onReceiveValue(uris.toTypedArray())
+    private val imagePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val data = result.data
+        val uris = mutableListOf<Uri>()
+        if (result.resultCode == RESULT_OK && data != null) {
+            val clip = data.clipData
+            if (clip != null) {
+                for (index in 0 until clip.itemCount) {
+                    clip.getItemAt(index).uri?.let { uris.add(it) }
+                }
+            } else {
+                data.data?.let { uris.add(it) }
+            }
+        }
+        filePathCallback?.onReceiveValue(if (uris.isEmpty()) null else uris.toTypedArray())
         filePathCallback = null
+    }
+
+    private fun launchImagePicker(allowMultiple: Boolean) {
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "image/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, allowMultiple)
+        }
+        imagePicker.launch(Intent.createChooser(intent, if (allowMultiple) "Fotoğrafları seç" else "Fotoğraf seç"))
     }
 
     private val cameraCapture = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
@@ -95,7 +116,7 @@ class MainActivity : ComponentActivity() {
                 if (params.isCaptureEnabled) {
                     launchCameraCapture()
                 } else {
-                    imagePicker.launch("image/*")
+                    launchImagePicker(params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
                 }
                 return true
             }
