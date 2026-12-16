@@ -344,7 +344,7 @@ export class FortuneJob {
           if (annotations.length) { annotationStatus = "ok"; annotationMessage = ""; }
         } else { annotationStatus = "invalid_response"; }
       } catch (error) { annotationStatus = "error"; annotationMessage = String(error?.message || "Telve işaretleme hatası").slice(0, 180); }
-      job.result = { sections, reading, details: sections.details, annotations, annotationStatus, annotationMessage };
+      job.result = { sections, reading, details: sections.details, language: job.language, annotations, annotationStatus, annotationMessage };
       job.status = "done"; job.completedAt = Date.now(); delete job.images;
       await this.state.storage.put("job", job);
     } catch (error) { job.status = "error"; job.error = String(error?.message || "Fal hazırlanırken bir hata oluştu.").slice(0, 240); delete job.images; await this.state.storage.put("job", job); }
