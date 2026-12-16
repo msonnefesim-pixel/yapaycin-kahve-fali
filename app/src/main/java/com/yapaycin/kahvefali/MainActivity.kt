@@ -150,7 +150,8 @@ class MainActivity : ComponentActivity() {
         val result = prefs.getString("fortune_pending_result", null) ?: return
         val jobId = prefs.getString("fortune_pending_job_id", "") ?: ""
         val fingerprints = prefs.getString("fortune_pending_fingerprints", "[]") ?: "[]"
-        val payload = JSONObject().put("jobId", jobId).put("result", JSONObject(result)).put("fingerprints", JSONArray(fingerprints))
+        val kind = prefs.getString("fortune_pending_kind", "standard") ?: "standard"
+        val payload = JSONObject().put("jobId", jobId).put("kind", kind).put("result", JSONObject(result)).put("fingerprints", JSONArray(fingerprints))
         val script = "if(typeof window.onNativeFortuneReady==='function'){window.onNativeFortuneReady(" + JSONObject.quote(payload.toString()) + ")===true?'shown':'retry'}else'retry'"
         webView.evaluateJavascript(script) { value ->
             if (value != "\"shown\"" && attempt < 30) {
@@ -163,22 +164,34 @@ class MainActivity : ComponentActivity() {
         val id = prefs.getString("fortune_active_job_id", null) ?: return
         val token = prefs.getString("fortune_active_job_token", null) ?: return
         val fingerprints = prefs.getString("fortune_active_fingerprints", "[]") ?: "[]"
-        val job = JSONObject().put("jobId", id).put("token", token).put("fingerprints", JSONArray(fingerprints))
+        val kind = prefs.getString("fortune_active_job_kind", "standard") ?: "standard"
+        val job = JSONObject().put("jobId", id).put("kind", kind).put("token", token).put("fingerprints", JSONArray(fingerprints))
         webView.evaluateJavascript("window.onNativeJobState && window.onNativeJobState(${JSONObject.quote(job.toString())});", null)
     }
 
     inner class FortuneBridge(private val context: Context) {
         @JavascriptInterface
         fun startFortuneJob(jobId: String, token: String, fingerprintsJson: String) {
+            enqueueFortuneJob(jobId, token, fingerprintsJson, "standard")
+        }
+
+        @JavascriptInterface
+        fun startPersonalFortuneJob(jobId: String, token: String, fingerprintsJson: String) {
+            enqueueFortuneJob(jobId, token, fingerprintsJson, "personal")
+        }
+
+        private fun enqueueFortuneJob(jobId: String, token: String, fingerprintsJson: String, kind: String) {
             val prefs = context.getSharedPreferences(FortuneJobWorker.PREFS, Context.MODE_PRIVATE)
             prefs.edit().putString("fortune_active_job_id", jobId)
                 .putString("fortune_active_job_token", token)
-                .putString("fortune_active_fingerprints", fingerprintsJson).apply()
+                .putString("fortune_active_fingerprints", fingerprintsJson)
+                .putString("fortune_active_job_kind", kind).apply()
             val request = OneTimeWorkRequestBuilder<FortuneJobWorker>()
                 .setInputData(workDataOf(
                     FortuneJobWorker.KEY_JOB_ID to jobId,
                     FortuneJobWorker.KEY_TOKEN to token,
-                    FortuneJobWorker.KEY_FINGERPRINTS to fingerprintsJson
+                    FortuneJobWorker.KEY_FINGERPRINTS to fingerprintsJson,
+                    FortuneJobWorker.KEY_KIND to kind
                 )).build()
             WorkManager.getInstance(context).enqueueUniqueWork("fortune-$jobId", ExistingWorkPolicy.KEEP, request)
             if (Build.VERSION.SDK_INT >= 33 &&
@@ -225,7 +238,7 @@ class MainActivity : ComponentActivity() {
             val prefs = context.getSharedPreferences(FortuneJobWorker.PREFS, Context.MODE_PRIVATE)
             val edit = prefs.edit().putString("fortune_ack_job_id", jobId)
             if (prefs.getString("fortune_pending_job_id", null) == jobId) {
-                edit.remove("fortune_pending_result").remove("fortune_pending_fingerprints").remove("fortune_pending_job_id")
+                edit.remove("fortune_pending_result").remove("fortune_pending_fingerprints").remove("fortune_pending_job_id").remove("fortune_pending_kind")
             }
             if (prefs.getString("fortune_active_job_id", null) == jobId) {
                 edit.remove("fortune_active_job_id").remove("fortune_active_job_token").remove("fortune_active_fingerprints")
