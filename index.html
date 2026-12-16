@@ -131,7 +131,7 @@ async function shareFortuneCard(title,content){
   message.textContent='✨ Fal kartın hazırlanıyor...';
   try{
     // Harici font yüklenmesini bekleme; paylaşım gecikmesin.
-    const width=1080;const scale=.82;const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');
+    const width=1080;const scale=.74;const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');
     let fontSize=31;const maxWidth=790;let lines=[];
     const makeLines=()=>{lines=[];ctx.font=fontSize+'px "Playfair Display",Georgia,serif';for(const paragraph of content.split(/\n+/)){if(!paragraph.trim()){lines.push('');continue;}let line='';for(const word of paragraph.split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);}};
     makeLines();while(lines.length*fontSize*1.48>2900&&fontSize>21){fontSize--;makeLines();}
@@ -152,7 +152,7 @@ async function shareFortuneCard(title,content){
     ctx.strokeStyle='rgba(255,100,120,.72)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(145,675);ctx.lineTo(935,675);ctx.stroke();
     ctx.textAlign='left';ctx.fillStyle='#fff4f5';ctx.font=fontSize+'px "Playfair Display",Georgia,serif';let y=745;for(const line of lines){if(line)ctx.fillText(line,145,y);y+=fontSize*1.48;}
     ctx.textAlign='center';ctx.fillStyle='#e2b9bf';ctx.font='600 25px "Playfair Display",Georgia,serif';ctx.fillText('Bir fincan, bin hikâye ✨',540,height-95);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.72));if(!blob)throw new Error('Kart görseli oluşturulamadı.');const file=new File([blob],'yapaycin-fal-karti.jpg',{type:'image/jpeg'});
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.66));if(!blob)throw new Error('Kart görseli oluşturulamadı.');const file=new File([blob],'yapaycin-fal-karti.jpg',{type:'image/jpeg'});
     if(window.YaPaYCiNNative){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});window.YaPaYCiNNative.shareFortuneCard(String(dataUrl).split(',')[1],'image/jpeg');message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
     else if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'YaPaYCiN Fal Kartım',text:'YaPaYCiN kahve falımdan bir bölüm ✨'});message.textContent='Fal kartın paylaşım menüsüne hazır. ☕';}
     else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='yapaycin-fal-karti.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);message.textContent='Fal kartın görsel olarak kaydedildi. Galerinden WhatsApp veya Instagram’da paylaşabilirsin. ✨';}
