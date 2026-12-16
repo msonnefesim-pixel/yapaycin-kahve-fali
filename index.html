@@ -341,6 +341,7 @@ async function scheduleFortuneNotification(){if(notificationPermission!==true||!
 function displayFortuneResult(data,fingerprints,kind="standard"){
  const isPersonal=kind==="personal",targetReading=isPersonal?document.querySelector("#personalReading"):reading,targetResult=isPersonal?document.querySelector("#personalResult"):result,targetMessage=isPersonal?personalMessage:message;
  if(!data||!data.reading){targetMessage.textContent='Fal sonucu okunamadı.';return false;}
+ targetResult.hidden=false;
  if(!data.__translated){currentFortuneOriginal={...data};currentFortuneSourceLanguage=data.language==="en"?"en":(localStorage.getItem("yapaycinLanguageV1")==="en"?"en":"tr");currentFortuneCacheKey="current-"+Date.now();}
  targetReading.replaceChildren();
  if(isPersonal){
