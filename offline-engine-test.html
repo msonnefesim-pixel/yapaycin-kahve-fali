@@ -7,7 +7,7 @@
 <title>YaPaYCiN • Yerel Fal Motoru Testi</title>
 <style>
 :root{color-scheme:dark;--bg:#100b10;--panel:#1b0b12;--line:#743044;--red:#a92d43;--text:#fff0f2;--muted:#e7cbd0}
-*{box-sizing:border-box}body{margin:0;padding:20px 14px 40px;background:linear-gradient(155deg,#100b10,#32101b 65%,#100b10);color:var(--text);font:15px system-ui,-apple-system,sans-serif}main{max-width:720px;margin:auto}h1{color:#ff9aa8;font-size:26px;margin:8px 0}p{line-height:1.55}.intro,.panel,.photo-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;margin:14px 0}.notice{color:#b8f0c6;font-weight:700}.muted{color:var(--muted);font-size:13px}.pick{display:block;width:100%;padding:15px;border:1px dashed #ff9aa8;border-radius:12px;background:#401522;color:white;font-weight:800;font-size:15px}button{border:0;border-radius:12px;background:var(--red);color:white;padding:14px 18px;font-weight:900;font-size:15px;width:100%;margin-top:12px}button:disabled{opacity:.45}#status{min-height:24px;color:#ffb7c1;margin-top:12px}.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo-card{margin:0;padding:8px}.photo-wrap{position:relative}.photo-wrap img{display:block;width:100%;border-radius:9px;aspect-ratio:1;object-fit:contain;background:#080608}.marker{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ffd36a;color:#27163e;font-size:12px;font-weight:900;display:grid;place-items:center}.photo-card small{display:block;color:var(--muted);padding:7px 2px}.metric{padding:10px;border-radius:10px;background:#100b10;margin:8px 0;line-height:1.5}.section{padding:12px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.section h3{color:#ff9aa8;margin:0 0 6px}.section p{white-space:pre-wrap;margin:0;line-height:1.65}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 system-ui;margin:0}.hidden{display:none!important}
+*{box-sizing:border-box}body{margin:0;padding:20px 14px 40px;background:linear-gradient(155deg,#100b10,#32101b 65%,#100b10);color:var(--text);font:15px system-ui,-apple-system,sans-serif}main{max-width:720px;margin:auto}h1{color:#ff9aa8;font-size:26px;margin:8px 0}p{line-height:1.55}.intro,.panel,.photo-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;margin:14px 0}.notice{color:#b8f0c6;font-weight:700}.muted{color:var(--muted);font-size:13px}.pick{display:block;width:100%;padding:15px;border:1px dashed #ff9aa8;border-radius:12px;background:#401522;color:white;font-weight:800;font-size:15px}button{border:0;border-radius:12px;background:var(--red);color:white;padding:14px 18px;font-weight:900;font-size:15px;width:100%;margin-top:12px}button:disabled{opacity:.45}#status{min-height:24px;color:#ffb7c1;margin-top:12px}.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo-card{margin:0;padding:8px}.photo-wrap{position:relative}.photo-wrap img{display:block;width:100%;border-radius:9px;aspect-ratio:1;object-fit:contain;background:#080608}.marker{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ffd36a;color:#27163e;font-size:12px;font-weight:900;display:grid;place-items:center}.photo-card small{display:block;color:var(--muted);padding:7px 2px}.metric{padding:10px;border-radius:10px;background:#100b10;margin:8px 0;line-height:1.5}.section{padding:12px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.section h3{color:#ff9aa8;margin:0 0 6px}.section p{white-space:pre-wrap;margin:0;line-height:1.65}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 system-ui;margin:0}.hidden{display:none!important}.training-card{border:1px solid #743044;border-radius:12px;padding:12px;margin:10px 0;background:#100b10}.training-card select{width:100%;padding:11px;border-radius:9px;background:#32101b;color:white;border:1px solid #a92d43;margin:8px 0}.training-card button{margin-top:5px}.training-status{font-size:13px;color:#b8f0c6;min-height:18px}
 </style>
 </head>
 <body>
@@ -30,11 +30,12 @@
 <section id="output" class="hidden">
  <div class="panel"><h2>Fotoğraf üzerindeki yerel işaretler</h2><div id="photoResults" class="photos"></div></div>
  <div class="panel"><h2>Motorun ölçümleri</h2><div id="metrics"></div></div>
+ <div class="panel"><h2>🧠 Sembol Öğrenme Laboratuvarı</h2><p class="muted">Fotoğraftaki işaretin hangi sembol olduğunu sen seç. Yalnızca sayısal şekil özellikleri cihazına kaydedilir; fotoğraf saklanmaz veya gönderilmez. Emin olmadığın alanı etiketleme.</p><div id="trainingStats" class="metric"></div><div id="trainingItems"></div></div>
  <div class="panel"><h2>Yerel yorum taslağı</h2><div id="reading"></div></div>
 </section>
 <p class="muted">Bu test ekranı günlük fal hakkını kullanmaz ve mevcut uygulamanın fal akışını değiştirmez.</p>
 </main>
-<script src="./fortune-memory.js?v=Y54"></script>
+<script src="./fortune-memory.js?v=Y55"></script>
 <script>
 (function(){
  "use strict";
@@ -71,6 +72,20 @@
    const values=result.metrics||{};
    [["Fincan fotoğrafı",values.cupPhotos??0],["Tabak fotoğrafı",values.platePhotos??0],["Fincanda ayrıştırılan alan",values.detectedAreas??0],["Tabakta ayrıştırılan alan",values.plateAreas??0],["Uzun-ince alan",values.elongatedAreas??0],["Yuvarlağa yakın alan",values.roundedAreas??0],["Düzensiz alan",values.irregularAreas??0],["Baskın geometrik görünüm",values.dominantShape||"Belirlenemedi"],["Ortalama koyu alan oranı",Number.isFinite(values.darkness)?(values.darkness*100).toFixed(1)+"%":"—"],["Ortalama kontrast",Number.isFinite(values.contrast)?values.contrast.toFixed(1):"—"]].forEach(([name,value])=>{
     const row=document.createElement("div");row.className="metric";const strong=document.createElement("strong");strong.textContent=name+": ";row.append(strong,document.createTextNode(String(value)));metrics.append(row);
+   });
+   const trainingItems=document.getElementById("trainingItems");trainingItems.replaceChildren();
+   const trainingStats=document.getElementById("trainingStats");
+   const refreshTrainingStats=()=>{const stats=window.YaPaYCiNFalMemory.getTrainingStats();trainingStats.textContent="Cihazda kayıtlı etiketli örnek: "+stats.total+" · En az 3 örneği olan sembol sınıfı: "+stats.readySymbols+". Tanıma henüz otomatik fal yorumuna açılmadı; önce örnekleri biriktirip doğruluğunu ölçeceğiz.";};
+   refreshTrainingStats();
+   (result.annotations||[]).forEach((mark,index)=>{
+    const card=document.createElement("div");card.className="training-card";
+    const title=document.createElement("strong");title.textContent="İşaret "+(index+1)+" · Fotoğraf "+(mark.imageIndex+1)+" · "+mark.label;
+    const desc=document.createElement("p");desc.className="muted";desc.textContent=mark.description+" | Alan: "+mark.features.areaPixels+" px · En-boy: "+mark.features.aspectRatio+" · Doluluk: "+mark.features.fillRatio;
+    const select=document.createElement("select");const empty=document.createElement("option");empty.value="";empty.textContent="Sembolü seç (emin değilsen boş bırak)";select.append(empty);
+    window.YaPaYCiNFalMemory.getFortuneDictionary().forEach(item=>{const option=document.createElement("option");option.value=item.key;option.textContent=item.name;select.append(option);});
+    const save=document.createElement("button");save.type="button";save.textContent="Bu şekli örnek olarak kaydet";const note=document.createElement("div");note.className="training-status";
+    save.addEventListener("click",()=>{if(!select.value){note.textContent="Önce bir sembol seç.";return;}const resultSave=window.YaPaYCiNFalMemory.saveTrainingSample(select.value,mark.features,{surface:photoTypes[mark.imageIndex]});note.textContent=resultSave.ok?(resultSave.duplicate?"Bu şeklin aynısı daha önce kaydedilmiş.":"Örnek cihazına kaydedildi."):(resultSave.reason||"Kayıt yapılamadı.");refreshTrainingStats();});
+    card.append(title,desc,select,save,note);trainingItems.append(card);
    });
    const reading=document.getElementById("reading");reading.replaceChildren();
    const sections=result.sections||{};
