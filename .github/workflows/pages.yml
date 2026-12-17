@@ -10,6 +10,7 @@ on:
       - "dataset-feature-extractor.html"
       - "dataset-validation.html"
       - "dataset-shape-review.html"
+      - "dataset-approved-samples.html"
       - "visual-dictionary.html"
       - "manifest.webmanifest"
       - "sw.js"
