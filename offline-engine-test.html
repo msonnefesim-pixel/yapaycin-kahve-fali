@@ -34,7 +34,7 @@
 </section>
 <p class="muted">Bu test ekranı günlük fal hakkını kullanmaz ve mevcut uygulamanın fal akışını değiştirmez.</p>
 </main>
-<script src="./fortune-memory.js"></script>
+<script src="./fortune-memory.js?v=Y43"></script>
 <script>
 (function(){
  "use strict";
@@ -63,7 +63,7 @@
     (result.annotations||[]).filter(mark=>mark.imageIndex===index).forEach((mark,n)=>{
      const dot=document.createElement("span");dot.className="marker";dot.textContent=String(n+1);dot.style.left=(mark.x/10)+"%";dot.style.top=(mark.y/10)+"%";dot.title=mark.label+" — "+mark.description;wrap.append(dot);
     });
-    const label=document.createElement("small");label.textContent="Fotoğraf "+(index+1)+" · "+(result.annotations||[]).filter(mark=>mark.imageIndex===index).length+" işaret";
+    const label=document.createElement("small");label.textContent="Fotoğraf "+(index+1)+" · "+(photoTypes[index]==="plate"?"Tabak":"Fincan")+" · "+(result.annotations||[]).filter(mark=>mark.imageIndex===index).length+" işaret";
     card.append(wrap,label);photoResults.append(card);
    });
    const metrics=document.getElementById("metrics");metrics.replaceChildren();
