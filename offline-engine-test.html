@@ -34,7 +34,7 @@
 </section>
 <p class="muted">Bu test ekranı günlük fal hakkını kullanmaz ve mevcut uygulamanın fal akışını değiştirmez.</p>
 </main>
-<script src="./fortune-memory.js?v=Y44"></script>
+<script src="./fortune-memory.js?v=Y45"></script>
 <script>
 (function(){
  "use strict";
@@ -73,7 +73,7 @@
    });
    const reading=document.getElementById("reading");reading.replaceChildren();
    const sections=result.sections||{};
-   [["GEÇMİŞ",sections.past],["ŞİMDİ",sections.present],["GELECEK",sections.future]].forEach(([title,text])=>{
+   [["GEÇMİŞ",sections.past],["ŞİMDİ",sections.present],["GELECEK",sections.future],["AŞK VE İLİŞKİLER",sections.love],["İŞ VE PARA",sections.money],["YAKIN DÖNEM",sections.nearFuture]].forEach(([title,text])=>{
     if(!text)return;const box=document.createElement("section");box.className="section";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=text;box.append(h,p);reading.append(box);
    });
    const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Teknik analiz ayrıntıları";const pre=document.createElement("pre");pre.textContent=String(result.details||"");details.append(summary,pre);reading.append(details);
