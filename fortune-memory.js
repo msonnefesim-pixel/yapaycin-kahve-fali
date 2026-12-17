@@ -60,7 +60,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    if(total>=9&&total<=Math.floor(size*size*.24)){
     const w=maxX-minX+1,h=maxY-minY+1,ratio=Math.max(w,h)/Math.max(1,Math.min(w,h));
     const fill=total/(w*h),circularity=(4*Math.PI*total)/(perimeter*perimeter);
-    components.push({total,minX,minY,maxX,maxY,w,h,ratio,fill,circularity,perimeter,cx:sx/total,cy:sy/total});
+    const cx=sx/total,cy=sy/total,muXX=sxx/total-cx*cx,muYY=syy/total-cy*cy,muXY=sxy/total-cx*cy;const hullArea=convexHullArea(queue.map(at=>[at%size,Math.floor(at/size)]));const solidity=hullArea>0?Math.min(1,total/hullArea):1;let orientation=(.5*Math.atan2(2*muXY,muXX-muYY)*180/Math.PI)%180;if(orientation<0)orientation+=180;components.push({total,minX,minY,maxX,maxY,w,h,ratio,fill,circularity,perimeter,cx,cy,solidity,orientation});
    }
   }
   components.sort((a,b)=>b.total-a.total);
