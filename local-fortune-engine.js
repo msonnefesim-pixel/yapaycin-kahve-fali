@@ -103,6 +103,7 @@
         const shape = ANALYZER_SHAPES[mark && mark.label];
         if (!shape || !Number.isFinite(mark.confidence)) return;
         const confidence = Math.min(mark.confidence, result.surfaceConfidence);
+        if (confidence < 0.70 || confidence > 1) return;
         const y = Number(mark.y);
         if (!Number.isFinite(y)) return;
         const zone = y < 340 ? "upper" : y > 660 ? "lower" : "middle";
