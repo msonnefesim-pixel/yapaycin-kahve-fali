@@ -15,12 +15,25 @@
 <div class="metric"><div class="num" id="g4">0</div><div class="muted">4+ örnekli etiket-yüzey grubu</div></div>
 </div><h3>Etiket dağılımı</h3><div id="distribution" class="list"></div><p class="muted">Bu çıktı hâlâ “eğitim adayı”dır. Doğruluk testi ve örnek sayısı eşiği geçilmeden canlı fal motoruna aktarılmaz.</p><button id="download">Onaylı aday JSON'unu indir</button><button id="report" class="alt">Kontrol raporunu indir</button></section>
 </main><script>
-(()=>{'use strict';const $=id=>document.getElementById(id);let featureData=null,reviewData=null,prepared=null,reportText='';
+(()=>{'use strict';const $=id=>document.getElementById(id);let featureData=null,reviewData=null,reviewRecords=null,prepared=null,reportText='',featureName='',reviewName='';
 async function readFile(input){const f=input.files&&input.files[0];if(!f)return null;return JSON.parse(await f.text());}
-function validate(){const ready=featureData&&reviewData;$('run').disabled=!ready;if(!ready)return;const errors=[];if(featureData.format!=='yapaycin-symbol-training'||!Array.isArray(featureData.samples))errors.push('Özellik dosyası biçimi tanınmadı.');if(reviewData.format!=='yapaycin-shape-review'||!Array.isArray(reviewData.decisions))errors.push('İnceleme kararları dosyası biçimi tanınmadı.');$('status').textContent=errors.length?errors.join('\n'):'İki dosya da yüklendi. Hesaplamaya hazır.';}
-$('features').onchange=async e=>{try{featureData=await readFile(e.target);$('fstat').textContent=featureData.samples?.length+' şekil kaydı';}catch(err){featureData=null;$('fstat').textContent='JSON okunamadı: '+err.message;}validate();};
-$('reviews').onchange=async e=>{try{reviewData=await readFile(e.target);$('rstat').textContent=reviewData.decisions?.length+' inceleme kararı';}catch(err){reviewData=null;$('rstat').textContent='JSON okunamadı: '+err.message;}validate();};
-$('run').onclick=()=>{try{const samples=featureData.samples,decisions=reviewData.decisions,byIndex=new Map();let invalid=0,missing=0;for(const d of decisions){if(!Number.isInteger(d.sampleIndex)||d.sampleIndex<0||d.sampleIndex>=samples.length){invalid++;continue;}byIndex.set(d.sampleIndex,d);}
+function normalizeDecisions(data,samples){
+if(Array.isArray(data))return data;
+if(!data||typeof data!=='object')return null;
+let arr=data.decisions??data.reviewDecisions??data.reviews??data.items??data.results;
+if(Array.isArray(arr))return arr;
+if(arr&&typeof arr==='object')return Object.entries(arr).map(([i,v])=>typeof v==='string'?({sampleIndex:Number(i),decision:v}):({sampleIndex:Number(i),...v}));
+if(data.decisions&&typeof data.decisions==='object')return Object.entries(data.decisions).map(([i,v])=>typeof v==='string'?({sampleIndex:Number(i),decision:v}):({sampleIndex:Number(i),...v}));
+return null;
+}
+function validate(){const errors=[];
+if(featureData&& (featureData.format!=='yapaycin-symbol-training'||!Array.isArray(featureData.samples)))errors.push('1. dosya şekil eğitim adayları dosyası değil.');
+if(reviewData&&!reviewRecords)errors.push('2. dosya inceleme kararları dosyası değil. Seçilen: '+reviewName+' | JSON alanları: '+Object.keys(reviewData).join(', ')+' | Beklenen dosya: yapaycin-sekil-inceleme-kararlari.json');
+$('run').disabled=!(featureData&&Array.isArray(featureData.samples)&&reviewRecords);
+$('status').textContent=errors.length?errors.join('\n'):(featureData&&reviewRecords?'İki dosya da doğru tanındı. Hesaplamaya hazır.':'İki JSON dosyası bekleniyor.');}
+$('features').onchange=async e=>{try{featureName=e.target.files[0]?.name||'';featureData=await readFile(e.target);$('fstat').textContent=featureName+' · '+(featureData.samples?.length??'tanınmayan')+' şekil kaydı';}catch(err){featureData=null;$('fstat').textContent='JSON okunamadı: '+err.message;}validate();};
+$('reviews').onchange=async e=>{try{reviewName=e.target.files[0]?.name||'';reviewData=await readFile(e.target);reviewRecords=normalizeDecisions(reviewData,featureData?.samples||[]);$('rstat').textContent=reviewName+' · '+(reviewRecords?.length??'inceleme kararı bulunamadı')+' inceleme kararı';}catch(err){reviewData=null;reviewRecords=null;$('rstat').textContent='JSON okunamadı: '+err.message;}validate();};
+$('run').onclick=()=>{try{const samples=featureData.samples,decisions=reviewRecords,byIndex=new Map();let invalid=0,missing=0;for(const d of decisions){if(!d||!Number.isInteger(Number(d.sampleIndex))||Number(d.sampleIndex)<0||Number(d.sampleIndex)>=samples.length){invalid++;continue;}d.sampleIndex=Number(d.sampleIndex);if(!d.sourceFilename&&samples[d.sampleIndex])d.sourceFilename=samples[d.sampleIndex].sourceFilename;if(!d.symbolKey&&samples[d.sampleIndex])d.symbolKey=samples[d.sampleIndex].symbolKey;if(!d.surface&&samples[d.sampleIndex])d.surface=samples[d.sampleIndex].surface;byIndex.set(d.sampleIndex,d);}
 const matched=[];for(const [i,d] of byIndex){if(d.decision!=='match')continue;const s=samples[i];if(!s||s.sourceFilename!==d.sourceFilename||s.symbolKey!==d.symbolKey||s.surface!==d.surface){invalid++;continue;}matched.push({...s,_index:i});}
 const chosen=new Map();for(const s of matched){const key=[s.symbolKey,s.surface,s.sourceFilename].join('|'),old=chosen.get(key);if(!old||(s.features?.areaPixels||0)>(old.features?.areaPixels||0))chosen.set(key,s);}
 const accepted=[...chosen.values()],groups=new Map();for(const s of accepted){const key=s.symbolKey+'|'+s.surface;groups.set(key,(groups.get(key)||0)+1);}
