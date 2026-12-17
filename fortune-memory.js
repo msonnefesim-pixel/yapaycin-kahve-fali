@@ -58,86 +58,70 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
 async function makeOfflineReading(files,fingerprints,photoTypes=[]){
- const metrics=[],annotations=[];
- for(let i=0;i<Array.from(files).length;i++){
-  const result=await analyzeTelve(files[i],i,photoTypes[i]||"cup");
-  metrics.push(result);
-  annotations.push(...result.marks);
+ const list=Array.from(files||[]),metrics=[],annotations=[];
+ for(let i=0;i<list.length;i++){
+  const result=await analyzeTelve(list[i],i,photoTypes[i]||"cup");
+  metrics.push(result);annotations.push(...result.marks);
  }
+ const isCup=(m)=> (photoTypes[m.imageIndex]||"cup")==="cup";
  const cupMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="cup");
  const plateMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="plate");
- const cupAnnotations=annotations.filter(m=>(photoTypes[m.imageIndex]||"cup")==="cup");
- const plateAnnotations=annotations.filter(m=>(photoTypes[m.imageIndex]||"cup")==="plate");
- const count=Math.max(1,cupMetrics.length||metrics.length);
- const sourceMetrics=cupMetrics.length?cupMetrics:metrics;
- const avg=sourceMetrics.reduce((s,m)=>s+m.dark,0)/Math.max(1,sourceMetrics.length);
- const spread=sourceMetrics.reduce((s,m)=>s+m.contrast,0)/Math.max(1,sourceMetrics.length);
- const totalMarks=cupAnnotations.length;
- const elongated=cupAnnotations.filter(m=>m.label==='Yol/çizgi benzeri iz').length;
- const rounded=cupAnnotations.filter(m=>m.label==='Yuvarlak telve kümesi').length;
- const irregular=cupAnnotations.filter(m=>m.label==='Düzensiz birleşik şekil').length;
- const plateSummary=plateMetrics.length?'Tabak incelemesi: '+plateMetrics.length+' tabak fotoğrafında '+plateAnnotations.length+' telve alanı ayrıştırıldı. Bu alanlar fincan sembollerinden ayrı tutuldu.':'Tabak fotoğrafı işaretlenmedi; tabak yorumu eklenmedi.';
- const hash=(fingerprints||[]).join('').split('').reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
- const pick=(items,offset=0)=>items[(hash+offset)%items.length];
- const positions=annotations.map(m=>m.description);
- const shapeText=totalMarks
-  ? 'Yüklenen '+metrics.length+' fotoğrafın birlikte incelenmesinde '+totalMarks+' telve alanı ayrıştırıldı. Bunların '+elongated+' tanesi uzun/çizgisel, '+rounded+' tanesi yuvarlağa yakın, '+irregular+' tanesi düzensiz kümeler olarak sınıflandı. Bu sınıflama gerçek bir kuş, kalp veya insan silueti tanıdığı anlamına gelmez.'
-  : 'Fotoğraflarda arka plan ve fincan gölgesinden güvenle ayrılabilecek telve alanı bulunamadı. Bu yüzden belirli bir sembol gördüğümü iddia etmiyorum.';
- const dominant=elongated>rounded&&elongated>irregular?'çizgisel izler':rounded>irregular?'yuvarlak kümeler':irregular?'düzensiz kümeler':'dağınık telve dokusu';
- const photoRows=metrics.map((m,i)=>{
-  const labels=m.marks.map(x=>x.label);
-  const photoDominant=labels.length
-   ? (labels.filter(x=>x==='Yol/çizgi benzeri iz').length>=labels.filter(x=>x==='Yuvarlak telve kümesi').length&&labels.filter(x=>x==='Yol/çizgi benzeri iz').length>=labels.filter(x=>x==='Düzensiz birleşik şekil').length?'çizgisel izler'
-    :labels.filter(x=>x==='Yuvarlak telve kümesi').length>=labels.filter(x=>x==='Düzensiz birleşik şekil').length?'yuvarlak kümeler':'düzensiz kümeler')
-   :'belirgin ayrışan telve alanı yok';
-  const tone=m.dark>.30?'koyu':m.dark>.16?'orta yoğunlukta':'daha açık';
-  return (i+1)+'. fotoğraf ('+((photoTypes[i]||"cup")==="plate"?'tabak':'fincan')+'): '+tone+' telve dokusu, '+m.marks.length+' ayrıştırılmış alan; baskın görünüm '+photoDominant+'.';
- });
- const darkValues=metrics.map(m=>m.dark);
- const darkRange=Math.max(...darkValues)-Math.min(...darkValues);
- const markCounts=metrics.map(m=>m.marks.length);
- const markRange=Math.max(...markCounts)-Math.min(...markCounts);
- const photoComparison=metrics.length>1
-  ? (darkRange<.045&&markRange===0
-    ? 'Fotoğraflar arasında telve yoğunluğu ve ayrıştırılan alan sayısı birbirine yakın; farklı açılar benzer bir genel görünüm veriyor.'
-    : darkValues[darkValues.length-1]>darkValues[0]+.045
-     ? 'Son fotoğraflarda koyu telve oranı ilk fotoğrafa göre daha yüksek. Bu, açı ve ışık farkından da kaynaklanabileceği için tek başına fincanın başka bir bölümünde daha fazla telve olduğu şeklinde kesin yorumlanamaz.'
-     : darkValues[darkValues.length-1]<darkValues[0]-.045
-      ? 'Son fotoğraflarda koyu telve oranı ilk fotoğrafa göre daha düşük. Işık ve çekim açısı bu farkı etkileyebilir; bu yüzden değişimi temkinli değerlendiriyorum.'
-      : 'Fotoğraflar arasında telve kümelerinin sayısı veya biçimi değişiyor. Ayrı görüntüler aynı fincanın farklı açılarını gösterdiğinden bu farkları tek bir bütünün parçaları olarak ele alıyorum.')
-  : 'Tek fotoğraf yüklendiği için fotoğraflar arası karşılaştırma yapılamadı.';
- const density=avg>.30?'koyu alanların görece yoğun':avg>.16?'orta düzeyde koyu alan içeren':'daha açık ve dağınık';
- const past=totalMarks
-  ? pick([
-    'Geçmiş bölümünde öne çıkan tema, fincanın farklı açılarında da iz bırakan '+dominant+'. Fal geleneğinde bu görünüm, bir süredir zihninde taşıdığın konuların izlerinin henüz tamamen silinmediği şeklinde okunabilir.',
-    'Fincanın görüntülerinde birden fazla telve kümesi seçiliyor. Bu, geçmişte aynı anda ilgilenmen gereken birkaç başlığın birikmiş olabileceğini düşündüren, sembolik bir anlatım sunuyor.'
+ const cupMarks=annotations.filter(isCup),plateMarks=annotations.filter(m=>!isCup(m));
+ const source=cupMetrics.length?cupMetrics:metrics;
+ const average=key=>source.reduce((s,m)=>s+m[key],0)/Math.max(1,source.length);
+ const darkness=average("dark"),contrast=average("contrast");
+ const elongated=cupMarks.filter(m=>m.label==="Yol/çizgi benzeri iz").length;
+ const rounded=cupMarks.filter(m=>m.label==="Yuvarlak telve kümesi").length;
+ const irregular=cupMarks.filter(m=>m.label==="Düzensiz birleşik şekil").length;
+ const dominant=elongated>rounded&&elongated>irregular?"çizgisel izler":rounded>irregular?"yuvarlağa yakın kümeler":irregular?"düzensiz kümeler":"dağınık telve dokusu";
+ const zones={upper:0,middle:0,lower:0,left:0,right:0};
+ cupMarks.forEach(m=>{if(m.y<340)zones.upper++;else if(m.y>660)zones.lower++;else zones.middle++;if(m.x<340)zones.left++;if(m.x>660)zones.right++;});
+ const zoneLead=Object.entries({üst:zones.upper,orta:zones.middle,alt:zones.lower}).sort((a,b)=>b[1]-a[1])[0];
+ const zoneText=zoneLead[1]?"özellikle "+zoneLead[0]+" bölümde":"fincanın farklı bölümlerinde";
+ const hash=String((fingerprints||[]).join("")).split("").reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
+ const choose=(arr,offset=0)=>arr[(hash+offset)%arr.length];
+ const shapeEvidence=cupMarks.length
+  ? "Fincan fotoğraflarında "+cupMarks.length+" alan ayrıştırıldı; "+elongated+" çizgisel, "+rounded+" yuvarlağa yakın ve "+irregular+" düzensiz biçimli alan var. En çok "+dominant+" öne çıkıyor."
+  : "Bu fotoğraflarda fincan zemininden güvenle ayrılabilen belirgin telve alanı bulunmadı. Bu nedenle şekle dayalı iddialı bir yorum yapılmıyor.";
+ const density=darkness>.30?"koyu telve yoğunluğu belirgin":darkness>.16?"orta düzeyde koyu telve dokusu":"daha açık ve seyrek telve dokusu";
+ const past=cupMarks.length
+  ? choose([
+    "Geçmişe ayrılan bölümde "+dominant+" ve "+zoneText+" görülen izler öne çıkıyor. Fal geleneğinin sembolik dilinde bu, bir süredir aklında kalan birkaç konunun izlerinin hâlâ taşındığını anlatır. Hepsini aynı anda çözmek zorunda değilsin; artık geride bırakabileceğin kısmı ayırmak sana iyi gelebilir.",
+    "Fincanda birbirinden ayrılmış telve kümeleri görülüyor. Bu görüntü geçmişte peş peşe ilgilenmen gereken işler veya yarım kalmış konuşmalar temasıyla okunabilir. Eski bir meseleyi bugünkü şartlarınla yeniden değerlendirip sana ait olmayan yükleri bırakma zamanı olabilir."
    ],0)
-  : 'Geçmişe dair belirgin bir şekil seçilemediği için bu bölüm daha genel: geride kalan bir konuyu kendi hızında kapatmaya ve bugünkü ihtiyaçlarına göre yeniden değerlendirmeye odaklanabilirsin.';
- const present=totalMarks
-  ? 'Şu an fincanda '+dominant+' dikkat çekiyor. Telve alanlarının '+density+' olması, falın sembolik dilinde önceliklerini sadeleştirme ve enerjini tek bir noktada toplama temasını öne çıkarıyor. '+pick(['Her şeyi aynı anda çözmek yerine bir konuyu netleştirmen iyi gelebilir.','Aklındaki seçenekleri küçük parçalara ayırıp sırayla ele almak rahatlatıcı olabilir.','İçinde tuttuğun bir düşünceyi uygun zamanda açıkça ifade etmek gündeme gelebilir.'],1)
-  : 'Şimdiki dönemde net bir sembol dayanağı olmadığı için fincanın genel tonuna bakıyorum. Görüntüler '+density+'; bu da acele etmeden düşüncelerini toparlama ve küçük adımlara yönelme temasıyla yorumlanabilir.';
+  : "Geçmiş bölümünde belirgin bir şekil dayanağı yok. Bu nedenle geçmişe dair kesin bir olay yakıştırmıyorum. Sembolik mesaj, eski bir konuyu bugünkü ihtiyaçlarınla yeniden tartıp artık sana hizmet etmeyen kısmını geride bırakmak.";
+ const present=cupMarks.length
+  ? "Şu anki görüntüde "+density+" ve "+zoneText+" ayrışan izler var. Bu, falın sembolik anlatımında dikkatini dağıtan başlıkları azaltıp önceliğini belirleme temasını öne çıkarıyor. "+choose(["Bir konuşmayı ertelemek yerine sakin ve açık bir dille yapmak rahatlatıcı olabilir.","Karar vermeden önce elindeki bilgileri tamamlamak ve seçenekleri sıraya koymak iyi gelebilir.","Kendine ayırdığın zamanı artırmak, başkalarının beklentileriyle kendi isteklerini ayırmana yardımcı olabilir."],1)
+  : "Şimdiki bölümde belirgin telve şekilleri seçilemedi. Fotoğrafın genel tonu "+density+". Bunu, aceleyle sonuç çıkarmadan gündemini sadeleştirme ve enerjini gerçekten değiştirebileceğin konulara ayırma çağrışımıyla okuyabiliriz.";
  const future=elongated
-  ? 'Çizgisel izlerin varlığı fal geleneğinde yol, hareket veya bir görüşmeye hazırlanma çağrışımı taşır. Yakın dönemde bir planı netleştirme ya da kısa bir hareketlilik ihtimali üzerine düşünebilirsin; bu kesin bir gelecek haberi değildir.'
+  ? "Çizgisel biçimler fal geleneğinde yol, haberleşme veya bir planın hareket kazanmasıyla ilişkilendirilir. Yakın döneme dair sembolik tema, bekleyen bir işi adım adım ilerletmek ya da kısa bir görüşmeyi planlamak. Bu bir olay garantisi değil; önündeki seçenekleri değerlendirme daveti."
   : rounded
-   ? 'Yuvarlağa yakın kümeler geleneksel yorumda bir araya gelme, tamamlanma veya bekleyen bir konunun kapanışını çağrıştırır. Önümüzdeki dönemde yarım kalan bir işi toparlamak için fırsat kollayabilirsin.'
-   : 'Gelecek bölümünde net bir sembol seçilemedi. Bu nedenle kesin bir olay söylemek yerine, önündeki günlerde planlarını gözden geçirip sana iyi gelen seçeneğe alan açmanı öneren sakin bir yorum bırakıyorum.';
- const love=pick([
-  'Aşk ve ilişkiler tarafında küçük işaretlerden büyük sonuçlar çıkarmadan, karşılıklı ve açık iletişime alan aç. Tutarlı davranışlar sözlerden daha çok şey anlatır.',
-  'İlişkilerde yakınlık ve kişisel alan dengesini korumak öne çıkıyor. İçinden geçenleri yumuşak ama net biçimde paylaşmak iyi gelebilir.',
-  'Kalp konularında acele karar yerine gözlem zamanı. Sana huzur veren bağları besle, belirsizlikleri ise konuşarak netleştir.'
+   ? "Yuvarlağa yakın kümeler geleneksel yorumda bir araya gelme, tamamlanma ve kapanış temasını çağrıştırır. Önümüzdeki dönemde yarım kalmış bir işi toparlamak veya bir konuyu karşılıklı konuşarak netleştirmek gündemine gelebilir; bunu kesin bir gelecek haberi olarak görme."
+   : "Gelecek bölümünde belirgin bir yol veya sembol seçilemedi. Bu yüzden belirli bir haber ya da olay öngörmüyorum. Sembolik öneri, küçük bir plan yapıp şartlar değiştiğinde kendine yeni bir seçenek bırakman.";
+ const love=choose([
+  "Aşk ve ilişkilerde görüntüler belirli bir kişiyi ya da yeni bir tanışmayı doğrulamıyor. Bu bölümün mesajı, karşılıklı emek ve açık iletişim. Kırgınlık varsa imalar yerine neye ihtiyaç duyduğunu netçe söylemek; yeni bir yakınlık varsa sözlerden çok tutarlı davranışlara bakmak.",
+  "Duygusal konularda acele karar vermeden önce kendi beklentini anlamaya çalış. Yakınlık kadar kişisel alan da önemli. Sana huzur veren ilişkileri beslemek, belirsiz kalan konuları sakin bir konuşmayla açıklığa kavuşturmak iyi gelebilir.",
+  "Kalp konularında geçmişten kalan bir düşünce ile bugünkü beklentilerini birbirinden ayırma teması öne çıkıyor. Bir ilişkinin yönünü tek bir işarete bağlama; karşılıklı saygı, güven ve davranışların sürekliliği daha sağlam ölçütler."
  ],2);
- const work=pick([
-  'İş ve para konusunda görünen telve kümelerini kesin bir kazanç işareti saymıyorum. Sembolik tema, dağınık işleri sıraya koymak ve küçük ama somut bir adım atmak.',
-  'Sorumlulukları tek başına yüklenmek yerine gerektiğinde destek istemek işleri hafifletebilir. Harcamalarda da önceliklerini belirlemek sana kontrol hissi verir.',
-  'İş tarafında bir görüşme veya planı netleştirme düşüncesi öne çıkabilir. Karar verirken sezgini dinle ama somut koşulları da gözden geçir.'
+ const money=choose([
+  "İş ve para alanında telve ölçümleri kazanç, borç kapanması veya iş teklifi gibi somut bir sonucu gösteremez. Sembolik tema, dağınık sorumlulukları sıraya koymak. Önce en acil gideri ve tamamlanması gereken işi belirlemek, kontrol hissini artırabilir.",
+  "Maddi konularda büyük risk almak yerine küçük ve uygulanabilir adımlara odaklanma mesajı çıkıyor. Bir görüşme veya başvuru düşüncen varsa hazırlığını tamamla; kararını yalnızca umutla değil, koşulları ve seçenekleri karşılaştırarak ver.",
+  "İş tarafında emeğinin karşılığını ve zamanını daha iyi koruma ihtiyacı öne çıkıyor. Her fırsata aynı anda yetişmeye çalışmak yerine sana gerçekten katkı sağlayacak olanı seç. Bu yorum kesin bir gelir haberi değildir."
  ],3);
- const evidence=positions.length?positions.map((p,i)=>(i+1)+'. '+p).join('\n'):'Belirgin telve alanı işaretlenmedi.';
- const details='Yerel telve incelemesi\n'+shapeText+'\n'+plateSummary+'\n\nFotoğraf fotoğraf inceleme\n'+photoRows.join('\n')+'\n\nFotoğrafların birlikte karşılaştırması\n'+photoComparison+'\n\nFotoğraflarda seçilen alanlar\n'+evidence+'\n\nGenel yorum\n'+ 'Bu yorum, cihazındaki görüntü işleme motorunun koyu alanları ve geometrik biçimleri ayırmasına dayanıyor. Fotoğraflarda '+dominant+' öne çıktı; bu özellikler geleneksel fal diliyle ihtiyatlı biçimde yorumlandı.'+'\n\nAşk ve ilişkiler\n'+love+'\n\nİş ve para\n'+work+'\n\nYakın dönem\n'+future+'\n\nNot: İnternet bağlantısı olmadığında çalışan yerel yorumdur; gerçek sembol tanıma veya kesin gelecek tahmini değildir.';
- const sections={past,present,future};
- const reading='GEÇMİŞ\n'+past+'\n\nŞİMDİ\n'+present+'\n\nGELECEK\n'+future+'\n\n'+details;
- return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:totalMarks,plateAreas:plateAnnotations.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:dominant}};
+ const nearFuture=choose([
+  "Yakın dönem için öne çıkan tema haber beklemekten çok hazırlıklı olmak. Bir görüşme veya plan gündeme gelirse ne istediğini önceden netleştir; böylece şartlar değişse bile kararını daha rahat verirsin.",
+  "Önümüzdeki günlerde küçük bir düzenleme, kısa bir ziyaret ya da ertelenmiş bir işi ele alma fikri sana iyi gelebilir. Fotoğraflar belirli bir tarih veya olay göstermediğinden bunu olasılık değil, değerlendirebileceğin bir yön olarak düşün.",
+  "Yakın dönemin sembolik mesajı, birikmiş işleri tek tek tamamlamak. Büyük bir değişim beklemek yerine ilk küçük adımı seçmek, belirsizliği azaltabilir."
+ ],4);
+ const photoRows=metrics.map((m,i)=>{const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";const labels=m.marks.map(x=>x.label);const tone=m.dark>.30?"koyu":m.dark>.16?"orta yoğunlukta":"daha açık";return (i+1)+". fotoğraf ("+kind+"): "+tone+" telve dokusu, "+m.marks.length+" ayrıştırılmış alan"+(labels.length?"; "+labels.join(", "):"; belirgin alan yok")+".";});
+ const darks=source.map(m=>m.dark),range=Math.max(...darks)-Math.min(...darks);
+ const photoComparison=source.length>1?(range<.045?"Fincan fotoğraflarında koyu alan oranları birbirine yakın; farklı açılar benzer genel yoğunluk gösteriyor.": "Fincan fotoğrafları arasında koyu alan oranı değişiyor. Işık, açı ve kadraj bu farkı etkileyebilir; tek başına telvenin yer değiştirdiği anlamına gelmez."):"Karşılaştırma için birden fazla fincan fotoğrafı bulunmuyor.";
+ const plateSummary=plateMetrics.length?"Tabak tarafında "+plateMetrics.length+" fotoğrafta "+plateMarks.length+" alan ayrıştırıldı. Tabak izleri fincan yorumunun şekil sayımına karıştırılmadı.":"Tabak fotoğrafı işaretlenmedi; tabak yorumu eklenmedi.";
+ const details="YEREL GÖRÜNTÜ GÖZLEMİ\n"+shapeEvidence+"\n"+plateSummary+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nFOTOĞRAFLARIN TUTARLILIĞI\n"+photoComparison+"\n\nKONUM GÖZLEMİ\nFincan işaretlerinin "+zones.upper+" tanesi üst, "+zones.middle+" tanesi orta, "+zones.lower+" tanesi alt bölgede; "+zones.left+" tanesi sol ve "+zones.right+" tanesi sağ tarafta. Konumlar fotoğraf kadrajına göredir; fincanın gerçek yönü veya ağız-dip sınırı henüz otomatik tanınmıyor.\n\nAŞK VE İLİŞKİLER\n"+love+"\n\nİŞ VE PARA\n"+money+"\n\nYAKIN DÖNEM\n"+nearFuture+"\n\nNot: Bu yorum cihazdaki geometrik görüntü ölçümlerinden ve geleneksel fal anlatımından oluşturulur. Gerçek sembol tanıma, kişilik analizi veya kesin gelecek tahmini değildir.";
+ const sections={past,present,future,love,money,nearFuture,details};
+ const reading="GEÇMİŞ\n"+past+"\n\nŞİMDİ\n"+present+"\n\nGELECEK\n"+future+"\n\nAŞK VE İLİŞKİLER\n"+love+"\n\nİŞ VE PARA\n"+money+"\n\nYAKIN DÖNEM\n"+nearFuture;
+ return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:"offline",offline:true,metrics:{darkness:darkness,contrast:contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:dominant}};
 }
-
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
 window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading};
