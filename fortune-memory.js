@@ -435,7 +435,7 @@ function classifyShape(features,surface="cup"){
  const targetSurface=surface==="plate"?"plate":"cup";
  const rows=getTrainingSamples().filter(row=>(row.surface==="plate"?"plate":"cup")===targetSurface),bySymbol={};rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
  const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=1).map(([key,items])=>({key,count:items.length,score:items.reduce((sum,row)=>sum+compareShapeFeatures(features,row.features),0)/items.length})).sort((a,b)=>b.score-a.score);
- const best=ranked[0],next=ranked[1],prototype=!!best&&best.count<3,minimumScore=prototype?.90:.82,minimumMargin=prototype?.12:.06;return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,prototype,accepted:best.score>=minimumScore&&best.score-(next?.score||0)>=minimumMargin}:null;
+ const best=ranked[0],next=ranked[1],prototype=!!best&&best.count<3,minimumScore=prototype ? 0.90 : 0.82,minimumMargin=prototype ? 0.12 : 0.06;return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,prototype,accepted:best.score>=minimumScore&&best.score-(next?.score||0)>=minimumMargin}:null;
 }
 function validateTrainingSet(){
  const rows=getTrainingSamples(),groups={};
