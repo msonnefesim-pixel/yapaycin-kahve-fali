@@ -114,24 +114,30 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const shapeText=cupMarks.length?(
   elongated>rounded&&elongated>irregular?"İnce ve uzayıp giden telve izleri birbirinden ayrılıyor.":rounded>irregular?"Daha toplu, yuvarlağa yakın telve kümeleri seçiliyor.":irregular?"Parçalı ve girintili çıkıntılı telve izleri bir arada duruyor.":"Telve izleri net bir biçim oluşturmadan dağılmış."
  ):"";
+ const observedAreas=cupMarks.slice(0,5).map((m,i)=>{
+  const vertical=m.y<340?"üst":m.y>660?"alt":"orta";
+  const horizontal=m.x<340?"sol":m.x>660?"sağ":"orta";
+  return (i+1)+". iz: "+vertical+" bölümün "+horizontal+" tarafında "+m.label.toLocaleLowerCase("tr-TR")+"; bu yalnızca biçim ve konum gözlemidir.";
+ });
+ const observationText=observedAreas.length?observedAreas.join(" "):"Fincan fotoğraflarında güvenle ayrıştırılmış belirgin bir telve alanı yok.";
  const past=cupMarks.length
-  ? positionText+" "+shapeText+" Geçmiş tarafında, bir süredir aklının bir köşesinde duran ve tam kapanmamış bir mesele hissi veriyor. Sanki bir konuyu kendi içinde defalarca tartmışsın. Falın diliyle, bu yükün hafiflemesi için geçmişte kalan bir konuşmanın ya da kararın yeniden önüne gelmesi mümkün."
-  : "Fincanın geçmiş bölümünde belirgin telve izleri seçilemediği için olmayan bir şekle anlam yüklemek istemem. Yine de bu bölümün fal diliyle mesajı, geride bıraktığın bir konuyu artık bugünkü gözünle değerlendirmek.";
+  ? "Geçmişe ait bir olayı fotoğraftan doğrudan okuyamam. Görüntüde "+elongated+" uzun-ince, "+rounded+" yuvarlağa yakın ve "+irregular+" düzensiz alan ayrıştırıldı. Fal geleneğinde bu bölüm, kapanmamış bir konuyu yeniden düşünmek için sembolik bir davet olarak okunabilir; belirli bir konuşma ya da kişi gördüğümü söylemiyorum."
+  : "Geçmiş bölümüne bağlayabileceğim belirgin bir telve izi seçilmedi. Olmayan bir şekle anlam yüklemek yerine bu kısmı açık bırakıyorum: geride kalan bir konuyu bugün daha sakin değerlendirmek sana iyi gelebilir.";
  const present=cupMarks.length
-  ? "Şimdi fincanında "+(darkness>.30?"koyu ve dikkat çeken":darkness>.16?"orta yoğunlukta":"daha hafif")+" bir telve görünümü var. "+positionText+" Bu görüntü, aynı anda birkaç şeyi düşündüğün ve birinden gelecek sözü ya da gelişmeyi beklediğin bir dönemi çağrıştırıyor. İçlerinden birini netleştirmen diğerlerini de kolaylaştıracak gibi."
-  : "Şu anki bölümde şekle dönüşen belirgin izler az. Falın bu kısmı biraz bekleme ve etrafındaki gelişmeleri gözlemleme dönemi gibi okunabilir; aceleyle karar vermeden önce içinin rahat etmesini bekle.";
+  ? "Şu an fotoğrafta en net söyleyebildiğim şey, "+zoneText+" "+dominant+" bulunması. "+density+". Öne çıkan izleri tek tek şöyle kaydettim: "+observationText+" Bu görüntü, şu sıralar dikkatini dağıtan konuları ayıklayıp bir tanesine odaklanma temasıyla yorumlanabilir."
+  : "Şu anki görüntüde güvenilir biçimde ayrıştırılmış belirgin bir telve alanı yok. Bu nedenle ruh hâlin, çevrendeki kişiler veya beklediğin haber hakkında fotoğrafa dayanmayan bir iddia kurmayacağım.";
  const future=cupMarks.length
-  ? "Gelecek tarafında fincandaki izlerin dağılımı, önünde tek bir büyük değişimden çok adım adım açılacak birkaç konuyu düşündürüyor. Önce küçük bir haberleşme veya görüşme, ardından karar vermeni gerektiren bir konu gündeme gelebilir. Zamanı ve sonucu fotoğraftan kesin olarak çıkarmak mümkün değil; ama falın genel havası bekleyişten sonra hareketlenmeye işaret ediyor."
-  : "Gelecek bölümünde belirgin bir şekil dayanağı yok. Bu yüzden sana kesin bir olay ya da tarih söylemeyeceğim. Falın sembolik mesajı, önüne çıkan seçenekleri sakince değerlendirip içine sinen yoldan ilerlemek.";
+  ? "Gelecekte ne olacağını ya da ne zaman olacağını telve geometrisi göstermez. Buradaki sembolik mesajı, önündeki işleri küçük adımlara bölmek ve netleşmeyen bir konuda acele karar vermemek olarak okuyorum. Bu bir olay tahmini değil, görüntüden bağımsız bir fal yorumu."
+  : "Gelecek için fotoğrafta dayanak oluşturacak belirgin bir şekil bulunmuyor. Sana tarih, haber veya kesin bir gelişme uydurmayacağım; bu bölümü şimdilik açık bırakıyorum.";
  const love=cupMarks.length
-  ? "Aşk tarafında fincandaki dağınık izler, duygularını içinde tuttuğun ya da karşı taraftan netlik beklediğin bir durumu çağrıştırıyor. Geçmişten kalan bir kırgınlık varsa yeniden konuşulabilir. Hayatında biri varsa aranızdaki küçük bir meselenin açıklığa kavuşması; yalnızsan da önce bir iletişimle başlayacak yeni bir yakınlık ihtimali var. Fincan belirli bir kişiyi doğrulamıyor; burada öne çıkan şey karşılıklı adım."
-  : "Aşk bölümünde belirgin bir şekil seçilmedi. Bu nedenle hayatına biri girecek ya da belirli biri dönecek diye kesin konuşamam. Falın bu kısmı, kalbini yoran belirsizliği açık bir konuşmayla geride bırakma temasını taşıyor.";
+  ? "Aşk bölümünde kalp, yüzük ya da iki insan figürü gibi tanınmış bir sembol yok. Bu yüzden belirli bir kişinin duygularını, geri dönüşünü veya yeni bir ilişkiyi fincanda gördüğümü söyleyemem. İstersen bu bölümü geleneksel fal diliyle, karşılıklı açıklık ve duyguları net ifade etme teması üzerinden düşünebiliriz."
+  : "Aşk alanında yorumlayabileceğim belirgin bir iz yok. Kalp veya yüzük gibi bir sembol tanınmadığı için ilişki, barışma ya da yeni tanışma hakkında tahminde bulunmuyorum.";
  const money=cupMarks.length
-  ? "İş ve para tarafında fincandaki izlerin bir araya gelip yeniden ayrılması, üst üste gelen işler arasından birini önce tamamlayacağını düşündürüyor. Beklediğin bir görüşme, başvuru veya ödeme varsa bununla ilgili haber alma isteğin güçlü. Küçük bir fırsat gündeme gelebilir; yine de şartları netleşmeden söz verme veya büyük risk alma."
-  : "İş ve para bölümünde yorumlanabilecek belirgin bir telve şekli yok. Bu nedenle kazanç ya da iş haberi uydurmayacağım. Falın mesajı, elindeki işleri sıraya koyup öncelikle sonuçlandırabileceğin konuya yönelmek.";
+  ? "İş ve para bölümünde balık, anahtar ya da merdiven gibi tanınmış bir sembol bulunmuyor. Bu nedenle kazanç, ödeme veya iş teklifi geleceğini söylemek doğru olmaz. Görüntü yalnızca telve alanlarının biçimini gösteriyor; maddi kararlarını bu taslağa dayandırma."
+  : "İş ve para alanında belirgin bir telve izi seçilmedi. Kazanç veya iş haberi uydurmayacağım; bu bölüm için görüntüye dayalı yorum yapacak yeterli işaret yok.";
  const nearFuture=cupMarks.length
-  ? "Yakın dönemde bir süredir beklettiğin bir konunun yeniden gündeme gelmesi ve ardından kısa bir görüşme ya da haberleşme yaşanması olası görünüyor. Fincandaki izler hareketli ama parçalı; yani her şey bir anda değil, peş peşe netleşebilir. Önüne gelen ilk gelişmeyi dikkatle dinle, kararını sonra ver."
-  : "Yakın dönem için fincanda belirgin bir işaret görünmüyor. Bu bölümün sembolik mesajı, bekleyen işlerini sırayla ele almak ve yeni bir gelişme olduğunda hazırlıklı olmak.";
+  ? "Yakın dönem için fotoğraftan süre çıkarmak mümkün değil. Şu anki görüntüdeki geometrik izleri kaydettim ama bunları gün, hafta ya da ay tahminine çevirmiyorum. Falın sembolik kapanışı: önüne gelen bilgiyi netleştir, sonra adım at."
+  : "Yakın döneme ait belirgin bir işaret yok. Bu nedenle zaman veya olay tahmini vermiyorum; yeni ve daha net bir görüntü olduğunda yeniden inceleyebiliriz.";
  const dictionaryReadings=buildDetectedSymbolReadings(annotations,photoTypes);
  const symbolNarrative=dictionaryReadings.map(item=>item.narrative).join(" ");
  const photoRows=metrics.map((m,i)=>{const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";const labels=m.marks.map(x=>x.label);const tone=m.dark>.30?"koyu":m.dark>.16?"orta yoğunlukta":"daha açık";return (i+1)+". fotoğraf ("+kind+"): "+tone+" telve dokusu, "+m.marks.length+" ayrıştırılmış alan"+(labels.length?"; "+labels.join(", "):"; belirgin alan yok")+".";});
