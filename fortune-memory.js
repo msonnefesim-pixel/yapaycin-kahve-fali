@@ -486,9 +486,34 @@ function saveTrainingSample(symbolKey,features,metadata={}){
  const rows=getTrainingSamples(),surface=metadata.surface==="plate"?"plate":"cup";const vector=JSON.stringify(features.shapeGrid.slice(0,64))+"|"+JSON.stringify(features.radialProfile.slice(0,12))+"|"+JSON.stringify(features.radialDistanceProfile.slice(0,8))+"|"+JSON.stringify(features.contourProfile.slice(0,12));if(rows.some(row=>row.symbolKey===key&&row.surface===surface&&row.vector===vector))return {ok:true,duplicate:true,count:rows.length};rows.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),symbolKey:key,vector,features:{shapeGrid:features.shapeGrid.slice(0,64),radialProfile:features.radialProfile.slice(0,12),radialDistanceProfile:features.radialDistanceProfile.slice(0,8),contourProfile:features.contourProfile.slice(0,12),aspectRatio:Number(features.aspectRatio)||0,principalAspectRatio:Number(features.principalAspectRatio)||0,eccentricity:Number(features.eccentricity)||0,holeCount:Number(features.holeCount)||0,holeRatio:Number(features.holeRatio)||0,meaningfulHole:!!features.meaningfulHole,fillRatio:Number(features.fillRatio)||0,circularity:Number(features.circularity)||0,solidity:Number(features.solidity)||0,orientationDegrees:Number(features.orientationDegrees)||0},surface,createdAt:new Date().toISOString()});
  try{localStorage.setItem(TRAINING_KEY,JSON.stringify(rows));return {ok:true,count:rows.length};}catch{return {ok:false,reason:"Cihaz hafızası dolu veya kayıt izni yok."};}
 }
+function rotationInvariantGridCosine(a,b){
+ if(!Array.isArray(a)||!Array.isArray(b)||a.length!==64||b.length!==64)return 0;
+ const cosine=(x,y)=>{let dot=0,xx=0,yy=0;for(let i=0;i<64;i++){dot+=x[i]*y[i];xx+=x[i]*x[i];yy+=y[i]*y[i];}return xx&&yy?dot/Math.sqrt(xx*yy):0;};
+ let best=0;
+ for(let rotation=0;rotation<4;rotation++){
+  const turned=Array(64).fill(0);
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+   let nx=x,ny=y;
+   if(rotation===1){nx=7-y;ny=x;}else if(rotation===2){nx=7-x;ny=7-y;}else if(rotation===3){nx=y;ny=7-x;}
+   turned[ny*8+nx]=Number(b[y*8+x])||0;
+  }
+  best=Math.max(best,cosine(a,turned));
+ }
+ return best;
+}
+function rotationInvariantProfileCosine(a,b){
+ if(!Array.isArray(a)||!Array.isArray(b)||a.length!==12||b.length!==12)return 0;
+ let best=0;
+ for(let shift=0;shift<12;shift++){
+  let dot=0,aa=0,bb=0;
+  for(let i=0;i<12;i++){const x=Number(a[i])||0,y=Number(b[(i+shift)%12])||0;dot+=x*y;aa+=x*x;bb+=y*y;}
+  if(aa&&bb)best=Math.max(best,dot/Math.sqrt(aa*bb));
+ }
+ return best;
+}
 function compareShapeFeatures(a,b){
  const cosine=(x,y)=>{let dot=0,xx=0,yy=0;for(let i=0;i<Math.min(x.length,y.length);i++){dot+=x[i]*y[i];xx+=x[i]*x[i];yy+=y[i]*y[i];}return xx&&yy?dot/Math.sqrt(xx*yy):0;};
- const grid=cosine(a.shapeGrid||[],b.shapeGrid||[]),radial=cosine(a.radialProfile||[],b.radialProfile||[]),hasDistance=Array.isArray(a.radialDistanceProfile)&&a.radialDistanceProfile.length===8&&Array.isArray(b.radialDistanceProfile)&&b.radialDistanceProfile.length===8,distanceProfile=hasDistance?cosine(a.radialDistanceProfile,b.radialDistanceProfile):0,hasContour=Array.isArray(a.contourProfile)&&a.contourProfile.length===12&&Array.isArray(b.contourProfile)&&b.contourProfile.length===12,contour=hasContour?rotationInvariantCosine(a.contourProfile,b.contourProfile):0;
+ const grid=rotationInvariantGridCosine(a.shapeGrid||[],b.shapeGrid||[]),radial=rotationInvariantProfileCosine(a.radialProfile||[],b.radialProfile||[]),hasDistance=Array.isArray(a.radialDistanceProfile)&&a.radialDistanceProfile.length===8&&Array.isArray(b.radialDistanceProfile)&&b.radialDistanceProfile.length===8,distanceProfile=hasDistance?cosine(a.radialDistanceProfile,b.radialDistanceProfile):0,hasContour=Array.isArray(a.contourProfile)&&a.contourProfile.length===12&&Array.isArray(b.contourProfile)&&b.contourProfile.length===12,contour=hasContour?rotationInvariantCosine(a.contourProfile,b.contourProfile):0;
  const descriptors=[["aspectRatio",4,.05],["fillRatio",1,.04],["circularity",1,.04],["solidity",1,.03],["orientationDegrees",90,.01],["principalAspectRatio",4,.07],["eccentricity",1,.05],["holeRatio",.5,.03],["holeCount",4,.02]];
  let geometry=0,geometryWeight=0;
  for(const [key,scale,weight] of descriptors){if(Number.isFinite(Number(a[key]))&&Number.isFinite(Number(b[key]))){geometry+=Math.max(0,1-Math.abs(Number(a[key])-Number(b[key]))/scale)*weight;geometryWeight+=weight;}}
