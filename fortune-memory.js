@@ -453,6 +453,7 @@ function validateTrainingSet(){
   items.forEach((sample,index)=>{
    const candidates=[];
    Object.entries(groups).forEach(([otherKey,otherItems])=>{
+    if(otherKey.split("|")[1]!==group.split("|")[1])return;
     const filtered=otherItems.filter((_,j)=>otherKey!==group||j!==index);
     if(filtered.length<3)return;
     const score=filtered.reduce((sum,row)=>sum+compareShapeFeatures(sample.features,row.features),0)/filtered.length;
