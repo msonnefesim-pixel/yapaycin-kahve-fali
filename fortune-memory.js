@@ -437,8 +437,9 @@ function compareShapeFeatures(a,b){
  const scalar=(key,scale)=>Math.max(0,1-Math.abs((Number(a[key])||0)-(Number(b[key])||0))/scale);
  return grid*.48+radial*.27+scalar("aspectRatio",4)*.08+scalar("fillRatio",1)*.06+scalar("circularity",1)*.05+scalar("solidity",1)*.04+scalar("orientationDegrees",90)*.02;
 }
-function classifyShape(features){
- const rows=getTrainingSamples(),bySymbol={};rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
+function classifyShape(features,surface="cup"){
+ const targetSurface=surface==="plate"?"plate":"cup";
+ const rows=getTrainingSamples().filter(row=>(row.surface==="plate"?"plate":"cup")===targetSurface),bySymbol={};rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
  const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,count:items.length,score:items.reduce((sum,row)=>sum+compareShapeFeatures(features,row.features),0)/items.length})).sort((a,b)=>b.score-a.score);
  const best=ranked[0],next=ranked[1];return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,accepted:best.score>=.82&&best.score-(next?.score||0)>=.06}:null;
 }
