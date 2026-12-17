@@ -31,16 +31,17 @@ function countEnclosedHoles(points,minX,minY,maxX,maxY){
   const i=queue[head],x=i%width,y=Math.floor(i/width);
   if(x>0)add(x-1,y);if(x+1<width)add(x+1,y);if(y>0)add(x,y-1);if(y+1<height)add(x,y+1);
  }
- let holes=0;
+ let count=0,totalPixels=0,largestPixels=0;
  for(let i=0;i<mask.length;i++){
   if(mask[i]||outside[i])continue;
-  holes++;const stack=[i];outside[i]=1;
-  while(stack.length){const at=stack.pop(),x=at%width,y=Math.floor(at/width);
+  count++;let regionPixels=0;const stack=[i];outside[i]=1;
+  while(stack.length){const at=stack.pop(),x=at%width,y=Math.floor(at/width);regionPixels++;
    const visit=n=>{if(!mask[n]&&!outside[n]){outside[n]=1;stack.push(n);}};
    if(x>0)visit(at-1);if(x+1<width)visit(at+1);if(y>0)visit(at-width);if(y+1<height)visit(at+width);
   }
+  totalPixels+=regionPixels;largestPixels=Math.max(largestPixels,regionPixels);
  }
- return holes;
+ return {count,totalPixels,largestPixels};
 }
 function detectInteriorEllipse(gray,size){
  const candidates=[];
@@ -110,14 +111,14 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    if(total>=24&&total<=Math.floor(size*size*.12)){
     const w=maxX-minX+1,h=maxY-minY+1,ratio=Math.max(w,h)/Math.max(1,Math.min(w,h));
     const fill=total/(w*h),circularity=(4*Math.PI*total)/(perimeter*perimeter);
-    const cx=sx/total,cy=sy/total,muXX=sxx/total-cx*cx,muYY=syy/total-cy*cy,muXY=sxy/total-cx*cy;const trace=muXX+muYY,disc=Math.sqrt(Math.max(0,(muXX-muYY)*(muXX-muYY)+4*muXY*muXY)),majorEigen=Math.max(.01,(trace+disc)/2),minorEigen=Math.max(.01,(trace-disc)/2),principalRatio=Math.sqrt(majorEigen/minorEigen),eccentricity=Math.sqrt(Math.max(0,1-minorEigen/majorEigen));const hullArea=convexHullArea(queue.map(at=>[at%size,Math.floor(at/size)]));const solidity=hullArea>0?Math.min(1,total/hullArea):1;const holeCount=countEnclosedHoles(queue,minX,minY,maxX,maxY);let orientation=(.5*Math.atan2(2*muXY,muXX-muYY)*180/Math.PI)%180;if(orientation<0)orientation+=180;
+    const cx=sx/total,cy=sy/total,muXX=sxx/total-cx*cx,muYY=syy/total-cy*cy,muXY=sxy/total-cx*cy;const trace=muXX+muYY,disc=Math.sqrt(Math.max(0,(muXX-muYY)*(muXX-muYY)+4*muXY*muXY)),majorEigen=Math.max(.01,(trace+disc)/2),minorEigen=Math.max(.01,(trace-disc)/2),principalRatio=Math.sqrt(majorEigen/minorEigen),eccentricity=Math.sqrt(Math.max(0,1-minorEigen/majorEigen));const hullArea=convexHullArea(queue.map(at=>[at%size,Math.floor(at/size)]));const solidity=hullArea>0?Math.min(1,total/hullArea):1;const holeStats=countEnclosedHoles(queue,minX,minY,maxX,maxY),holeRatio=holeStats.largestPixels/Math.max(1,total),meaningfulHole=holeStats.largestPixels>=Math.max(4,Math.ceil(total*.035));let orientation=(.5*Math.atan2(2*muXY,muXX-muYY)*180/Math.PI)%180;if(orientation<0)orientation+=180;
     const gridSize=8,gridCounts=new Uint16Array(gridSize*gridSize),radial=new Uint16Array(12),maxRadius=Math.max(1,Math.hypot(w/2,h/2));
     for(const point of queue){const px=point%size,py=Math.floor(point/size),gx=Math.min(7,Math.floor((px-minX)/Math.max(1,w)*gridSize)),gy=Math.min(7,Math.floor((py-minY)/Math.max(1,h)*gridSize));gridCounts[gy*gridSize+gx]++;const angle=(Math.atan2(py-cy,px-cx)+Math.PI)/(2*Math.PI),radiusNorm=Math.min(.999,Math.hypot(px-cx,py-cy)/maxRadius);radial[Math.min(11,Math.floor(angle*12))]+=1;}
     const shapeGrid=Array.from(gridCounts,(v,index)=>Number((v/Math.max(1,total)).toFixed(3))),radialProfile=Array.from(radial,v=>Number((v/Math.max(1,total)).toFixed(3)));
     const touchesFrame=minX<=1||minY<=1||maxX>=size-2||maxY>=size-2;
     const rimLike=surfaceType==="cup"&&w>=size*.34&&h<=size*.18&&ratio>=2.5&&cy<size*.55;
     if(touchesFrame||rimLike)continue;
-    components.push({total,minX,minY,maxX,maxY,w,h,ratio,principalRatio,eccentricity,holeCount,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile});
+    components.push({total,minX,minY,maxX,maxY,w,h,ratio,principalRatio,eccentricity,holeCount:holeStats.count,holePixels:holeStats.totalPixels,largestHolePixels:holeStats.largestPixels,holeRatio,meaningfulHole,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile});
    }
   }
   components.sort((a,b)=>b.total-a.total);
@@ -125,13 +126,13 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    const zoneX=c.cx<size*.34?'sol tarafında':c.cx>size*.66?'sağ tarafında':'orta bölümünde';
    const zoneY=c.cy<size*.34?'üst kısımda':c.cy>size*.66?'alt kısımda':'orta seviyede';
    let label,meaning,confidence;
-   if(c.holeCount>0){label='Halkalı telve alanı';meaning='içinde kapalı boşluk bulunan halka benzeri yapı';confidence=.62;}
+   if(c.meaningfulHole){label='Halkalı telve alanı';meaning='alanın en büyük kapalı boşluğu yeterli büyüklükte';confidence=Math.min(.82,.58+c.holeRatio*.8);}
    else if(c.principalRatio>=2.35&&c.solidity>=.68){label='Uzun-ince telve alanı';meaning='döndürülmüş eksene göre de uzun ve dar kalan yapı';confidence=Math.min(.88,.54+c.principalRatio*.045);}
    else if(c.principalRatio<=1.55&&c.circularity>=.34&&c.solidity>=.78){label='Yuvarlağa yakın telve alanı';meaning='iki ana ekseni birbirine yakın, kompakt ve yuvarlaklığa yakın yapı';confidence=Math.min(.82,.52+c.circularity*.27);}
    else if(c.solidity<.68||c.circularity<.16){label='Düzensiz telve alanı';meaning='dış sınırında belirgin girinti veya çıkıntılar bulunan yapı';confidence=.58;}
    else if(c.principalRatio>=1.75){label='Uzamış-kıvrımlı telve alanı';meaning='tek yönde uzayan ancak düz bir çubuk görünümünde olmayan yapı';confidence=.56;}
    else{label='Belirsiz telve alanı';meaning='tek bir geometrik sınıfa güvenle yerleştirilemeyen yapı';confidence=.45;}
-   const shapeFeatures={areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),principalAspectRatio:Number(c.principalRatio.toFixed(2)),eccentricity:Number(c.eccentricity.toFixed(3)),holeCount:c.holeCount,fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile};
+   const shapeFeatures={areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),principalAspectRatio:Number(c.principalRatio.toFixed(2)),eccentricity:Number(c.eccentricity.toFixed(3)),holeCount:c.holeCount,holePixels:c.holePixels,largestHolePixels:c.largestHolePixels,holeRatio:Number(c.holeRatio.toFixed(3)),meaningfulHole:c.meaningfulHole,fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile};
    const learned=classifyShape(shapeFeatures,surfaceType);
    const symbolKey=learned&&learned.accepted?learned.key:"";
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
@@ -176,7 +177,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  });
  const featureRows=annotations.map((m,i)=>{
   const f=m.features||{};
-  return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, kutu oranı "+(f.aspectRatio??0)+", ana eksen oranı "+(f.principalAspectRatio??0)+", eksantriklik "+(f.eccentricity??0)+", kapalı boşluk "+(f.holeCount??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik "+(f.solidity??0)+".";
+  return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, kutu oranı "+(f.aspectRatio??0)+", ana eksen oranı "+(f.principalAspectRatio??0)+", eksantriklik "+(f.eccentricity??0)+", kapalı boşluk sayısı "+(f.holeCount??0)+", toplam boşluk pikseli "+(f.holePixels??0)+", en büyük boşluk "+(f.largestHolePixels??0)+" px ("+(f.holeRatio??0)+"), anlamlı halka: "+(f.meaningfulHole?"evet":"hayır")+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik "+(f.solidity??0)+".";
  });
  const symbolReadings=buildDetectedSymbolReadings(annotations,photoTypes).filter((item,index,array)=>array.findIndex(other=>other.key===item.key)===index).slice(0,4);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nYanlış sembol üretmemek için yalnızca cihazda en az üç etiketli örneği bulunan ve güven eşiğini geçen eşleşmeler kullanılır.";
