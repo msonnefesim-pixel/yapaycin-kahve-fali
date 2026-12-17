@@ -38,15 +38,17 @@ const adapted = engine.extractEvidence([
   {
     surfaceDetected: true,
     surfaceConfidence: 0.95,
-    marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.91, y: 500 }]
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+    marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.91, x: 500, y: 500 }]
   }
 ], ["cup", "plate"]);
 assert.equal(adapted.evidence.length, 2);
 assert.equal(adapted.evidence[0].shape, "elongated");
 assert.equal(adapted.evidence[0].zone, "upper");
 assert.equal(adapted.evidence[0].confidence, 0.82);
-assert.equal(adapted.skippedSaucer, 1);
-assert.equal(adapted.source, "geometric-analysis-only");
+assert.equal(adapted.skippedSaucer, 0);
+assert.equal(adapted.evidence.some(item => item.surface === "saucer" && item.zone === "center"), true);
+assert.equal(adapted.source, "geometric-analysis-only-with-surface-geometry");
 assert.equal(engine.compose(adapted.evidence).ok, true);
 
 console.log("local-fortune-engine: all tests passed");
