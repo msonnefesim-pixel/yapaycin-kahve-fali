@@ -16,7 +16,7 @@
 <div class="intro">
  <p><strong>Bu bir geliştirme/test ekranıdır.</strong> YaPaYCiN’in kendi telve analiz motorunu geliştirip gerçek fincan fotoğraflarında sınarız.</p>
  <p class="notice">🔒 Seçtiğin fotoğraflar bu testte hiçbir sunucuya veya yapay zekâ servisine gönderilmez.</p>
- <p class="muted">Y76 motoru telve alanlarını ayırır; 8×8 doluluk haritası, açısal dağılım, 8 halkalı yarıçap profili ve 12 yönlü dış kontur imzasını birlikte karşılaştırır. Kontur imzası döndürülmüş örnekleri de karşılaştırabilmek için açısal kaydırmaya toleranslıdır. Bunlar sembolü kendi kendine bildiği anlamına gelmez: doğru etiketlenen gerçek telve örnekleriyle cihazında öğrenir. Fotoğraflar sunucuya gönderilmez.</p>
+ <p class="muted">Y79 motoru telve alanlarını cihazda inceler. Sembol eşleştirmesinde her sembol sınıfının en yakın 3 örneği karşılaştırılır; aykırı etiketli örneklerin etkisi azaltılır. Koyu alan ve kontrast artık yalnızca tespit edilen fincan/tabak iç yüzeyinde ölçülür. Bu, gerçek fotoğraflarda doğrulanmış sembol tanıma anlamına gelmez; emin olunmayan eşleşmeler reddedilir.</p>
 </div>
 <div class="panel">
  <label class="pick">📷 Cihazından 3 veya 4 fincan/tabak fotoğrafı seç
@@ -29,12 +29,12 @@
 </div>
 <section class="panel" id="datasetTest">
  <h2>🧪 Kendi eğitim görsellerimizle dene</h2>
- <p class="muted">266 görsel doğrudan projedeki eğitim klasöründen açılır. Seçilen görsel Gemini'ye gönderilmez; mevcut yerel motor fotoğrafı cihazda analiz eder. Beklenen sembol ile motorun çıkardığı şekilleri yan yana görürüz.</p>
+ <p class="muted">Bu 266 dosya sembol çizimi/illüstrasyonudur; gerçek kahve telvesi fotoğrafı değildir. Bu nedenle model eğitimi veya gerçek fotoğraf başarısını ölçmek için kullanılmaz. İstersen yalnızca görüntü işleme davranışını teknik olarak gözlemleyebilirsin.</p>
  <label class="pick">Eğitim görseli seç <select id="datasetSelect" style="display:block;width:100%;margin-top:10px;padding:12px;border-radius:9px;background:#32101b;color:white;border:1px solid #a92d43"><option>Görseller yükleniyor…</option></select></label>
  <div id="datasetPreview" class="metric">Henüz görsel seçilmedi.</div>
- <button id="datasetAnalyze" disabled>Seçili görseli bizim motorla analiz et</button>
+ <button id="datasetAnalyze" disabled>İllüstrasyonda teknik deneme yap (başarı testi değildir)</button>
  <button id="connectDataset" type="button" disabled>Örnek görseller eğitim verisi olarak kullanılmayacak</button>
- <div id="connectStatus" class="training-status" role="status">Görseller yüklendikten sonra eğitim örnekleri cihaza aktarılabilir.</div>
+ <div id="connectStatus" class="training-status" role="status">Bu illüstrasyonlar eğitim örneği olarak kullanılmayacak; gerçek telve fotoğrafları esas alınacak.</div>
  <div id="datasetResult"></div>
 </section>
 <section id="output" class="hidden">
@@ -45,7 +45,7 @@
 </section>
 <p class="muted">Bu test ekranı günlük fal hakkını kullanmaz ve mevcut uygulamanın fal akışını değiştirmez.</p>
 </main>
-<script src="./fortune-memory.js?v=Y76"></script>
+<script src="./fortune-memory.js?v=Y79"></script>
 <script>
 (function(){
  "use strict";
@@ -154,7 +154,7 @@
    const metrics=document.getElementById("metrics");metrics.replaceChildren();
    const dictionaryInfo=document.createElement("div");dictionaryInfo.className="metric";const dictionaryEntries=window.YaPaYCiNFalMemory.getFortuneDictionary();const dictionaryStatus=result.dictionaryStatus||{};const symbolReadings=result.symbolReadings||[];dictionaryInfo.textContent="Fal sözlüğü yorum motoruna bağlı: "+dictionaryEntries.length+" kayıt. Bu analizde sözlükten kullanılan sembol: "+(dictionaryStatus.used??symbolReadings.length)+". "+(symbolReadings.length?symbolReadings.map(item=>item.name+": "+item.narrative).join(" "):"Otomatik sembol tanıma henüz etkin olmadığı için bu fotoğraflarda sözlükten sembol yorumu eklenmedi.");metrics.append(dictionaryInfo);
    const values=result.metrics||{};
-   [["Fincan fotoğrafı",values.cupPhotos??0],["Tabak fotoğrafı",values.platePhotos??0],["Fincanda ayrıştırılan alan",values.detectedAreas??0],["Tabakta ayrıştırılan alan",values.plateAreas??0],["Uzun-ince alan",values.elongatedAreas??0],["Yuvarlağa yakın alan",values.roundedAreas??0],["Düzensiz alan",values.irregularAreas??0],["Geometrik olarak belirsiz alan",values.unclassifiedAreas??0],["Baskın geometrik görünüm",values.dominantShape||"Belirlenemedi"],["Ortalama koyu alan oranı",Number.isFinite(values.darkness)?(values.darkness*100).toFixed(1)+"%":"—"],["Ortalama kontrast",Number.isFinite(values.contrast)?values.contrast.toFixed(1):"—"]].forEach(([name,value])=>{
+   [["Fincan fotoğrafı",values.cupPhotos??0],["Fincanda iç yüzeyi bulunan fotoğraf",values.detectedCupSurfaces??0],["Tabak fotoğrafı",values.platePhotos??0],["Tabakta iç yüzeyi bulunan fotoğraf",values.detectedPlateSurfaces??0],["Fincanda ayrıştırılan alan",values.detectedAreas??0],["Tabakta ayrıştırılan alan",values.plateAreas??0],["Uzun-ince alan",values.elongatedAreas??0],["Yuvarlağa yakın alan",values.roundedAreas??0],["Düzensiz alan",values.irregularAreas??0],["Geometrik olarak belirsiz alan",values.unclassifiedAreas??0],["Baskın geometrik görünüm",values.dominantShape||"Belirlenemedi"],["Ortalama koyu alan oranı",Number.isFinite(values.darkness)?(values.darkness*100).toFixed(1)+"%":"—"],["Ortalama kontrast",Number.isFinite(values.contrast)?values.contrast.toFixed(1):"—"]].forEach(([name,value])=>{
     const row=document.createElement("div");row.className="metric";const strong=document.createElement("strong");strong.textContent=name+": ";row.append(strong,document.createTextNode(String(value)));metrics.append(row);
    });
    const trainingItems=document.getElementById("trainingItems");trainingItems.replaceChildren();
