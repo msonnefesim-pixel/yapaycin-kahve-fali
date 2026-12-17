@@ -511,32 +511,49 @@ function classifyShape(features,surface="cup"){
 }
 function validateTrainingSet(){
  const rows=getTrainingSamples(),groups={};
- rows.forEach(row=>{const key=row.symbolKey+"|"+(row.surface||"cup");(groups[key]||(groups[key]=[])).push(row);});
- const eligible=Object.entries(groups).filter(([,items])=>items.length>=4);
- let tested=0,correct=0,rejected=0,wrong=0,covered=0;
- const details=[];
- eligible.forEach(([group,items])=>{
-  const ownKey=group.split("|")[0];
-  items.forEach((sample,index)=>{
-   const candidates=[];
-   Object.entries(groups).forEach(([otherKey,otherItems])=>{
-    if(otherKey.split("|")[1]!==group.split("|")[1])return;
-    const filtered=otherItems.filter((_,j)=>otherKey!==group||j!==index);
-    if(filtered.length<3)return;
-    const score=scoreNearestSamples(sample.features,filtered,3);
-    candidates.push({key:otherKey.split("|")[0],score});
+ rows.forEach(row=>{const surface=row.surface==="plate"?"plate":"cup",key=row.symbolKey+"|"+surface;(groups[key]||(groups[key]=[])).push(row);});
+ const surfaces=["cup","plate"],details=[];let tested=0,correct=0,rejected=0,wrong=0,covered=0,insufficientClasses=0;
+ for(const surface of surfaces){
+  const surfaceGroups=Object.entries(groups).filter(([key])=>key.endsWith("|"+surface));
+  const eligible=surfaceGroups.filter(([,items])=>items.length>=4);
+  const classCount=surfaceGroups.filter(([,items])=>items.length>=3).length;
+  if(classCount<2){insufficientClasses+=eligible.reduce((sum,[,items])=>sum+items.length,0);continue;}
+  eligible.forEach(([group,items])=>{
+   const ownKey=group.split("|")[0];
+   items.forEach((sample,index)=>{
+    const candidates=[];
+    surfaceGroups.forEach(([otherKey,otherItems])=>{
+     const filtered=otherItems.filter((_,j)=>otherKey!==group||j!==index);
+     if(filtered.length<3)return;
+     candidates.push({key:otherKey.split("|")[0],score:scoreNearestSamples(sample.features,filtered,3)});
+    });
+    candidates.sort((a,b)=>b.score-a.score);
+    tested++;
+    if(candidates.length<2){rejected++;return;}
+    const best=candidates[0],margin=best.score-candidates[1].score;
+    if(best.score>=.88&&margin>=.10){covered++;if(best.key===ownKey)correct++;else wrong++;}
+    else rejected++;
    });
-   candidates.sort((a,b)=>b.score-a.score);
-   const best=candidates[0],margin=best?best.score-(candidates[1]?.score||0):0;
-   tested++;
-   if(best&&best.score>=.88&&margin>=.10){covered++;if(best.key===ownKey)correct++;else wrong++;}
-   else rejected++;
+   details.push({symbol:ownKey,surface,samples:items.length});
   });
-  details.push({symbol:ownKey,surface:group.split("|")[1],samples:items.length});
- });
- return {tested,correct,wrong,rejected,covered,accuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:eligible.length,readySymbols:new Set(eligible.map(([key])=>key.split("|")[0])).size,details,minimum:4};
+ }
+ return {tested,correct,wrong,rejected,covered,accuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:details.length,readySymbols:new Set(details.map(item=>item.symbol)).size,details,minimum:4,insufficientClasses};
 }
-function getTrainingStats(){const rows=getTrainingSamples(),counts={},groups={};rows.forEach(row=>{counts[row.symbolKey]=(counts[row.symbolKey]||0)+1;const group=row.symbolKey+"|"+(row.surface==="plate"?"plate":"cup");groups[group]=(groups[group]||0)+1;});const readyGroups=Object.entries(groups).filter(([,count])=>count>=3).map(([key])=>key);return {total:rows.length,counts,readySymbols:new Set(readyGroups.map(key=>key.split("|")[0])).size,readyGroups:readyGroups.length};}
+function getTrainingStats(){
+ const rows=getTrainingSamples(),counts={},groups={},surfaces={cup:{total:0,classes:0,readyClasses:0},plate:{total:0,classes:0,readyClasses:0}};
+ rows.forEach(row=>{
+  counts[row.symbolKey]=(counts[row.symbolKey]||0)+1;
+  const surface=row.surface==="plate"?"plate":"cup",group=row.symbolKey+"|"+surface;
+  groups[group]=(groups[group]||0)+1;surfaces[surface].total++;
+ });
+ for(const surface of Object.keys(surfaces)){
+  const entries=Object.entries(groups).filter(([key])=>key.endsWith("|"+surface));
+  surfaces[surface].classes=entries.length;
+  surfaces[surface].readyClasses=entries.filter(([,count])=>count>=3).length;
+ }
+ const readyGroups=Object.entries(groups).filter(([,count])=>count>=3).map(([key])=>key);
+ return {total:rows.length,counts,readySymbols:new Set(readyGroups.map(key=>key.split("|")[0])).size,readyGroups:readyGroups.length,surfaces,recognitionReady:Object.values(surfaces).some(item=>item.readyClasses>=2)};
+}
 function exportTrainingSamples(){return JSON.stringify({format:"yapaycin-symbol-training",version:3,descriptor:"rotation-invariant-contour-profile-v1",exportedAt:new Date().toISOString(),samples:getTrainingSamples()},null,2);}
 function importTrainingSamples(raw){
  if(typeof raw!=="string"||raw.length>2_000_000)return {ok:false,reason:"Dosya boş veya 2 MB sınırını aşıyor."};
