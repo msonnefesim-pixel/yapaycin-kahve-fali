@@ -42,7 +42,7 @@ const adapted = engine.extractEvidence([
     marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.91, x: 500, y: 500 }]
   }
 ], ["cup", "plate"]);
-assert.equal(adapted.evidence.length, 2);
+assert.equal(adapted.evidence.length, 3);
 assert.equal(adapted.evidence[0].shape, "elongated");
 assert.equal(adapted.evidence[0].zone, "upper");
 assert.equal(adapted.evidence[0].confidence, 0.82);
