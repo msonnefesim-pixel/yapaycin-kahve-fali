@@ -81,7 +81,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   let sum=0,sum2=0;
   for(let p=0;p<size*size;p++){const k=p*4,l=.299*pixels[k]+.587*pixels[k+1]+.114*pixels[k+2];gray[p]=l;hist[Math.max(0,Math.min(255,Math.round(l)))]++;sum+=l;sum2+=l*l;}
   const mean=sum/(size*size),std=Math.sqrt(Math.max(0,sum2/(size*size)-mean*mean));
-  const interior=detectInteriorEllipse(gray,size);if(!interior.detected)return {dark:null,contrast:null,marks:[],components:0,surfaceDetected:false,surfaceConfidence:0,surfacePixels:0};const surfaceMask=interior.mask;
+  const interior=detectInteriorEllipse(gray,size);if(!interior.detected)return {dark:null,contrast:null,marks:[],components:0,surfaceDetected:false,surfaceConfidence:0,surfacePixels:0,surfaceGeometry:null};const surfaceMask=interior.mask;
   let surfaceSum=0,surfaceSum2=0,surfacePixels=0,surfaceDark=0;
   for(let p=0;p<surfaceMask.length;p++)if(surfaceMask[p]){const value=gray[p];surfaceSum+=value;surfaceSum2+=value*value;surfacePixels++;if(value<105)surfaceDark++;}
   const surfaceMean=surfaceSum/Math.max(1,surfacePixels),surfaceContrast=Math.sqrt(Math.max(0,surfaceSum2/Math.max(1,surfacePixels)-surfaceMean*surfaceMean));
@@ -141,7 +141,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
    return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,symbolKey,features:shapeFeatures,description:surfaceName+' görüntüsünde, '+zoneY+' '+zoneX+' geometrik bir telve alanı. '+(symbolKey?learned.name+' sembolü için öğrenilmiş örneklerle eşleşti. Eşleşme skoru: '+Math.round(learned.score*100)+'%.':'Henüz güvenilir sembol eşleşmesi yok; sembol uydurulmadı.')};
   });
-  return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels};
+  return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels,surfaceGeometry:{centerX:interior.cx,centerY:interior.cy,radiusX:interior.rx,radiusY:interior.ry}};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
 async function makeOfflineReading(files,fingerprints,photoTypes=[]){
