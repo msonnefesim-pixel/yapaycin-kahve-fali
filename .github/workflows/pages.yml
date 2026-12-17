@@ -8,6 +8,7 @@ on:
       - "offline-engine-test.html"
       - "dataset-review.html"
       - "dataset-feature-extractor.html"
+      - "dataset-validation.html"
       - "visual-dictionary.html"
       - "manifest.webmanifest"
       - "sw.js"
