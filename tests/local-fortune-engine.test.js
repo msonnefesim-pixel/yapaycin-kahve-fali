@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 require("../local-fortune-engine.js");
 const engine = globalThis.YaPaYCiNLocalFortune;
 
-assert.equal(engine.version, "1.0.0");
+assert.equal(engine.version, "1.1.0");
 assert.equal(engine.compose([
   { surface: "cup", shape: "elongated", zone: "upper", confidence: 0.91, sourceIndex: 0 }
 ]).reason, "insufficient-visual-evidence");
@@ -22,4 +22,31 @@ assert.doesNotMatch(result.sections.money, /tabakta/);
 assert.equal(engine.normalizeEvidence({
   surface: "cup", shape: "elongated", zone: "upper", confidence: 0.4
 }), null);
+
+const adapted = engine.extractEvidence([
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.86,
+    surfacePixels: 1800,
+    marks: [
+      { label: "Uzun-ince telve alanı", confidence: 0.82, y: 180, features: { areaPixels: 90 } },
+      { label: "Yuvarlağa yakın telve alanı", confidence: 0.79, y: 520, features: { areaPixels: 70 } },
+      { label: "Kuş sembolü", confidence: 0.99, y: 800, features: { areaPixels: 50 } },
+      { label: "Düzensiz telve alanı", confidence: 0.66, y: 800, features: { areaPixels: 60 } }
+    ]
+  },
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.95,
+    marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.91, y: 500 }]
+  }
+], ["cup", "plate"]);
+assert.equal(adapted.evidence.length, 2);
+assert.equal(adapted.evidence[0].shape, "elongated");
+assert.equal(adapted.evidence[0].zone, "upper");
+assert.equal(adapted.evidence[0].confidence, 0.82);
+assert.equal(adapted.skippedSaucer, 1);
+assert.equal(adapted.source, "geometric-analysis-only");
+assert.equal(engine.compose(adapted.evidence).ok, true);
+
 console.log("local-fortune-engine: all tests passed");
