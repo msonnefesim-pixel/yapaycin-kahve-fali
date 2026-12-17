@@ -344,7 +344,7 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
   const paragraph=document.createElement('p');paragraph.className='personal-reading-text';paragraph.textContent=String(data.sections?.reading||data.reading);targetReading.append(paragraph);
   const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent=(window.YaPaYCinLanguage?.get()||"tr")==="en"?"🌙 Share my complete reading as one image":"🌙 Tüm falımı tek görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard((window.YaPaYCinLanguage?.get()||"tr")==="en"?"My complete reading":"Falımın tamamı",paragraph.textContent);targetReading.append(share);
   warmShareCards([['Falımın tamamı',paragraph.textContent]]);
- }else if(data.sections&&typeof data.sections==='object'){
+ }else if(data.sections&&typeof data.sections==='object'&&typeof data.sections.reading!=='string'){
   const lang=window.YaPaYCinLanguage?.get()||"tr",labels=historySectionLabels(lang);
   const warm=[];
   ["past","present","future","money","love","nearFuture"].forEach(key=>{
@@ -367,7 +367,7 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
   const paragraph=document.createElement('p');paragraph.className='personal-reading-text';paragraph.textContent=String(data.reading);targetReading.append(paragraph);
   warmShareCards([['Falımın tamamı',data.reading]]);
  }
- targetMessage.textContent=isPersonal?'Kişiye özel falın hazır! ☕':visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; telve işaretleme servisi hata verdi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';
+ targetMessage.textContent=isPersonal?'Kişiye özel falın hazır! ☕':'Falın hazır! Semboller tek bir hikâyede bir araya getirildi. ✨';
  if(!isPersonal){read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
  
  return true;
