@@ -1,0 +1,19 @@
+name: Local fortune engine tests
+
+on:
+  push:
+    branches:
+      - local-fortune-engine
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  local-engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tests/local-fortune-engine.test.js
