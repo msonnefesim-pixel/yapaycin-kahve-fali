@@ -334,7 +334,7 @@ export class FortuneJob {
     const url = new URL(request.url);
     if (url.pathname === "/quota/check" && request.method === "POST") {
       const data = await request.json();
-      if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "") || !/^\\d{4}-\\d{2}-\\d{2}$/.test(data.day || "")) return Response.json({ error: "invalid" }, { status: 400 });
+      if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "") || !/^\d{4}-\d{2}-\d{2}$/.test(data.day || "")) return Response.json({ error: "invalid" }, { status: 400 });
       const key = "used:" + data.deviceHash;
       return Response.json({ allowed: await this.state.storage.get(key) !== data.day });
     }
