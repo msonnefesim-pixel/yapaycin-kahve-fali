@@ -35,7 +35,7 @@
 </section>
 <p class="muted">Bu test ekranı günlük fal hakkını kullanmaz ve mevcut uygulamanın fal akışını değiştirmez.</p>
 </main>
-<script src="./fortune-memory.js?v=Y56"></script>
+<script src="./fortune-memory.js?v=Y57"></script>
 <script>
 (function(){
  "use strict";
@@ -80,16 +80,20 @@
    const trainingStats=document.getElementById("trainingStats");
    const refreshTrainingStats=()=>{const stats=window.YaPaYCiNFalMemory.getTrainingStats();trainingStats.textContent="Cihazda kayıtlı etiketli örnek: "+stats.total+" · En az 3 örneği olan sembol sınıfı: "+stats.readySymbols+". Tanıma henüz otomatik fal yorumuna açılmadı; önce örnekleri biriktirip doğruluğunu ölçeceğiz.";};
    refreshTrainingStats();
-   (result.annotations||[]).forEach((mark,index)=>{
+   for(const [index,mark] of (result.annotations||[]).entries()){
     const card=document.createElement("div");card.className="training-card";
+    const preview=document.createElement("canvas");preview.width=112;preview.height=112;preview.setAttribute("aria-label","Ayrıştırılan telve alanının yakın görünümü");preview.style.cssText="display:block;width:112px;height:112px;object-fit:contain;background:#fff;border-radius:10px;margin:8px 0";
+    card.append(preview);
+    try{const bitmap=await createImageBitmap(files[mark.imageIndex]);const scale=Math.min(96/bitmap.width,96/bitmap.height),offsetX=(96-bitmap.width*scale)/2,offsetY=(96-bitmap.height*scale)/2,b=mark.features.bounds||{minX:0,minY:0,maxX:95,maxY:95};let sx=Math.max(0,(b.minX-offsetX)/scale),sy=Math.max(0,(b.minY-offsetY)/scale),sw=Math.min(bitmap.width-sx,(b.maxX-b.minX+1)/scale),sh=Math.min(bitmap.height-sy,(b.maxY-b.minY+1)/scale);const pad=Math.max(sw,sh)*.22;sx=Math.max(0,sx-pad);sy=Math.max(0,sy-pad);sw=Math.min(bitmap.width-sx,sw+pad*2);sh=Math.min(bitmap.height-sy,sh+pad*2);const ctx=preview.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,112,112);const factor=Math.min(104/sw,104/sh);ctx.drawImage(bitmap,sx,sy,sw,sh,(112-sw*factor)/2,(112-sh*factor)/2,sw*factor,sh*factor);bitmap.close();}catch{const ctx=preview.getContext("2d");ctx.fillStyle="#401522";ctx.fillRect(0,0,112,112);ctx.fillStyle="#fff";ctx.fillText("Önizleme yok",8,58);}
     const title=document.createElement("strong");title.textContent="İşaret "+(index+1)+" · Fotoğraf "+(mark.imageIndex+1)+" · "+mark.label;
     const desc=document.createElement("p");desc.className="muted";desc.textContent=mark.description+" | Alan: "+mark.features.areaPixels+" px · En-boy: "+mark.features.aspectRatio+" · Doluluk: "+mark.features.fillRatio;
     const select=document.createElement("select");const empty=document.createElement("option");empty.value="";empty.textContent="Sembolü seç (emin değilsen boş bırak)";select.append(empty);
     window.YaPaYCiNFalMemory.getFortuneDictionary().forEach(item=>{const option=document.createElement("option");option.value=item.key;option.textContent=item.name;select.append(option);});
     const save=document.createElement("button");save.type="button";save.textContent="Bu şekli örnek olarak kaydet";const note=document.createElement("div");note.className="training-status";
     save.addEventListener("click",()=>{if(!select.value){note.textContent="Önce bir sembol seç.";return;}const resultSave=window.YaPaYCiNFalMemory.saveTrainingSample(select.value,mark.features,{surface:photoTypes[mark.imageIndex]});note.textContent=resultSave.ok?(resultSave.duplicate?"Bu şeklin aynısı daha önce kaydedilmiş.":"Örnek cihazına kaydedildi."):(resultSave.reason||"Kayıt yapılamadı.");refreshTrainingStats();});
-    card.append(title,desc,select,save,note);trainingItems.append(card);
-   });
+    const candidate=document.createElement("p");candidate.className="muted";const prediction=window.YaPaYCiNFalMemory.classifyShape(mark.features);candidate.textContent=prediction?(prediction.accepted?"Deneysel benzerlik adayı: ":"Belirsiz benzerlik: ")+prediction.name+" · "+(prediction.score*100).toFixed(1)+"% · "+prediction.samples+" örnek. Bu sonuç doğrulanmış tanıma değildir; etiketi kendin seç.":"Karşılaştırma için henüz yeterli etiketli örnek yok.";
+    card.append(title,desc,candidate,select,save,note);trainingItems.append(card);
+   }
    const reading=document.getElementById("reading");reading.replaceChildren();
    const sections=result.sections||{};
    [["GEÇMİŞ",sections.past],["ŞİMDİ",sections.present],["GELECEK",sections.future],["AŞK VE İLİŞKİLER",sections.love],["İŞ VE PARA",sections.money],["YAKIN DÖNEM",sections.nearFuture]].forEach(([title,text])=>{
