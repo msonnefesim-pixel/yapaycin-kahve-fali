@@ -78,6 +78,49 @@
     return surface + " " + location + " seçilen iz, " + meaning.text + " temasını çağrıştırıyor.";
   }
 
+  // Adapter from the current image analyzer. It forwards only geometric classes,
+  // never guesses animal/object symbols. Saucer zones are withheld until its
+  // own detected ellipse center is exposed by the analyzer.
+  const ANALYZER_SHAPES = {
+    "Uzun-ince telve alanı": "elongated",
+    "Yuvarlağa yakın telve alanı": "rounded",
+    "Halkalı telve alanı": "looped",
+    "Uzamış-kıvrımlı telve alanı": "curved",
+    "Düzensiz telve alanı": "irregular"
+  };
+
+  function extractEvidence(metrics, photoTypes) {
+    const evidence = [];
+    let skippedSaucer = 0;
+    (Array.isArray(metrics) ? metrics : []).forEach((result, imageIndex) => {
+      const surfaceType = (Array.isArray(photoTypes) ? photoTypes[imageIndex] : "cup") || "cup";
+      if (surfaceType === "plate" || surfaceType === "saucer") {
+        skippedSaucer += Array.isArray(result && result.marks) ? result.marks.length : 0;
+        return;
+      }
+      if (!result || result.surfaceDetected !== true || !Number.isFinite(result.surfaceConfidence)) return;
+      (Array.isArray(result.marks) ? result.marks : []).forEach((mark, markIndex) => {
+        const shape = ANALYZER_SHAPES[mark && mark.label];
+        if (!shape || !Number.isFinite(mark.confidence)) return;
+        const confidence = Math.min(mark.confidence, result.surfaceConfidence);
+        const y = Number(mark.y);
+        if (!Number.isFinite(y)) return;
+        const zone = y < 340 ? "upper" : y > 660 ? "lower" : "middle";
+        const surfacePixels = Number(result.surfacePixels);
+        const areaPixels = Number(mark.features && mark.features.areaPixels);
+        evidence.push({
+          surface: "cup",
+          shape,
+          zone,
+          confidence,
+          areaRatio: surfacePixels > 0 && areaPixels >= 0 ? areaPixels / surfacePixels : null,
+          sourceIndex: imageIndex * 10 + markIndex
+        });
+      });
+    });
+    return { evidence, skippedSaucer, source: "geometric-analysis-only" };
+  }
+
   function composeLocalFortune(input) {
     const evidence = distinctEvidence(Array.isArray(input) ? input : input && input.evidence || []);
     const cup = evidence.filter(item => item.surface === "cup");
