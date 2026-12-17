@@ -343,12 +343,30 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
  if(isPersonal){
   const paragraph=document.createElement('p');paragraph.className='personal-reading-text';paragraph.textContent=String(data.sections?.reading||data.reading);targetReading.append(paragraph);
   const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent=(window.YaPaYCinLanguage?.get()||"tr")==="en"?"🌙 Share my complete reading as one image":"🌙 Tüm falımı tek görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard((window.YaPaYCinLanguage?.get()||"tr")==="en"?"My complete reading":"Falımın tamamı",paragraph.textContent);targetReading.append(share);
- }else if(isPersonal)warmShareCards([['Falımın tamamı',data.sections?.reading||data.reading]]);
- else if(data.sections&&typeof data.sections==='object'){
-  const warm=[['Geçmiş',data.sections.past],['Şimdi',data.sections.present],['Gelecek',data.sections.future],['Para Falı',data.sections.money]];
-  const full=warm.filter(x=>String(x[1]||'').trim()).map(([name,value])=>name+'\\n'+String(value)).join('\\n\\n');
-  warm.push(['Falımın tamamı',full]);warmShareCards(warm);
- }else warmShareCards([['Falımın tamamı',data.reading]]);
+  warmShareCards([['Falımın tamamı',paragraph.textContent]]);
+ }else if(data.sections&&typeof data.sections==='object'){
+  const lang=window.YaPaYCinLanguage?.get()||"tr",labels=historySectionLabels(lang);
+  const warm=[];
+  ["past","present","future","money","love","nearFuture"].forEach(key=>{
+   const value=String(data.sections[key]||"").trim();if(!value)return;
+   const heading=labels[key]||key;warm.push([heading,value]);
+   const section=document.createElement('section');section.className='fortune-section';
+   const title=document.createElement('h4');title.textContent=heading;
+   const paragraph=document.createElement('p');paragraph.textContent=value;
+   section.append(title,paragraph);
+   const share=document.createElement('button');share.type='button';share.className='card-action';
+   share.textContent=lang==="en"?"✨ Share this section as an image":"✨ Bu bölümü görsel kart yap ve paylaş";
+   share.onclick=()=>shareFortuneCard(heading,paragraph.textContent);section.append(share);targetReading.append(section);
+  });
+  const details=String(data.sections.details||data.details||"").trim();
+  if(details){const detail=document.createElement('div');detail.className='fortune-details';detail.textContent=details;targetReading.append(detail);}
+  const full=warm.map(([name,value])=>name+'\\n'+value).join('\\n\\n');
+  if(full){const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent=lang==="en"?"🌙 Share the complete reading as one image":"🌙 Tüm falımı tek görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard(lang==="en"?"My complete reading":"Falımın tamamı",full);targetReading.append(share);warm.push([lang==="en"?"Complete reading":"Falımın tamamı",full]);}
+  warmShareCards(warm);
+ }else{
+  const paragraph=document.createElement('p');paragraph.className='personal-reading-text';paragraph.textContent=String(data.reading);targetReading.append(paragraph);
+  warmShareCards([['Falımın tamamı',data.reading]]);
+ }
  targetMessage.textContent=isPersonal?'Kişiye özel falın hazır! ☕':visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; telve işaretleme servisi hata verdi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';
  if(!isPersonal){read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
  
