@@ -126,12 +126,12 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    const zoneX=c.cx<size*.34?'sol tarafında':c.cx>size*.66?'sağ tarafında':'orta bölümünde';
    const zoneY=c.cy<size*.34?'üst kısımda':c.cy>size*.66?'alt kısımda':'orta seviyede';
    let label,meaning,confidence;
-   if(c.meaningfulHole){label='Halkalı telve alanı';meaning='alanın en büyük kapalı boşluğu yeterli büyüklükte';confidence=Math.min(.82,.58+c.holeRatio*.8);}
-   else if(c.principalRatio>=2.35&&c.solidity>=.68){label='Uzun-ince telve alanı';meaning='döndürülmüş eksene göre de uzun ve dar kalan yapı';confidence=Math.min(.88,.54+c.principalRatio*.045);}
-   else if(c.principalRatio<=1.55&&c.circularity>=.34&&c.solidity>=.78){label='Yuvarlağa yakın telve alanı';meaning='iki ana ekseni birbirine yakın, kompakt ve yuvarlaklığa yakın yapı';confidence=Math.min(.82,.52+c.circularity*.27);}
-   else if(c.solidity<.68||c.circularity<.16){label='Düzensiz telve alanı';meaning='dış sınırında belirgin girinti veya çıkıntılar bulunan yapı';confidence=.58;}
-   else if(c.principalRatio>=1.75){label='Uzamış-kıvrımlı telve alanı';meaning='tek yönde uzayan ancak düz bir çubuk görünümünde olmayan yapı';confidence=.56;}
-   else{label='Belirsiz telve alanı';meaning='tek bir geometrik sınıfa güvenle yerleştirilemeyen yapı';confidence=.45;}
+   if(c.meaningfulHole&&c.holeRatio>=.035){label='Halkalı telve alanı';meaning='alanın en büyük kapalı boşluğu anlamlı büyüklükte';confidence=Math.min(.82,.58+c.holeRatio*.8);}
+   else if(c.principalRatio>=2.5&&c.eccentricity>=.90&&c.solidity>=.62){label='Uzun-ince telve alanı';meaning='ana ekseni belirgin biçimde uzayan ve dışbükeyliğini koruyan yapı';confidence=Math.min(.88,.54+c.principalRatio*.04);}
+   else if(c.principalRatio<=1.5&&c.circularity>=.38&&c.solidity>=.80){label='Yuvarlağa yakın telve alanı';meaning='ana eksenleri birbirine yakın, kompakt ve yuvarlaklığa yakın yapı';confidence=Math.min(.82,.52+c.circularity*.25);}
+   else if(c.solidity<.48||(c.solidity<.58&&c.circularity<.13)){label='Düzensiz telve alanı';meaning='düşük dışbükeylik ve/veya düşük dairesellik birlikte düzensiz bir sınırı destekliyor';confidence=.58;}
+   else if(c.principalRatio>=1.75&&c.solidity>=.58&&c.circularity>=.12){label='Uzamış-kıvrımlı telve alanı';meaning='ana eksen boyunca uzayan, ancak uzun-ince sınıfı için yeterli olmayan yapı';confidence=.56;}
+   else{label='Belirsiz telve alanı';meaning='ölçümler tek bir geometrik sınıfı güvenle desteklemiyor';confidence=.45;}
    const shapeFeatures={areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),principalAspectRatio:Number(c.principalRatio.toFixed(2)),eccentricity:Number(c.eccentricity.toFixed(3)),holeCount:c.holeCount,holePixels:c.holePixels,largestHolePixels:c.largestHolePixels,holeRatio:Number(c.holeRatio.toFixed(3)),meaningfulHole:c.meaningfulHole,fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile,radialDistanceProfile:c.radialDistanceProfile};
    const learned=classifyShape(shapeFeatures,surfaceType);
    const symbolKey=learned&&learned.accepted?learned.key:"";
@@ -494,8 +494,9 @@ function compareShapeFeatures(a,b){
 function classifyShape(features,surface="cup"){
  const targetSurface=surface==="plate"?"plate":"cup";
  const rows=getTrainingSamples().filter(row=>(row.surface==="plate"?"plate":"cup")===targetSurface),bySymbol={};rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
- const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=1).map(([key,items])=>({key,count:items.length,score:items.reduce((sum,row)=>sum+compareShapeFeatures(features,row.features),0)/items.length})).sort((a,b)=>b.score-a.score);
- const best=ranked[0],next=ranked[1],prototype=!!best&&best.count<3,minimumScore=prototype ? 0.92 : 0.86,minimumMargin=prototype ? 0.14 : 0.08;return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,prototype,accepted:best.score>=minimumScore&&best.score-(next?.score||0)>=minimumMargin}:null;
+ const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,count:items.length,score:items.reduce((sum,row)=>sum+compareShapeFeatures(features,row.features),0)/items.length})).sort((a,b)=>b.score-a.score);
+ const best=ranked[0],next=ranked[1],minimumScore=.88,minimumMargin=.10;
+ return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,prototype:false,accepted:best.score>=minimumScore&&best.score-(next?.score||0)>=minimumMargin}:null;
 }
 function validateTrainingSet(){
  const rows=getTrainingSamples(),groups={};
@@ -517,7 +518,7 @@ function validateTrainingSet(){
    candidates.sort((a,b)=>b.score-a.score);
    const best=candidates[0],margin=best?best.score-(candidates[1]?.score||0):0;
    tested++;
-   if(best&&best.score>=.86&&margin>=.08){covered++;if(best.key===ownKey)correct++;else wrong++;}
+   if(best&&best.score>=.88&&margin>=.10){covered++;if(best.key===ownKey)correct++;else wrong++;}
    else rejected++;
   });
   details.push({symbol:ownKey,surface:group.split("|")[1],samples:items.length});
