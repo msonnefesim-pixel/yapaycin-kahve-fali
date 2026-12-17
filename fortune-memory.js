@@ -155,7 +155,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const plateMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="plate");
  const cupMarks=annotations.filter(isCup),plateMarks=annotations.filter(m=>!isCup(m));
  const source=cupMetrics.length?cupMetrics:metrics;
- const average=key=>{const valid=source.filter(m=>m.surfaceDetected&&Number.isFinite(Number(m[key])));return valid.reduce((sum,m)=>sum+Number(m[key]),0)/Math.max(1,valid.length);};
+ const average=key=>{const valid=source.filter(m=>m.surfaceDetected&&Number.isFinite(Number(m[key])));return valid.length?valid.reduce((sum,m)=>sum+Number(m[key]),0)/valid.length:null;};
  const darkness=average("dark"),contrast=average("contrast");
  const elongated=cupMarks.filter(m=>m.label==="Uzun-ince telve alanı").length;
  const rounded=cupMarks.filter(m=>m.label==="Yuvarlağa yakın telve alanı").length;
@@ -168,7 +168,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const shapeEvidence=cupMarks.length
   ?"Fincan fotoğraflarında "+cupMarks.length+" geometrik alan ayrıştırıldı: "+elongated+" uzun-ince, "+rounded+" yuvarlağa yakın, "+irregular+" düzensiz, "+looped+" halkalı ve "+curved+" uzamış-kıvrımlı alan."
   :"Bu fotoğraflarda güvenilir biçimde ayrıştırılmış belirgin bir telve alanı bulunmadı.";
- const density=darkness>.30?"Koyu piksel oranı yüksek.":darkness>.16?"Koyu piksel oranı orta düzeyde.":"Koyu piksel oranı düşük.";
+ const density=!Number.isFinite(darkness)?"İç yüzey bulunamadığı için koyu alan yoğunluğu ölçülemedi.":darkness>.30?"Koyu piksel oranı yüksek.":darkness>.16?"Koyu piksel oranı orta düzeyde.":"Koyu piksel oranı düşük.";
  const observedAreas=cupMarks.map((m,i)=>{
   const vertical=m.y<340?"üst":m.y>660?"alt":"orta";
   const horizontal=m.x<340?"sol":m.x>660?"sağ":"orta";
