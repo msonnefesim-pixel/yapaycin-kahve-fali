@@ -20,6 +20,28 @@ function convexHullArea(points){
  for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];area+=a[0]*b[1]-b[0]*a[1];}
  return Math.abs(area)/2;
 }
+function countEnclosedHoles(points,minX,minY,maxX,maxY){
+ const width=maxX-minX+1,height=maxY-minY+1,mask=new Uint8Array(width*height),outside=new Uint8Array(width*height);
+ for(const at of points){const x=at%96-minX,y=Math.floor(at/96)-minY;mask[y*width+x]=1;}
+ const queue=[];
+ const add=(x,y)=>{const i=y*width+x;if(!mask[i]&&!outside[i]){outside[i]=1;queue.push(i);}};
+ for(let x=0;x<width;x++){add(x,0);add(x,height-1);}
+ for(let y=0;y<height;y++){add(0,y);add(width-1,y);}
+ for(let head=0;head<queue.length;head++){
+  const i=queue[head],x=i%width,y=Math.floor(i/width);
+  if(x>0)add(x-1,y);if(x+1<width)add(x+1,y);if(y>0)add(x,y-1);if(y+1<height)add(x,y+1);
+ }
+ let holes=0;
+ for(let i=0;i<mask.length;i++){
+  if(mask[i]||outside[i])continue;
+  holes++;const stack=[i];outside[i]=1;
+  while(stack.length){const at=stack.pop(),x=at%width,y=Math.floor(at/width);
+   const visit=n=>{if(!mask[n]&&!outside[n]){outside[n]=1;stack.push(n);}};
+   if(x>0)visit(at-1);if(x+1<width)visit(at+1);if(y>0)visit(at-width);if(y+1<height)visit(at+width);
+  }
+ }
+ return holes;
+}
 function detectInteriorEllipse(gray,size){
  const candidates=[];
  for(let cy=32;cy<=64;cy+=4)for(let cx=32;cx<=64;cx+=4){
@@ -88,14 +110,14 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    if(total>=24&&total<=Math.floor(size*size*.12)){
     const w=maxX-minX+1,h=maxY-minY+1,ratio=Math.max(w,h)/Math.max(1,Math.min(w,h));
     const fill=total/(w*h),circularity=(4*Math.PI*total)/(perimeter*perimeter);
-    const cx=sx/total,cy=sy/total,muXX=sxx/total-cx*cx,muYY=syy/total-cy*cy,muXY=sxy/total-cx*cy;const hullArea=convexHullArea(queue.map(at=>[at%size,Math.floor(at/size)]));const solidity=hullArea>0?Math.min(1,total/hullArea):1;let orientation=(.5*Math.atan2(2*muXY,muXX-muYY)*180/Math.PI)%180;if(orientation<0)orientation+=180;
+    const cx=sx/total,cy=sy/total,muXX=sxx/total-cx*cx,muYY=syy/total-cy*cy,muXY=sxy/total-cx*cy;const trace=muXX+muYY,disc=Math.sqrt(Math.max(0,(muXX-muYY)*(muXX-muYY)+4*muXY*muXY)),majorEigen=Math.max(.01,(trace+disc)/2),minorEigen=Math.max(.01,(trace-disc)/2),principalRatio=Math.sqrt(majorEigen/minorEigen),eccentricity=Math.sqrt(Math.max(0,1-minorEigen/majorEigen));const hullArea=convexHullArea(queue.map(at=>[at%size,Math.floor(at/size)]));const solidity=hullArea>0?Math.min(1,total/hullArea):1;const holeCount=countEnclosedHoles(queue,minX,minY,maxX,maxY);let orientation=(.5*Math.atan2(2*muXY,muXX-muYY)*180/Math.PI)%180;if(orientation<0)orientation+=180;
     const gridSize=8,gridCounts=new Uint16Array(gridSize*gridSize),radial=new Uint16Array(12),maxRadius=Math.max(1,Math.hypot(w/2,h/2));
     for(const point of queue){const px=point%size,py=Math.floor(point/size),gx=Math.min(7,Math.floor((px-minX)/Math.max(1,w)*gridSize)),gy=Math.min(7,Math.floor((py-minY)/Math.max(1,h)*gridSize));gridCounts[gy*gridSize+gx]++;const angle=(Math.atan2(py-cy,px-cx)+Math.PI)/(2*Math.PI),radiusNorm=Math.min(.999,Math.hypot(px-cx,py-cy)/maxRadius);radial[Math.min(11,Math.floor(angle*12))]+=1;}
     const shapeGrid=Array.from(gridCounts,(v,index)=>Number((v/Math.max(1,total)).toFixed(3))),radialProfile=Array.from(radial,v=>Number((v/Math.max(1,total)).toFixed(3)));
     const touchesFrame=minX<=1||minY<=1||maxX>=size-2||maxY>=size-2;
     const rimLike=surfaceType==="cup"&&w>=size*.34&&h<=size*.18&&ratio>=2.5&&cy<size*.55;
     if(touchesFrame||rimLike)continue;
-    components.push({total,minX,minY,maxX,maxY,w,h,ratio,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile});
+    components.push({total,minX,minY,maxX,maxY,w,h,ratio,principalRatio,eccentricity,holeCount,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile});
    }
   }
   components.sort((a,b)=>b.total-a.total);
@@ -103,11 +125,13 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    const zoneX=c.cx<size*.34?'sol tarafında':c.cx>size*.66?'sağ tarafında':'orta bölümünde';
    const zoneY=c.cy<size*.34?'üst kısımda':c.cy>size*.66?'alt kısımda':'orta seviyede';
    let label,meaning,confidence;
-   if(c.ratio>=2.5){label='Uzun-ince telve alanı';meaning='uzun ve dar bir geometrik yapı';confidence=Math.min(.88,.52+c.ratio*.055);}
-   else if(c.circularity>=.34&&c.fill>=.48){label='Yuvarlağa yakın telve alanı';meaning='yuvarlaklığa yakın bir geometrik yapı';confidence=Math.min(.82,.5+c.circularity*.3);}
-   else if(c.fill<.38||c.circularity<.16){label='Düzensiz telve alanı';meaning='sınırları girintili çıkıntılı bir geometrik yapı';confidence=.56;}
+   if(c.holeCount>0){label='Halkalı telve alanı';meaning='içinde kapalı boşluk bulunan halka benzeri yapı';confidence=.62;}
+   else if(c.principalRatio>=2.35&&c.solidity>=.68){label='Uzun-ince telve alanı';meaning='döndürülmüş eksene göre de uzun ve dar kalan yapı';confidence=Math.min(.88,.54+c.principalRatio*.045);}
+   else if(c.principalRatio<=1.55&&c.circularity>=.34&&c.solidity>=.78){label='Yuvarlağa yakın telve alanı';meaning='iki ana ekseni birbirine yakın, kompakt ve yuvarlaklığa yakın yapı';confidence=Math.min(.82,.52+c.circularity*.27);}
+   else if(c.solidity<.68||c.circularity<.16){label='Düzensiz telve alanı';meaning='dış sınırında belirgin girinti veya çıkıntılar bulunan yapı';confidence=.58;}
+   else if(c.principalRatio>=1.75){label='Uzamış-kıvrımlı telve alanı';meaning='tek yönde uzayan ancak düz bir çubuk görünümünde olmayan yapı';confidence=.56;}
    else{label='Belirsiz telve alanı';meaning='tek bir geometrik sınıfa güvenle yerleştirilemeyen yapı';confidence=.45;}
-   const shapeFeatures={areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile};
+   const shapeFeatures={areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),principalAspectRatio:Number(c.principalRatio.toFixed(2)),eccentricity:Number(c.eccentricity.toFixed(3)),holeCount:c.holeCount,fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile};
    const learned=classifyShape(shapeFeatures,surfaceType);
    const symbolKey=learned&&learned.accepted?learned.key:"";
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
@@ -132,10 +156,12 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const elongated=cupMarks.filter(m=>m.label==="Uzun-ince telve alanı").length;
  const rounded=cupMarks.filter(m=>m.label==="Yuvarlağa yakın telve alanı").length;
  const irregular=cupMarks.filter(m=>m.label==="Düzensiz telve alanı").length;
+ const looped=cupMarks.filter(m=>m.label==="Halkalı telve alanı").length;
+ const curved=cupMarks.filter(m=>m.label==="Uzamış-kıvrımlı telve alanı").length;
  const zones={upper:0,middle:0,lower:0,left:0,right:0};
  cupMarks.forEach(m=>{if(m.y<340)zones.upper++;else if(m.y>660)zones.lower++;else zones.middle++;if(m.x<340)zones.left++;if(m.x>660)zones.right++;});
  const shapeEvidence=cupMarks.length
-  ?"Fincan fotoğraflarında "+cupMarks.length+" geometrik alan ayrıştırıldı: "+elongated+" uzun-ince, "+rounded+" yuvarlağa yakın ve "+irregular+" düzensiz alan."
+  ?"Fincan fotoğraflarında "+cupMarks.length+" geometrik alan ayrıştırıldı: "+elongated+" uzun-ince, "+rounded+" yuvarlağa yakın, "+irregular+" düzensiz, "+looped+" halkalı ve "+curved+" uzamış-kıvrımlı alan."
   :"Bu fotoğraflarda güvenilir biçimde ayrıştırılmış belirgin bir telve alanı bulunmadı.";
  const density=darkness>.30?"Koyu piksel oranı yüksek.":darkness>.16?"Koyu piksel oranı orta düzeyde.":"Koyu piksel oranı düşük.";
  const observedAreas=cupMarks.map((m,i)=>{
@@ -150,7 +176,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  });
  const featureRows=annotations.map((m,i)=>{
   const f=m.features||{};
-  return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, en-boy "+(f.aspectRatio??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+".";
+  return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, kutu oranı "+(f.aspectRatio??0)+", ana eksen oranı "+(f.principalAspectRatio??0)+", eksantriklik "+(f.eccentricity??0)+", kapalı boşluk "+(f.holeCount??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik "+(f.solidity??0)+".";
  });
  const symbolReadings=buildDetectedSymbolReadings(annotations,photoTypes).filter((item,index,array)=>array.findIndex(other=>other.key===item.key)===index).slice(0,4);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nYanlış sembol üretmemek için yalnızca cihazda en az üç etiketli örneği bulunan ve güven eşiğini geçen eşleşmeler kullanılır.";
@@ -165,7 +191,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  };
  const reading=composeReading();
  const sections={present:reading,details};
- return {reading,sections,details,annotations:annotations.slice(0,9),symbolReadings,dictionaryStatus:{connected:true,entries:Object.keys(FAL_SOZLUGU).length,used:symbolReadings.length,trainedSamples:getTrainingSamples().length},annotationStatus:"offline",offline:true,metrics:{darkness,contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:elongated>rounded&&elongated>irregular?"uzun-ince alanlar":rounded>irregular?"yuvarlağa yakın alanlar":irregular?"düzensiz alanlar":"belirlenemedi",elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular}};
+ return {reading,sections,details,annotations:annotations.slice(0,9),symbolReadings,dictionaryStatus:{connected:true,entries:Object.keys(FAL_SOZLUGU).length,used:symbolReadings.length,trainedSamples:getTrainingSamples().length},annotationStatus:"offline",offline:true,metrics:{darkness,contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:elongated>rounded&&elongated>irregular&&elongated>looped&&elongated>curved?"uzun-ince alanlar":looped>elongated&&looped>rounded&&looped>irregular&&looped>curved?"halkalı alanlar":curved>elongated&&curved>rounded&&curved>irregular?"uzamış-kıvrımlı alanlar":rounded>irregular?"yuvarlağa yakın alanlar":irregular?"düzensiz alanlar":"belirlenemedi",elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular,loopedAreas:looped,curvedAreas:curved}};
 }
 
 const FAL_SOZLUGU={
