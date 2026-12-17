@@ -20,6 +20,33 @@ function convexHullArea(points){
  for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];area+=a[0]*b[1]-b[0]*a[1];}
  return Math.abs(area)/2;
 }
+function detectInteriorEllipse(gray,size){
+ const candidates=[];
+ for(let cy=32;cy<=64;cy+=4)for(let cx=32;cx<=64;cx+=4){
+  for(let ry=20;ry<=44;ry+=2)for(let rx=24;rx<=46;rx+=2){
+   const ratio=rx/ry;if(ratio<.62||ratio>1.35)continue;
+   let total=0,supported=0;
+   for(let n=0;n<48;n++){
+    const angle=n*Math.PI/24,ux=Math.cos(angle),uy=Math.sin(angle);
+    const innerX=Math.round(cx+ux*rx*.94),innerY=Math.round(cy+uy*ry*.94);
+    const outerX=Math.round(cx+ux*rx*1.06),outerY=Math.round(cy+uy*ry*1.06);
+    if(innerX<1||innerY<1||outerX>=size-1||outerY>=size-1)continue;
+    const contrast=Math.abs(gray[innerY*size+innerX]-gray[outerY*size+outerX]);
+    total+=contrast;if(contrast>=10)supported++;
+   }
+   const support=supported/48,average=total/48,score=average*support;
+   if(!candidates.length||score>candidates[0].score)candidates[0]={cx,cy,rx,ry,score,average,support};
+  }
+ }
+ const best=candidates[0];
+ if(!best||best.average<11||best.support<.48)return {detected:false,confidence:0,mask:null};
+ const mask=new Uint8Array(size*size);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const dx=(x-best.cx)/best.rx,dy=(y-best.cy)/best.ry;
+  if(dx*dx+dy*dy<=.94*.94)mask[y*size+x]=1;
+ }
+ return {detected:true,confidence:Math.min(.99,(best.average/32)*.55+best.support*.45),cx:best.cx,cy:best.cy,rx:best.rx,ry:best.ry,mask};
+}
 async function analyzeTelve(file,imageIndex,surfaceType="cup"){
  const surfaceName=surfaceType==="plate"?"Tabak":"Fincan";
  let bitmap;
@@ -31,6 +58,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   let sum=0,sum2=0;
   for(let p=0;p<size*size;p++){const k=p*4,l=.299*pixels[k]+.587*pixels[k+1]+.114*pixels[k+2];gray[p]=l;hist[Math.max(0,Math.min(255,Math.round(l)))]++;sum+=l;sum2+=l*l;}
   const mean=sum/(size*size),std=Math.sqrt(Math.max(0,sum2/(size*size)-mean*mean));
+  const interior=detectInteriorEllipse(gray,size);if(!interior.detected)return {dark:gray.filter(v=>v<105).length/(size*size),contrast:std,marks:[],components:0,surfaceDetected:false,surfaceConfidence:0};const surfaceMask=interior.mask;
   const integral=new Float64Array((size+1)*(size+1)),integral2=new Float64Array((size+1)*(size+1));
   for(let y=1;y<=size;y++){let row=0,row2=0;for(let x=1;x<=size;x++){const value=gray[(y-1)*size+x-1];row+=value;row2+=value*value;const at=y*(size+1)+x;integral[at]=integral[at-size-1]+row;integral2[at]=integral2[at-size-1]+row2;}}
   const thresholdMap=new Uint8Array(size*size),radius=6;
@@ -43,18 +71,18 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   }
   const seen=new Uint8Array(size*size),components=[];
   for(let start=0;start<gray.length;start++){
-   if(seen[start]||gray[start]>thresholdMap[start])continue;
+   if(seen[start]||!surfaceMask[start]||gray[start]>thresholdMap[start])continue;
    const queue=[start];seen[start]=1;let head=0,minX=size,minY=size,maxX=0,maxY=0,total=0,sx=0,sy=0,perimeter=0,sxx=0,syy=0,sxy=0;
    while(head<queue.length){
     const at=queue[head++],x=at%size,y=Math.floor(at/size);total++;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;
     if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
      const nx=x+dx,ny=y+dy;
-     if(nx<0||ny<0||nx>=size||ny>=size||gray[ny*size+nx]>thresholdMap[ny*size+nx])perimeter++;
+     if(nx<0||ny<0||nx>=size||ny>=size||!surfaceMask[ny*size+nx]||gray[ny*size+nx]>thresholdMap[ny*size+nx])perimeter++;
     }
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
      if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=size||ny>=size)continue;
-     const ni=ny*size+nx;if(!seen[ni]&&gray[ni]<=thresholdMap[ni]){seen[ni]=1;queue.push(ni);}
+     const ni=ny*size+nx;if(!seen[ni]&&surfaceMask[ni]&&gray[ni]<=thresholdMap[ni]){seen[ni]=1;queue.push(ni);}
     }
    }
    if(total>=24&&total<=Math.floor(size*size*.12)){
@@ -85,7 +113,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
    return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,symbolKey,features:shapeFeatures,description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' bölümünde '+(symbolKey?learned.name+' sembolü için öğrenilmiş örneklerle eşleşen bir şekil':'geometrik bir telve alanı')+'. '+(symbolKey?'Eşleşme skoru: '+Math.round(learned.score*100)+'%.':'Henüz güvenilir sembol eşleşmesi yok; sembol uydurulmadı.')};
   });
-  return {dark:gray.filter(v=>v<105).length/(size*size),contrast:std,marks,components:components.length};
+  return {dark:gray.filter((v,i)=>surfaceMask[i]&&v<105).length/Math.max(1,surfaceMask.reduce((a,v)=>a+v,0)),contrast:std,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
 async function makeOfflineReading(files,fingerprints,photoTypes=[]){
