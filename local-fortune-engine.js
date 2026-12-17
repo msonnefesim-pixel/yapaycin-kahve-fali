@@ -94,23 +94,35 @@
     let skippedSaucer = 0;
     (Array.isArray(metrics) ? metrics : []).forEach((result, imageIndex) => {
       const surfaceType = (Array.isArray(photoTypes) ? photoTypes[imageIndex] : "cup") || "cup";
-      if (surfaceType === "plate" || surfaceType === "saucer") {
-        skippedSaucer += Array.isArray(result && result.marks) ? result.marks.length : 0;
+      if (!result || result.surfaceDetected !== true || !Number.isFinite(result.surfaceConfidence)) return;
+      const isSaucer = surfaceType === "plate" || surfaceType === "saucer";
+      const geometry = result.surfaceGeometry;
+      if (isSaucer && (!geometry || !Number.isFinite(geometry.centerX) || !Number.isFinite(geometry.centerY) || !Number.isFinite(geometry.radiusX) || !Number.isFinite(geometry.radiusY) || geometry.radiusX <= 0 || geometry.radiusY <= 0)) {
+        skippedSaucer += Array.isArray(result.marks) ? result.marks.length : 0;
         return;
       }
-      if (!result || result.surfaceDetected !== true || !Number.isFinite(result.surfaceConfidence)) return;
       (Array.isArray(result.marks) ? result.marks : []).forEach((mark, markIndex) => {
         const shape = ANALYZER_SHAPES[mark && mark.label];
         if (!shape || !Number.isFinite(mark.confidence)) return;
         const confidence = Math.min(mark.confidence, result.surfaceConfidence);
         if (confidence < 0.70 || confidence > 1) return;
-        const y = Number(mark.y);
-        if (!Number.isFinite(y)) return;
-        const zone = y < 340 ? "upper" : y > 660 ? "lower" : "middle";
+        const x = Number(mark.x), y = Number(mark.y);
+        if (!Number.isFinite(y) || !Number.isFinite(x)) return;
+        let zone;
+        if (isSaucer) {
+          const dx = (x / 1000 * 95 - geometry.centerX) / geometry.radiusX;
+          const dy = (y / 1000 * 95 - geometry.centerY) / geometry.radiusY;
+          const radial = Math.hypot(dx, dy);
+          if (radial > 1.08) return;
+          zone = radial <= 0.48 ? "center" : radial >= 0.76 ? "edge" : null;
+          if (!zone) return;
+        } else {
+          zone = y < 340 ? "upper" : y > 660 ? "lower" : "middle";
+        }
         const surfacePixels = Number(result.surfacePixels);
         const areaPixels = Number(mark.features && mark.features.areaPixels);
         evidence.push({
-          surface: "cup",
+          surface: isSaucer ? "saucer" : "cup",
           shape,
           zone,
           confidence,
@@ -119,7 +131,7 @@
         });
       });
     });
-    return { evidence, skippedSaucer, source: "geometric-analysis-only" };
+    return { evidence, skippedSaucer, source: "geometric-analysis-only-with-surface-geometry" };
   }
 
   function composeLocalFortune(input) {
