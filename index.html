@@ -442,7 +442,7 @@ document.querySelectorAll('label[for="cameraPicker"],label[for="picker"],label[f
  const pickerId=label.getAttribute("for");
  label.addEventListener("click",event=>openStandardPicker(event,pickerId));
 });
-checkStandardQuota(true).then(allowed=>{if(!allowed)message.textContent=DAILY_QUOTA_MESSAGE;});
+checkStandardQuota(true);
 read.onclick=async()=>{
  if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}const deviceId=getDailyDeviceId();if(!deviceId){message.textContent='Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.';return;}
  let fingerprints=[];
