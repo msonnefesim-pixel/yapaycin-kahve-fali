@@ -29,10 +29,10 @@ const adapted = engine.extractEvidence([
     surfaceConfidence: 0.86,
     surfacePixels: 1800,
     marks: [
-      { label: "Uzun-ince telve alanı", confidence: 0.82, y: 180, features: { areaPixels: 90 } },
-      { label: "Yuvarlağa yakın telve alanı", confidence: 0.79, y: 520, features: { areaPixels: 70 } },
-      { label: "Kuş sembolü", confidence: 0.99, y: 800, features: { areaPixels: 50 } },
-      { label: "Düzensiz telve alanı", confidence: 0.66, y: 800, features: { areaPixels: 60 } }
+      { label: "Uzun-ince telve alanı", confidence: 0.82, x: 450, y: 180, features: { areaPixels: 90 } },
+      { label: "Yuvarlağa yakın telve alanı", confidence: 0.79, x: 550, y: 520, features: { areaPixels: 70 } },
+      { label: "Kuş sembolü", confidence: 0.99, x: 650, y: 800, features: { areaPixels: 50 } },
+      { label: "Düzensiz telve alanı", confidence: 0.66, x: 650, y: 800, features: { areaPixels: 60 } }
     ]
   },
   {
