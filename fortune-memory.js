@@ -104,31 +104,30 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
   ? "Fincan fotoğraflarında "+cupMarks.length+" alan ayrıştırıldı; "+elongated+" çizgisel, "+rounded+" yuvarlağa yakın ve "+irregular+" düzensiz biçimli alan var. En çok "+dominant+" öne çıkıyor."
   : "Bu fotoğraflarda fincan zemininden güvenle ayrılabilen belirgin telve alanı bulunmadı. Bu nedenle şekle dayalı iddialı bir yorum yapılmıyor.";
  const density=darkness>.30?"koyu telve yoğunluğu belirgin":darkness>.16?"orta düzeyde koyu telve dokusu":"daha açık ve seyrek telve dokusu";
+ const positionText=cupMarks.length?(
+  zones.upper>zones.middle&&zones.upper>zones.lower?"Fincanın ağız kısmına yakın bölümünde izler daha belirgin.":zones.lower>zones.middle&&zones.lower>zones.upper?"Fincanın alt tarafında telve izleri öne çıkıyor.":zones.middle?"Fincanın orta bölümündeki izler dikkat çekiyor.":"İzler fincanın farklı noktalarına dağılmış."
+ ):"";
+ const shapeText=cupMarks.length?(
+  elongated>rounded&&elongated>irregular?"İnce ve uzayıp giden telve izleri birbirinden ayrılıyor.":rounded>irregular?"Daha toplu, yuvarlağa yakın telve kümeleri seçiliyor.":irregular?"Parçalı ve girintili çıkıntılı telve izleri bir arada duruyor.":"Telve izleri net bir biçim oluşturmadan dağılmış."
+ ):"";
  const past=cupMarks.length
-  ? choose([
-    "Geçmişe ayrılan bölümde "+dominant+" ve "+zoneText+" görülen izler öne çıkıyor. Fal geleneğinin sembolik dilinde bu, bir süredir aklında kalan birkaç konunun izlerinin hâlâ taşındığını anlatır. Hepsini aynı anda çözmek zorunda değilsin; artık geride bırakabileceğin kısmı ayırmak sana iyi gelebilir.",
-    "Fincanda birbirinden ayrılmış telve kümeleri görülüyor. Bu görüntü geçmişte peş peşe ilgilenmen gereken işler veya yarım kalmış konuşmalar temasıyla okunabilir. Eski bir meseleyi bugünkü şartlarınla yeniden değerlendirip sana ait olmayan yükleri bırakma zamanı olabilir."
-   ],0)
-  : "Geçmiş bölümünde belirgin bir şekil dayanağı yok. Bu nedenle geçmişe dair kesin bir olay yakıştırmıyorum. Sembolik mesaj, eski bir konuyu bugünkü ihtiyaçlarınla yeniden tartıp artık sana hizmet etmeyen kısmını geride bırakmak.";
+  ? positionText+" "+shapeText+" Geçmiş tarafında, bir süredir aklının bir köşesinde duran ve tam kapanmamış bir mesele hissi veriyor. Sanki bir konuyu kendi içinde defalarca tartmışsın. Falın diliyle, bu yükün hafiflemesi için geçmişte kalan bir konuşmanın ya da kararın yeniden önüne gelmesi mümkün."
+  : "Fincanın geçmiş bölümünde belirgin telve izleri seçilemediği için olmayan bir şekle anlam yüklemek istemem. Yine de bu bölümün fal diliyle mesajı, geride bıraktığın bir konuyu artık bugünkü gözünle değerlendirmek.";
  const present=cupMarks.length
-  ? "Şu anki görüntüde "+density+" ve "+zoneText+" ayrışan izler var. Bu, falın sembolik anlatımında dikkatini dağıtan başlıkları azaltıp önceliğini belirleme temasını öne çıkarıyor. "+choose(["Bir konuşmayı ertelemek yerine sakin ve açık bir dille yapmak rahatlatıcı olabilir.","Karar vermeden önce elindeki bilgileri tamamlamak ve seçenekleri sıraya koymak iyi gelebilir.","Kendine ayırdığın zamanı artırmak, başkalarının beklentileriyle kendi isteklerini ayırmana yardımcı olabilir."],1)
-  : "Şimdiki bölümde belirgin telve şekilleri seçilemedi. Fotoğrafın genel tonu "+density+". Bunu, aceleyle sonuç çıkarmadan gündemini sadeleştirme ve enerjini gerçekten değiştirebileceğin konulara ayırma çağrışımıyla okuyabiliriz.";
- const future="Görüntüdeki geometrik alanlar tek başına gelecekte yolculuk, haber veya belirli bir olay olacağını göstermez. Bu bölümün sembolik önerisi, önündeki seçenekleri somut koşullarıyla değerlendirmek ve küçük, uygulanabilir bir adım seçmek.";
- const love=choose([
-  "Aşk ve ilişkilerde görüntüler belirli bir kişiyi ya da yeni bir tanışmayı doğrulamıyor. Bu bölümün mesajı, karşılıklı emek ve açık iletişim. Kırgınlık varsa imalar yerine neye ihtiyaç duyduğunu netçe söylemek; yeni bir yakınlık varsa sözlerden çok tutarlı davranışlara bakmak.",
-  "Duygusal konularda acele karar vermeden önce kendi beklentini anlamaya çalış. Yakınlık kadar kişisel alan da önemli. Sana huzur veren ilişkileri beslemek, belirsiz kalan konuları sakin bir konuşmayla açıklığa kavuşturmak iyi gelebilir.",
-  "Kalp konularında geçmişten kalan bir düşünce ile bugünkü beklentilerini birbirinden ayırma teması öne çıkıyor. Bir ilişkinin yönünü tek bir işarete bağlama; karşılıklı saygı, güven ve davranışların sürekliliği daha sağlam ölçütler."
- ],2);
- const money=choose([
-  "İş ve para alanında telve ölçümleri kazanç, borç kapanması veya iş teklifi gibi somut bir sonucu gösteremez. Sembolik tema, dağınık sorumlulukları sıraya koymak. Önce en acil gideri ve tamamlanması gereken işi belirlemek, kontrol hissini artırabilir.",
-  "Maddi konularda büyük risk almak yerine küçük ve uygulanabilir adımlara odaklanma mesajı çıkıyor. Bir görüşme veya başvuru düşüncen varsa hazırlığını tamamla; kararını yalnızca umutla değil, koşulları ve seçenekleri karşılaştırarak ver.",
-  "İş tarafında emeğinin karşılığını ve zamanını daha iyi koruma ihtiyacı öne çıkıyor. Her fırsata aynı anda yetişmeye çalışmak yerine sana gerçekten katkı sağlayacak olanı seç. Bu yorum kesin bir gelir haberi değildir."
- ],3);
- const nearFuture=choose([
-  "Yakın dönem için öne çıkan tema haber beklemekten çok hazırlıklı olmak. Bir görüşme veya plan gündeme gelirse ne istediğini önceden netleştir; böylece şartlar değişse bile kararını daha rahat verirsin.",
-  "Önümüzdeki günlerde küçük bir düzenleme, kısa bir ziyaret ya da ertelenmiş bir işi ele alma fikri sana iyi gelebilir. Fotoğraflar belirli bir tarih veya olay göstermediğinden bunu olasılık değil, değerlendirebileceğin bir yön olarak düşün.",
-  "Yakın dönemin sembolik mesajı, birikmiş işleri tek tek tamamlamak. Büyük bir değişim beklemek yerine ilk küçük adımı seçmek, belirsizliği azaltabilir."
- ],4);
+  ? "Şimdi fincanında "+(darkness>.30?"koyu ve dikkat çeken":darkness>.16?"orta yoğunlukta":"daha hafif")+" bir telve görünümü var. "+positionText+" Bu görüntü, aynı anda birkaç şeyi düşündüğün ve birinden gelecek sözü ya da gelişmeyi beklediğin bir dönemi çağrıştırıyor. İçlerinden birini netleştirmen diğerlerini de kolaylaştıracak gibi."
+  : "Şu anki bölümde şekle dönüşen belirgin izler az. Falın bu kısmı biraz bekleme ve etrafındaki gelişmeleri gözlemleme dönemi gibi okunabilir; aceleyle karar vermeden önce içinin rahat etmesini bekle.";
+ const future=cupMarks.length
+  ? "Gelecek tarafında fincandaki izlerin dağılımı, önünde tek bir büyük değişimden çok adım adım açılacak birkaç konuyu düşündürüyor. Önce küçük bir haberleşme veya görüşme, ardından karar vermeni gerektiren bir konu gündeme gelebilir. Zamanı ve sonucu fotoğraftan kesin olarak çıkarmak mümkün değil; ama falın genel havası bekleyişten sonra hareketlenmeye işaret ediyor."
+  : "Gelecek bölümünde belirgin bir şekil dayanağı yok. Bu yüzden sana kesin bir olay ya da tarih söylemeyeceğim. Falın sembolik mesajı, önüne çıkan seçenekleri sakince değerlendirip içine sinen yoldan ilerlemek.";
+ const love=cupMarks.length
+  ? "Aşk tarafında fincandaki dağınık izler, duygularını içinde tuttuğun ya da karşı taraftan netlik beklediğin bir durumu çağrıştırıyor. Geçmişten kalan bir kırgınlık varsa yeniden konuşulabilir. Hayatında biri varsa aranızdaki küçük bir meselenin açıklığa kavuşması; yalnızsan da önce bir iletişimle başlayacak yeni bir yakınlık ihtimali var. Fincan belirli bir kişiyi doğrulamıyor; burada öne çıkan şey karşılıklı adım."
+  : "Aşk bölümünde belirgin bir şekil seçilmedi. Bu nedenle hayatına biri girecek ya da belirli biri dönecek diye kesin konuşamam. Falın bu kısmı, kalbini yoran belirsizliği açık bir konuşmayla geride bırakma temasını taşıyor.";
+ const money=cupMarks.length
+  ? "İş ve para tarafında fincandaki izlerin bir araya gelip yeniden ayrılması, üst üste gelen işler arasından birini önce tamamlayacağını düşündürüyor. Beklediğin bir görüşme, başvuru veya ödeme varsa bununla ilgili haber alma isteğin güçlü. Küçük bir fırsat gündeme gelebilir; yine de şartları netleşmeden söz verme veya büyük risk alma."
+  : "İş ve para bölümünde yorumlanabilecek belirgin bir telve şekli yok. Bu nedenle kazanç ya da iş haberi uydurmayacağım. Falın mesajı, elindeki işleri sıraya koyup öncelikle sonuçlandırabileceğin konuya yönelmek.";
+ const nearFuture=cupMarks.length
+  ? "Yakın dönemde bir süredir beklettiğin bir konunun yeniden gündeme gelmesi ve ardından kısa bir görüşme ya da haberleşme yaşanması olası görünüyor. Fincandaki izler hareketli ama parçalı; yani her şey bir anda değil, peş peşe netleşebilir. Önüne gelen ilk gelişmeyi dikkatle dinle, kararını sonra ver."
+  : "Yakın dönem için fincanda belirgin bir işaret görünmüyor. Bu bölümün sembolik mesajı, bekleyen işlerini sırayla ele almak ve yeni bir gelişme olduğunda hazırlıklı olmak.";
  const photoRows=metrics.map((m,i)=>{const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";const labels=m.marks.map(x=>x.label);const tone=m.dark>.30?"koyu":m.dark>.16?"orta yoğunlukta":"daha açık";return (i+1)+". fotoğraf ("+kind+"): "+tone+" telve dokusu, "+m.marks.length+" ayrıştırılmış alan"+(labels.length?"; "+labels.join(", "):"; belirgin alan yok")+".";});
  const featureRows=annotations.map((m,i)=>{const f=m.features||{};return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, en-boy "+(f.aspectRatio??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik doluluğu "+(f.solidity??0)+", ana yön "+(f.orientationDegrees??0)+"°.";});
  const darks=source.map(m=>m.dark),range=Math.max(...darks)-Math.min(...darks);
