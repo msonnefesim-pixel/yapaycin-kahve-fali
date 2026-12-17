@@ -118,7 +118,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
     const touchesFrame=minX<=1||minY<=1||maxX>=size-2||maxY>=size-2;
     const rimLike=surfaceType==="cup"&&w>=size*.34&&h<=size*.18&&ratio>=2.5&&cy<size*.55;
     if(touchesFrame||rimLike)continue;
-    components.push({total,minX,minY,maxX,maxY,w,h,ratio,principalRatio,eccentricity,holeCount:holeStats.count,holePixels:holeStats.totalPixels,largestHolePixels:holeStats.largestPixels,holeRatio,meaningfulHole,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile});
+    components.push({total,minX,minY,maxX,maxY,w,h,ratio,principalRatio,eccentricity,holeCount:holeStats.count,holePixels:holeStats.totalPixels,largestHolePixels:holeStats.largestPixels,holeRatio,meaningfulHole,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile,radialDistanceProfile});
    }
   }
   components.sort((a,b)=>b.total-a.total);
@@ -136,7 +136,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    const learned=classifyShape(shapeFeatures,surfaceType);
    const symbolKey=learned&&learned.accepted?learned.key:"";
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
-   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,symbolKey,features:shapeFeatures,description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' bölümünde '+(symbolKey?learned.name+' sembolü için öğrenilmiş örneklerle eşleşen bir şekil':'geometrik bir telve alanı')+'. '+(symbolKey?'Eşleşme skoru: '+Math.round(learned.score*100)+'%.':'Henüz güvenilir sembol eşleşmesi yok; sembol uydurulmadı.')};
+   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,symbolKey,features:shapeFeatures,description:surfaceName+' görüntüsünde, '+zoneY+' '+zoneX+' geometrik bir telve alanı. '+(symbolKey?learned.name+' sembolü için öğrenilmiş örneklerle eşleşti. Eşleşme skoru: '+Math.round(learned.score*100)+'%.':'Henüz güvenilir sembol eşleşmesi yok; sembol uydurulmadı.')};
   });
   return {dark:gray.filter((v,i)=>surfaceMask[i]&&v<105).length/Math.max(1,surfaceMask.reduce((a,v)=>a+v,0)),contrast:std,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
@@ -173,7 +173,8 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const present=shapeEvidence+" "+density+(observedAreas.length?" Tespit edilen alanlar: "+observedAreas.join(" "):"");
  const photoRows=metrics.map((m,i)=>{
   const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";
-  return (i+1)+". fotoğraf ("+kind+"): "+(m.surfaceDetected?"iç yüzey sınırı bulundu (güven %"+Math.round((m.surfaceConfidence||0)*100)+")":"iç yüzey sınırı güvenle bulunamadı; telve eşleştirmesi yapılmadı")+"; "+m.marks.length+" geometrik alan; koyu piksel oranı %"+(m.dark*100).toFixed(1)+".";
+  const areaSummary=m.marks.length?m.marks.map((mark,n)=>{const f=mark.features||{};return "alan "+(n+1)+" "+mark.label.toLocaleLowerCase("tr-TR")+" ("+(f.areaPixels||0)+" px, ana eksen "+(f.principalAspectRatio??"—")+", doluluk "+(f.fillRatio??"—")+", delik "+(f.holeCount??0)+")";}).join("; "):"ayrıştırılmış alan yok";
+  return (i+1)+". fotoğraf ("+kind+"): "+(m.surfaceDetected?"iç yüzey sınırı bulundu (güven %"+Math.round((m.surfaceConfidence||0)*100)+")":"iç yüzey sınırı güvenle bulunamadı; telve eşleştirmesi yapılmadı")+"; "+m.marks.length+" geometrik alan; "+areaSummary+"; koyu piksel oranı %"+(m.dark*100).toFixed(1)+".";
  });
  const featureRows=annotations.map((m,i)=>{
   const f=m.features||{};
@@ -477,15 +478,18 @@ const TRAINING_KEY="yapaycin_real_telve_training_v1";
 function getTrainingSamples(){try{const rows=JSON.parse(localStorage.getItem(TRAINING_KEY)||"[]");return Array.isArray(rows)?rows.filter(row=>row&&row.symbolKey&&row.features&&Array.isArray(row.features.shapeGrid)&&Array.isArray(row.features.radialProfile)):[];}catch{return [];}}
 function saveTrainingSample(symbolKey,features,metadata={}){
  const key=normalizeSymbolKey(symbolKey);if(!key||!features||!Array.isArray(features.shapeGrid)||!Array.isArray(features.radialProfile)||!Array.isArray(features.radialDistanceProfile)||features.radialDistanceProfile.length!==8)return {ok:false,reason:"Geçersiz sembol veya şekil verisi."};
- const rows=getTrainingSamples(),surface=metadata.surface==="plate"?"plate":"cup";const vector=JSON.stringify(features.shapeGrid.slice(0,64))+"|"+JSON.stringify(features.radialProfile.slice(0,12))+"|"+JSON.stringify(features.radialDistanceProfile.slice(0,8));if(rows.some(row=>row.symbolKey===key&&row.surface===surface&&row.vector===vector))return {ok:true,duplicate:true,count:rows.length};rows.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),symbolKey:key,vector,features:{shapeGrid:features.shapeGrid.slice(0,64),radialProfile:features.radialProfile.slice(0,12),radialDistanceProfile:features.radialDistanceProfile.slice(0,8),aspectRatio:Number(features.aspectRatio)||0,fillRatio:Number(features.fillRatio)||0,circularity:Number(features.circularity)||0,solidity:Number(features.solidity)||0,orientationDegrees:Number(features.orientationDegrees)||0},surface,createdAt:new Date().toISOString()});
+ const rows=getTrainingSamples(),surface=metadata.surface==="plate"?"plate":"cup";const vector=JSON.stringify(features.shapeGrid.slice(0,64))+"|"+JSON.stringify(features.radialProfile.slice(0,12))+"|"+JSON.stringify(features.radialDistanceProfile.slice(0,8));if(rows.some(row=>row.symbolKey===key&&row.surface===surface&&row.vector===vector))return {ok:true,duplicate:true,count:rows.length};rows.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),symbolKey:key,vector,features:{shapeGrid:features.shapeGrid.slice(0,64),radialProfile:features.radialProfile.slice(0,12),radialDistanceProfile:features.radialDistanceProfile.slice(0,8),aspectRatio:Number(features.aspectRatio)||0,principalAspectRatio:Number(features.principalAspectRatio)||0,eccentricity:Number(features.eccentricity)||0,holeCount:Number(features.holeCount)||0,holeRatio:Number(features.holeRatio)||0,meaningfulHole:!!features.meaningfulHole,fillRatio:Number(features.fillRatio)||0,circularity:Number(features.circularity)||0,solidity:Number(features.solidity)||0,orientationDegrees:Number(features.orientationDegrees)||0},surface,createdAt:new Date().toISOString()});
  try{localStorage.setItem(TRAINING_KEY,JSON.stringify(rows));return {ok:true,count:rows.length};}catch{return {ok:false,reason:"Cihaz hafızası dolu veya kayıt izni yok."};}
 }
 function compareShapeFeatures(a,b){
  const cosine=(x,y)=>{let dot=0,xx=0,yy=0;for(let i=0;i<Math.min(x.length,y.length);i++){dot+=x[i]*y[i];xx+=x[i]*x[i];yy+=y[i]*y[i];}return xx&&yy?dot/Math.sqrt(xx*yy):0;};
  const grid=cosine(a.shapeGrid||[],b.shapeGrid||[]),radial=cosine(a.radialProfile||[],b.radialProfile||[]),hasDistance=Array.isArray(a.radialDistanceProfile)&&a.radialDistanceProfile.length===8&&Array.isArray(b.radialDistanceProfile)&&b.radialDistanceProfile.length===8,distanceProfile=hasDistance?cosine(a.radialDistanceProfile,b.radialDistanceProfile):0;
- const scalar=(key,scale)=>Math.max(0,1-Math.abs((Number(a[key])||0)-(Number(b[key])||0))/scale);
- const geometry=scalar("aspectRatio",4)*.08+scalar("fillRatio",1)*.06+scalar("circularity",1)*.05+scalar("solidity",1)*.04+scalar("orientationDegrees",90)*.02;
- return hasDistance?grid*.38+radial*.20+distanceProfile*.17+geometry:grid*.48+radial*.27+geometry;
+ const descriptors=[["aspectRatio",4,.05],["fillRatio",1,.04],["circularity",1,.04],["solidity",1,.03],["orientationDegrees",90,.01],["principalAspectRatio",4,.07],["eccentricity",1,.05],["holeRatio",.5,.03],["holeCount",4,.02]];
+ let geometry=0,geometryWeight=0;
+ for(const [key,scale,weight] of descriptors){if(Number.isFinite(Number(a[key]))&&Number.isFinite(Number(b[key]))){geometry+=Math.max(0,1-Math.abs(Number(a[key])-Number(b[key]))/scale)*weight;geometryWeight+=weight;}}
+ if(typeof a.meaningfulHole==="boolean"&&typeof b.meaningfulHole==="boolean"){geometry+=(a.meaningfulHole===b.meaningfulHole?1:0)*.01;geometryWeight+=.01;}
+ const geometryScore=geometryWeight?geometry/geometryWeight:0;
+ return hasDistance?grid*.34+radial*.17+distanceProfile*.14+geometryScore*.35:grid*.43+radial*.22+geometryScore*.35;
 }
 function classifyShape(features,surface="cup"){
  const targetSurface=surface==="plate"?"plate":"cup";
