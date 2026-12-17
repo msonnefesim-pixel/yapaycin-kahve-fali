@@ -443,7 +443,24 @@ function classifyShape(features){
  const best=ranked[0],next=ranked[1];return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,accepted:best.score>=.82&&best.score-(next?.score||0)>=.06}:null;
 }
 function getTrainingStats(){const rows=getTrainingSamples(),counts={};rows.forEach(row=>counts[row.symbolKey]=(counts[row.symbolKey]||0)+1);return {total:rows.length,counts,readySymbols:Object.values(counts).filter(n=>n>=3).length};}
+function exportTrainingSamples(){return JSON.stringify({format:"yapaycin-symbol-training",version:1,exportedAt:new Date().toISOString(),samples:getTrainingSamples()},null,2);}
+function importTrainingSamples(raw){
+ if(typeof raw!=="string"||raw.length>2_000_000)return {ok:false,reason:"Dosya boş veya 2 MB sınırını aşıyor."};
+ let parsed;try{parsed=JSON.parse(raw);}catch{return {ok:false,reason:"JSON dosyası okunamadı."};}
+ if(!parsed||parsed.format!=="yapaycin-symbol-training"||parsed.version!==1||!Array.isArray(parsed.samples))return {ok:false,reason:"Bu dosya YaPaYCiN sembol örneği yedeği değil."};
+ const rows=getTrainingSamples(),known=new Set(rows.map(row=>row.symbolKey+"|"+row.vector));let added=0,skipped=0,rejected=0;
+ for(const item of parsed.samples.slice(0,5000)){
+  const key=normalizeSymbolKey(item&&item.symbolKey),f=item&&item.features;
+  if(!key||!f||!Array.isArray(f.shapeGrid)||f.shapeGrid.length!==64||!Array.isArray(f.radialProfile)||f.radialProfile.length!==12||![...f.shapeGrid,...f.radialProfile].every(v=>Number.isFinite(Number(v)))){rejected++;continue;}
+  const clean={shapeGrid:f.shapeGrid.map(v=>Math.max(0,Math.min(1,Number(v)))),radialProfile:f.radialProfile.map(v=>Math.max(0,Math.min(1,Number(v)))),aspectRatio:Math.max(0,Number(f.aspectRatio)||0),fillRatio:Math.max(0,Math.min(1,Number(f.fillRatio)||0)),circularity:Math.max(0,Number(f.circularity)||0),solidity:Math.max(0,Math.min(1,Number(f.solidity)||0)),orientationDegrees:Math.max(0,Math.min(180,Number(f.orientationDegrees)||0))};
+  const vector=JSON.stringify(clean.shapeGrid)+"|"+JSON.stringify(clean.radialProfile),finger=key+"|"+vector;
+  if(known.has(finger)){skipped++;continue;}
+  known.add(finger);rows.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),symbolKey:key,vector,features:clean,surface:item.surface==="plate"?"plate":"cup",createdAt:new Date().toISOString()});added++;
+ }
+ try{localStorage.setItem(TRAINING_KEY,JSON.stringify(rows));return {ok:true,added,skipped,rejected,total:rows.length};}catch{return {ok:false,reason:"Cihaz hafızası dolu; içe aktarma kaydedilemedi."};}
+}
+function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,classifyShape};
+window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
