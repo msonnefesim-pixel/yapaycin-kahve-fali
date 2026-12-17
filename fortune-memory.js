@@ -128,6 +128,8 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const nearFuture=cupMarks.length
   ? "Yakın dönemde bir süredir beklettiğin bir konunun yeniden gündeme gelmesi ve ardından kısa bir görüşme ya da haberleşme yaşanması olası görünüyor. Fincandaki izler hareketli ama parçalı; yani her şey bir anda değil, peş peşe netleşebilir. Önüne gelen ilk gelişmeyi dikkatle dinle, kararını sonra ver."
   : "Yakın dönem için fincanda belirgin bir işaret görünmüyor. Bu bölümün sembolik mesajı, bekleyen işlerini sırayla ele almak ve yeni bir gelişme olduğunda hazırlıklı olmak.";
+ const dictionaryReadings=buildDetectedSymbolReadings(annotations,photoTypes);
+ const symbolNarrative=dictionaryReadings.map(item=>item.narrative).join(" ");
  const photoRows=metrics.map((m,i)=>{const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";const labels=m.marks.map(x=>x.label);const tone=m.dark>.30?"koyu":m.dark>.16?"orta yoğunlukta":"daha açık";return (i+1)+". fotoğraf ("+kind+"): "+tone+" telve dokusu, "+m.marks.length+" ayrıştırılmış alan"+(labels.length?"; "+labels.join(", "):"; belirgin alan yok")+".";});
  const featureRows=annotations.map((m,i)=>{const f=m.features||{};return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, en-boy "+(f.aspectRatio??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik doluluğu "+(f.solidity??0)+", ana yön "+(f.orientationDegrees??0)+"°.";});
  const darks=source.map(m=>m.dark),range=Math.max(...darks)-Math.min(...darks);
@@ -135,8 +137,9 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const plateSummary=plateMetrics.length?"Tabak tarafında "+plateMetrics.length+" fotoğrafta "+plateMarks.length+" alan ayrıştırıldı. Tabak izleri fincan yorumunun şekil sayımına karıştırılmadı.":"Tabak fotoğrafı işaretlenmedi; tabak yorumu eklenmedi.";
  const details="YEREL GÖRÜNTÜ GÖZLEMİ\n"+shapeEvidence+"\n"+plateSummary+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nAYRIŞTIRILAN ALANLARIN GEOMETRİSİ\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nFOTOĞRAFLARIN TUTARLILIĞI\n"+photoComparison+"\n\nKONUM GÖZLEMİ\nFincan işaretlerinin "+zones.upper+" tanesi üst, "+zones.middle+" tanesi orta, "+zones.lower+" tanesi alt bölgede; "+zones.left+" tanesi sol ve "+zones.right+" tanesi sağ tarafta. Konumlar fotoğraf kadrajına göredir; fincanın gerçek yönü veya ağız-dip sınırı henüz otomatik tanınmıyor.\n\nAŞK VE İLİŞKİLER\n"+love+"\n\nİŞ VE PARA\n"+money+"\n\nYAKIN DÖNEM\n"+nearFuture+"\n\nNot: Bu yorum cihazdaki geometrik görüntü ölçümlerinden ve geleneksel fal anlatımından oluşturulur. Gerçek sembol tanıma, kişilik analizi veya kesin gelecek tahmini değildir.";
  const sections={past,present,future,love,money,nearFuture,details};
+ if(symbolNarrative)sections.present+=" "+symbolNarrative;
  const reading="GEÇMİŞ\n"+past+"\n\nŞİMDİ\n"+present+"\n\nGELECEK\n"+future+"\n\nAŞK VE İLİŞKİLER\n"+love+"\n\nİŞ VE PARA\n"+money+"\n\nYAKIN DÖNEM\n"+nearFuture;
- return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:"offline",offline:true,metrics:{darkness:darkness,contrast:contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:dominant,elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular}};
+ return {reading,sections,details,annotations:annotations.slice(0,9),symbolReadings:dictionaryReadings,dictionaryStatus:{connected:true,entries:Object.keys(FAL_SOZLUGU).length,used:dictionaryReadings.length},annotationStatus:"offline",offline:true,metrics:{darkness:darkness,contrast:contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:dominant,elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular}};
 }
 
 const FAL_SOZLUGU={
@@ -404,9 +407,17 @@ function getFortuneDictionary(){return Object.entries(FAL_SOZLUGU).map(([key,val
 function interpretSymbol(key){const found=normalizeSymbolKey(key);return found?{key:found,...FAL_SOZLUGU[found]}:null;}
 function buildSymbolInterpretation(key,context={}){
  const found=normalizeSymbolKey(key);if(!found)return null;
- const item=FAL_SOZLUGU[found],zone=String(context.zone||"").trim(),surface=context.surface==="plate"?"tabakta":"fincanda";
- const opening=zone?("Fincanın "+zone+" bölümünde "):("Fincanda ");
+ const item=FAL_SOZLUGU[found],zone=String(context.zone||"").trim(),surface=context.surface==="plate"?"Tabakta":"Fincanda";
+ const opening=zone?(surface+" "+zone+" bölümünde "):(surface+" ");
  return {key:found,name:item.name,reading:item.reading,narrative:opening+item.name.toLocaleLowerCase("tr-TR")+" izi öne çıkıyor. "+item.narrative,domains:[...item.domains]};
+}
+function buildDetectedSymbolReadings(annotations,photoTypes=[]){
+ return (annotations||[]).filter(mark=>mark&&mark.symbolKey).map(mark=>{
+  const surface=(photoTypes[mark.imageIndex]||"cup")==="plate"?"plate":"cup";
+  const zone=mark.y<340?"üst":mark.y>660?"alt":"orta";
+  const interpretation=buildSymbolInterpretation(mark.symbolKey,{surface,zone});
+  return interpretation?{...interpretation,imageIndex:mark.imageIndex,zone,surface}:null;
+ }).filter(Boolean);
 }
 
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
