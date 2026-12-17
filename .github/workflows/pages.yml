@@ -4,6 +4,8 @@ on:
     branches: ["main"]
     paths:
       - "index.html"
+      - "fortune-memory.js"
+      - "offline-engine-test.html"
       - "manifest.webmanifest"
       - "sw.js"
       - "icons/**"
