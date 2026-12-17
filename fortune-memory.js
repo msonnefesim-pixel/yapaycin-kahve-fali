@@ -138,7 +138,33 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const reading="GEÇMİŞ\n"+past+"\n\nŞİMDİ\n"+present+"\n\nGELECEK\n"+future+"\n\nAŞK VE İLİŞKİLER\n"+love+"\n\nİŞ VE PARA\n"+money+"\n\nYAKIN DÖNEM\n"+nearFuture;
  return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:"offline",offline:true,metrics:{darkness:darkness,contrast:contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:dominant,elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular}};
 }
+
+const FAL_SOZLUGU={
+ kus:{name:"Kuş",themes:["haber","mesaj","beklenen haberleşme"],reading:"Beklediğin bir haberin veya iletişimin gündeme gelmesi şeklinde yorumlanır."},
+ kalp:{name:"Kalp",themes:["aşk","sevgi","duygusal yakınlık"],reading:"Duygusal bir yakınlaşma, sevgi alışverişi veya gönül meselesi olarak yorumlanır."},
+ yol:{name:"Yol",themes:["yolculuk","görüşme","yeni süreç"],reading:"Bir görüşme, gidilecek bir yer veya önünde açılan yeni bir süreç anlamı taşır."},
+ balik:{name:"Balık",themes:["kısmet","kazanç","bereket"],reading:"Geleneksel fal dilinde kısmet, maddi fırsat ve bereketle ilişkilendirilir."},
+ anahtar:{name:"Anahtar",themes:["çözüm","yeni kapı","ev veya iş fırsatı"],reading:"Bir meselenin çözülmesi ya da yeni bir kapının açılması şeklinde okunur."},
+ yuzuk:{name:"Yüzük",themes:["bağlılık","söz","ciddi ilişki"],reading:"Bir bağın güçlenmesi, verilen söz veya ilişkinin ciddileşmesi temasını taşır."},
+ ev:{name:"Ev",themes:["yuva","aile","yerleşim"],reading:"Aile, ev düzeni, taşınma veya yuva ile ilgili konuları anlatır."},
+ agac:{name:"Ağaç",themes:["köklü gelişme","aile","sabır"],reading:"Zamanla güçlenen bir gelişme, aile bağları ve sabırla büyüyen işler olarak yorumlanır."},
+ dag:{name:"Dağ",themes:["engel","sabır","aşılacak zorluk"],reading:"Önünde duran bir engeli, sabır isteyen bir işi veya aşamalı ilerlemeyi simgeler."},
+ yildiz:{name:"Yıldız",themes:["şans","umut","öne çıkma"],reading:"Umut veren bir gelişme, şansın açılması veya görünür bir başarı olarak okunur."},
+ cicek:{name:"Çiçek",themes:["mutluluk","güzel haber","takdir"],reading:"Sevindirici haber, güzel bir jest veya takdir görme teması taşır."},
+ insan:{name:"İnsan figürü",themes:["yüz yüze görüşme","destek","karşılaşma"],reading:"Bir kişiyle yapılacak görüşme, destek veya önemli bir karşılaşma şeklinde yorumlanır."},
+ yilan:{name:"Yılan",themes:["temkin","kıskançlık","karmaşık durum"],reading:"Geleneksel yorumda temkinli olmayı ve çevrendeki karmaşık bir durumu dikkatle değerlendirmeyi anlatır."},
+ kopek:{name:"Köpek",themes:["dostluk","sadakat","destek"],reading:"Güvenilir bir dostun desteği veya sadık bir kişinin yanında olması olarak yorumlanır."},
+ at:{name:"At",themes:["hareket","hızlı gelişme","özgürlük"],reading:"Hızlanan bir süreç, hareketlilik veya özgürleşme isteği anlamına gelir."},
+ gemi:{name:"Gemi",themes:["uzak yol","seyahat","beklenen gelişme"],reading:"Uzaklarla ilgili haber, seyahat veya uzun süredir beklenen bir gelişme şeklinde okunur."},
+ goz:{name:"Göz",themes:["nazar","dikkat","üzerinde göz olması"],reading:"Geleneksel fal dilinde nazar, dikkat çekmek veya çevrenin ilgisiyle ilişkilendirilir."},
+ merdiven:{name:"Merdiven",themes:["adım adım yükseliş","ilerleme","emek"],reading:"Emek vererek aşama aşama ilerlemek ve hedefe yaklaşmak anlamı taşır."},
+ saat:{name:"Saat",themes:["zamanlama","bekleyiş","yaklaşan vakit"],reading:"Zamanı gelen bir konu, bekleyişin sona ermesi veya doğru anı kollamak şeklinde yorumlanır."},
+ daginik_noktalar:{name:"Dağınık noktalar",themes:["küçük haberler","ufak kısmetler","hareketlilik"],reading:"Peş peşe gelecek küçük haberler veya ufak fırsatlar olarak yorumlanabilir."}
+};
+function getFortuneDictionary(){return Object.entries(FAL_SOZLUGU).map(([key,value])=>({key,...value}));}
+function interpretSymbol(key){const item=FAL_SOZLUGU[String(key||"").toLocaleLowerCase("tr-TR")];return item?{...item}:null;}
+
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading};
+window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol};
 })();
