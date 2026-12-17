@@ -190,6 +190,7 @@
   root.YaPaYCiNLocalFortune = Object.freeze({
     compose: composeLocalFortune,
     normalizeEvidence: normalizeEvidence,
-    version: "1.0.0"
+    extractEvidence: extractEvidence,
+    version: "1.1.0"
   });
 })(typeof window !== "undefined" ? window : globalThis);
