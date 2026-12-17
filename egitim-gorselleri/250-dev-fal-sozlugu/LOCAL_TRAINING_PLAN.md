@@ -1,0 +1,39 @@
+# YaPaYCiN Yerel Sembol Eğitim Planı
+
+## Amaç
+266 mevcut sembol görselini, ücretli API veya zorunlu bulut hizmeti kullanmadan, cihaz üzerinde çalışan yerel fal motorunun geliştirilmesinde kullanmak.
+
+## Mevcut envanter
+Kaynak envanter: `DATASET_MANIFEST.csv`
+- 266 görsel; mevcut dosya adlarına göre 216 fincan, 50 tabak.
+- Görseller WEBP biçiminde.
+- Toplam boyut yaklaşık 152.92 MiB.
+- 011–044 numaraları mevcut klasörde yok; proje 266 görselle ilerleyecek.
+
+## Mevcut motorun çalışma biçimi
+`fortune-memory.js` içindeki `analyzeTelve()` fotoğrafı 96×96 alana ölçekler, yerel eşikleme ile koyu bölgeleri ayırır, bağlantılı bileşenleri bulur ve her bileşen için 8×8 şekil ızgarası, 12 dilimli radyal profil ve geometrik ölçüler çıkarır.
+`classifyShape()` bu özellikleri, cihazda daha önce elle etiketlenmiş örneklerle karşılaştırır. Her sembol ve yüzey için en az 3 örnek, ayrıca yüksek benzerlik ve sınıflar arası fark eşiği gerekir.
+
+## Kritik uyumluluk kuralı
+Manifestteki görselleri doğrudan `saveTrainingSample()` içine aktarmak doğru değildir. Bu fonksiyonun beklediği veri, mevcut motorun telve bileşenlerinden çıkardığı şekil özellikleridir; tam fotoğrafın piksel verisi veya dosya adı değildir. Fotoğrafları doğrudan bu hafızaya sokmak yanlış eşleşmelere neden olabilir.
+
+## Önerilen aşamalar
+1. **Envanter ve etiket doğrulama:** Dosya adlarından sembol anahtarı ve yüzey türü çıkarılır. Bu ilk etiketler görsel içerik denetiminin yerine geçmez.
+2. **Görsel örnekleri inceleme:** Her sınıftan fincan ve tabak görselleri örneklenir; dosya adı ile gerçek görsel içeriği karşılaştırılır. Hatalı/karışık etiketler düzeltilmeden eğitim yapılmaz.
+3. **Eğitim yaklaşımını seçme:** Görsellerin tüm fotoğraf mı, sembol çizimi mi, yoksa telve benzeri şekiller mi olduğu belirlenir. Mevcut geometrik özellik çıkarıcının bunlarla uyumu ölçülür.
+4. **Cihaz içi özellik çıkarımı:** Yalnızca uygun örneklerden, mevcut motorla aynı özellik şeması üretilir. Fincan ve tabak sınıfları ayrı tutulur.
+5. **Bağımsız doğrulama:** Eğitimde kullanılmayan örnekler üzerinde doğruluk ve kapsama ölçülür. Yanlış eşleşmeler ve belirsiz sonuçlar ayrı raporlanır.
+6. **Kademeli entegrasyon:** Yalnızca doğrulama sonuçları yeterli olduğunda yerel motorun otomatik tanıma yoluna alınır. Üretim fal akışı, günlük hak, geçmiş ve fotoğraf gizliliği korunur.
+
+## Güvenlik ve maliyet sınırları
+- Fotoğraflar bu eğitim planı kapsamında herhangi bir sunucuya gönderilmez.
+- Ücretli API, ücretli bulut, abonelik veya yeni servis eklenmez.
+- Testler günlük fal hakkını tüketmemeli ve kullanıcı geçmişini değiştirmemelidir.
+- Gerçek fotoğraflarda doğrulanmamış semboller kesin tanınmış gibi sunulmaz.
+- Yüksek güven yoksa motor sembol uydurmak yerine eşleşmeyi reddeder.
+
+## Şu anki durum
+- Envanter CSV'si ve bu plan GitHub'a kaydedildi.
+- Görsellerin tek tek görsel içerik doğrulaması henüz yapılmadı.
+- Henüz ZIP arşivi veya eğitilmiş model oluşturulmadı.
+- Mevcut sembol hafızasına 266 tam fotoğraf otomatik aktarılmadı; bu bilinçli bir güvenlik kararıdır.
