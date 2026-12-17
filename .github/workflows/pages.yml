@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "fortune-memory.js"
       - "offline-engine-test.html"
+      - "dataset-review.html"
       - "visual-dictionary.html"
       - "manifest.webmanifest"
       - "sw.js"
@@ -60,7 +61,7 @@ jobs:
               await github.rest.actions.deleteArtifact({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                artifact_id: artifact.id
+                artifact_id: item.id
               });
             }
       - name: Upload site
