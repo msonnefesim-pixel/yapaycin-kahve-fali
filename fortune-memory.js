@@ -424,7 +424,26 @@ function buildDetectedSymbolReadings(annotations,photoTypes=[]){
  }).filter(Boolean);
 }
 
+const TRAINING_KEY="yapaycin_symbol_training_v1";
+function getTrainingSamples(){try{const rows=JSON.parse(localStorage.getItem(TRAINING_KEY)||"[]");return Array.isArray(rows)?rows.filter(row=>row&&row.symbolKey&&row.features&&Array.isArray(row.features.shapeGrid)&&Array.isArray(row.features.radialProfile)):[];}catch{return [];}}
+function saveTrainingSample(symbolKey,features,metadata={}){
+ const key=normalizeSymbolKey(symbolKey);if(!key||!features||!Array.isArray(features.shapeGrid)||!Array.isArray(features.radialProfile))return {ok:false,reason:"Geçersiz sembol veya şekil verisi."};
+ const rows=getTrainingSamples();rows.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),symbolKey:key,features:{shapeGrid:features.shapeGrid.slice(0,64),radialProfile:features.radialProfile.slice(0,12),aspectRatio:Number(features.aspectRatio)||0,fillRatio:Number(features.fillRatio)||0,circularity:Number(features.circularity)||0,solidity:Number(features.solidity)||0,orientationDegrees:Number(features.orientationDegrees)||0},surface:metadata.surface==="plate"?"plate":"cup",createdAt:new Date().toISOString()});
+ try{localStorage.setItem(TRAINING_KEY,JSON.stringify(rows));return {ok:true,count:rows.length};}catch{return {ok:false,reason:"Cihaz hafızası dolu veya kayıt izni yok."};}
+}
+function compareShapeFeatures(a,b){
+ const cosine=(x,y)=>{let dot=0,xx=0,yy=0;for(let i=0;i<Math.min(x.length,y.length);i++){dot+=x[i]*y[i];xx+=x[i]*x[i];yy+=y[i]*y[i];}return xx&&yy?dot/Math.sqrt(xx*yy):0;};
+ const grid=cosine(a.shapeGrid||[],b.shapeGrid||[]),radial=cosine(a.radialProfile||[],b.radialProfile||[]);
+ const scalar=(key,scale)=>Math.max(0,1-Math.abs((Number(a[key])||0)-(Number(b[key])||0))/scale);
+ return grid*.48+radial*.27+scalar("aspectRatio",4)*.08+scalar("fillRatio",1)*.06+scalar("circularity",1)*.05+scalar("solidity",1)*.04+scalar("orientationDegrees",90)*.02;
+}
+function classifyShape(features){
+ const rows=getTrainingSamples(),bySymbol={};rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
+ const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,count:items.length,score:items.reduce((sum,row)=>sum+compareShapeFeatures(features,row.features),0)/items.length})).sort((a,b)=>b.score-a.score);
+ const best=ranked[0],next=ranked[1];return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,accepted:best.score>=.82&&best.score-(next?.score||0)>=.06}:null;
+}
+function getTrainingStats(){const rows=getTrainingSamples(),counts={};rows.forEach(row=>counts[row.symbolKey]=(counts[row.symbolKey]||0)+1);return {total:rows.length,counts,readySymbols:Object.values(counts).filter(n=>n>=3).length};}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation};
+window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,classifyShape};
 })();
