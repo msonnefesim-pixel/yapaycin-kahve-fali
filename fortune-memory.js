@@ -442,6 +442,32 @@ function classifyShape(features){
  const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,count:items.length,score:items.reduce((sum,row)=>sum+compareShapeFeatures(features,row.features),0)/items.length})).sort((a,b)=>b.score-a.score);
  const best=ranked[0],next=ranked[1];return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,accepted:best.score>=.82&&best.score-(next?.score||0)>=.06}:null;
 }
+function validateTrainingSet(){
+ const rows=getTrainingSamples(),groups={};
+ rows.forEach(row=>{const key=row.symbolKey+"|"+(row.surface||"cup");(groups[key]||(groups[key]=[])).push(row);});
+ const eligible=Object.entries(groups).filter(([,items])=>items.length>=4);
+ let tested=0,correct=0,rejected=0,wrong=0,covered=0;
+ const details=[];
+ eligible.forEach(([group,items])=>{
+  const ownKey=group.split("|")[0];
+  items.forEach((sample,index)=>{
+   const candidates=[];
+   Object.entries(groups).forEach(([otherKey,otherItems])=>{
+    const filtered=otherItems.filter((_,j)=>otherKey!==group||j!==index);
+    if(filtered.length<3)return;
+    const score=filtered.reduce((sum,row)=>sum+compareShapeFeatures(sample.features,row.features),0)/filtered.length;
+    candidates.push({key:otherKey.split("|")[0],score});
+   });
+   candidates.sort((a,b)=>b.score-a.score);
+   const best=candidates[0],margin=best?best.score-(candidates[1]?.score||0):0;
+   tested++;
+   if(best&&best.score>=.82&&margin>=.06){covered++;if(best.key===ownKey)correct++;else wrong++;}
+   else rejected++;
+  });
+  details.push({symbol:ownKey,surface:group.split("|")[1],samples:items.length});
+ });
+ return {tested,correct,wrong,rejected,covered,accuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:eligible.length,readySymbols:new Set(eligible.map(([key])=>key.split("|")[0])).size,details,minimum:4};
+}
 function getTrainingStats(){const rows=getTrainingSamples(),counts={};rows.forEach(row=>counts[row.symbolKey]=(counts[row.symbolKey]||0)+1);return {total:rows.length,counts,readySymbols:Object.values(counts).filter(n=>n>=3).length};}
 function exportTrainingSamples(){return JSON.stringify({format:"yapaycin-symbol-training",version:1,exportedAt:new Date().toISOString(),samples:getTrainingSamples()},null,2);}
 function importTrainingSamples(raw){
@@ -462,5 +488,5 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
