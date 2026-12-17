@@ -556,10 +556,10 @@ function validateTrainingSet(){
  for(const surface of surfaces){
   const surfaceGroups=Object.entries(groups).filter(([key])=>key.endsWith("|"+surface));
   const eligible=surfaceGroups.filter(([,items])=>items.length>=4);
-  const classCount=surfaceGroups.filter(([,items])=>items.length>=3).length;
+  const classCount=eligible.length;
   if(classCount<2){insufficientClasses+=eligible.reduce((sum,[,items])=>sum+items.length,0);continue;}
   eligible.forEach(([group,items])=>{
-   const ownKey=group.split("|")[0];
+   const ownKey=group.split("|")[0],classResult={symbol:ownKey,surface,samples:items.length,tested:0,correct:0,wrong:0,rejected:0};
    items.forEach((sample,index)=>{
     const candidates=[];
     surfaceGroups.forEach(([otherKey,otherItems])=>{
@@ -567,17 +567,21 @@ function validateTrainingSet(){
      if(filtered.length<3)return;
      candidates.push({key:otherKey.split("|")[0],score:scoreNearestSamples(sample.features,filtered,3)});
     });
-    candidates.sort((a,b)=>b.score-a.score);
-    tested++;
-    if(candidates.length<2){rejected++;return;}
+    candidates.sort((a,b)=>b.score-a.score);tested++;classResult.tested++;
+    if(candidates.length<2){rejected++;classResult.rejected++;return;}
     const best=candidates[0],margin=best.score-candidates[1].score;
-    if(best.score>=.88&&margin>=.10){covered++;if(best.key===ownKey)correct++;else wrong++;}
-    else rejected++;
+    if(best.score>=.88&&margin>=.10){
+     covered++;
+     if(best.key===ownKey){correct++;classResult.correct++;}
+     else{wrong++;classResult.wrong++;}
+    }else{rejected++;classResult.rejected++;}
    });
-   details.push({symbol:ownKey,surface,samples:items.length});
+   classResult.accuracy=classResult.correct/Math.max(1,classResult.tested);
+   classResult.coverage=(classResult.correct+classResult.wrong)/Math.max(1,classResult.tested);
+   details.push(classResult);
   });
  }
- return {tested,correct,wrong,rejected,covered,accuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:details.length,readySymbols:new Set(details.map(item=>item.symbol)).size,details,minimum:4,insufficientClasses};
+ return {tested,correct,wrong,rejected,covered,accuracy:tested?correct/tested:0,acceptedAccuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:details.length,readySymbols:new Set(details.map(item=>item.symbol)).size,details,minimum:4,insufficientClasses};
 }
 function getTrainingStats(){
  const rows=getTrainingSamples(),counts={},groups={},surfaces={cup:{total:0,classes:0,readyClasses:0},plate:{total:0,classes:0,readyClasses:0}};
