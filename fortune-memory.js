@@ -9,6 +9,17 @@ function findRepeat(fingerprints){const current=Array.from(fingerprints||[]);if(
 function save(fingerprints,reading,kind="standard"){const history=readHistory();history.unshift({id:Date.now().toString(36),kind:kind==="personal"?"personal":"standard",createdAt:new Date().toISOString(),fingerprints:Array.from(fingerprints||[]),reading:String(reading?.reading||'').slice(0,9000),sections:reading?.sections||null,details:String(reading?.details||'').slice(0,4000),language:reading?.language==="en"?"en":"tr"});const retained=[...history.filter(item=>item.kind==="personal").slice(0,LIMIT),...history.filter(item=>item.kind!=="personal").slice(0,LIMIT)].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));try{localStorage.setItem(KEY,JSON.stringify(retained));return true;}catch{try{localStorage.setItem(KEY,JSON.stringify(retained.slice(0,10)));return true;}catch{return false;}}}
 function dateLabel(item,language){try{return new Date(item.createdAt).toLocaleString(language==="en"?"en-US":"tr-TR",{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});}catch{return 'önceki bir tarihte';}}
 
+function convexHullArea(points){
+ if(points.length<3)return 0;
+ const sorted=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+ const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ const lower=[],upper=[];
+ for(const p of sorted){while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();lower.push(p);}
+ for(let i=sorted.length-1;i>=0;i--){const p=sorted[i];while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();upper.push(p);}
+ lower.pop();upper.pop();const hull=lower.concat(upper);let area=0;
+ for(let i=0;i<hull.length;i++){const a=hull[i],b=hull[(i+1)%hull.length];area+=a[0]*b[1]-b[0]*a[1];}
+ return Math.abs(area)/2;
+}
 async function analyzeTelve(file,imageIndex,surfaceType="cup"){
  const surfaceName=surfaceType==="plate"?"Tabak":"Fincan";
  let bitmap;
@@ -33,9 +44,9 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   const seen=new Uint8Array(size*size),components=[];
   for(let start=0;start<gray.length;start++){
    if(seen[start]||gray[start]>thresholdMap[start])continue;
-   const queue=[start];seen[start]=1;let head=0,minX=size,minY=size,maxX=0,maxY=0,total=0,sx=0,sy=0,perimeter=0;
+   const queue=[start];seen[start]=1;let head=0,minX=size,minY=size,maxX=0,maxY=0,total=0,sx=0,sy=0,perimeter=0,sxx=0,syy=0,sxy=0;
    while(head<queue.length){
-    const at=queue[head++],x=at%size,y=Math.floor(at/size);total++;sx+=x;sy+=y;
+    const at=queue[head++],x=at%size,y=Math.floor(at/size);total++;sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;
     if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;
     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
      const nx=x+dx,ny=y+dy;
@@ -61,7 +72,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    else if(c.circularity>=.34&&c.fill>=.48){label='Yuvarlağa yakın telve alanı';meaning='yuvarlaklığa yakın bir geometrik yapı';confidence=Math.min(.82,.5+c.circularity*.3);}
    else if(c.fill<.38||c.circularity<.16){label='Düzensiz telve alanı';meaning='sınırları girintili çıkıntılı bir geometrik yapı';confidence=.56;}
    else{label='Belirsiz telve alanı';meaning='tek bir geometrik sınıfa güvenle yerleştirilemeyen yapı';confidence=.45;}
-   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,features:{areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter},description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' görünen telve alanı. '+meaning+'. Bu yalnızca geometrik sınıflandırmadır; kuş, kalp veya yol gibi gerçek sembol tanıması değildir.'};
+   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,features:{areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1))},description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' görünen telve alanı. '+meaning+'. Bu yalnızca geometrik sınıflandırmadır; kuş, kalp veya yol gibi gerçek sembol tanıması değildir.'};
   });
   return {dark:gray.filter(v=>v<105).length/(size*size),contrast:std,marks,components:components.length};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
@@ -119,7 +130,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
   "Yakın dönemin sembolik mesajı, birikmiş işleri tek tek tamamlamak. Büyük bir değişim beklemek yerine ilk küçük adımı seçmek, belirsizliği azaltabilir."
  ],4);
  const photoRows=metrics.map((m,i)=>{const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";const labels=m.marks.map(x=>x.label);const tone=m.dark>.30?"koyu":m.dark>.16?"orta yoğunlukta":"daha açık";return (i+1)+". fotoğraf ("+kind+"): "+tone+" telve dokusu, "+m.marks.length+" ayrıştırılmış alan"+(labels.length?"; "+labels.join(", "):"; belirgin alan yok")+".";});
- const featureRows=annotations.map((m,i)=>{const f=m.features||{};return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, en-boy "+(f.aspectRatio??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+".";});
+ const featureRows=annotations.map((m,i)=>{const f=m.features||{};return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, en-boy "+(f.aspectRatio??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik doluluğu "+(f.solidity??0)+", ana yön "+(f.orientationDegrees??0)+"°.";});
  const darks=source.map(m=>m.dark),range=Math.max(...darks)-Math.min(...darks);
  const photoComparison=source.length>1?(range<.045?"Fincan fotoğraflarında koyu alan oranları birbirine yakın; farklı açılar benzer genel yoğunluk gösteriyor.": "Fincan fotoğrafları arasında koyu alan oranı değişiyor. Işık, açı ve kadraj bu farkı etkileyebilir; tek başına telvenin yer değiştirdiği anlamına gelmez."):"Karşılaştırma için birden fazla fincan fotoğrafı bulunmuyor.";
  const plateSummary=plateMetrics.length?"Tabak tarafında "+plateMetrics.length+" fotoğrafta "+plateMarks.length+" alan ayrıştırıldı. Tabak izleri fincan yorumunun şekil sayımına karıştırılmadı.":"Tabak fotoğrafı işaretlenmedi; tabak yorumu eklenmedi.";
