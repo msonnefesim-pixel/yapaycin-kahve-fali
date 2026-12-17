@@ -64,6 +64,9 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
     const gridSize=8,gridCounts=new Uint16Array(gridSize*gridSize),radial=new Uint16Array(12),maxRadius=Math.max(1,Math.hypot(w/2,h/2));
     for(const point of queue){const px=point%size,py=Math.floor(point/size),gx=Math.min(7,Math.floor((px-minX)/Math.max(1,w)*gridSize)),gy=Math.min(7,Math.floor((py-minY)/Math.max(1,h)*gridSize));gridCounts[gy*gridSize+gx]++;const angle=(Math.atan2(py-cy,px-cx)+Math.PI)/(2*Math.PI),radiusNorm=Math.min(.999,Math.hypot(px-cx,py-cy)/maxRadius);radial[Math.min(11,Math.floor(angle*12))]+=1;}
     const shapeGrid=Array.from(gridCounts,(v,index)=>Number((v/Math.max(1,total)).toFixed(3))),radialProfile=Array.from(radial,v=>Number((v/Math.max(1,total)).toFixed(3)));
+    const touchesFrame=minX<=1||minY<=1||maxX>=size-2||maxY>=size-2;
+    const rimLike=surfaceType==="cup"&&w>=size*.34&&h<=size*.18&&ratio>=2.5&&cy<size*.55;
+    if(touchesFrame||rimLike)continue;
     components.push({total,minX,minY,maxX,maxY,w,h,ratio,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile});
    }
   }
@@ -87,69 +90,40 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
   const result=await analyzeTelve(list[i],i,photoTypes[i]||"cup");
   metrics.push(result);annotations.push(...result.marks);
  }
- const isCup=(m)=> (photoTypes[m.imageIndex]||"cup")==="cup";
+ const isCup=m=>(photoTypes[m.imageIndex]||"cup")==="cup";
  const cupMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="cup");
  const plateMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="plate");
  const cupMarks=annotations.filter(isCup),plateMarks=annotations.filter(m=>!isCup(m));
  const source=cupMetrics.length?cupMetrics:metrics;
- const average=key=>source.reduce((s,m)=>s+m[key],0)/Math.max(1,source.length);
+ const average=key=>source.reduce((sum,m)=>sum+(Number(m[key])||0),0)/Math.max(1,source.length);
  const darkness=average("dark"),contrast=average("contrast");
  const elongated=cupMarks.filter(m=>m.label==="Uzun-ince telve alanı").length;
  const rounded=cupMarks.filter(m=>m.label==="Yuvarlağa yakın telve alanı").length;
  const irregular=cupMarks.filter(m=>m.label==="Düzensiz telve alanı").length;
- const dominant=elongated>rounded&&elongated>irregular?"uzun-ince alanlar":rounded>irregular?"yuvarlağa yakın alanlar":irregular?"düzensiz alanlar":"sınıflandırılamayan telve dokusu";
  const zones={upper:0,middle:0,lower:0,left:0,right:0};
  cupMarks.forEach(m=>{if(m.y<340)zones.upper++;else if(m.y>660)zones.lower++;else zones.middle++;if(m.x<340)zones.left++;if(m.x>660)zones.right++;});
- const zoneLead=Object.entries({üst:zones.upper,orta:zones.middle,alt:zones.lower}).sort((a,b)=>b[1]-a[1])[0];
- const zoneText=zoneLead[1]?"özellikle "+zoneLead[0]+" bölümde":"fincanın farklı bölümlerinde";
- const hash=String((fingerprints||[]).join("")).split("").reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
- const choose=(arr,offset=0)=>arr[(hash+offset)%arr.length];
  const shapeEvidence=cupMarks.length
-  ? "Fincan fotoğraflarında "+cupMarks.length+" alan ayrıştırıldı; "+elongated+" çizgisel, "+rounded+" yuvarlağa yakın ve "+irregular+" düzensiz biçimli alan var. En çok "+dominant+" öne çıkıyor."
-  : "Bu fotoğraflarda fincan zemininden güvenle ayrılabilen belirgin telve alanı bulunmadı. Bu nedenle şekle dayalı iddialı bir yorum yapılmıyor.";
- const density=darkness>.30?"koyu telve yoğunluğu belirgin":darkness>.16?"orta düzeyde koyu telve dokusu":"daha açık ve seyrek telve dokusu";
- const positionText=cupMarks.length?(
-  zones.upper>zones.middle&&zones.upper>zones.lower?"Fincanın ağız kısmına yakın bölümünde izler daha belirgin.":zones.lower>zones.middle&&zones.lower>zones.upper?"Fincanın alt tarafında telve izleri öne çıkıyor.":zones.middle?"Fincanın orta bölümündeki izler dikkat çekiyor.":"İzler fincanın farklı noktalarına dağılmış."
- ):"";
- const shapeText=cupMarks.length?(
-  elongated>rounded&&elongated>irregular?"İnce ve uzayıp giden telve izleri birbirinden ayrılıyor.":rounded>irregular?"Daha toplu, yuvarlağa yakın telve kümeleri seçiliyor.":irregular?"Parçalı ve girintili çıkıntılı telve izleri bir arada duruyor.":"Telve izleri net bir biçim oluşturmadan dağılmış."
- ):"";
- const observedAreas=cupMarks.slice(0,5).map((m,i)=>{
+  ?"Fincan fotoğraflarında "+cupMarks.length+" geometrik alan ayrıştırıldı: "+elongated+" uzun-ince, "+rounded+" yuvarlağa yakın ve "+irregular+" düzensiz alan."
+  :"Bu fotoğraflarda güvenilir biçimde ayrıştırılmış belirgin bir telve alanı bulunmadı.";
+ const density=darkness>.30?"Koyu piksel oranı yüksek.":darkness>.16?"Koyu piksel oranı orta düzeyde.":"Koyu piksel oranı düşük.";
+ const observedAreas=cupMarks.map((m,i)=>{
   const vertical=m.y<340?"üst":m.y>660?"alt":"orta";
   const horizontal=m.x<340?"sol":m.x>660?"sağ":"orta";
-  return (i+1)+". iz: "+vertical+" bölümün "+horizontal+" tarafında "+m.label.toLocaleLowerCase("tr-TR")+"; bu yalnızca biçim ve konum gözlemidir.";
+  return (i+1)+". alan: "+vertical+" bölümün "+horizontal+" tarafında "+m.label.toLocaleLowerCase("tr-TR")+".";
  });
- const observationText=observedAreas.length?observedAreas.join(" "):"Fincan fotoğraflarında güvenle ayrıştırılmış belirgin bir telve alanı yok.";
- const past=cupMarks.length
-  ? "Geçmişe ait bir olayı fotoğraftan doğrudan okuyamam. Görüntüde "+elongated+" uzun-ince, "+rounded+" yuvarlağa yakın ve "+irregular+" düzensiz alan ayrıştırıldı. Fal geleneğinde bu bölüm, kapanmamış bir konuyu yeniden düşünmek için sembolik bir davet olarak okunabilir; belirli bir konuşma ya da kişi gördüğümü söylemiyorum."
-  : "Geçmiş bölümüne bağlayabileceğim belirgin bir telve izi seçilmedi. Olmayan bir şekle anlam yüklemek yerine bu kısmı açık bırakıyorum: geride kalan bir konuyu bugün daha sakin değerlendirmek sana iyi gelebilir.";
- const present=cupMarks.length
-  ? "Şu an fotoğrafta en net söyleyebildiğim şey, "+zoneText+" "+dominant+" bulunması. "+density+". Öne çıkan izleri tek tek şöyle kaydettim: "+observationText+" Bu görüntü, şu sıralar dikkatini dağıtan konuları ayıklayıp bir tanesine odaklanma temasıyla yorumlanabilir."
-  : "Şu anki görüntüde güvenilir biçimde ayrıştırılmış belirgin bir telve alanı yok. Bu nedenle ruh hâlin, çevrendeki kişiler veya beklediğin haber hakkında fotoğrafa dayanmayan bir iddia kurmayacağım.";
- const future=cupMarks.length
-  ? "Gelecekte ne olacağını ya da ne zaman olacağını telve geometrisi göstermez. Buradaki sembolik mesajı, önündeki işleri küçük adımlara bölmek ve netleşmeyen bir konuda acele karar vermemek olarak okuyorum. Bu bir olay tahmini değil, görüntüden bağımsız bir fal yorumu."
-  : "Gelecek için fotoğrafta dayanak oluşturacak belirgin bir şekil bulunmuyor. Sana tarih, haber veya kesin bir gelişme uydurmayacağım; bu bölümü şimdilik açık bırakıyorum.";
- const love=cupMarks.length
-  ? "Aşk bölümünde kalp, yüzük ya da iki insan figürü gibi tanınmış bir sembol yok. Bu yüzden belirli bir kişinin duygularını, geri dönüşünü veya yeni bir ilişkiyi fincanda gördüğümü söyleyemem. İstersen bu bölümü geleneksel fal diliyle, karşılıklı açıklık ve duyguları net ifade etme teması üzerinden düşünebiliriz."
-  : "Aşk alanında yorumlayabileceğim belirgin bir iz yok. Kalp veya yüzük gibi bir sembol tanınmadığı için ilişki, barışma ya da yeni tanışma hakkında tahminde bulunmuyorum.";
- const money=cupMarks.length
-  ? "İş ve para bölümünde balık, anahtar ya da merdiven gibi tanınmış bir sembol bulunmuyor. Bu nedenle kazanç, ödeme veya iş teklifi geleceğini söylemek doğru olmaz. Görüntü yalnızca telve alanlarının biçimini gösteriyor; maddi kararlarını bu taslağa dayandırma."
-  : "İş ve para alanında belirgin bir telve izi seçilmedi. Kazanç veya iş haberi uydurmayacağım; bu bölüm için görüntüye dayalı yorum yapacak yeterli işaret yok.";
- const nearFuture=cupMarks.length
-  ? "Yakın dönem için fotoğraftan süre çıkarmak mümkün değil. Şu anki görüntüdeki geometrik izleri kaydettim ama bunları gün, hafta ya da ay tahminine çevirmiyorum. Falın sembolik kapanışı: önüne gelen bilgiyi netleştir, sonra adım at."
-  : "Yakın döneme ait belirgin bir işaret yok. Bu nedenle zaman veya olay tahmini vermiyorum; yeni ve daha net bir görüntü olduğunda yeniden inceleyebiliriz.";
- const dictionaryReadings=buildDetectedSymbolReadings(annotations,photoTypes);
- const symbolNarrative=dictionaryReadings.map(item=>item.narrative).join(" ");
- const photoRows=metrics.map((m,i)=>{const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";const labels=m.marks.map(x=>x.label);const tone=m.dark>.30?"koyu":m.dark>.16?"orta yoğunlukta":"daha açık";return (i+1)+". fotoğraf ("+kind+"): "+tone+" telve dokusu, "+m.marks.length+" ayrıştırılmış alan"+(labels.length?"; "+labels.join(", "):"; belirgin alan yok")+".";});
- const featureRows=annotations.map((m,i)=>{const f=m.features||{};return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, en-boy "+(f.aspectRatio??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik doluluğu "+(f.solidity??0)+", ana yön "+(f.orientationDegrees??0)+"°.";});
- const darks=source.map(m=>m.dark),range=Math.max(...darks)-Math.min(...darks);
- const photoComparison=source.length>1?(range<.045?"Fincan fotoğraflarında koyu alan oranları birbirine yakın; farklı açılar benzer genel yoğunluk gösteriyor.": "Fincan fotoğrafları arasında koyu alan oranı değişiyor. Işık, açı ve kadraj bu farkı etkileyebilir; tek başına telvenin yer değiştirdiği anlamına gelmez."):"Karşılaştırma için birden fazla fincan fotoğrafı bulunmuyor.";
- const plateSummary=plateMetrics.length?"Tabak tarafında "+plateMetrics.length+" fotoğrafta "+plateMarks.length+" alan ayrıştırıldı. Tabak izleri fincan yorumunun şekil sayımına karıştırılmadı.":"Tabak fotoğrafı işaretlenmedi; tabak yorumu eklenmedi.";
- const details="YEREL GÖRÜNTÜ GÖZLEMİ\n"+shapeEvidence+"\n"+plateSummary+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nAYRIŞTIRILAN ALANLARIN GEOMETRİSİ\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nFOTOĞRAFLARIN TUTARLILIĞI\n"+photoComparison+"\n\nKONUM GÖZLEMİ\nFincan işaretlerinin "+zones.upper+" tanesi üst, "+zones.middle+" tanesi orta, "+zones.lower+" tanesi alt bölgede; "+zones.left+" tanesi sol ve "+zones.right+" tanesi sağ tarafta. Konumlar fotoğraf kadrajına göredir; fincanın gerçek yönü veya ağız-dip sınırı henüz otomatik tanınmıyor.\n\nAŞK VE İLİŞKİLER\n"+love+"\n\nİŞ VE PARA\n"+money+"\n\nYAKIN DÖNEM\n"+nearFuture+"\n\nNot: Bu yorum cihazdaki geometrik görüntü ölçümlerinden ve geleneksel fal anlatımından oluşturulur. Gerçek sembol tanıma, kişilik analizi veya kesin gelecek tahmini değildir.";
- const sections={past,present,future,love,money,nearFuture,details};
- if(symbolNarrative)sections.present+=" "+symbolNarrative;
- const reading="GEÇMİŞ\n"+past+"\n\nŞİMDİ\n"+sections.present+"\n\nGELECEK\n"+future+"\n\nAŞK VE İLİŞKİLER\n"+love+"\n\nİŞ VE PARA\n"+money+"\n\nYAKIN DÖNEM\n"+nearFuture;
- return {reading,sections,details,annotations:annotations.slice(0,9),symbolReadings:dictionaryReadings,dictionaryStatus:{connected:true,entries:Object.keys(FAL_SOZLUGU).length,used:dictionaryReadings.length},annotationStatus:"offline",offline:true,metrics:{darkness:darkness,contrast:contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:dominant,elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular}};
+ const present=shapeEvidence+" "+density+(observedAreas.length?" Tespit edilen alanlar: "+observedAreas.join(" "):"");
+ const photoRows=metrics.map((m,i)=>{
+  const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";
+  return (i+1)+". fotoğraf ("+kind+"): "+m.marks.length+" geometrik alan; koyu piksel oranı %"+(m.dark*100).toFixed(1)+".";
+ });
+ const featureRows=annotations.map((m,i)=>{
+  const f=m.features||{};
+  return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, en-boy "+(f.aspectRatio??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+".";
+ });
+ const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖNEMLİ\nBu sürüm kuş, kalp, yüz, insan, yol veya başka gerçek sembolleri tanımaz. Geometrik alanları sembol diye yorumlamaz; geçmiş, aşk, para veya gelecek hakkında fotoğraftan çıkarılamayan iddialar üretmez.";
+ const sections={present,details};
+ const reading="GÖRÜNTÜ GÖZLEMİ\n"+present+"\n\nBu yerel motor henüz gerçek kahve falı sembollerini tanımıyor. Bu nedenle sembol, kişi, haber veya gelecek tahmini uydurulmadı.";
+ return {reading,sections,details,annotations:annotations.slice(0,9),symbolReadings:[],dictionaryStatus:{connected:true,entries:Object.keys(FAL_SOZLUGU).length,used:0},annotationStatus:"offline",offline:true,metrics:{darkness,contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:elongated>rounded&&elongated>irregular?"uzun-ince alanlar":rounded>irregular?"yuvarlağa yakın alanlar":irregular?"düzensiz alanlar":"belirlenemedi",elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular}};
 }
 
 const FAL_SOZLUGU={
