@@ -418,7 +418,7 @@ function buildDetectedSymbolReadings(annotations,photoTypes=[]){
  }).filter(Boolean);
 }
 
-const TRAINING_KEY="yapaycin_symbol_training_v1";
+const TRAINING_KEY="yapaycin_real_telve_training_v1";
 function getTrainingSamples(){try{const rows=JSON.parse(localStorage.getItem(TRAINING_KEY)||"[]");return Array.isArray(rows)?rows.filter(row=>row&&row.symbolKey&&row.features&&Array.isArray(row.features.shapeGrid)&&Array.isArray(row.features.radialProfile)):[];}catch{return [];}}
 function saveTrainingSample(symbolKey,features,metadata={}){
  const key=normalizeSymbolKey(symbolKey);if(!key||!features||!Array.isArray(features.shapeGrid)||!Array.isArray(features.radialProfile))return {ok:false,reason:"Geçersiz sembol veya şekil verisi."};
