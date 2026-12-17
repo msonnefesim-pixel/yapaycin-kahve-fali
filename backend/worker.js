@@ -443,7 +443,11 @@ export class FortuneJob {
           JSON.stringify({ observations }) +
           " Bu veriyi tek parça kişiye özel falın dayanağı olarak kullan. Her gözlemin geometry alanını koru: circle/ring asla line/yol diye yorumlanamaz; tabak merkezi ile tabak kenarı ayrımını koru. Gözlemleri başlıklara ayırma; yalnızca uygun olanları tek hikâyeye doğal geçişlerle yerleştir. Aynı gözlemi tekrar etme. Bir işaret haber temasını destekliyorsa bunu kişinin gerçekten haber beklediğini bildiğini iddia etmeden, 'sanki uzaktan bir haber bekleniyor; sevindirici bir gelişme olabilir' gibi ihtimalli ve sohbet eder bir dille anlat. Aile, ilişki, iş veya borç gibi kişisel bilgileri varsayma; hangi konuyla ilgili olduğu görünmüyorsa açık bırak. Gözlem yoksa sembol uydurma. visualMark, geometry ve region alanlarını kullanıcıya rapor gibi sıralama; folklorik anlamı sıcak ve doğal falcı diliyle aktar.";
       }
-      const finalPrompt = (job.kind === "personal" ? personalPrompt + "\n\n" + personalVoiceGuide : prompt) +
+      const standardPrompt = "Sen YaPaYCiN'in dikkatli, doğal ve sıcak kahve falı yorumcususun. Fotoğraf rolleri: " + photoRoleGuide + " " + saucerRule + " Yüklenen tüm fincan ve varsa tabak fotoğraflarını birlikte incele; farklı açılardaki aynı izi tekrar sayma. " +
+        "ÖNCE fotoğraflardaki gerçekten seçilebilen şekilleri, hemen ardından verilecek geleneksel kahve falı sembol sözlüğündeki biçim tarifleriyle karşılaştır. Yalnızca silueti açıkça uyuşan sembolleri tanı; benzerliği zorlama, belirsiz lekeleri hayvan/insan/nesne diye adlandırma. En fazla 3-4 güçlü sembol kullan; net sembol yoksa sembol uydurma. Tanıdığın sembolün adını ve geleneksel çağrışımını falın içinde doğal biçimde geçir; sembolleri listeleme veya ayrı rapor yazma. Fincan ile tabağı karıştırma, aynı izi farklı fotoğraflarda iki kez yorumlama. " +
+        "Kullanıcıya TEK PARÇA, tek akışta okunan, sıcak ve doyurucu bir fal yaz. Türkçe metin mutlaka aynen ‘Neyse hâlin, çıksın falın…’ sözleriyle başlasın. Başlık, alt başlık, madde, numara, ayrı geçmiş/şimdi/gelecek bölümü veya teknik fotoğraf tarifi kullanma. Yaklaşık 180-260 kelime yaz; fotoğraf yeterli kanıt sunmuyorsa sırf uzun olsun diye doldurma. Seçilen sembollerin anlamlarını tek bir hikâye içinde birbirine bağla; aynı anlamı tekrar etme. " +
+        "Kişinin işini, borcunu, ilişki durumunu, ailesini veya beklediği bir olayı biliyormuş gibi varsayma. İsim, tarih, miktar, kesin haber, kesin yolculuk, evlilik, kazanç veya olay uydurma. Sağlık, ölüm, hamilelik, hukuki sonuç ya da finansal karar tavsiyesi verme. Geleceği kesinlik değil olasılık diliyle anlat. Genel geçer nasihat ve klişe cümlelerle doldurma. Görseldeki şekil net değilse bunu sembole çevirmek yerine yorumda ölçülü kal. Yalnızca JSON döndür: {\"reading\":\"tek parça fal metni\",\"details\":\"\"}. details boş string olmalı.";
+      const finalPrompt = (job.kind === "personal" ? personalPrompt + "\n\n" + personalVoiceGuide : standardPrompt) +
         (personalEvidenceText ? "\n\n" + personalEvidenceText : "") +
         "\n\n" + buildCoffeeSymbolReference();
       const readingText = await askGemini(this.env, [{ text: finalPrompt }, ...parts], {
@@ -455,29 +459,14 @@ export class FortuneJob {
         const match = readingText.match(/\\{[\\s\\S]*\\}/);
         if (match) { try { sections = JSON.parse(match[0]); } catch {} }
       }
-      if (!sections || !(job.kind === "personal"
-        ? typeof sections.reading === "string" && sections.reading.trim()
-        : ["past", "present", "future", "money", "love", "nearFuture"].every(key => typeof sections[key] === "string" && sections[key].trim())
-      ) || typeof sections.details !== "string") {
+      if (!sections || typeof sections.reading !== "string" || !sections.reading.trim() || typeof sections.details !== "string") {
         throw new Error(job.language === "en" ? "The reading response could not be parsed. Please try again." : "Fal yanıtı okunamadı. Lütfen tekrar dene.");
       }
-      const reading = job.kind === "personal"
-        ? sections.reading.trim()
-        : (job.language === "en" ? "PAST\\n" + sections.past + "\\n\\nPRESENT\\n" + sections.present + "\\n\\nFUTURE\\n" + sections.future + "\\n\\nMONEY READING\\n" + sections.money + "\\n\\nLOVE & RELATIONSHIPS\\n" + sections.love + "\\n\\nNEAR FUTURE\\n" + sections.nearFuture : "GEÇMİŞ\\n" + sections.past + "\\n\\nŞİMDİ\\n" + sections.present + "\\n\\nGELECEK\\n" + sections.future + "\\n\\nPARA FALI\\n" + sections.money + "\\n\\nAŞK VE İLİŞKİLER\\n" + sections.love + "\\n\\nYAKIN DÖNEM\\n" + sections.nearFuture);
-      let annotations = [];
-      let annotationStatus = "empty";
-      let annotationMessage = "Bu falda işaretlenecek kadar belirgin telve izi bulunamadı.";
-      try {
-        const markPrompt = "Türk kahvesi fincanı ve varsa fincan tabağı fotoğraflarındaki belirgin telve izlerini işaretle. Gerçekten görülen telve kümeleri, çizgiler, dallanan izler ve halkaları seç; olmayan şekil uydurma. Her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. x,y koordinatları 0-1000 aralığında; imageIndex sıfır tabanlı fotoğraf sırasıdır. label kısa Türkçe isim, description konum ve görünüşü anlatan ihtiyatlı bir cümle olsun. Yalnızca JSON nesnesi döndür; nesnede annotations dizisi ve her elemanda imageIndex, x, y, label, description alanları bulunsun. Fotoğraf sayısı " + job.images.length + ".";
-        const markText = await askGemini(this.env, [{ text: markPrompt }, ...parts], { temperature: 0, maxOutputTokens: 700, responseMimeType: "application/json" }, job.kind + "_marking");
-        let parsed;
-        try { parsed = JSON.parse(markText); } catch { parsed = null; }
-        if (Array.isArray(parsed?.annotations)) {
-          annotations = parsed.annotations.filter(mark => Number.isInteger(mark.imageIndex) && mark.imageIndex >= 0 && mark.imageIndex < job.images.length && Number.isFinite(mark.x) && mark.x >= 0 && mark.x <= 1000 && Number.isFinite(mark.y) && mark.y >= 0 && mark.y <= 1000 && typeof mark.label === "string" && mark.label.length > 0 && mark.label.length <= 45 && typeof mark.description === "string" && mark.description.length > 0 && mark.description.length <= 180).slice(0, 8);
-          if (annotations.length) { annotationStatus = "ok"; annotationMessage = ""; }
-        } else { annotationStatus = "invalid_response"; }
-      } catch (error) { annotationStatus = "error"; annotationMessage = String(error?.message || "Telve işaretleme hatası").slice(0, 180); }
-      job.result = { sections: job.kind === "personal" ? { reading: sections.reading.trim(), details: sections.details } : sections, reading, details: sections.details, language: job.language, annotations, annotationStatus, annotationMessage };
+      const reading = sections.reading.trim();
+      const annotations = [];
+      const annotationStatus = "disabled";
+      const annotationMessage = "";
+      job.result = { sections: { reading: sections.reading.trim(), details: sections.details }, reading, details: sections.details, language: job.language, annotations, annotationStatus, annotationMessage };
       job.status = "done"; job.stage = "Tamamlandı"; job.completedAt = Date.now(); delete job.images; delete job.deviceHash; delete job.quotaDay;
       await this.state.storage.put("job", job);
     } catch (error) {
