@@ -444,7 +444,7 @@ export class FortuneJob {
         } else { annotationStatus = "invalid_response"; }
       } catch (error) { annotationStatus = "error"; annotationMessage = String(error?.message || "Telve işaretleme hatası").slice(0, 180); }
       job.result = { sections: job.kind === "personal" ? { reading: sections.reading.trim(), details: sections.details } : sections, reading, details: sections.details, language: job.language, annotations, annotationStatus, annotationMessage };
-      job.status = "done"; job.stage = "Tamamlandı"; job.completedAt = Date.now(); delete job.images;
+      job.status = "done"; job.stage = "Tamamlandı"; job.completedAt = Date.now(); delete job.images; delete job.deviceHash; delete job.quotaDay;
       await this.state.storage.put("job", job);
     } catch (error) {
       const detail = String(error?.message || "Fal hazırlanırken bir hata oluştu.").slice(0, 200);
@@ -454,11 +454,14 @@ export class FortuneJob {
       console.error("Fortune job failed:", { jobId: job.id, kind: job.kind, stage: job.stage || "", status: error?.status || 0, error: detail });
       // Fotoğraflar hata kaydında tutulmaz; kullanıcı verisini gereksiz yere saklamayız.
       delete job.images;
-      await this.state.storage.put("job", job);
       if (job.deviceHash) {
         const quotaStub = this.env.FORTUNE_JOBS.get(this.env.FORTUNE_JOBS.idFromName("daily-free-fal-limit-v1"));
-        await quotaStub.fetch("https://fortune-job/quota/release", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceHash: job.deviceHash, day: job.quotaDay || turkeyDayKey() }) });
+        try {
+          await quotaStub.fetch("https://fortune-job/quota/release", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceHash: job.deviceHash, day: job.quotaDay || turkeyDayKey() }) });
+        } catch (releaseError) { console.error("Daily free-fal quota release failed:", String(releaseError)); }
       }
+      delete job.deviceHash; delete job.quotaDay;
+      await this.state.storage.put("job", job);
     }
   }
 }
