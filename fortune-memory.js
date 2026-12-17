@@ -146,7 +146,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const present=shapeEvidence+" "+density+(observedAreas.length?" Tespit edilen alanlar: "+observedAreas.join(" "):"");
  const photoRows=metrics.map((m,i)=>{
   const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";
-  return (i+1)+". fotoğraf ("+kind+"): "+m.marks.length+" geometrik alan; koyu piksel oranı %"+(m.dark*100).toFixed(1)+".";
+  return (i+1)+". fotoğraf ("+kind+"): "+(m.surfaceDetected?"iç yüzey sınırı bulundu (güven %"+Math.round((m.surfaceConfidence||0)*100)+")":"iç yüzey sınırı güvenle bulunamadı; telve eşleştirmesi yapılmadı")+"; "+m.marks.length+" geometrik alan; koyu piksel oranı %"+(m.dark*100).toFixed(1)+".";
  });
  const featureRows=annotations.map((m,i)=>{
   const f=m.features||{};
