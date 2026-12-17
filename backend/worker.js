@@ -25,7 +25,7 @@ function turkeyDayKey() {
 function imageParts(images) {
   return images.map(image => ({ inline_data: { mime_type: image.mimeType, data: image.data } }));
 }
-async function askGemini(env, parts, generationConfig = {}) {
+async function askGemini(env, parts, generationConfig = {}, metricLabel = "unknown") {
   const url = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent";
   const retryable = new Set([429, 500, 502, 503, 504]);
   let lastStatus = 0;
@@ -40,6 +40,16 @@ async function askGemini(env, parts, generationConfig = {}) {
       let result = {};
       try { result = await response.json(); } catch {}
       if (response.ok) {
+        const usage = result.usageMetadata || {};
+        console.log("GEMINI_TOKEN_USAGE " + JSON.stringify({
+          model: MODEL,
+          operation: metricLabel,
+          promptTokenCount: Number.isFinite(usage.promptTokenCount) ? usage.promptTokenCount : null,
+          candidatesTokenCount: Number.isFinite(usage.candidatesTokenCount) ? usage.candidatesTokenCount : null,
+          thoughtsTokenCount: Number.isFinite(usage.thoughtsTokenCount) ? usage.thoughtsTokenCount : null,
+          cachedContentTokenCount: Number.isFinite(usage.cachedContentTokenCount) ? usage.cachedContentTokenCount : null,
+          totalTokenCount: Number.isFinite(usage.totalTokenCount) ? usage.totalTokenCount : null
+        }));
         const candidate = result.candidates?.[0];
         const text = (candidate?.content?.parts || []).map(part => part.text || "").join("\n").trim();
         if (text) return text;
@@ -345,7 +355,7 @@ export class FortuneJob {
         '{"roles":["cup","cup","saucer"]}. roles dizisi tam olarak ' + job.images.length + ' elemanlı olsun ve fotoğraf sırasını korusun. Ek alan üretme.';
       const validationText = await askGemini(this.env, [{ text: validationPrompt }, ...parts], {
         temperature: 0, maxOutputTokens: 180, responseMimeType: "application/json"
-      });
+      }, job.kind + "_photo_validation");
       let validation;
       try { validation = JSON.parse(validationText); }
       catch { const match = validationText.match(/\\{[\\s\\S]*\\}/); if (match) validation = JSON.parse(match[0]); }
@@ -386,7 +396,7 @@ export class FortuneJob {
           "Yalnızca JSON döndür: {\"observations\":[{\"imageIndex\":0,\"region\":\"tabak merkezi\",\"geometry\":\"circle\",\"visualMark\":\"merkezde yuvarlak telve izi\",\"confidence\":0.8,\"folkloreMeaning\":\"tamamlanma veya kapanan döngü\",\"suggestedTheme\":\"yakın dönem\"}]}. Fotoğraf sayısı " + job.images.length + ".";
         const evidenceResponse = await askGemini(this.env, [{ text: evidencePrompt }, ...parts], {
           temperature: 0.15, maxOutputTokens: 900, responseMimeType: "application/json"
-        });
+        }, "personal_symbol_analysis");
         let evidence;
         try { evidence = JSON.parse(evidenceResponse); }
         catch {
@@ -414,7 +424,7 @@ export class FortuneJob {
         "\n\n" + buildCoffeeSymbolReference();
       const readingText = await askGemini(this.env, [{ text: finalPrompt }, ...parts], {
         temperature: job.kind === "personal" ? 0.82 : 0.65, maxOutputTokens: 1800, responseMimeType: "application/json"
-      });
+      }, job.kind + "_reading");
       let sections;
       try { sections = JSON.parse(readingText); }
       catch {
@@ -435,7 +445,7 @@ export class FortuneJob {
       let annotationMessage = "Bu falda işaretlenecek kadar belirgin telve izi bulunamadı.";
       try {
         const markPrompt = "Türk kahvesi fincanı ve varsa fincan tabağı fotoğraflarındaki belirgin telve izlerini işaretle. Gerçekten görülen telve kümeleri, çizgiler, dallanan izler ve halkaları seç; olmayan şekil uydurma. Her fotoğraf için en fazla 2, toplamda en fazla 8 işaret ver. x,y koordinatları 0-1000 aralığında; imageIndex sıfır tabanlı fotoğraf sırasıdır. label kısa Türkçe isim, description konum ve görünüşü anlatan ihtiyatlı bir cümle olsun. Yalnızca JSON nesnesi döndür; nesnede annotations dizisi ve her elemanda imageIndex, x, y, label, description alanları bulunsun. Fotoğraf sayısı " + job.images.length + ".";
-        const markText = await askGemini(this.env, [{ text: markPrompt }, ...parts], { temperature: 0, maxOutputTokens: 700, responseMimeType: "application/json" });
+        const markText = await askGemini(this.env, [{ text: markPrompt }, ...parts], { temperature: 0, maxOutputTokens: 700, responseMimeType: "application/json" }, job.kind + "_marking");
         let parsed;
         try { parsed = JSON.parse(markText); } catch { parsed = null; }
         if (Array.isArray(parsed?.annotations)) {
