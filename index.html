@@ -62,7 +62,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 .theme-reset{width:100%;margin-top:12px;padding:12px;border:1px solid var(--theme-border);border-radius:11px;background:var(--theme-soft);color:#fff;font:800 13px "Nunito",sans-serif}
 </style>
 </head>
-<body><main><div class="language-switch" role="group" aria-label="Language"><button type="button" id="langTR" class="active" aria-pressed="true">🇹🇷 TR</button><button type="button" id="langEN" aria-pressed="false">🇬🇧 EN</button></div><span class="version" aria-label="Uygulama sürümü Y40">Y40</span>
+<body><main><span class="version" aria-label="Uygulama sürümü Y41">Y41</span>
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>KAHVE FALI</h2>
 <p class="tagline">Fincanını göster, hikâyeni YaPaYCiN anlatsın!</p>
 <nav class="main-tabs" aria-label="Ana menü">
@@ -162,7 +162,7 @@ const dailyFortunes=[
 "“Güzel başlangıçlar için mükemmel zamanı bekleme.” 🌈",
 "“Kendine iyi davran; sen de kendi hayatının önemli bir parçasısın.” 💜"
 ];
-function showDailyFortune(){const now=new Date();const dateKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();const index=((dateKey*37+Math.floor(dateKey/7))%dailyFortunes.length);window.__yapaycinDailyIndex=index;document.querySelector('#dailyDate').textContent=now.toLocaleDateString(localStorage.getItem('yapaycinLanguageV1')==='en'?'en-US':'tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.querySelector('#dailyReading').textContent=localStorage.getItem('yapaycinLanguageV1')==='en'?window.__yapaycinDailyArrays?.dailyEn?.[index]||dailyFortunes[index]:dailyFortunes[index];}
+function showDailyFortune(){const now=new Date();const dateKey=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();const index=((dateKey*37+Math.floor(dateKey/7))%dailyFortunes.length);window.__yapaycinDailyIndex=index;document.querySelector('#dailyDate').textContent=now.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});document.querySelector('#dailyReading').textContent=dailyFortunes[index];}
 showDailyFortune();
 document.querySelector("#shareDaily").onclick=()=>shareQuoteCard(document.querySelector("#dailyReading").textContent);
 const luckDeck=[
@@ -182,26 +182,17 @@ function renderLuckState(){
  const buttons=[...document.querySelectorAll(".luck-choice")],backs=["✦","☾","✧"];
  buttons.forEach((button,index)=>{const card=luckDeck[luckRound[index]];button.disabled=!!luckState?.selected;button.classList.toggle("chosen",!!luckState?.selected&&luckState.position===index);button.innerHTML=luckState?.selected&&luckState.position===index?'<span class="luck-back">'+card.icon+'</span>'+card.symbol:'<span class="luck-back">'+backs[index]+'</span>Kart '+(index+1);button.onclick=()=>revealLuckCard(index);});
  const result=document.querySelector("#luckResult"),again=document.querySelector("#luckAgain"),share=document.querySelector("#shareLuck");result.replaceChildren();again.hidden=true;share.hidden=!luckState?.selected;
- if(luckState?.selected){const title=document.createElement("strong");const cardIndex=luckRound[luckState.position];const arrays=window.__yapaycinDailyArrays;title.textContent=(localStorage.getItem('yapaycinLanguageV1')==='en'?arrays.enSymbols:arrays.trSymbols)[cardIndex]+" · "+(localStorage.getItem('yapaycinLanguageV1')==='en'?"Today's card":"Bugünün kartı");const messageText=localStorage.getItem('yapaycinLanguageV1')==='en'?arrays.luckEn[cardIndex][luckState.messageKey?.split('-').pop()|0]:luckState.message;result.replaceChildren(title,document.createTextNode(messageText));result.hidden=false;const lock=document.createElement("div");lock.className="luck-locked";lock.textContent="Bugünkü kart hakkını kullandın. Yeni kart yarın açılacak. 🌙";result.append(lock);}
+ if(luckState?.selected){const title=document.createElement("strong");const cardIndex=luckRound[luckState.position];title.textContent=luckDeck[cardIndex].symbol+" · Bugünün kartı";result.replaceChildren(title,document.createTextNode(luckState.message));result.hidden=false;const lock=document.createElement("div");lock.className="luck-locked";lock.textContent="Bugünkü kart hakkını kullandın. Yeni kart yarın açılacak. 🌙";result.append(lock);}
  else result.hidden=true;
 }
-function langMessageForLuck(){if(!luckState?.selected)return "";if(window.YaPaYCinLanguage?.get()!=="en")return luckState.message;const cardIndex=luckRound[luckState.position],messageIndex=Number(luckState.messageKey?.split("-").pop()||0);return window.__yapaycinDailyArrays?.luckEn?.[cardIndex]?.[messageIndex]||luckState.message;}
+function langMessageForLuck(){return luckState?.selected?luckState.message:"";}
 function initLuckCards(){luckState=readLuckState();if(!luckState){luckRound=[0,1,2,3,4,5].sort(()=>Math.random()-.5).slice(0,3);luckState={day:localDayKey(),round:luckRound,selected:false};saveLuckState(luckState);}else luckRound=luckState.round;window.__yapaycinLuckState=luckState;window.__yapaycinLuckRound=luckRound;renderLuckState();if(luckState?.selected)warmQuoteCard(luckState.message);}
 function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};window.__yapaycinLuckState=luckState;window.__yapaycinLuckRound=luckRound;saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();window.YaPaYCinLanguage?.apply();warmQuoteCard(langMessageForLuck());}
 function revealLuckCard(position){if(luckState?.selected||luckState?.day!==localDayKey())return;const cardIndex=luckRound[position],card=luckDeck[cardIndex];const recent=(()=>{try{return JSON.parse(localStorage.getItem("yapaycinLuckRecentV1")||"[]");}catch(e){return[];}})();const options=card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index})).filter(x=>!recent.includes(x.key));const pool=options.length?options:card.messages.map((message,index)=>({message,index,key:card.symbol+"-"+index}));const choice=pool[Math.floor(Math.random()*pool.length)];luckState={day:localDayKey(),round:luckRound,selected:true,position,symbol:card.symbol,message:choice.message,messageKey:choice.key};saveLuckState(luckState);try{localStorage.setItem("yapaycinLuckRecentV1",JSON.stringify([choice.key,...recent].slice(0,12)));}catch(e){}renderLuckState();window.YaPaYCinLanguage?.apply();warmQuoteCard(langMessageForLuck());}
 document.querySelector("#luckAgain").hidden=true;
 initLuckCards();
 document.querySelector("#shareLuck").onclick=()=>{if(luckState?.selected)shareQuoteCard(langMessageForLuck());};
-async function translateFortuneSections(sections,sourceLanguage,targetLanguage,cacheKey){
- const key=cacheKey+"|"+targetLanguage;
- if(fortuneTranslationCache.has(key))return fortuneTranslationCache.get(key);
- const response=await fetch(WORKER_URL+"translate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({sections,sourceLanguage,targetLanguage})});
- const data=await response.json();
- if(!response.ok||!data.sections)throw new Error(data.error||"Fal çevrilemedi.");
- fortuneTranslationCache.set(key,data.sections);return data.sections;
-}
-const fortuneTranslationCache=new Map();
-let currentFortuneOriginal=null,currentFortuneSourceLanguage="tr",currentFortuneTranslationToken=0,currentFortuneCacheKey="",activeHistoryItem=null,historyTranslationToken=0;
+let activeHistoryItem=null;
 function historySectionLabels(lang){return lang==="en"?{past:"Past",present:"Present",future:"Future",money:"Money Reading",love:"Love & Relationships",nearFuture:"Near Future",details:"Cup Observation"}:{past:"Geçmiş",present:"Şimdi",future:"Gelecek",money:"Para Falı",love:"Aşk ve İlişkiler",nearFuture:"Yakın Dönem",details:"Fincan Gözlemi"};}
 function renderHistoryDetail(item,sections,lang){
  const root=document.querySelector("#historyReading");root.replaceChildren();const labels=historySectionLabels(lang);
@@ -214,18 +205,11 @@ function renderHistoryDetail(item,sections,lang){
  const full=sections&&typeof sections.reading==="string"?sections.reading:sections?Object.entries(sections).filter(([k,v])=>String(v||"").trim()).map(([k,v])=>(labels[k]||k)+"\\n"+v).join("\\n\\n"):String(item.reading||"");
  const shareAll=document.createElement("button");shareAll.type="button";shareAll.className="card-action";shareAll.textContent=lang==="en"?"🌙 Share the complete reading as one image":"🌙 Tüm falımı tek görsel kart yap ve paylaş";shareAll.onclick=()=>shareFortuneCard(lang==="en"?"My complete reading":"Falımın tamamı",full);root.append(shareAll);
 }
-async function openHistoryItem(item){
- activeHistoryItem=item;const detail=document.querySelector("#historyDetail");detail.hidden=false;
- const lang=window.YaPaYCinLanguage?.get()||"tr";const source=item.language==="en"?"en":item.language==="tr"?"tr":(/^PAST\b/.test(String(item.reading||""))?"en":"tr");
- renderHistoryDetail(item,item.sections,source);
- if(source!==lang&&item.sections){
-  const token=++historyTranslationToken;const root=document.querySelector("#historyReading");
-  const loading=document.createElement("p");loading.textContent=lang==="en"?"Translating your reading…":"Falın seçtiğin dile çevriliyor…";root.prepend(loading);
-  try{const translated=await translateFortuneSections(item.sections,source,lang,"history-"+item.id);if(token===historyTranslationToken&&activeHistoryItem?.id===item.id)renderHistoryDetail(item,translated,lang);}
-  catch(error){if(token===historyTranslationToken){const note=document.createElement("p");note.textContent=lang==="en"?"Translation could not be completed. Showing the original reading.":"Çeviri tamamlanamadı. Falın orijinal dili gösteriliyor.";root.prepend(note);}}
+function openHistoryItem(item){
+  activeHistoryItem=item;const detail=document.querySelector("#historyDetail");detail.hidden=false;
+  const source=item.language==="en"?"en":"tr";renderHistoryDetail(item,item.sections,source);
+  if(history.state?.yapaycinView!=="detail")history.pushState({yapaycinView:"detail"},"","#fal-detay");detail.scrollIntoView({behavior:"smooth",block:"start"});
  }
- if(history.state?.yapaycinView!=="detail")history.pushState({yapaycinView:"detail"},"","#fal-detay");detail.scrollIntoView({behavior:"smooth",block:"start"});
-}
 function renderPersonalHistory(){
  const list=document.querySelector("#personalHistoryList");list.replaceChildren();const records=YaPaYCiNFalMemory.getHistory("personal");
  if(!records.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent="Henüz kişiye özel fal geçmişin yok. İlk yorumun burada görünecek. ☕";list.append(empty);return;}
@@ -236,25 +220,6 @@ function renderFortuneHistory(){
  if(!records.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent=window.YaPaYCinLanguage?.get()==="en"?"No saved readings yet. Your first reading will appear here. ☕":"Henüz kayıtlı falın yok. İlk falını hazırladığında burada görünecek. ☕";list.append(empty);return;}
  records.forEach(item=>{const card=document.createElement("article");card.className="history-item";const date=document.createElement("div");date.className="history-date";date.textContent=YaPaYCiNFalMemory.dateLabel(item,window.YaPaYCinLanguage?.get()||"tr");const preview=document.createElement("p");preview.className="history-preview";const full=String(item.reading||"");preview.textContent=full.slice(0,180)+(full.length>180?"…":"");const actions=document.createElement("div");actions.className="history-actions";const open=document.createElement("button");open.type="button";open.textContent=window.YaPaYCinLanguage?.get()==="en"?"Open reading":"Falımı aç";open.onclick=()=>openHistoryItem(item);const remove=document.createElement("button");remove.type="button";remove.textContent=window.YaPaYCinLanguage?.get()==="en"?"Delete":"Sil";remove.onclick=()=>{if(YaPaYCiNFalMemory.removeHistory(item.id))renderFortuneHistory();};actions.append(open,remove);card.append(date,preview,actions);list.append(card);});
 }
-window.__yapaycinOnLanguageChange=async function(targetLanguage){
- if(currentFortuneOriginal&&!document.querySelector("#result").hidden&&!document.querySelector("#homeView").hidden){
-  const token=++currentFortuneTranslationToken;
-  if(targetLanguage===currentFortuneSourceLanguage)displayFortuneResult({...currentFortuneOriginal,__translated:true},null);
-  else{
-   message.textContent=targetLanguage==="en"?"Translating your reading…":"Falın seçtiğin dile çevriliyor…";
-   try{const sourceSections={...(currentFortuneOriginal.sections||{}),...(currentFortuneOriginal.details?{details:currentFortuneOriginal.details}:{})};const translated=await translateFortuneSections(sourceSections,currentFortuneSourceLanguage,targetLanguage,currentFortuneCacheKey);if(token===currentFortuneTranslationToken)displayFortuneResult({...currentFortuneOriginal,sections:translated,details:translated.details||currentFortuneOriginal.details||"",__translated:true},null);}
-   catch(error){if(token===currentFortuneTranslationToken)message.textContent=targetLanguage==="en"?"Translation failed; the original reading is still available.":"Çeviri yapılamadı; falının orijinali korunuyor.";}
-  }
- }
- if(activeHistoryItem&&!document.querySelector("#historyView").hidden&&!document.querySelector("#historyDetail").hidden){
-  const item=activeHistoryItem,source=item.language==="en"?"en":item.language==="tr"?"tr":(/^PAST\b/.test(String(item.reading||""))?"en":"tr");
-  const token=++historyTranslationToken;
-  if(source===targetLanguage)renderHistoryDetail(item,item.sections,source);
-  else if(item.sections){try{const translated=await translateFortuneSections(item.sections,source,targetLanguage,"history-"+item.id);if(token===historyTranslationToken&&activeHistoryItem?.id===item.id)renderHistoryDetail(item,translated,targetLanguage);}catch(error){if(token===historyTranslationToken)renderHistoryDetail(item,item.sections,source);}}
- }
- renderFortuneHistory();
-};
-
 function showAppView(view){
  const homeOpen=view==="home",personalOpen=view==="personal",exploreOpen=view==="explore",historyOpen=view==="history",gamesOpen=view==="games",settingsOpen=view==="settings";
  document.querySelector("#homeView").hidden=!homeOpen;document.querySelector("#personalView").hidden=!personalOpen;document.querySelector("#exploreView").hidden=!exploreOpen;document.querySelector("#historyView").hidden=!historyOpen;document.querySelector("#gamesView").hidden=!gamesOpen;document.querySelector("#settingsView").hidden=!settingsOpen;
@@ -373,7 +338,7 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
  const isPersonal=kind==="personal",targetReading=isPersonal?document.querySelector("#personalReading"):reading,targetResult=isPersonal?document.querySelector("#personalResult"):result,targetMessage=isPersonal?personalMessage:message;
  if(!data||!data.reading){targetMessage.textContent='Fal sonucu okunamadı.';return false;}
  targetResult.hidden=false;
- if(!data.__translated){currentFortuneOriginal={...data};currentFortuneSourceLanguage=data.language==="en"?"en":(localStorage.getItem("yapaycinLanguageV1")==="en"?"en":"tr");currentFortuneCacheKey="current-"+Date.now();}
+ if(!data.__translated){currentFortuneOriginal={...data};currentFortuneSourceLanguage="tr";currentFortuneCacheKey="current-"+Date.now();}
  targetReading.replaceChildren();
  if(isPersonal){
   const paragraph=document.createElement('p');paragraph.className='personal-reading-text';paragraph.textContent=String(data.sections?.reading||data.reading);targetReading.append(paragraph);
@@ -386,7 +351,7 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
  }else warmShareCards([['Falımın tamamı',data.reading]]);
  targetMessage.textContent=isPersonal?'Kişiye özel falın hazır! ☕':visualAnnotations.length?'Falın hazır! Fincandaki belirgin şekilleri fotoğrafların üzerinde işaretledim. ✨':data.annotationStatus==='error'?'Falın hazır; telve işaretleme servisi hata verdi.':'Falın hazır! Bu kez işaretlenecek kadar belirgin şekil bulunamadı. ✨';
  if(!isPersonal){read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
- if(!isPersonal&&!data.__translated&&currentFortuneSourceLanguage!==(window.YaPaYCinLanguage?.get()||'tr'))setTimeout(()=>window.__yapaycinOnLanguageChange?.(window.YaPaYCinLanguage?.get()||'tr'),0);
+ 
  return true;
 }
 const activeFortunePolls=new Set();const personalJobIds=new Set();
@@ -430,8 +395,11 @@ window.onNativeJobState=function(raw){
  catch{}
  return false;
 };
+function getDailyDeviceId(){
+  try{const nativeId=window.YaPaYCiNNative?.getDeviceId?.();if(typeof nativeId==="string"&&nativeId.length>=8)return "android:"+nativeId;let id=localStorage.getItem("yapaycinDailyDeviceIdV1");if(!id){id=crypto.randomUUID?crypto.randomUUID():"web-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("yapaycinDailyDeviceIdV1",id);}return "web:"+id;}catch{return "";}
+ }
 read.onclick=async()=>{
- if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}
+ if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}const deviceId=getDailyDeviceId();if(!deviceId){message.textContent='Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.';return;}
  let fingerprints=[];
  try{
   fingerprints=await YaPaYCiNFalMemory.fingerprintFiles(files);
@@ -444,7 +412,7 @@ read.onclick=async()=>{
  let responseStatus=0,submitted=false;
  try{
   const images=await Promise.all(files.map(makeJpeg));
-  const response=await fetch(WORKER_URL+'jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images,language:localStorage.getItem('yapaycinLanguageV1')==='en'?'en':'tr'})});
+  const response=await fetch(WORKER_URL+'jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images,language:"tr",deviceId:getDailyDeviceId()})});
   responseStatus=response.status;const data=await response.json();
   if(!response.ok)throw new Error(data.error||'Fal işlemi başlatılamadı.');
   if(!data.jobId||!data.accessToken)throw new Error('Fal işi başlatılamadı.');
@@ -454,7 +422,7 @@ read.onclick=async()=>{
   message.textContent='Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin; hazır olunca bildirim gelecek. ☕';
   pollPersistentJob(job.jobId,job.token,fingerprints);
  }catch(error){
-  if(!submitted&&fingerprints.length&&(responseStatus===0||responseStatus===429||responseStatus>=500)){
+  if(!submitted&&fingerprints.length&&(responseStatus===0||responseStatus>=500)){
    try{const fallback=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);displayFortuneResult(fallback,fingerprints);}
     catch(localError){message.textContent='Falın şu anda hazırlanamadı. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
   }else{message.textContent=error.message||'Fal servisine ulaşılamadı.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
@@ -474,7 +442,7 @@ document.querySelector("#personalCamera").addEventListener("change",e=>{addPerso
 document.querySelector("#personalPicker").addEventListener("change",e=>{addPersonalPhotos(e.target.files);e.target.value="";});
 let personalPollActive=false;
 async function pollPersonalJob(jobId,token){if(personalPollActive)return;personalPollActive=true;try{for(let attempt=0;attempt<90;attempt++){try{const response=await fetch(WORKER_URL+"jobs/"+encodeURIComponent(jobId)+"?token="+encodeURIComponent(token),{cache:"no-store"});const data=await response.json();if(response.ok&&data.status==="done"){const savedFiles=files.slice();files.splice(0,files.length,...personalFiles);displayFortuneResult({...data.result,annotations:[]},personalFingerprints,"personal");files.splice(0,files.length,...savedFiles);read.disabled=savedFiles.length<3;personalStep("entry");document.querySelector("#personalResult").scrollIntoView({behavior:"smooth",block:"start"});personalMessage.textContent="Kişiye özel falın hazır! ☕";if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(jobId);return;}if(data.status==="error"){personalMessage.textContent=data.error||"Falın hazırlanamadı. Fotoğraflarını kontrol edip tekrar deneyebilirsin.";personalRead.disabled=personalFiles.length<3;personalRead.textContent="📤 Fotoğrafları Yükle";return;}}catch{}await new Promise(resolve=>setTimeout(resolve,5000));}personalMessage.textContent="Falın hazırlanmaya devam ediyor. Biraz sonra tekrar kontrol edebilirsin.";}finally{personalPollActive=false;}}
-personalRead.onclick=async()=>{if(personalFiles.length<3||personalFiles.length>6){personalMessage.textContent="En az 3, en fazla 6 fotoğraf gerekli.";return;}personalRead.disabled=true;personalRead.textContent="☕ Falın hazırlanıyor...";personalMessage.textContent="✨ Fotoğrafların güvenli şekilde aktarılıyor…";try{personalFingerprints=await YaPaYCiNFalMemory.fingerprintFiles(personalFiles);const images=await Promise.all(personalFiles.map(file=>makeJpeg(file)));if(images.reduce((sum,item)=>sum+item.data.length,0)>14000000)throw new Error("Fotoğrafların toplam boyutu fazla. Daha küçük fotoğraflar seçip tekrar dene.");const response=await fetch(WORKER_URL+"jobs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"personal",images,language:localStorage.getItem("yapaycinLanguageV1")==="en"?"en":"tr"})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Fal işlemi başlatılamadı.");if(!data.jobId||!data.accessToken)throw new Error("Fal işi başlatılamadı.");personalJobIds.add(data.jobId);if(window.YaPaYCiNNative){if(window.YaPaYCiNNative.startPersonalFortuneJob)window.YaPaYCiNNative.startPersonalFortuneJob(data.jobId,data.accessToken,JSON.stringify(personalFingerprints));else window.YaPaYCiNNative.startFortuneJob(data.jobId,data.accessToken,JSON.stringify(personalFingerprints));}personalMessage.textContent="YaPaYCiN senin için çalışıyor… Falın hazırlanıyor. ☕";pollPersonalJob(data.jobId,data.accessToken);}catch(error){personalMessage.textContent=error.message||"Fal servisine ulaşılamadı.";personalRead.disabled=personalFiles.length<3;personalRead.textContent="📤 Fotoğrafları Yükle";}};
+personalRead.onclick=async()=>{if(personalFiles.length<3||personalFiles.length>6){personalMessage.textContent="En az 3, en fazla 6 fotoğraf gerekli.";return;}personalRead.disabled=true;personalRead.textContent="☕ Falın hazırlanıyor...";personalMessage.textContent="✨ Fotoğrafların güvenli şekilde aktarılıyor…";try{personalFingerprints=await YaPaYCiNFalMemory.fingerprintFiles(personalFiles);const images=await Promise.all(personalFiles.map(file=>makeJpeg(file)));if(images.reduce((sum,item)=>sum+item.data.length,0)>14000000)throw new Error("Fotoğrafların toplam boyutu fazla. Daha küçük fotoğraflar seçip tekrar dene.");const response=await fetch(WORKER_URL+"jobs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"personal",images,language:"tr"})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Fal işlemi başlatılamadı.");if(!data.jobId||!data.accessToken)throw new Error("Fal işi başlatılamadı.");personalJobIds.add(data.jobId);if(window.YaPaYCiNNative){if(window.YaPaYCiNNative.startPersonalFortuneJob)window.YaPaYCiNNative.startPersonalFortuneJob(data.jobId,data.accessToken,JSON.stringify(personalFingerprints));else window.YaPaYCiNNative.startFortuneJob(data.jobId,data.accessToken,JSON.stringify(personalFingerprints));}personalMessage.textContent="YaPaYCiN senin için çalışıyor… Falın hazırlanıyor. ☕";pollPersonalJob(data.jobId,data.accessToken);}catch(error){personalMessage.textContent=error.message||"Fal servisine ulaşılamadı.";personalRead.disabled=personalFiles.length<3;personalRead.textContent="📤 Fotoğrafları Yükle";}};
 
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').then(registration=>{appRegistration=registration;registration.update();}).catch(()=>{}));
 </script>
@@ -533,44 +501,8 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serv
  ];
  const trSymbols=["Anahtar","Yıldız","Kuş","Yonca","Güneş","Yol"],enSymbols=["Key","Star","Bird","Clover","Sun","Path"];
  Object.assign(trToEn,{"⚙️ Ayarlar":"⚙️ Settings","🎨 Renk Teması":"🎨 Color Theme","Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.":"Choose the app color and make YaPaYCiN your own.","Rengini":"Choose your","Seç":"Color","Seçili renk: Bordo":"Selected color: Burgundy","🎨 Daha fazla renk tonu seç":"🎨 Choose another color shade","Varsayılan bordo-kırmızı temaya dön":"Restore default burgundy-red theme"});
- const langKey="yapaycinLanguageV1";
- let lang=localStorage.getItem(langKey)==="en"?"en":"tr";
- Object.assign(trToEn,{
- "Ben fincanın başındayım, sen de kahveni kap gel! ☕":"I'm here by the cup—bring your coffee along! ☕",
- "Telveler bazen susar; ben biraz gevezeyimdir. 😄":"Sometimes the coffee grounds are quiet; I'm the chatty one. 😄",
- "Güzel bir yorum için önce fincanın içindeki izlere bakalım. ✨":"For a thoughtful reading, let's first look at the patterns inside your cup. ✨",
- "Merak etme, ben sır tutarım… fincanın anlattıkları hariç! 🤭":"Don't worry, I can keep a secret… except what your cup tells me! 🤭",
- "Bugün fincanın hangi hikâyeyi anlatacak, birlikte görelim. 🌙":"Let's see what story your cup has to tell today. 🌙",
- "Bir dilek tut bakalım; fincanın hikâyesine öyle başlayalım. ✨":"Make a wish, and let's begin your cup's story. ✨",
- "Kahven soğumadan sırları konuşalım mı? ☕":"Shall we uncover the secrets before your coffee gets cold? ☕",
- "Ben küçük bir fincanın içinden kocaman hikâyeler çıkarırım. 🧞‍♂️":"I find big stories inside a little coffee cup. 🧞‍♂️",
- "Bazen en güzel haber, hiç beklemediğin bir sohbetten gelir. 💌":"Sometimes the loveliest news comes from an unexpected conversation. 💌",
- "Fincanına dikkatli bakıyorum; aceleye getirmek yok. 🔎":"I'm taking a careful look at your cup; no need to rush. 🔎",
- "Bugün kendine de biraz güzellik ayırmayı unutma. 💜":"Remember to save a little kindness for yourself today. 💜",
- "Her telve izi bir hikâye değil; ben de olmayanı var demem. 😉":"Not every coffee-ground mark tells a story; I won't invent what isn't there. 😉",
- "Şöyle güzel bir kahve kokusu geldi mi, ben hemen uyanırım!":"The moment I smell lovely coffee, I'm wide awake!",
- "Aklındaki soruyu kalbinden geçir; şimdi fincanı inceleyelim. 🌙":"Hold your question in your heart; now let's look at your cup. 🌙",
- "Yol uzun olsa da küçük bir adım her şeyi değiştirebilir.":"Even on a long journey, one small step can change everything.",
- "Ben hazırım, fincanın da hazırsa başlayalım! ☕":"I'm ready—if your cup is ready, let's begin! ☕",
- "Biraz merak, biraz kahve, bolca sohbet… İşte benim işim. 😄":"A little curiosity, some coffee, and plenty of conversation… That's my kind of magic. 😄",
- "Bugün yüzünü güldürecek küçük bir şey bulmanı dilerim. ✨":"I hope you find a little something that makes you smile today. ✨",
- "Sırları anlatırım ama kahvenin hatırını da bilirim. 🤫":"I'll tell the secrets, but I always respect a good cup of coffee. 🤫",
- "Fincanını bana emanet et; gördüğümü dikkatle anlatayım.":"Leave your cup with me; I'll carefully share what I see.",
- "Bazen beklemek de yol almanın bir parçasıdır. 🌿":"Sometimes waiting is part of moving forward. 🌿",
- "Güzel şeyler için önce kendine inanmayı dene. 💫":"For good things to happen, start by believing in yourself. 💫",
- "Benim sihirli lambam yok ama fincanım var! 🤣":"I may not have a magic lamp, but I do have a coffee cup! 🤣",
- "Hazırsan telvelerin izini birlikte sürelim. 🧞‍♂️":"If you're ready, let's follow the coffee grounds together. 🧞‍♂️"
- });
- const enToTr=Object.fromEntries(Object.entries(trToEn).map(([a,b])=>[b,a]));
- function translate(value){if(lang==="tr")return enToTr[value]||value;return trToEn[value]||value;}
- function translateTree(root){
-   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-   const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
-   nodes.forEach(node=>{const p=node.parentElement;if(!p||p.closest("script,style"))return;const raw=node.nodeValue.trim();if(!raw)return;const leading=node.nodeValue.match(/^\s*/)?.[0]||"",trailing=node.nodeValue.match(/\s*$/)?.[0]||"";const translated=translate(raw);if(translated!==raw)node.nodeValue=leading+translated+trailing;});
-   root.querySelectorAll("[aria-label],[title],[placeholder]").forEach(el=>["aria-label","title","placeholder"].forEach(a=>{const v=el.getAttribute(a);if(v)el.setAttribute(a,translate(v));}));
- }
- 
-const themeStorageKey="yapaycinThemeColorV1",defaultThemeColor="#a92d43";
+ const lang="tr";
+  const themeStorageKey="yapaycinThemeColorV1",defaultThemeColor="#a92d43";
 function hexMix(a,b,t){const x=a.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16)),y=b.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));return "#"+x.map((v,i)=>Math.round(v*(1-t)+y[i]*t).toString(16).padStart(2,"0")).join("");}
 function readableOn(hex){const n=hex.match(/[0-9a-f]{2}/gi).map(v=>parseInt(v,16));return (n[0]*299+n[1]*587+n[2]*114)/1000>155?"#21151a":"#ffffff";}
 function colorName(hex){const names={"#a92d43":"Bordo","#d62839":"Kırmızı","#111111":"Siyah","#2563eb":"Mavi","#7c3aed":"Mor","#16a34a":"Yeşil","#f97316":"Turuncu","#ec4899":"Pembe"};return names[hex.toLowerCase()]||"Özel renk";}
@@ -581,37 +513,9 @@ document.querySelector("#colorWheel").addEventListener("pointerdown",chooseWheel
 document.querySelector("#customThemeColor").addEventListener("input",event=>applyThemeColor(event.target.value));
 document.querySelector("#resetTheme").addEventListener("click",()=>applyThemeColor(defaultThemeColor));
 applyThemeColor(localStorage.getItem(themeStorageKey)||defaultThemeColor,false);
-function applyLanguage(){
-   document.documentElement.lang=lang;
-   document.querySelector("#langTR").classList.toggle("active",lang==="tr");
-   document.querySelector("#langEN").classList.toggle("active",lang==="en");
-   document.querySelector("#langTR").setAttribute("aria-pressed",String(lang==="tr"));
-   document.querySelector("#langEN").setAttribute("aria-pressed",String(lang==="en"));
-   translateTree(document.body);
-   document.querySelector("#dailyDate").textContent=new Date().toLocaleDateString(lang==="en"?"en-US":"tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-   const idx=window.__yapaycinDailyIndex;
-   if(Number.isInteger(idx))document.querySelector("#dailyReading").textContent=(lang==="en"?dailyEn:dailyTr)[idx];
-   const state=window.__yapaycinLuckState;
-   if(state?.selected){
-     const cardIndex=window.__yapaycinLuckRound?.[state.position];
-     if(Number.isInteger(cardIndex)){
-       document.querySelector("#luckResult").replaceChildren();
-       const title=document.createElement("strong");title.textContent=(lang==="en"?enSymbols:trSymbols)[cardIndex]+" · "+(lang==="en"?"Today's card":"Bugünün kartı");
-       const msgIndex=Number(state.messageKey?.split("-").pop()||0);
-       document.querySelector("#luckResult").append(title,document.createTextNode(lang==="en"?luckEn[cardIndex][msgIndex]:state.message));warmQuoteCard(lang==="en"?luckEn[cardIndex][msgIndex]:state.message);
-     }
-   }
- }
- document.addEventListener("click",e=>{
-   const target=e.target.closest("#langTR,#langEN");if(!target)return;
-   lang=target.id==="langEN"?"en":"tr";localStorage.setItem(langKey,lang);applyLanguage();window.__yapaycinOnLanguageChange?.(lang);
- });
- const observer=new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length||r.type==="characterData"))translateTree(document.body);});
- observer.observe(document.body,{subtree:true,childList:true,characterData:true});
- window.YaPaYCinLanguage={get:()=>lang,translate,apply:applyLanguage};
-  window.__yapaycinDailyArrays={dailyTr,dailyEn,luckTr,luckEn,trSymbols,enSymbols};
- document.addEventListener("DOMContentLoaded",applyLanguage);
- setTimeout(applyLanguage,0);
-})();
+document.documentElement.lang="tr";
+ document.querySelector("#dailyDate").textContent=new Date().toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+ window.__yapaycinDailyArrays={dailyTr,luckTr,trSymbols};
+ })();
 </script>
 </body></html>
