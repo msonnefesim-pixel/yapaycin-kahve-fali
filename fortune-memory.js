@@ -9,7 +9,8 @@ function findRepeat(fingerprints){const current=Array.from(fingerprints||[]);if(
 function save(fingerprints,reading,kind="standard"){const history=readHistory();history.unshift({id:Date.now().toString(36),kind:kind==="personal"?"personal":"standard",createdAt:new Date().toISOString(),fingerprints:Array.from(fingerprints||[]),reading:String(reading?.reading||'').slice(0,9000),sections:reading?.sections||null,details:String(reading?.details||'').slice(0,4000),language:reading?.language==="en"?"en":"tr"});const retained=[...history.filter(item=>item.kind==="personal").slice(0,LIMIT),...history.filter(item=>item.kind!=="personal").slice(0,LIMIT)].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));try{localStorage.setItem(KEY,JSON.stringify(retained));return true;}catch{try{localStorage.setItem(KEY,JSON.stringify(retained.slice(0,10)));return true;}catch{return false;}}}
 function dateLabel(item,language){try{return new Date(item.createdAt).toLocaleString(language==="en"?"en-US":"tr-TR",{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});}catch{return 'önceki bir tarihte';}}
 
-async function analyzeTelve(file,imageIndex){
+async function analyzeTelve(file,imageIndex,surfaceType="cup"){
+ const surfaceName=surfaceType==="plate"?"Tabak":"Fincan";
  let bitmap;
  try{
   bitmap=await createImageBitmap(file);
@@ -51,25 +52,31 @@ async function analyzeTelve(file,imageIndex){
    else if(c.circularity>=.34&&c.fill>=.48){label='Yuvarlak telve kümesi';meaning='Bir araya gelme veya tamamlanma çağrışımı taşıyabilir';confidence=Math.min(.88,.55+c.circularity*.35);}
    else if(c.fill<.38||c.circularity<.16){label='Düzensiz birleşik şekil';meaning='Birden fazla konunun iç içe geçmesi çağrışımıyla yorumlanabilir';confidence=.58;}
    else{label='Yoğun telve biçimi';meaning='Belirgin bir sembole benzetmek için yeterli şekil özelliği yok';confidence=.5;}
-   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,description:'Fincan görüntüsünün '+zoneY+' '+zoneX+' görünen telve alanı. '+meaning+'. Bu, geometrik benzerliktir; kesin sembol tanısı değildir.'};
+   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' görünen telve alanı. '+meaning+'. Bu, geometrik benzerliktir; kesin sembol tanısı değildir.'};
   });
   return {dark:gray.filter(v=>v<105).length/(size*size),contrast:std,marks,components:components.length};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
-async function makeOfflineReading(files,fingerprints){
+async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const metrics=[],annotations=[];
  for(let i=0;i<Array.from(files).length;i++){
-  const result=await analyzeTelve(files[i],i);
+  const result=await analyzeTelve(files[i],i,photoTypes[i]||"cup");
   metrics.push(result);
   annotations.push(...result.marks);
  }
- const count=Math.max(1,metrics.length);
- const avg=metrics.reduce((s,m)=>s+m.dark,0)/count;
- const spread=metrics.reduce((s,m)=>s+m.contrast,0)/count;
- const totalMarks=annotations.length;
- const elongated=annotations.filter(m=>m.label==='Yol/çizgi benzeri iz').length;
- const rounded=annotations.filter(m=>m.label==='Yuvarlak telve kümesi').length;
- const irregular=annotations.filter(m=>m.label==='Düzensiz birleşik şekil').length;
+ const cupMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="cup");
+ const plateMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="plate");
+ const cupAnnotations=annotations.filter(m=>(photoTypes[m.imageIndex]||"cup")==="cup");
+ const plateAnnotations=annotations.filter(m=>(photoTypes[m.imageIndex]||"cup")==="plate");
+ const count=Math.max(1,cupMetrics.length||metrics.length);
+ const sourceMetrics=cupMetrics.length?cupMetrics:metrics;
+ const avg=sourceMetrics.reduce((s,m)=>s+m.dark,0)/Math.max(1,sourceMetrics.length);
+ const spread=sourceMetrics.reduce((s,m)=>s+m.contrast,0)/Math.max(1,sourceMetrics.length);
+ const totalMarks=cupAnnotations.length;
+ const elongated=cupAnnotations.filter(m=>m.label==='Yol/çizgi benzeri iz').length;
+ const rounded=cupAnnotations.filter(m=>m.label==='Yuvarlak telve kümesi').length;
+ const irregular=cupAnnotations.filter(m=>m.label==='Düzensiz birleşik şekil').length;
+ const plateSummary=plateMetrics.length?'Tabak incelemesi: '+plateMetrics.length+' tabak fotoğrafında '+plateAnnotations.length+' telve alanı ayrıştırıldı. Bu alanlar fincan sembollerinden ayrı tutuldu.':'Tabak fotoğrafı işaretlenmedi; tabak yorumu eklenmedi.';
  const hash=(fingerprints||[]).join('').split('').reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7);
  const pick=(items,offset=0)=>items[(hash+offset)%items.length];
  const positions=annotations.map(m=>m.description);
@@ -84,7 +91,7 @@ async function makeOfflineReading(files,fingerprints){
     :labels.filter(x=>x==='Yuvarlak telve kümesi').length>=labels.filter(x=>x==='Düzensiz birleşik şekil').length?'yuvarlak kümeler':'düzensiz kümeler')
    :'belirgin ayrışan telve alanı yok';
   const tone=m.dark>.30?'koyu':m.dark>.16?'orta yoğunlukta':'daha açık';
-  return (i+1)+'. fotoğraf: '+tone+' telve dokusu, '+m.marks.length+' ayrıştırılmış alan; baskın görünüm '+photoDominant+'.';
+  return (i+1)+'. fotoğraf ('+((photoTypes[i]||"cup")==="plate"?'tabak':'fincan')+'): '+tone+' telve dokusu, '+m.marks.length+' ayrıştırılmış alan; baskın görünüm '+photoDominant+'.';
  });
  const darkValues=metrics.map(m=>m.dark);
  const darkRange=Math.max(...darkValues)-Math.min(...darkValues);
@@ -125,10 +132,10 @@ async function makeOfflineReading(files,fingerprints){
   'İş tarafında bir görüşme veya planı netleştirme düşüncesi öne çıkabilir. Karar verirken sezgini dinle ama somut koşulları da gözden geçir.'
  ],3);
  const evidence=positions.length?positions.map((p,i)=>(i+1)+'. '+p).join('\n'):'Belirgin telve alanı işaretlenmedi.';
- const details='Yerel telve incelemesi\n'+shapeText+'\n\nFotoğraf fotoğraf inceleme\n'+photoRows.join('\n')+'\n\nFotoğrafların birlikte karşılaştırması\n'+photoComparison+'\n\nFotoğraflarda seçilen alanlar\n'+evidence+'\n\nGenel yorum\n'+ 'Bu yorum, cihazındaki görüntü işleme motorunun koyu alanları ve geometrik biçimleri ayırmasına dayanıyor. Fotoğraflarda '+dominant+' öne çıktı; bu özellikler geleneksel fal diliyle ihtiyatlı biçimde yorumlandı.'+'\n\nAşk ve ilişkiler\n'+love+'\n\nİş ve para\n'+work+'\n\nYakın dönem\n'+future+'\n\nNot: İnternet bağlantısı olmadığında çalışan yerel yorumdur; gerçek sembol tanıma veya kesin gelecek tahmini değildir.';
+ const details='Yerel telve incelemesi\n'+shapeText+'\n'+plateSummary+'\n\nFotoğraf fotoğraf inceleme\n'+photoRows.join('\n')+'\n\nFotoğrafların birlikte karşılaştırması\n'+photoComparison+'\n\nFotoğraflarda seçilen alanlar\n'+evidence+'\n\nGenel yorum\n'+ 'Bu yorum, cihazındaki görüntü işleme motorunun koyu alanları ve geometrik biçimleri ayırmasına dayanıyor. Fotoğraflarda '+dominant+' öne çıktı; bu özellikler geleneksel fal diliyle ihtiyatlı biçimde yorumlandı.'+'\n\nAşk ve ilişkiler\n'+love+'\n\nİş ve para\n'+work+'\n\nYakın dönem\n'+future+'\n\nNot: İnternet bağlantısı olmadığında çalışan yerel yorumdur; gerçek sembol tanıma veya kesin gelecek tahmini değildir.';
  const sections={past,present,future};
  const reading='GEÇMİŞ\n'+past+'\n\nŞİMDİ\n'+present+'\n\nGELECEK\n'+future+'\n\n'+details;
- return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:totalMarks,dominantShape:dominant}};
+ return {reading,sections,details,annotations:annotations.slice(0,9),annotationStatus:'offline',offline:true,metrics:{darkness:avg,contrast:spread,detectedAreas:totalMarks,plateAreas:plateAnnotations.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:dominant}};
 }
 
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
