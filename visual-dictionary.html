@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YaPaYCiN • Görsel Sembol Sözlüğü</title>
+<style>
+:root{color-scheme:dark;--bg:#0b080b;--panel:#171015;--line:#512331;--red:#a92d43;--muted:#c6aeb5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px/1.5 system-ui,sans-serif}
+header{padding:22px 16px 14px;background:linear-gradient(145deg,#260d17,#100a0e);border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0 0 5px}p{margin:5px 0;color:var(--muted)}.wrap{max-width:980px;margin:auto;padding:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.tools input,.tools select{min-width:0;flex:1;padding:12px;border-radius:10px;border:1px solid var(--line);background:#160f14;color:#fff;font:inherit}
+#count{font-size:13px;color:#e4b8c3;margin:8px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.item{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:10px;min-width:0}
+.art{height:104px;border-radius:10px;background:radial-gradient(ellipse at 50% 48%,#fff8e9 0 44%,#e8d8bd 45% 62%,#d4c0a1 63% 100%);display:grid;place-items:center;position:relative;overflow:hidden}
+.art:before,.art:after{content:"";position:absolute;border:1px solid #76502d33;border-radius:50%;width:85%;height:78%;transform:rotate(-17deg)}
+.art:after{width:70%;height:90%;transform:rotate(22deg)}
+.glyph{font-size:51px;filter:sepia(.85) saturate(1.8) brightness(.55);z-index:1;line-height:1}
+.name{font-weight:700;margin-top:8px;font-size:14px}.key{font-size:11px;color:#b99da6;overflow-wrap:anywhere}
+.note{font-size:12px;color:#c6aeb5;margin-top:15px;padding:12px;border:1px solid var(--line);border-radius:10px}
+</style></head>
+<body><header><div class="wrap"><h1>YaPaYCiN • Görsel Sembol Sözlüğü</h1><p>250 sembolün tamamı, fincan telvesinden esinlenen temsili görsellerle listelenir.</p></div></header>
+<main class="wrap"><div class="tools"><input id="search" type="search" placeholder="Sembol ara…"><select id="sort"><option value="all">Tüm semboller</option><option value="animal">Hayvanlar</option><option value="object">Eşyalar ve yapılar</option><option value="nature">Doğa ve şekiller</option><option value="other">Diğerleri</option></select></div><div id="count">Sözlük yükleniyor…</div><section id="grid" class="grid"></section><p class="note">Önemli: Bu görseller sembolleri anlatmak için hazırlanmış temsili çizimlerdir. Gerçek fincan fotoğrafında kuş, kalp veya başka şekilleri otomatik tanıdığımız anlamına gelmez. Otomatik ve aynı fincanda birden fazla sembolü tanıma çalışması ayrı geliştirme aşamasıdır.</p></main>
+<script src="fortune-memory.js?v=Y63"></script>
+<script>
+(()=>{
+const icons=[
+[/kuş|serçe|güvercin|kartal|baykuş|kelebek|arı|horoz|tavuk|ördek|martı|güvercin/,"🕊️","animal"],
+[/balık|yunus|köpek|kedi|at|yılan|aslan|kaplan|fil|fare|tavşan|kurt|ayı|geyik|kaplumbağa|kurbağa|örümcek|akrep/,"🐾","animal"],
+[/kalp/,"♥","other"],[/yol|köprü|merdiven|patika|nehir|ırmak/,"〰️","nature"],
+[/anahtar/,"🗝️","object"],[/yüzük|halka/,"💍","object"],[/ev|kulübe|baraka|kule|saray|cami|kilise|değirmen/,"⌂","object"],
+[/ağaç|çiçek|gül|yaprak|orman|dal|kamelya/,"🌿","nature"],[/dağ|tepe|volkan/,"⛰️","nature"],[/yıldız|güneş|ay|hilal|gezegen/,"✦","nature"],
+[/insan|adam|kadın|çocuk|figür|yüz|göz|el|ayak|baş/,"♙","other"],[/gemi|tekne|kayık|uçak|araba|tren|bisiklet/,"⛵","object"],
+[/saat|zaman|takvim/,"◷","object"],[/taç|kılıç|kalkan|silah|mızrak/,"♜","object"],[/kitap|mektup|zarf|kalem|telefon/,"▤","object"],
+[/para|cüzdan|altın|kese|kutu|sandık/,"◈","object"],[/daire|çember|üçgen|kare|çizgi|nokta|spiral|sarmal/,"◉","nature"]
+];
+function iconFor(item){const n=(item.name+" "+(item.aliases||[]).join(" ")).toLocaleLowerCase("tr");for(const [re,g,c] of icons)if(re.test(n))return {glyph:g,cat:c};return {glyph:"✧",cat:"other"}}
+const list=window.YaPaYCiNFalMemory?.getFortuneDictionary?.()||[];
+const grid=document.getElementById("grid"),search=document.getElementById("search"),sort=document.getElementById("sort"),count=document.getElementById("count");
+function render(){const q=search.value.trim().toLocaleLowerCase("tr"),cat=sort.value;const rows=list.filter(x=>{const text=(x.name+" "+(x.aliases||[]).join(" ")).toLocaleLowerCase("tr"),c=iconFor(x).cat;return (!q||text.includes(q))&&(cat==="all"||cat===c)});count.textContent=rows.length+" / "+list.length+" sembol gösteriliyor";grid.innerHTML=rows.map(x=>{const v=iconFor(x);return '<article class="item"><div class="art" aria-hidden="true"><span class="glyph">'+v.glyph+'</span></div><div class="name">'+escapeHtml(x.name)+'</div><div class="key">'+escapeHtml(x.key)+'</div></article>'}).join("")}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+search.addEventListener("input",render);sort.addEventListener("change",render);
+if(!list.length){count.textContent="Sözlük yüklenemedi. Lütfen motor dosyasını kontrol edin."}else render();
+})();
+</script></body></html>
