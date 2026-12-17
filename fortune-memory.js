@@ -477,7 +477,7 @@ function buildDetectedSymbolReadings(annotations,photoTypes=[]){
 const TRAINING_KEY="yapaycin_real_telve_training_v1";
 function getTrainingSamples(){try{const rows=JSON.parse(localStorage.getItem(TRAINING_KEY)||"[]");return Array.isArray(rows)?rows.filter(row=>row&&row.symbolKey&&row.features&&Array.isArray(row.features.shapeGrid)&&Array.isArray(row.features.radialProfile)):[];}catch{return [];}}
 function saveTrainingSample(symbolKey,features,metadata={}){
- const key=normalizeSymbolKey(symbolKey);if(!key||!features||!Array.isArray(features.shapeGrid)||!Array.isArray(features.radialProfile)||!Array.isArray(features.radialDistanceProfile)||features.radialDistanceProfile.length!==8)return {ok:false,reason:"Geçersiz sembol veya şekil verisi."};
+ const key=normalizeSymbolKey(symbolKey);if(!key||!features||!Array.isArray(features.shapeGrid)||features.shapeGrid.length!==64||!Array.isArray(features.radialProfile)||features.radialProfile.length!==12||!Array.isArray(features.radialDistanceProfile)||features.radialDistanceProfile.length!==8||![...features.shapeGrid,...features.radialProfile,...features.radialDistanceProfile].every(value=>Number.isFinite(Number(value))))return {ok:false,reason:"Geçersiz sembol veya şekil verisi."};
  const rows=getTrainingSamples(),surface=metadata.surface==="plate"?"plate":"cup";const vector=JSON.stringify(features.shapeGrid.slice(0,64))+"|"+JSON.stringify(features.radialProfile.slice(0,12))+"|"+JSON.stringify(features.radialDistanceProfile.slice(0,8));if(rows.some(row=>row.symbolKey===key&&row.surface===surface&&row.vector===vector))return {ok:true,duplicate:true,count:rows.length};rows.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),symbolKey:key,vector,features:{shapeGrid:features.shapeGrid.slice(0,64),radialProfile:features.radialProfile.slice(0,12),radialDistanceProfile:features.radialDistanceProfile.slice(0,8),aspectRatio:Number(features.aspectRatio)||0,principalAspectRatio:Number(features.principalAspectRatio)||0,eccentricity:Number(features.eccentricity)||0,holeCount:Number(features.holeCount)||0,holeRatio:Number(features.holeRatio)||0,meaningfulHole:!!features.meaningfulHole,fillRatio:Number(features.fillRatio)||0,circularity:Number(features.circularity)||0,solidity:Number(features.solidity)||0,orientationDegrees:Number(features.orientationDegrees)||0},surface,createdAt:new Date().toISOString()});
  try{localStorage.setItem(TRAINING_KEY,JSON.stringify(rows));return {ok:true,count:rows.length};}catch{return {ok:false,reason:"Cihaz hafızası dolu veya kayıt izni yok."};}
 }
@@ -495,8 +495,9 @@ function classifyShape(features,surface="cup"){
  const targetSurface=surface==="plate"?"plate":"cup";
  const rows=getTrainingSamples().filter(row=>(row.surface==="plate"?"plate":"cup")===targetSurface),bySymbol={};rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
  const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,count:items.length,score:items.reduce((sum,row)=>sum+compareShapeFeatures(features,row.features),0)/items.length})).sort((a,b)=>b.score-a.score);
+ if(ranked.length<2)return null;
  const best=ranked[0],next=ranked[1],minimumScore=.88,minimumMargin=.10;
- return best?{symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-(next?.score||0),samples:best.count,prototype:false,accepted:best.score>=minimumScore&&best.score-(next?.score||0)>=minimumMargin}:null;
+ return {symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-next.score,samples:best.count,prototype:false,accepted:best.score>=minimumScore&&best.score-next.score>=minimumMargin};
 }
 function validateTrainingSet(){
  const rows=getTrainingSamples(),groups={};
@@ -525,7 +526,7 @@ function validateTrainingSet(){
  });
  return {tested,correct,wrong,rejected,covered,accuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:eligible.length,readySymbols:new Set(eligible.map(([key])=>key.split("|")[0])).size,details,minimum:4};
 }
-function getTrainingStats(){const rows=getTrainingSamples(),counts={};rows.forEach(row=>counts[row.symbolKey]=(counts[row.symbolKey]||0)+1);return {total:rows.length,counts,readySymbols:Object.values(counts).filter(n=>n>=3).length};}
+function getTrainingStats(){const rows=getTrainingSamples(),counts={},groups={};rows.forEach(row=>{counts[row.symbolKey]=(counts[row.symbolKey]||0)+1;const group=row.symbolKey+"|"+(row.surface==="plate"?"plate":"cup");groups[group]=(groups[group]||0)+1;});const readyGroups=Object.entries(groups).filter(([,count])=>count>=3).map(([key])=>key);return {total:rows.length,counts,readySymbols:new Set(readyGroups.map(key=>key.split("|")[0])).size,readyGroups:readyGroups.length};}
 function exportTrainingSamples(){return JSON.stringify({format:"yapaycin-symbol-training",version:2,descriptor:"rotation-tolerant-radial-distance-v1",exportedAt:new Date().toISOString(),samples:getTrainingSamples()},null,2);}
 function importTrainingSamples(raw){
  if(typeof raw!=="string"||raw.length>2_000_000)return {ok:false,reason:"Dosya boş veya 2 MB sınırını aşıyor."};
