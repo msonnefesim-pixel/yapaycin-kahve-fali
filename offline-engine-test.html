@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160d2d">
+<title>YaPaYCiN • Yerel Fal Motoru Testi</title>
+<style>
+:root{color-scheme:dark;--bg:#100b10;--panel:#1b0b12;--line:#743044;--red:#a92d43;--text:#fff0f2;--muted:#e7cbd0}
+*{box-sizing:border-box}body{margin:0;padding:20px 14px 40px;background:linear-gradient(155deg,#100b10,#32101b 65%,#100b10);color:var(--text);font:15px system-ui,-apple-system,sans-serif}main{max-width:720px;margin:auto}h1{color:#ff9aa8;font-size:26px;margin:8px 0}p{line-height:1.55}.intro,.panel,.photo-card{border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:16px;margin:14px 0}.notice{color:#b8f0c6;font-weight:700}.muted{color:var(--muted);font-size:13px}.pick{display:block;width:100%;padding:15px;border:1px dashed #ff9aa8;border-radius:12px;background:#401522;color:white;font-weight:800;font-size:15px}button{border:0;border-radius:12px;background:var(--red);color:white;padding:14px 18px;font-weight:900;font-size:15px;width:100%;margin-top:12px}button:disabled{opacity:.45}#status{min-height:24px;color:#ffb7c1;margin-top:12px}.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo-card{margin:0;padding:8px}.photo-wrap{position:relative}.photo-wrap img{display:block;width:100%;border-radius:9px;aspect-ratio:1;object-fit:contain;background:#080608}.marker{position:absolute;transform:translate(-50%,-50%);width:25px;height:25px;border:2px solid white;border-radius:50%;background:#ffd36a;color:#27163e;font-size:12px;font-weight:900;display:grid;place-items:center}.photo-card small{display:block;color:var(--muted);padding:7px 2px}.metric{padding:10px;border-radius:10px;background:#100b10;margin:8px 0;line-height:1.5}.section{padding:12px;border:1px solid var(--line);border-radius:12px;margin:10px 0}.section h3{color:#ff9aa8;margin:0 0 6px}.section p{white-space:pre-wrap;margin:0;line-height:1.65}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 system-ui;margin:0}.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>🧞 YaPaYCiN Yerel Fal Motoru</h1>
+<div class="intro">
+ <p><strong>Bu bir geliştirme/test ekranıdır.</strong> Mevcut çevrimdışı motorun fotoğrafları cihaz üzerinde nasıl analiz ettiğini görmemizi sağlar.</p>
+ <p class="notice">🔒 Seçtiğin fotoğraflar bu testte hiçbir sunucuya veya yapay zekâ servisine gönderilmez.</p>
+ <p class="muted">Şimdiki motor koyu telve bölgelerini ve geometrik şekilleri ayırır. Gerçek kuş, kalp veya insan gibi sembolleri tanıdığı anlamına gelmez. Amacımız önce mevcut seviyeyi ölçmek, sonra geliştirmektir.</p>
+</div>
+<div class="panel">
+ <label class="pick">📷 Cihazından 3 veya 4 fincan/tabak fotoğrafı seç
+  <input id="photosInput" type="file" accept="image/*" multiple hidden>
+ </label>
+ <p id="count" class="muted">Henüz fotoğraf seçilmedi.</p>
+ <button id="analyze" disabled>Fotoğrafları cihazda analiz et</button>
+ <div id="status" role="status"></div>
+</div>
+<section id="output" class="hidden">
+ <div class="panel"><h2>Fotoğraf üzerindeki yerel işaretler</h2><div id="photoResults" class="photos"></div></div>
+ <div class="panel"><h2>Motorun ölçümleri</h2><div id="metrics"></div></div>
+ <div class="panel"><h2>Yerel yorum taslağı</h2><div id="reading"></div></div>
+</section>
+<p class="muted">Bu test ekranı günlük fal hakkını kullanmaz ve mevcut uygulamanın fal akışını değiştirmez.</p>
+</main>
+<script src="./fortune-memory.js"></script>
+<script>
+(function(){
+ "use strict";
+ const input=document.getElementById("photosInput"),button=document.getElementById("analyze"),count=document.getElementById("count"),status=document.getElementById("status"),output=document.getElementById("output");
+ let files=[];
+ input.addEventListener("change",()=>{
+  files=Array.from(input.files||[]).filter(file=>file.type.startsWith("image/")).slice(0,4);
+  count.textContent=files.length+" fotoğraf seçildi. "+(files.length>=3&&files.length<=4?"Analize hazır.":"Lütfen 3 veya 4 fotoğraf seç.");
+  button.disabled=files.length<3||files.length>4;
+  status.textContent="";output.classList.add("hidden");
+ });
+ button.addEventListener("click",async()=>{
+  if(files.length<3||files.length>4)return;
+  button.disabled=true;status.textContent="Fotoğraflar yalnızca bu cihazda inceleniyor…";output.classList.add("hidden");
+  try{
+   if(!window.YaPaYCiNFalMemory)throw new Error("Yerel motor dosyası yüklenemedi.");
+   const fingerprints=await window.YaPaYCiNFalMemory.fingerprintFiles(files);
+   const result=await window.YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);
+   const photoResults=document.getElementById("photoResults");photoResults.replaceChildren();
+   files.forEach((file,index)=>{
+    const card=document.createElement("article");card.className="photo-card";
+    const wrap=document.createElement("div");wrap.className="photo-wrap";
+    const img=document.createElement("img");img.alt="Seçilen fotoğraf "+(index+1);img.src=URL.createObjectURL(file);wrap.append(img);
+    (result.annotations||[]).filter(mark=>mark.imageIndex===index).forEach((mark,n)=>{
+     const dot=document.createElement("span");dot.className="marker";dot.textContent=String(n+1);dot.style.left=(mark.x/10)+"%";dot.style.top=(mark.y/10)+"%";dot.title=mark.label+" — "+mark.description;wrap.append(dot);
+    });
+    const label=document.createElement("small");label.textContent="Fotoğraf "+(index+1)+" · "+(result.annotations||[]).filter(mark=>mark.imageIndex===index).length+" işaret";
+    card.append(wrap,label);photoResults.append(card);
+   });
+   const metrics=document.getElementById("metrics");metrics.replaceChildren();
+   const values=result.metrics||{};
+   [["Ayrıştırılan telve alanı",values.detectedAreas??0],["Baskın geometrik görünüm",values.dominantShape||"Belirlenemedi"],["Ortalama koyu alan oranı",Number.isFinite(values.darkness)?(values.darkness*100).toFixed(1)+"%":"—"],["Ortalama kontrast",Number.isFinite(values.contrast)?values.contrast.toFixed(1):"—"]].forEach(([name,value])=>{
+    const row=document.createElement("div");row.className="metric";const strong=document.createElement("strong");strong.textContent=name+": ";row.append(strong,document.createTextNode(String(value)));metrics.append(row);
+   });
+   const reading=document.getElementById("reading");reading.replaceChildren();
+   const sections=result.sections||{};
+   [["GEÇMİŞ",sections.past],["ŞİMDİ",sections.present],["GELECEK",sections.future]].forEach(([title,text])=>{
+    if(!text)return;const box=document.createElement("section");box.className="section";const h=document.createElement("h3");h.textContent=title;const p=document.createElement("p");p.textContent=text;box.append(h,p);reading.append(box);
+   });
+   const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="Teknik analiz ayrıntıları";const pre=document.createElement("pre");pre.textContent=String(result.details||"");details.append(summary,pre);reading.append(details);
+   output.classList.remove("hidden");status.textContent="Tamamlandı. Analiz cihazında yapıldı; fotoğraf yüklenmedi.";
+  }catch(error){status.textContent="Analiz yapılamadı: "+String(error&&error.message||error);}
+  finally{button.disabled=files.length<3||files.length>4;}
+ });
+})();
+</script>
+</body>
+</html>
