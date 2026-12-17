@@ -306,7 +306,7 @@ export class FortuneJob {
     const url = new URL(request.url);
     if (url.pathname === "/quota/reserve" && request.method === "POST") {
       const data = await request.json();
-      if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "") || !/^\\d{4}-\\d{2}-\\d{2}$/.test(data.day || "")) return Response.json({ error: "invalid" }, { status: 400 });
+      if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "") || !/^\d{4}-\d{2}-\d{2}$/.test(data.day || "")) return Response.json({ error: "invalid" }, { status: 400 });
       const key = "used:" + data.deviceHash;
       if (await this.state.storage.get(key) === data.day) return Response.json({ allowed: false });
       await this.state.storage.put(key, data.day);
@@ -315,7 +315,7 @@ export class FortuneJob {
     if (url.pathname === "/quota/release" && request.method === "POST") {
       const data = await request.json();
       const key = "used:" + data.deviceHash;
-      if (/^[a-f0-9]{64}$/.test(data.deviceHash || "") && /^\\d{4}-\\d{2}-\\d{2}$/.test(data.day || "") && await this.state.storage.get(key) === data.day) await this.state.storage.delete(key);
+      if (/^[a-f0-9]{64}$/.test(data.deviceHash || "") && /^\d{4}-\d{2}-\d{2}$/.test(data.day || "") && await this.state.storage.get(key) === data.day) await this.state.storage.delete(key);
       return Response.json({ released: true });
     }
     if (url.pathname === "/create" && request.method === "POST") {
