@@ -417,26 +417,26 @@ function getDailyDeviceId(){
   try{const nativeId=window.YaPaYCiNNative?.getDeviceId?.();if(typeof nativeId==="string"&&nativeId.length>=8)return "android:"+nativeId;let id=localStorage.getItem("yapaycinDailyDeviceIdV1");if(!id){id=crypto.randomUUID?crypto.randomUUID():"web-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("yapaycinDailyDeviceIdV1",id);}return "web:"+id;}catch{return "";}
  }
 const DAILY_QUOTA_MESSAGE="Bugünkü ücretsiz fal hakkını kullandın. Yeni ücretsiz fal hakkın Türkiye saatiyle gece yarısı yenilenecek. ☕";
-let quotaCheckBusy=false;
+let quotaCheckState="checking";
 async function checkStandardQuota(silent=false){
  const deviceId=getDailyDeviceId();
- if(!deviceId){if(!silent)message.textContent="Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.";return false;}
+ if(!deviceId){quotaCheckState="unavailable";if(!silent)message.textContent="Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.";return false;}
  try{
   const response=await fetch(WORKER_URL+"quota/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});
   const data=await response.json();
-  if(response.ok&&data.allowed===true)return true;
-  if(response.status===429){message.textContent=data.error||DAILY_QUOTA_MESSAGE;return false;}
+  if(response.ok&&data.allowed===true){quotaCheckState="available";return true;}
+  if(response.status===429){quotaCheckState="used";message.textContent=data.error||DAILY_QUOTA_MESSAGE;return false;}
+  quotaCheckState="unavailable";
   if(!silent)message.textContent=data.error||"Günlük fal hakkı şu anda kontrol edilemiyor. İnternet bağlantını kontrol edip tekrar dene.";
   return false;
- }catch(error){if(!silent)message.textContent="Günlük fal hakkı kontrol edilemedi. İnternet bağlantını kontrol edip tekrar dene.";return false;}
+ }catch(error){quotaCheckState="unavailable";if(!silent)message.textContent="Günlük fal hakkı kontrol edilemedi. İnternet bağlantını kontrol edip tekrar dene.";return false;}
 }
-async function openStandardPicker(event,pickerId){
+function openStandardPicker(event,pickerId){
  event.preventDefault();
- if(quotaCheckBusy)return;
- quotaCheckBusy=true;
- const allowed=await checkStandardQuota(false);
- quotaCheckBusy=false;
- if(allowed)document.getElementById(pickerId).click();
+ if(quotaCheckState==="checking"){message.textContent="Ücretsiz fal hakkın kontrol ediliyor. Birkaç saniye sonra tekrar dokun. ☕";return;}
+ if(quotaCheckState==="used"){checkStandardQuota(false).then(allowed=>{if(allowed)message.textContent="Yeni ücretsiz fal hakkın açıldı. Fotoğraf eklemek için tekrar dokun. ☕";});return;}
+ if(quotaCheckState!=="available"){message.textContent="Fal hakkı kontrol edilemedi. Yeniden kontrol ediliyor; biraz sonra tekrar dokun.";checkStandardQuota(false);return;}
+ document.getElementById(pickerId).click();
 }
 document.querySelectorAll('label[for="cameraPicker"],label[for="picker"],label[for="multiPicker"]').forEach(label=>{
  const pickerId=label.getAttribute("for");
