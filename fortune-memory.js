@@ -81,7 +81,10 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   let sum=0,sum2=0;
   for(let p=0;p<size*size;p++){const k=p*4,l=.299*pixels[k]+.587*pixels[k+1]+.114*pixels[k+2];gray[p]=l;hist[Math.max(0,Math.min(255,Math.round(l)))]++;sum+=l;sum2+=l*l;}
   const mean=sum/(size*size),std=Math.sqrt(Math.max(0,sum2/(size*size)-mean*mean));
-  const interior=detectInteriorEllipse(gray,size);if(!interior.detected)return {dark:gray.filter(v=>v<105).length/(size*size),contrast:std,marks:[],components:0,surfaceDetected:false,surfaceConfidence:0};const surfaceMask=interior.mask;
+  const interior=detectInteriorEllipse(gray,size);if(!interior.detected)return {dark:null,contrast:null,marks:[],components:0,surfaceDetected:false,surfaceConfidence:0,surfacePixels:0};const surfaceMask=interior.mask;
+  let surfaceSum=0,surfaceSum2=0,surfacePixels=0,surfaceDark=0;
+  for(let p=0;p<surfaceMask.length;p++)if(surfaceMask[p]){const value=gray[p];surfaceSum+=value;surfaceSum2+=value*value;surfacePixels++;if(value<105)surfaceDark++;}
+  const surfaceMean=surfaceSum/Math.max(1,surfacePixels),surfaceContrast=Math.sqrt(Math.max(0,surfaceSum2/Math.max(1,surfacePixels)-surfaceMean*surfaceMean));
   const integral=new Float64Array((size+1)*(size+1)),integral2=new Float64Array((size+1)*(size+1));
   for(let y=1;y<=size;y++){let row=0,row2=0;for(let x=1;x<=size;x++){const value=gray[(y-1)*size+x-1];row+=value;row2+=value*value;const at=y*(size+1)+x;integral[at]=integral[at-size-1]+row;integral2[at]=integral2[at-size-1]+row2;}}
   const thresholdMap=new Uint8Array(size*size),radius=6;
@@ -138,7 +141,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
    return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,symbolKey,features:shapeFeatures,description:surfaceName+' görüntüsünde, '+zoneY+' '+zoneX+' geometrik bir telve alanı. '+(symbolKey?learned.name+' sembolü için öğrenilmiş örneklerle eşleşti. Eşleşme skoru: '+Math.round(learned.score*100)+'%.':'Henüz güvenilir sembol eşleşmesi yok; sembol uydurulmadı.')};
   });
-  return {dark:gray.filter((v,i)=>surfaceMask[i]&&v<105).length/Math.max(1,surfaceMask.reduce((a,v)=>a+v,0)),contrast:std,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence};
+  return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
 async function makeOfflineReading(files,fingerprints,photoTypes=[]){
@@ -152,7 +155,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const plateMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="plate");
  const cupMarks=annotations.filter(isCup),plateMarks=annotations.filter(m=>!isCup(m));
  const source=cupMetrics.length?cupMetrics:metrics;
- const average=key=>source.reduce((sum,m)=>sum+(Number(m[key])||0),0)/Math.max(1,source.length);
+ const average=key=>{const valid=source.filter(m=>m.surfaceDetected&&Number.isFinite(Number(m[key])));return valid.reduce((sum,m)=>sum+Number(m[key]),0)/Math.max(1,valid.length);};
  const darkness=average("dark"),contrast=average("contrast");
  const elongated=cupMarks.filter(m=>m.label==="Uzun-ince telve alanı").length;
  const rounded=cupMarks.filter(m=>m.label==="Yuvarlağa yakın telve alanı").length;
@@ -175,7 +178,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const photoRows=metrics.map((m,i)=>{
   const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";
   const areaSummary=m.marks.length?m.marks.map((mark,n)=>{const f=mark.features||{};return "alan "+(n+1)+" "+mark.label.toLocaleLowerCase("tr-TR")+" ("+(f.areaPixels||0)+" px, ana eksen "+(f.principalAspectRatio??"—")+", doluluk "+(f.fillRatio??"—")+", delik "+(f.holeCount??0)+")";}).join("; "):"ayrıştırılmış alan yok";
-  return (i+1)+". fotoğraf ("+kind+"): "+(m.surfaceDetected?"iç yüzey sınırı bulundu (güven %"+Math.round((m.surfaceConfidence||0)*100)+")":"iç yüzey sınırı güvenle bulunamadı; telve eşleştirmesi yapılmadı")+"; "+m.marks.length+" geometrik alan; "+areaSummary+"; koyu piksel oranı %"+(m.dark*100).toFixed(1)+".";
+  return (i+1)+". fotoğraf ("+kind+"): "+(m.surfaceDetected?"iç yüzey sınırı bulundu (güven %"+Math.round((m.surfaceConfidence||0)*100)+")":"iç yüzey sınırı güvenle bulunamadı; telve eşleştirmesi yapılmadı")+"; "+m.marks.length+" geometrik alan; "+areaSummary+"; koyu piksel oranı "+(Number.isFinite(m.dark)?"%"+(m.dark*100).toFixed(1):"ölçülemedi")+", iç yüzey kontrastı "+(Number.isFinite(m.contrast)?m.contrast.toFixed(1):"ölçülemedi")+", yüzey pikseli "+(m.surfacePixels||0)+".";
  });
  const featureRows=annotations.map((m,i)=>{
   const f=m.features||{};
