@@ -6,6 +6,7 @@ on:
       - "index.html"
       - "fortune-memory.js"
       - "offline-engine-test.html"
+      - "visual-dictionary.html"
       - "manifest.webmanifest"
       - "sw.js"
       - "icons/**"
