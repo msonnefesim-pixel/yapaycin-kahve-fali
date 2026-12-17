@@ -1,0 +1,152 @@
+/* YaPaYCiN local fortune composer.
+ * Offline-only: no fetch, API key, remote model, or storage.
+ * It interprets measured visual evidence; it does not claim factual prediction.
+ */
+(function (root) {
+  "use strict";
+
+  const SHAPE_MEANINGS = {
+    elongated: {
+      theme: "ilerleme ve iletişim",
+      text: "Bir konunun adım adım ilerlemesi ve haberleşmenin yeniden hareketlenmesi"
+    },
+    rounded: {
+      theme: "tamamlanma ve yakınlaşma",
+      text: "yarım kalmış bir konuşmanın tamamlanması veya iki tarafın ortak noktada buluşması"
+    },
+    looped: {
+      theme: "bağ ve devamlılık",
+      text: "süren bir bağın güçlenmesi ya da verilen bir sözün yeniden gündeme gelmesi"
+    },
+    curved: {
+      theme: "yön değişimi",
+      text: "aynı hedefe farklı bir yoldan yaklaşılması ve küçük bir rota değişikliği"
+    },
+    branched: {
+      theme: "seçenekler",
+      text: "önünde birden fazla seçeneğin belirginleşmesi ve karar verme ihtiyacı"
+    },
+    clustered: {
+      theme: "bir araya gelme",
+      text: "birkaç kişinin dahil olduğu bir konuşma veya ortak bir gündem"
+    },
+    irregular: {
+      theme: "henüz netleşmeyen konu",
+      text: "şimdilik tek bir sonuca bağlanmayan, biraz daha şekillenmeye ihtiyaç duyan bir mesele"
+    }
+  };
+
+  const ZONE_LABELS = {
+    upper: "fincanın üst bölümünde",
+    middle: "fincanın orta bölümünde",
+    lower: "fincanın dip bölümünde",
+    center: "tabağın merkezinde",
+    edge: "tabağın kenarına yakın"
+  };
+
+  function normalizeEvidence(item) {
+    if (!item || !["cup", "saucer"].includes(item.surface)) return null;
+    if (!Object.prototype.hasOwnProperty.call(SHAPE_MEANINGS, item.shape)) return null;
+    if (!Number.isFinite(item.confidence) || item.confidence < 0.70 || item.confidence > 1) return null;
+    if (!["upper", "middle", "lower", "center", "edge"].includes(item.zone)) return null;
+    if (item.surface === "cup" && ["center", "edge"].includes(item.zone)) return null;
+    if (item.surface === "saucer" && ["upper", "middle", "lower"].includes(item.zone)) return null;
+    return {
+      surface: item.surface,
+      shape: item.shape,
+      zone: item.zone,
+      confidence: item.confidence,
+      areaRatio: Number.isFinite(item.areaRatio) ? Math.max(0, Math.min(1, item.areaRatio)) : null,
+      sourceIndex: Number.isInteger(item.sourceIndex) ? item.sourceIndex : -1
+    };
+  }
+
+  function distinctEvidence(items) {
+    const seen = new Set();
+    return items.map(normalizeEvidence).filter(Boolean).filter(item => {
+      const key = [item.surface, item.shape, item.zone, item.sourceIndex].join("|");
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).sort((a, b) => b.confidence - a.confidence);
+  }
+
+  function sentenceFor(item) {
+    const meaning = SHAPE_MEANINGS[item.shape];
+    const location = ZONE_LABELS[item.zone];
+    const surface = item.surface === "cup" ? "Fincanda" : "Tabakta";
+    return surface + " " + location + " seçilen iz, " + meaning.text + " temasını çağrıştırıyor.";
+  }
+
+  function composeLocalFortune(input) {
+    const evidence = distinctEvidence(Array.isArray(input) ? input : input && input.evidence || []);
+    const cup = evidence.filter(item => item.surface === "cup");
+    const saucer = evidence.filter(item => item.surface === "saucer");
+    const all = evidence.slice(0, 6);
+
+    if (cup.length < 2) {
+      return {
+        ok: false,
+        reason: "insufficient-visual-evidence",
+        message: "Fotoğraflarda güvenilir yorum için yeterli sayıda belirgin fincan izi seçilemedi. Yanlış bir fal uydurmak yerine yeniden, daha aydınlık ve net fotoğraf bekliyorum.",
+        evidenceCount: evidence.length,
+        engine: "yapaycin-local-rules-v1"
+      };
+    }
+
+    const lower = cup.find(item => item.zone === "lower");
+    const middle = cup.find(item => item.zone === "middle");
+    const upper = cup.find(item => item.zone === "upper");
+    const plate = saucer[0];
+    const used = new Set();
+    const take = item => {
+      if (!item || used.has(item)) return "";
+      used.add(item);
+      return sentenceFor(item);
+    };
+
+    const past = lower
+      ? "Geride kalan dönemin ana teması, " + SHAPE_MEANINGS[lower.shape].theme + ". " + take(lower)
+      : "Geçmiş bölümünde belirgin bir dip izi yeterince güvenilir seçilmediği için geçmişe dair kesin bir hikâye kurmuyorum.";
+
+    const present = middle
+      ? "Şu sıralar öne çıkan konu, " + SHAPE_MEANINGS[middle.shape].theme + ". " + take(middle)
+      : "Şimdiki dönemde tek bir ana konu öne çıkacak kadar net orta bölüm kanıtı yok; bu yüzden gündemini bildiğimi varsaymıyorum.";
+
+    const future = upper
+      ? "Yakın vadeye dair geleneksel yorum, " + SHAPE_MEANINGS[upper.shape].theme + " yönünde. " + take(upper) + " Bu, kesin bir olay değil, fincandaki izin sembolik çağrışımıdır."
+      : "Gelecek için fincanın üst bölümünde yeterince belirgin bir işaret seçilmedi; kesin bir gelişme tarihi veya olay söylemiyorum.";
+
+    const moneyItem = all.find(item => !used.has(item) && (item.shape === "elongated" || item.shape === "rounded" || item.shape === "branched"));
+    const money = moneyItem
+      ? "Maddi konularda " + SHAPE_MEANINGS[moneyItem.shape].theme + " teması öne çıkıyor. " + take(moneyItem) + " Bunu belirli bir ödeme veya kazanç garantisi olarak okumamak gerekir."
+      : "Para konusunda fotoğraflar belirli bir kazanç ya da ödeme işareti sunmuyor; bu başlıkta miktar veya sonuç uydurmuyorum.";
+
+    const loveItem = all.find(item => !used.has(item) && (item.shape === "rounded" || item.shape === "looped" || item.shape === "clustered"));
+    const love = loveItem
+      ? "Gönül tarafında " + SHAPE_MEANINGS[loveItem.shape].theme + " çağrışımı var. " + take(loveItem) + " Bu yorum, hayatında biri olduğunu varsaymaz."
+      : "Aşk konusunda belirgin ve ayrı bir görsel dayanak bulunmadığından belirli bir kişi veya ilişki hakkında varsayım yapmıyorum.";
+
+    const near = plate
+      ? "Yakın dönemin kapanış teması tabakta görülen " + SHAPE_MEANINGS[plate.shape].theme + " çağrışımı. " + take(plate)
+      : "Yakın döneme dair ayrı bir tabak izi bulunmadığı için diğer bölümlerdeki temaları tekrar etmiyorum.";
+
+    return {
+      ok: true,
+      engine: "yapaycin-local-rules-v1",
+      evidenceCount: evidence.length,
+      sections: { past, present, future, money, love, nearFuture: near },
+      reading: [past, present, future, money, love, near].join("\n\n"),
+      evidence: evidence.map(item => ({
+        surface: item.surface, shape: item.shape, zone: item.zone,
+        confidence: item.confidence, sourceIndex: item.sourceIndex
+      }))
+    };
+  }
+
+  root.YaPaYCiNLocalFortune = Object.freeze({
+    compose: composeLocalFortune,
+    normalizeEvidence: normalizeEvidence,
+    version: "1.0.0"
+  });
+})(typeof window !== "undefined" ? window : globalThis);
