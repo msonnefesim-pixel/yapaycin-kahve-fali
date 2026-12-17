@@ -60,7 +60,11 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    if(total>=9&&total<=Math.floor(size*size*.24)){
     const w=maxX-minX+1,h=maxY-minY+1,ratio=Math.max(w,h)/Math.max(1,Math.min(w,h));
     const fill=total/(w*h),circularity=(4*Math.PI*total)/(perimeter*perimeter);
-    const cx=sx/total,cy=sy/total,muXX=sxx/total-cx*cx,muYY=syy/total-cy*cy,muXY=sxy/total-cx*cy;const hullArea=convexHullArea(queue.map(at=>[at%size,Math.floor(at/size)]));const solidity=hullArea>0?Math.min(1,total/hullArea):1;let orientation=(.5*Math.atan2(2*muXY,muXX-muYY)*180/Math.PI)%180;if(orientation<0)orientation+=180;components.push({total,minX,minY,maxX,maxY,w,h,ratio,fill,circularity,perimeter,cx,cy,solidity,orientation});
+    const cx=sx/total,cy=sy/total,muXX=sxx/total-cx*cx,muYY=syy/total-cy*cy,muXY=sxy/total-cx*cy;const hullArea=convexHullArea(queue.map(at=>[at%size,Math.floor(at/size)]));const solidity=hullArea>0?Math.min(1,total/hullArea):1;let orientation=(.5*Math.atan2(2*muXY,muXX-muYY)*180/Math.PI)%180;if(orientation<0)orientation+=180;
+    const gridSize=8,gridCounts=new Uint16Array(gridSize*gridSize),radial=new Uint16Array(12),maxRadius=Math.max(1,Math.hypot(w/2,h/2));
+    for(const point of queue){const px=point%size,py=Math.floor(point/size),gx=Math.min(7,Math.floor((px-minX)/Math.max(1,w)*gridSize)),gy=Math.min(7,Math.floor((py-minY)/Math.max(1,h)*gridSize));gridCounts[gy*gridSize+gx]++;const angle=(Math.atan2(py-cy,px-cx)+Math.PI)/(2*Math.PI),radiusNorm=Math.min(.999,Math.hypot(px-cx,py-cy)/maxRadius);radial[Math.min(11,Math.floor(angle*12))]+=1;}
+    const shapeGrid=Array.from(gridCounts,(v,index)=>Number((v/Math.max(1,total)).toFixed(3))),radialProfile=Array.from(radial,v=>Number((v/Math.max(1,total)).toFixed(3)));
+    components.push({total,minX,minY,maxX,maxY,w,h,ratio,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile});
    }
   }
   components.sort((a,b)=>b.total-a.total);
@@ -72,7 +76,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    else if(c.circularity>=.34&&c.fill>=.48){label='Yuvarlağa yakın telve alanı';meaning='yuvarlaklığa yakın bir geometrik yapı';confidence=Math.min(.82,.5+c.circularity*.3);}
    else if(c.fill<.38||c.circularity<.16){label='Düzensiz telve alanı';meaning='sınırları girintili çıkıntılı bir geometrik yapı';confidence=.56;}
    else{label='Belirsiz telve alanı';meaning='tek bir geometrik sınıfa güvenle yerleştirilemeyen yapı';confidence=.45;}
-   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,features:{areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1))},description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' görünen telve alanı. '+meaning+'. Bu yalnızca geometrik sınıflandırmadır; kuş, kalp veya yol gibi gerçek sembol tanıması değildir.'};
+   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,features:{areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),shapeGrid:c.shapeGrid,radialProfile:c.radialProfile},description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' görünen telve alanı. '+meaning+'. Bu yalnızca geometrik sınıflandırmadır; kuş, kalp veya yol gibi gerçek sembol tanıması değildir.'};
   });
   return {dark:gray.filter(v=>v<105).length/(size*size),contrast:std,marks,components:components.length};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
