@@ -543,8 +543,8 @@ function classifyShape(features,surface="cup"){
  const targetSurface=surface==="plate"?"plate":"cup";
  const rows=getTrainingSamples().filter(row=>(row.surface==="plate"?"plate":"cup")===targetSurface),bySymbol={};
  rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
- const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,name:FAL_SOZLUGU[key]?.name||key,count:items.length,score:scoreNearestSamples(features,items,3)})).sort((a,b)=>b.score-a.score);
- if(ranked.length<2)return {accepted:false,reason:"insufficient-classes",surface:targetSurface,availableClasses:ranked.length,requiredClasses:2,candidates:ranked.slice(0,3)};
+ const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=4).map(([key,items])=>({key,name:FAL_SOZLUGU[key]?.name||key,count:items.length,score:scoreNearestSamples(features,items,3)})).sort((a,b)=>b.score-a.score);
+ if(ranked.length<2)return {accepted:false,reason:"insufficient-classes",surface:targetSurface,availableClasses:ranked.length,requiredClasses:2,minimumSamplesPerClass:4,candidates:ranked.slice(0,3)};
  const best=ranked[0],next=ranked[1],margin=best.score-next.score,minimumScore=.88,minimumMargin=.10;
  const accepted=best.score>=minimumScore&&margin>=minimumMargin;
  return {symbolKey:accepted?best.key:"",key:best.key,name:best.name,score:best.score,margin,samples:best.count,comparedSamples:Math.min(3,best.count),prototype:false,accepted,reason:accepted?"matched":best.score<minimumScore?"low-score":"ambiguous-margin",surface:targetSurface,candidates:ranked.slice(0,3).map(item=>({key:item.key,name:item.name,score:item.score,samples:item.count}))};
