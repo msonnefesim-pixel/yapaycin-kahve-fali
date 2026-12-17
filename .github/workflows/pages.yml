@@ -9,6 +9,7 @@ on:
       - "dataset-review.html"
       - "dataset-feature-extractor.html"
       - "dataset-validation.html"
+      - "dataset-shape-review.html"
       - "visual-dictionary.html"
       - "manifest.webmanifest"
       - "sw.js"
