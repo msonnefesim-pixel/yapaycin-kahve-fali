@@ -79,7 +79,11 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    else if(c.circularity>=.34&&c.fill>=.48){label='Yuvarlağa yakın telve alanı';meaning='yuvarlaklığa yakın bir geometrik yapı';confidence=Math.min(.82,.5+c.circularity*.3);}
    else if(c.fill<.38||c.circularity<.16){label='Düzensiz telve alanı';meaning='sınırları girintili çıkıntılı bir geometrik yapı';confidence=.56;}
    else{label='Belirsiz telve alanı';meaning='tek bir geometrik sınıfa güvenle yerleştirilemeyen yapı';confidence=.45;}
-   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,features:{areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile},description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' görünen telve alanı. '+meaning+'. Bu yalnızca geometrik sınıflandırmadır; kuş, kalp veya yol gibi gerçek sembol tanıması değildir.'};
+   const shapeFeatures={areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile};
+   const learned=classifyShape(shapeFeatures,surfaceType);
+   const symbolKey=learned&&learned.accepted?learned.key:"";
+   if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
+   return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,symbolKey,features:shapeFeatures,description:surfaceName+' görüntüsünün '+zoneY+' '+zoneX+' bölümünde '+(symbolKey?learned.name+' sembolü için öğrenilmiş örneklerle eşleşen bir şekil':'geometrik bir telve alanı')+'. '+(symbolKey?'Eşleşme skoru: '+Math.round(learned.score*100)+'%.':'Henüz güvenilir sembol eşleşmesi yok; sembol uydurulmadı.')};
   });
   return {dark:gray.filter(v=>v<105).length/(size*size),contrast:std,marks,components:components.length};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
@@ -120,10 +124,20 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
   const f=m.features||{};
   return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, en-boy "+(f.aspectRatio??0)+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+".";
  });
- const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖNEMLİ\nBu sürüm kuş, kalp, yüz, insan, yol veya başka gerçek sembolleri tanımaz. Geometrik alanları sembol diye yorumlamaz; geçmiş, aşk, para veya gelecek hakkında fotoğraftan çıkarılamayan iddialar üretmez.";
- const sections={present,details};
- const reading="GÖRÜNTÜ GÖZLEMİ\n"+present+"\n\nBu yerel motor henüz gerçek kahve falı sembollerini tanımıyor. Bu nedenle sembol, kişi, haber veya gelecek tahmini uydurulmadı.";
- return {reading,sections,details,annotations:annotations.slice(0,9),symbolReadings:[],dictionaryStatus:{connected:true,entries:Object.keys(FAL_SOZLUGU).length,used:0},annotationStatus:"offline",offline:true,metrics:{darkness,contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:elongated>rounded&&elongated>irregular?"uzun-ince alanlar":rounded>irregular?"yuvarlağa yakın alanlar":irregular?"düzensiz alanlar":"belirlenemedi",elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular}};
+ const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nYanlış sembol üretmemek için yalnızca cihazda en az üç etiketli örneği bulunan ve güven eşiğini geçen eşleşmeler kullanılır.";
+ const symbolReadings=buildDetectedSymbolReadings(annotations,photoTypes).filter((item,index,array)=>array.findIndex(other=>other.key===item.key)===index).slice(0,4);
+ const composeReading=()=>{
+  if(!symbolReadings.length)return "Fincanına ve tabağına baktım; ancak bu fotoğraflardaki şekiller, cihazda öğrenilmiş sembol örnekleriyle henüz yeterince güçlü eşleşmedi. Yanlış yönlendirmemek için kuş, kalp ya da başka bir sembol uydurmayacağım. Yeni ve doğru etiketlenmiş örneklerle YaPaYCiN'in tanıma hafızasını geliştirebiliriz.";
+  const parts=symbolReadings.map((item,index)=>{
+   const place=(item.surface==="plate"?"Tabakta":"Fincanda")+(item.zone? " "+item.zone+" bölümde":"");
+   const entry=FAL_SOZLUGU[item.key];
+   return (index===0?"İlk olarak ":"Bunun yanında ")+place+" "+item.name.toLocaleLowerCase("tr-TR")+" sembolü öne çıkıyor. "+(entry?entry.narrative:item.reading);
+  });
+  return parts.join(" ")+" Bu işaretleri birlikte düşündüğümde falının ana teması, acele etmeden önündeki gelişmeleri değerlendirmen ve sana açılan iletişim ya da fırsat kapılarını fark etmen. ☕";
+ };
+ const reading=composeReading();
+ const sections={present:reading,details};
+ return {reading,sections,details,annotations:annotations.slice(0,9),symbolReadings,dictionaryStatus:{connected:true,entries:Object.keys(FAL_SOZLUGU).length,used:symbolReadings.length,trainedSamples:getTrainingSamples().length},annotationStatus:"offline",offline:true,metrics:{darkness,contrast,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:elongated>rounded&&elongated>irregular?"uzun-ince alanlar":rounded>irregular?"yuvarlağa yakın alanlar":irregular?"düzensiz alanlar":"belirlenemedi",elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular}};
 }
 
 const FAL_SOZLUGU={
