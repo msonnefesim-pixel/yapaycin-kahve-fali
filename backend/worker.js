@@ -107,6 +107,24 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const url = new URL(request.url);
 
+    if (url.pathname === "/quota/check" && request.method === "POST") {
+      if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
+      if (!env.FORTUNE_JOBS) return reply({ error: "Günlük fal hakkı şu anda kontrol edilemiyor." }, 503, origin);
+      let body;
+      try { body = await request.json(); } catch { return reply({ error: "İstek okunamadı." }, 400, origin); }
+      const deviceId = String(body.deviceId || "");
+      if (deviceId.length < 8 || deviceId.length > 160) return reply({ error: "Cihaz bilgisi alınamadı. Uygulamayı yenileyip tekrar dene." }, 400, origin);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(deviceId));
+      const deviceHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      const day = turkeyDayKey();
+      const quotaStub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName("daily-free-fal-limit-v1"));
+      const quotaResponse = await quotaStub.fetch("https://fortune-job/quota/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceHash, day }) });
+      const quota = await quotaResponse.json();
+      if (!quotaResponse.ok) return reply({ error: "Günlük fal hakkı şu anda kontrol edilemiyor." }, 503, origin);
+      if (!quota.allowed) return reply({ error: "Bugünkü ücretsiz fal hakkını kullandın. Yeni ücretsiz fal hakkın Türkiye saatiyle gece yarısı yenilenecek. ☕" }, 429, origin);
+      return reply({ allowed: true }, 200, origin);
+    }
+
     if (url.pathname === "/jobs" && request.method === "POST") {
       if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
       if (!env.FORTUNE_JOBS) return reply({ error: "Kalıcı fal altyapısı henüz etkinleştirilmedi." }, 503, origin);
@@ -314,6 +332,12 @@ export class FortuneJob {
   constructor(state, env) { this.state = state; this.env = env; }
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === "/quota/check" && request.method === "POST") {
+      const data = await request.json();
+      if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "") || !/^\\d{4}-\\d{2}-\\d{2}$/.test(data.day || "")) return Response.json({ error: "invalid" }, { status: 400 });
+      const key = "used:" + data.deviceHash;
+      return Response.json({ allowed: await this.state.storage.get(key) !== data.day });
+    }
     if (url.pathname === "/quota/reserve" && request.method === "POST") {
       const data = await request.json();
       if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "") || !/^\d{4}-\d{2}-\d{2}$/.test(data.day || "")) return Response.json({ error: "invalid" }, { status: 400 });
