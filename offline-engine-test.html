@@ -34,7 +34,7 @@
 </section>
 <p class="muted">Bu test ekranı günlük fal hakkını kullanmaz ve mevcut uygulamanın fal akışını değiştirmez.</p>
 </main>
-<script src="./fortune-memory.js?v=Y49"></script>
+<script src="./fortune-memory.js?v=Y50"></script>
 <script>
 (function(){
  "use strict";
@@ -67,6 +67,7 @@
     card.append(wrap,label);photoResults.append(card);
    });
    const metrics=document.getElementById("metrics");metrics.replaceChildren();
+   const dictionaryInfo=document.createElement("div");dictionaryInfo.className="metric";const dictionaryEntries=window.YaPaYCiNFalMemory.getFortuneDictionary();dictionaryInfo.textContent="Fal sözlüğü bağlı: "+dictionaryEntries.length+" geleneksel sembol ve anlam kaydı. Otomatik sembol tanıma henüz etkin değil; sözlük yalnızca tanınmış sembole anlam vermek için hazır.";metrics.append(dictionaryInfo);
    const values=result.metrics||{};
    [["Fincan fotoğrafı",values.cupPhotos??0],["Tabak fotoğrafı",values.platePhotos??0],["Fincanda ayrıştırılan alan",values.detectedAreas??0],["Tabakta ayrıştırılan alan",values.plateAreas??0],["Uzun-ince alan",values.elongatedAreas??0],["Yuvarlağa yakın alan",values.roundedAreas??0],["Düzensiz alan",values.irregularAreas??0],["Baskın geometrik görünüm",values.dominantShape||"Belirlenemedi"],["Ortalama koyu alan oranı",Number.isFinite(values.darkness)?(values.darkness*100).toFixed(1)+"%":"—"],["Ortalama kontrast",Number.isFinite(values.contrast)?values.contrast.toFixed(1):"—"]].forEach(([name,value])=>{
     const row=document.createElement("div");row.className="metric";const strong=document.createElement("strong");strong.textContent=name+": ";row.append(strong,document.createTextNode(String(value)));metrics.append(row);
