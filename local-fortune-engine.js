@@ -117,12 +117,12 @@
       ? "Yakın vadeye dair geleneksel yorum, " + SHAPE_MEANINGS[upper.shape].theme + " yönünde. " + take(upper) + " Bu, kesin bir olay değil, fincandaki izin sembolik çağrışımıdır."
       : "Gelecek için fincanın üst bölümünde yeterince belirgin bir işaret seçilmedi; kesin bir gelişme tarihi veya olay söylemiyorum.";
 
-    const moneyItem = all.find(item => !used.has(item) && (item.shape === "elongated" || item.shape === "rounded" || item.shape === "branched"));
+    const moneyItem = cup.find(item => !used.has(item) && (item.shape === "elongated" || item.shape === "rounded" || item.shape === "branched"));
     const money = moneyItem
       ? "Maddi konularda " + SHAPE_MEANINGS[moneyItem.shape].theme + " teması öne çıkıyor. " + take(moneyItem) + " Bunu belirli bir ödeme veya kazanç garantisi olarak okumamak gerekir."
       : "Para konusunda fotoğraflar belirli bir kazanç ya da ödeme işareti sunmuyor; bu başlıkta miktar veya sonuç uydurmuyorum.";
 
-    const loveItem = all.find(item => !used.has(item) && (item.shape === "rounded" || item.shape === "looped" || item.shape === "clustered"));
+    const loveItem = cup.find(item => !used.has(item) && (item.shape === "rounded" || item.shape === "looped" || item.shape === "clustered"));
     const love = loveItem
       ? "Gönül tarafında " + SHAPE_MEANINGS[loveItem.shape].theme + " çağrışımı var. " + take(loveItem) + " Bu yorum, hayatında biri olduğunu varsaymaz."
       : "Aşk konusunda belirgin ve ayrı bir görsel dayanak bulunmadığından belirli bir kişi veya ilişki hakkında varsayım yapmıyorum.";
