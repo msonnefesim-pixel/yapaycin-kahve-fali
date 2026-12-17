@@ -14,9 +14,9 @@
 <main>
 <h1>🧞 YaPaYCiN Yerel Fal Motoru</h1>
 <div class="intro">
- <p><strong>Bu bir geliştirme/test ekranıdır.</strong> Mevcut çevrimdışı motorun fotoğrafları cihaz üzerinde nasıl analiz ettiğini görmemizi sağlar.</p>
+ <p><strong>Bu bir geliştirme/test ekranıdır.</strong> YaPaYCiN’in kendi telve analiz motorunu geliştirip gerçek fincan fotoğraflarında sınarız.</p>
  <p class="notice">🔒 Seçtiğin fotoğraflar bu testte hiçbir sunucuya veya yapay zekâ servisine gönderilmez.</p>
- <p class="muted">Şimdiki motor koyu telve bölgelerini ve geometrik şekilleri ayırır. Gerçek kuş, kalp veya insan gibi sembolleri tanıdığı anlamına gelmez. Amacımız önce mevcut seviyeyi ölçmek, sonra geliştirmektir.</p>
+ <p class="muted">Şimdiki motor yalnızca koyu bölgeleri ve basit geometrik özellikleri ölçer; henüz gerçek sembol tanıma değildir. Örnek sembol görsellerini eğitim verisi saymıyoruz. Öğrenme hafızası artık gerçek telve fotoğraflarından etiketlenen yeni örnekler için ayrıdır.</p>
 </div>
 <div class="panel">
  <label class="pick">📷 Cihazından 3 veya 4 fincan/tabak fotoğrafı seç
@@ -33,7 +33,7 @@
  <label class="pick">Eğitim görseli seç <select id="datasetSelect" style="display:block;width:100%;margin-top:10px;padding:12px;border-radius:9px;background:#32101b;color:white;border:1px solid #a92d43"><option>Görseller yükleniyor…</option></select></label>
  <div id="datasetPreview" class="metric">Henüz görsel seçilmedi.</div>
  <button id="datasetAnalyze" disabled>Seçili görseli bizim motorla analiz et</button>
- <button id="connectDataset" type="button" disabled>266 eğitim görselini yerel motora bağla</button>
+ <button id="connectDataset" type="button" disabled>Örnek görseller eğitim verisi olarak kullanılmayacak</button>
  <div id="connectStatus" class="training-status" role="status">Görseller yüklendikten sonra eğitim örnekleri cihaza aktarılabilir.</div>
  <div id="datasetResult"></div>
 </section>
@@ -67,7 +67,7 @@
    const lines=(await response.text()).trim().split(/\r?\n/).slice(1);
    datasetRows=lines.map(line=>{const p=line.split(",");return {filename:p[0],symbolKey:p[1],surface:p[2]==="tabak"?"plate":"cup"};}).filter(x=>x.filename&&x.symbolKey);
    datasetSelect.replaceChildren();datasetRows.forEach((row,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=(i+1)+". "+humanLabel(row.symbolKey)+" · "+(row.surface==="plate"?"Tabak":"Fincan")+" · "+row.filename;datasetSelect.append(option);});
-   datasetSelect.disabled=false;connectDataset.disabled=false;showDataset(); 
+   datasetSelect.disabled=false;connectDataset.disabled=true;showDataset(); 
   }catch(error){datasetPreview.textContent="Eğitim görselleri yüklenemedi: "+error.message;}
  }
  function showDataset(){
