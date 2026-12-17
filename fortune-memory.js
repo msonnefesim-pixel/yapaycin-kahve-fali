@@ -493,13 +493,18 @@ function compareShapeFeatures(a,b){
  const geometryScore=geometryWeight?geometry/geometryWeight:0;
  return hasContour?grid*.27+radial*.13+distanceProfile*.12+contour*.18+geometryScore*.30:hasDistance?grid*.34+radial*.17+distanceProfile*.14+geometryScore*.35:grid*.43+radial*.22+geometryScore*.35;
 }
+function scoreNearestSamples(features,items,k=3){
+ const scores=items.map(row=>compareShapeFeatures(features,row.features)).sort((a,b)=>b-a);
+ const selected=scores.slice(0,Math.min(k,scores.length));
+ return selected.length?selected.reduce((sum,score)=>sum+score,0)/selected.length:0;
+}
 function classifyShape(features,surface="cup"){
  const targetSurface=surface==="plate"?"plate":"cup";
  const rows=getTrainingSamples().filter(row=>(row.surface==="plate"?"plate":"cup")===targetSurface),bySymbol={};rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
- const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,count:items.length,score:items.reduce((sum,row)=>sum+compareShapeFeatures(features,row.features),0)/items.length})).sort((a,b)=>b.score-a.score);
+ const ranked=Object.entries(bySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,count:items.length,score:scoreNearestSamples(features,items,3)})).sort((a,b)=>b.score-a.score);
  if(ranked.length<2)return null;
  const best=ranked[0],next=ranked[1],minimumScore=.88,minimumMargin=.10;
- return {symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-next.score,samples:best.count,prototype:false,accepted:best.score>=minimumScore&&best.score-next.score>=minimumMargin};
+ return {symbolKey:best.key,name:FAL_SOZLUGU[best.key]?.name||best.key,score:best.score,margin:best.score-next.score,samples:best.count,comparedSamples:Math.min(3,best.count),prototype:false,accepted:best.score>=minimumScore&&best.score-next.score>=minimumMargin};
 }
 function validateTrainingSet(){
  const rows=getTrainingSamples(),groups={};
@@ -515,7 +520,7 @@ function validateTrainingSet(){
     if(otherKey.split("|")[1]!==group.split("|")[1])return;
     const filtered=otherItems.filter((_,j)=>otherKey!==group||j!==index);
     if(filtered.length<3)return;
-    const score=filtered.reduce((sum,row)=>sum+compareShapeFeatures(sample.features,row.features),0)/filtered.length;
+    const score=scoreNearestSamples(sample.features,filtered,3);
     candidates.push({key:otherKey.split("|")[0],score});
    });
    candidates.sort((a,b)=>b.score-a.score);
