@@ -481,8 +481,17 @@ function buildDetectedSymbolReadings(annotations,photoTypes=[]){
 const TRAINING_KEY="yapaycin_real_telve_training_v1";
 function rotationInvariantCosine(a,b){if(!Array.isArray(a)||!Array.isArray(b)||a.length!==12||b.length!==12)return 0;let best=0;for(let shift=0;shift<12;shift++){let dot=0,aa=0,bb=0;for(let i=0;i<12;i++){const x=Number(a[i])||0,y=Number(b[(i+shift)%12])||0;dot+=x*y;aa+=x*x;bb+=y*y;}const score=aa&&bb?dot/Math.sqrt(aa*bb):0;if(score>best)best=score;}return best;}
 function getTrainingSamples(){try{const rows=JSON.parse(localStorage.getItem(TRAINING_KEY)||"[]");return Array.isArray(rows)?rows.filter(row=>row&&row.symbolKey&&row.features&&Array.isArray(row.features.shapeGrid)&&Array.isArray(row.features.radialProfile)):[];}catch{return [];}}
+function validateShapeFeatureVector(features){
+ if(!features||!Array.isArray(features.shapeGrid)||features.shapeGrid.length!==64||!Array.isArray(features.radialProfile)||features.radialProfile.length!==12||!Array.isArray(features.radialDistanceProfile)||features.radialDistanceProfile.length!==8||!Array.isArray(features.contourProfile)||features.contourProfile.length!==12)return {ok:false,reason:"descriptor-length"};
+ const vectors=[features.shapeGrid,features.radialProfile,features.radialDistanceProfile,features.contourProfile];
+ if(vectors.some(vector=>!vector.every(value=>Number.isFinite(Number(value))||typeof value==="number")))return {ok:false,reason:"non-finite"};
+ if(vectors.some(vector=>vector.some(value=>Number(value)<0||Number(value)>1)))return {ok:false,reason:"out-of-range"};
+ if(features.shapeGrid.reduce((sum,value)=>sum+Number(value),0)<.02)return {ok:false,reason:"empty-shape"};
+ if(features.radialProfile.reduce((sum,value)=>sum+Number(value),0)<.02)return {ok:false,reason:"empty-radial"};
+ return {ok:true};
+}
 function saveTrainingSample(symbolKey,features,metadata={}){
- const key=normalizeSymbolKey(symbolKey);if(!key||!features||!Array.isArray(features.shapeGrid)||features.shapeGrid.length!==64||!Array.isArray(features.radialProfile)||features.radialProfile.length!==12||!Array.isArray(features.radialDistanceProfile)||features.radialDistanceProfile.length!==8||!Array.isArray(features.contourProfile)||features.contourProfile.length!==12||![...features.shapeGrid,...features.radialProfile,...features.radialDistanceProfile,...features.contourProfile].every(value=>Number.isFinite(Number(value))))return {ok:false,reason:"Geçersiz sembol veya şekil verisi."};
+ const key=normalizeSymbolKey(symbolKey);if(!key||!validateShapeFeatureVector(features).ok||!Array.isArray(features.shapeGrid)||features.shapeGrid.length!==64||!Array.isArray(features.radialProfile)||features.radialProfile.length!==12||!Array.isArray(features.radialDistanceProfile)||features.radialDistanceProfile.length!==8||!Array.isArray(features.contourProfile)||features.contourProfile.length!==12||![...features.shapeGrid,...features.radialProfile,...features.radialDistanceProfile,...features.contourProfile].every(value=>Number.isFinite(Number(value))))return {ok:false,reason:"Geçersiz sembol veya şekil verisi."};
  const rows=getTrainingSamples(),surface=metadata.surface==="plate"?"plate":"cup";const vector=JSON.stringify(features.shapeGrid.slice(0,64))+"|"+JSON.stringify(features.radialProfile.slice(0,12))+"|"+JSON.stringify(features.radialDistanceProfile.slice(0,8))+"|"+JSON.stringify(features.contourProfile.slice(0,12));if(rows.some(row=>row.symbolKey===key&&row.surface===surface&&row.vector===vector))return {ok:true,duplicate:true,count:rows.length};rows.push({id:Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),symbolKey:key,vector,features:{shapeGrid:features.shapeGrid.slice(0,64),radialProfile:features.radialProfile.slice(0,12),radialDistanceProfile:features.radialDistanceProfile.slice(0,8),contourProfile:features.contourProfile.slice(0,12),aspectRatio:Number(features.aspectRatio)||0,principalAspectRatio:Number(features.principalAspectRatio)||0,eccentricity:Number(features.eccentricity)||0,holeCount:Number(features.holeCount)||0,holeRatio:Number(features.holeRatio)||0,meaningfulHole:!!features.meaningfulHole,fillRatio:Number(features.fillRatio)||0,circularity:Number(features.circularity)||0,solidity:Number(features.solidity)||0,orientationDegrees:Number(features.orientationDegrees)||0},surface,createdAt:new Date().toISOString()});
  try{localStorage.setItem(TRAINING_KEY,JSON.stringify(rows));return {ok:true,count:rows.length};}catch{return {ok:false,reason:"Cihaz hafızası dolu veya kayıt izni yok."};}
 }
@@ -527,6 +536,7 @@ function scoreNearestSamples(features,items,k=3){
  return selected.length?selected.reduce((sum,score)=>sum+score,0)/selected.length:0;
 }
 function classifyShape(features,surface="cup"){
+ const vectorCheck=validateShapeFeatureVector(features);if(!vectorCheck.ok)return {accepted:false,reason:vectorCheck.reason,surface:surface==="plate"?"plate":"cup",candidates:[]};
  const targetSurface=surface==="plate"?"plate":"cup";
  const rows=getTrainingSamples().filter(row=>(row.surface==="plate"?"plate":"cup")===targetSurface),bySymbol={};
  rows.forEach(row=>(bySymbol[row.symbolKey]||(bySymbol[row.symbolKey]=[])).push(row));
