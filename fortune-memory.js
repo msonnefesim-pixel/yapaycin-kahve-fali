@@ -584,7 +584,7 @@ function validateTrainingSet(){
  return {tested,correct,wrong,rejected,covered,accuracy:tested?correct/tested:0,acceptedAccuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:details.length,readySymbols:new Set(details.map(item=>item.symbol)).size,details,minimum:4,insufficientClasses};
 }
 function getTrainingStats(){
- const rows=getTrainingSamples(),counts={},groups={},surfaces={cup:{total:0,classes:0,readyClasses:0},plate:{total:0,classes:0,readyClasses:0}};
+ const rows=getTrainingSamples(),counts={},groups={},surfaces={cup:{total:0,classes:0,readyClasses:0,missingSamples:0},plate:{total:0,classes:0,readyClasses:0,missingSamples:0}};
  rows.forEach(row=>{
   counts[row.symbolKey]=(counts[row.symbolKey]||0)+1;
   const surface=row.surface==="plate"?"plate":"cup",group=row.symbolKey+"|"+surface;
@@ -593,10 +593,11 @@ function getTrainingStats(){
  for(const surface of Object.keys(surfaces)){
   const entries=Object.entries(groups).filter(([key])=>key.endsWith("|"+surface));
   surfaces[surface].classes=entries.length;
-  surfaces[surface].readyClasses=entries.filter(([,count])=>count>=3).length;
+  surfaces[surface].readyClasses=entries.filter(([,count])=>count>=4).length;
+  surfaces[surface].missingSamples=entries.reduce((sum,[,count])=>sum+Math.max(0,4-count),0);
  }
- const readyGroups=Object.entries(groups).filter(([,count])=>count>=3).map(([key])=>key);
- return {total:rows.length,counts,readySymbols:new Set(readyGroups.map(key=>key.split("|")[0])).size,readyGroups:readyGroups.length,surfaces,recognitionReady:Object.values(surfaces).some(item=>item.readyClasses>=2)};
+ const readyGroups=Object.entries(groups).filter(([,count])=>count>=4).map(([key])=>key);
+ return {total:rows.length,counts,readySymbols:new Set(readyGroups.map(key=>key.split("|")[0])).size,readyGroups:readyGroups.length,surfaces,recognitionReady:Object.values(surfaces).some(item=>item.readyClasses>=2),minimumSamplesPerClass:4,minimumClassesPerSurface:2};
 }
 function exportTrainingSamples(){return JSON.stringify({format:"yapaycin-symbol-training",version:3,descriptor:"rotation-invariant-contour-profile-v1",exportedAt:new Date().toISOString(),samples:getTrainingSamples()},null,2);}
 function importTrainingSamples(raw){
