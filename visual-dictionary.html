@@ -22,23 +22,27 @@ h1{font-size:22px;margin:0 0 5px}p{margin:5px 0;color:var(--muted)}.wrap{max-wid
 <main class="wrap"><div class="tools"><input id="search" type="search" placeholder="Sembol ara…"><select id="sort"><option value="all">Tüm semboller</option><option value="animal">Hayvanlar</option><option value="object">Eşyalar ve yapılar</option><option value="nature">Doğa ve şekiller</option><option value="other">Diğerleri</option></select></div><div id="count">Sözlük yükleniyor…</div><section id="grid" class="grid"></section><p class="note">Önemli: Bu görseller sembolleri anlatmak için hazırlanmış temsili çizimlerdir. Gerçek fincan fotoğrafında kuş, kalp veya başka şekilleri otomatik tanıdığımız anlamına gelmez. Otomatik ve aynı fincanda birden fazla sembolü tanıma çalışması ayrı geliştirme aşamasıdır.</p></main>
 <script src="fortune-memory.js?v=Y63"></script>
 <script>
-(()=>{
-const icons=[
-[/kuş|serçe|güvercin|kartal|baykuş|kelebek|arı|horoz|tavuk|ördek|martı|güvercin/,"🕊️","animal"],
-[/balık|yunus|köpek|kedi|at|yılan|aslan|kaplan|fil|fare|tavşan|kurt|ayı|geyik|kaplumbağa|kurbağa|örümcek|akrep/,"🐾","animal"],
-[/kalp/,"♥","other"],[/yol|köprü|merdiven|patika|nehir|ırmak/,"〰️","nature"],
-[/anahtar/,"🗝️","object"],[/yüzük|halka/,"💍","object"],[/ev|kulübe|baraka|kule|saray|cami|kilise|değirmen/,"⌂","object"],
-[/ağaç|çiçek|gül|yaprak|orman|dal|kamelya/,"🌿","nature"],[/dağ|tepe|volkan/,"⛰️","nature"],[/yıldız|güneş|ay|hilal|gezegen/,"✦","nature"],
-[/insan|adam|kadın|çocuk|figür|yüz|göz|el|ayak|baş/,"♙","other"],[/gemi|tekne|kayık|uçak|araba|tren|bisiklet/,"⛵","object"],
-[/saat|zaman|takvim/,"◷","object"],[/taç|kılıç|kalkan|silah|mızrak/,"♜","object"],[/kitap|mektup|zarf|kalem|telefon/,"▤","object"],
-[/para|cüzdan|altın|kese|kutu|sandık/,"◈","object"],[/daire|çember|üçgen|kare|çizgi|nokta|spiral|sarmal/,"◉","nature"]
-];
-function iconFor(item){const n=(item.name+" "+(item.aliases||[]).join(" ")).toLocaleLowerCase("tr");for(const [re,g,c] of icons)if(re.test(n))return {glyph:g,cat:c};return {glyph:"✧",cat:"other"}}
-const list=window.YaPaYCiNFalMemory?.getFortuneDictionary?.()||[];
+(()=> {
+const symbols = {
+kus:"🐦",kalp:"♥",yol:"〰️",balik:"🐟",anahtar:"🗝️",yuzuk:"💍",ev:"⌂",agac:"🌳",dag:"⛰️",yildiz:"⭐",cicek:"🌸",insan:"🧍",yilan:"🐍",kopek:"🐕",at:"🐎",gemi:"⛵",goz:"👁️",merdiven:"🪜",saat:"🕰️",daginik_noktalar:"⁙",ay:"🌙",gunes:"☀️",bulut:"☁️",yildirim:"⚡",tac:"👑",kopru:"🌉",kapi:"🚪",makas:"✂️",bebek:"👶",el:"✋",yuz:"🙂",kelebek:"🦋",yurek:"🫀",nal:"🧲",mercek:"🔍",daginik_cizgiler:"╳",mercekli_kule:"🗼",denizkabugu:"🐚",daginik_kume:"●",
+tilki:"🦊",geyik:"🦌",aslan:"🦁",kaplan:"🐅",fil:"🐘",zurafa:"🦒",maymun:"🐒",ayi:"🐻",kurt:"🐺",tavsan:"🐇",kirpi:"🦔",sincap:"🐿️",fare:"🐁",kedi:"🐈",keci:"🐐",koyun:"🐑",inek:"🐄",boga:"🐂",manda:"🐃",domuz:"🐖",esek:"🫏",katir:"🐴",deve:"🐪",lama:"🦙",zebra:"🦓",ayi_yavrusu:"🧸",koc:"🐏",koc_boynuzu:"♈",geyik_boynuzu:"🦌",panter:"🐈‍⬛",leopar:"🐆",cita:"🐆",su_aygiri:"🦛",gergedan:"🦏",kanguru:"🦘",koala:"🐨",panda:"🐼",rakun:"🦝",porsuk:"🦡",gelincik:"🦦",kunduz:"🦫",su_samuru:"🦦",kostebek:"🐾",yarasa:"🦇",fare_kapani:"🪤",
+kartal:"🦅",sahin:"🦅",dogan:"🦅",baykus:"🦉",leylek:"🪽",turna:"🪽",marti:"🐦",karga:"🐦‍⬛",serce:"🐤",kanarya:"🐤",papagan:"🦜",flamingo:"🦩",kugu:"🦢",ordek:"🦆",kaz:"🪿",horoz:"🐓",tavus_kusu:"🦚",penguen:"🐧",pelikan:"🦤",akbaba:"🦅",sahin_kanadi:"🪶",kus_tuyu:"🪶",yuva:"🪺",yumurta:"🥚",kanat:"🪽",gaga:"🐤",
+yunus:"🐬",balina:"🐋",kopek_baligi:"🦈",denizati:"🪸",deniz_yildizi:"⭐",denizanasi:"🪼",kaplumbaga:"🐢",istiridye:"🦪",midye:"🐚",istakoz:"🦞",yengec:"🦀",karides:"🦐",ahtapot:"🐙",kalamar:"🦑",deniz_kabugu:"🐚",inci:"⚪",mercan:"🪸",deniz_yosunu:"🌿",balik_kilcigi:"🦴",balik_agi:"🕸️",deniz_feneri:"🗼",capa:"⚓",samandira:"🛟",deniz_dalgasi:"🌊",deniz_kopugu:"🫧",
+cam_agaci:"🌲",palmiye:"🌴",zeytin_dali:"🫒",asma:"🍇",uzum_salkimi:"🍇",gul:"🌹",pap_bag:"💐",orkide:"🌺",lale:"🌷",papatya:"🌼",menekse:"🪻",aycicegi:"🌻",lavanta:"🪻",kaktus:"🌵",diken:"♠",yonca_yapragi:"☘️",mese_yapragi:"🍂",akcaagac_yapragi:"🍁",dal:"🌿",kurumus_dal:"🪵",filiz:"🌱",tohum:"🌰",kozalak:"🌲",mant_ar:"🍄",cicek_tomurcugu:"🌷",cicek_buketi:"💐",cali:"🌳",orman:"🌲",cimen:"🌱",bugday_basagi:"🌾",basak:"🌾",hasat_demeti:"🌾",meyve_agaci:"🍎",palamut:"🌰",hindistan_cevizi:"🥥",limon_agaci:"🍋",
+koltuk:"🛋️",sandalye:"🪑",masa:"▱",sehpa:"▱",dolap:"🗄️",cekmece:"🗃️",raf:"📚",kitaplik:"📚",ayna:"🪞",cerceve:"▣",vazo:"🏺",abajur:"🛋️",avize:"💡",perde:"🪟",pencere:"🪟",kapi_kolu:"🚪",kilit:"🔒",anahtarlik:"🔑",tabak:"🍽️",kase:"🥣",fincan:"☕",caydanlik:"🫖",demlik:"🫖",kasik:"🥄",catal:"🍴",bicak:"🔪",tepsi:"▱",sise:"🍾",kavanoz:"🫙",bardak:"🥛",surahi:"🏺",samdan:"🕯️",mum:"🕯️",hali:"▦",kilim:"▧",yastik:"🛏️",yatak:"🛏️",besik:"🛏️",merdiven_korkulugu:"🪜",duvar_saati:"🕰️",telefon:"📱",radyo:"📻",televizyon:"📺",hoparlor:"🔊",fotograf_makinesi:"📷",valiz:"🧳",canta:"👜",semsiye:"☂️",sepet:"🧺",camasir_makinesi:"🧺",buzdolabi:"🧊",firin:"♨️",utu:"♨️",vantilator:"🪭",
+apartman:"🏢",kosk:"🏡",saray:"🏰",sato:"🏰",kilise:"⛪",kule:"🗼",minare:"🕌",kopru_kemeri:"🌉",kemerli_kapi:"🚪",kemerli_pencere:"🪟",cit:"🚧",duvar:"🧱",sur:"🏰",hisar:"🏯",burc:"🏰",kapi_esigi:"🚪",avlu:"🏡",teras:"🏠",balkon:"🏢",cardak:"🏕️",kamelya:"🏡",kulube:"🛖",baraka:"🛖",degirmen:"🌬️",su_kulesi:"🏗️"
+};
+const categories = {
+animal:"kus yilan kopek at tilki geyik aslan kaplan fil zurafa maymun ayi kurt tavsan kirpi sincap fare kedi keci koyun inek boga manda domuz esek katir deve lama zebra ayi_yavrusu koc koc_boynuzu geyik_boynuzu panter leopar cita su_aygiri gergedan kanguru koala panda rakun porsuk gelincik kunduz su_samuru kostebek yarasa fare_kapani kartal sahin dogan baykus leylek turna marti karga serce kanarya papagan flamingo kugu ordek kaz horoz tavus_kusu penguen pelikan akbaba sahin_kanadi kus_tuyu yuva yumurta kanat gaga yunus balina kopek_baligi denizati deniz_yildizi denizanasi kaplumbaga istiridye midye istakoz yengec karides ahtapot kalamar deniz_kabugu inci mercan deniz_yosunu balik_kilcigi balik_agi".split(" "),
+nature:"yol agac dag yildiz cicek ay gunes bulut yildirim denizkabugu daginik_kume daginik_noktalar daginik_cizgiler deniz_dalgasi deniz_kopugu cam_agaci palmiye zeytin_dali asma uzum_salkimi gul pap_bag orkide lale papatya menekse aycicegi lavanta kaktus diken yonca_yapragi mese_yapragi akcaagac_yapragi dal kurumus_dal filiz tohum kozalak mant_ar cicek_tomurcugu cicek_buketi cali orman cimen bugday_basagi basak hasat_demeti meyve_agaci palamut hindistan_cevizi limon_agaci".split(" "),
+object:"anahtar yuzuk ev gemi merdiven saat tac kopru kapi makas nal mercek mercekli_kule insan goz el yuz".split(" ")
+};
+const categoryOf=k=>categories.animal.includes(k)?"animal":categories.nature.includes(k)?"nature":categories.object.includes(k)||Object.keys(symbols).includes(k)?"object":"other";
+const dictionary=window.YaPaYCiNFalMemory?.getFortuneDictionary?.()||[];
 const grid=document.getElementById("grid"),search=document.getElementById("search"),sort=document.getElementById("sort"),count=document.getElementById("count");
-function render(){const q=search.value.trim().toLocaleLowerCase("tr"),cat=sort.value;const rows=list.filter(x=>{const text=(x.name+" "+(x.aliases||[]).join(" ")).toLocaleLowerCase("tr"),c=iconFor(x).cat;return (!q||text.includes(q))&&(cat==="all"||cat===c)});count.textContent=rows.length+" / "+list.length+" sembol gösteriliyor";grid.innerHTML=rows.map(x=>{const v=iconFor(x);return '<article class="item"><div class="art" aria-hidden="true"><span class="glyph">'+v.glyph+'</span></div><div class="name">'+escapeHtml(x.name)+'</div><div class="key">'+escapeHtml(x.key)+'</div></article>'}).join("")}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){const q=search.value.trim().toLocaleLowerCase("tr"),cat=sort.value;const rows=dictionary.filter(x=>(!q||(x.name+" "+(x.aliases||[]).join(" ")).toLocaleLowerCase("tr").includes(q))&&(cat==="all"||categoryOf(x.key)===cat));count.textContent=rows.length+" / "+dictionary.length+" sembol gösteriliyor";grid.innerHTML=rows.map(x=>'<article class="item"><div class="art" aria-hidden="true"><span class="glyph">'+(symbols[x.key]||"✧")+'</span></div><div class="name">'+esc(x.name)+'</div><div class="key">'+esc(x.key)+'</div></article>').join("");}
 search.addEventListener("input",render);sort.addEventListener("change",render);
-if(!list.length){count.textContent="Sözlük yüklenemedi. Lütfen motor dosyasını kontrol edin."}else render();
+if(!dictionary.length)count.textContent="Sözlük yüklenemedi.";else render();
 })();
 </script></body></html>
