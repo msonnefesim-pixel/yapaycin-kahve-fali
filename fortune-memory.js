@@ -68,7 +68,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    }
   }
   components.sort((a,b)=>b.total-a.total);
-  const selected=components.slice(0,3),marks=selected.map((c,n)=>{
+  const selected=components.slice(0,8),marks=selected.map((c,n)=>{
    const zoneX=c.cx<size*.34?'sol tarafında':c.cx>size*.66?'sağ tarafında':'orta bölümünde';
    const zoneY=c.cy<size*.34?'üst kısımda':c.cy>size*.66?'alt kısımda':'orta seviyede';
    let label,meaning,confidence;
