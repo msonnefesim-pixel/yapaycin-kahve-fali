@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -170,6 +171,9 @@ class MainActivity : ComponentActivity() {
     }
 
     inner class FortuneBridge(private val context: Context) {
+        @JavascriptInterface
+        fun getDeviceId(): String = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
+
         @JavascriptInterface
         fun startFortuneJob(jobId: String, token: String, fingerprintsJson: String) {
             enqueueFortuneJob(jobId, token, fingerprintsJson, "standard")
