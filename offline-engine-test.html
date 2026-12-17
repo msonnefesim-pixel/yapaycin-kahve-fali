@@ -30,17 +30,20 @@
 <section id="output" class="hidden">
  <div class="panel"><h2>Fotoğraf üzerindeki yerel işaretler</h2><div id="photoResults" class="photos"></div></div>
  <div class="panel"><h2>Motorun ölçümleri</h2><div id="metrics"></div></div>
- <div class="panel"><h2>🧠 Sembol Öğrenme Laboratuvarı</h2><p class="muted">Fotoğraftaki işaretin hangi sembol olduğunu sen seç. Yalnızca sayısal şekil özellikleri cihazına kaydedilir; fotoğraf saklanmaz veya gönderilmez. Emin olmadığın alanı etiketleme.</p><div id="trainingStats" class="metric"></div><div id="trainingItems"></div></div>
+ <div class="panel"><h2>🧠 Sembol Öğrenme Laboratuvarı</h2><p class="muted">Fotoğraftaki işaretin hangi sembol olduğunu sen seç. Yalnızca sayısal şekil özellikleri cihazına kaydedilir; fotoğraf saklanmaz veya gönderilmez. Emin olmadığın alanı etiketleme.</p><div id="trainingStats" class="metric"></div><button id="exportTraining" type="button">Etiketli örnekleri yedekle</button><label class="pick" style="margin-top:10px">Yedek dosyasını içe aktar <input id="importTraining" type="file" accept="application/json,.json" hidden></label><div id="backupStatus" class="training-status" role="status"></div><div id="trainingItems"></div></div>
  <div class="panel"><h2>Yerel yorum taslağı</h2><div id="reading"></div></div>
 </section>
 <p class="muted">Bu test ekranı günlük fal hakkını kullanmaz ve mevcut uygulamanın fal akışını değiştirmez.</p>
 </main>
-<script src="./fortune-memory.js?v=Y55"></script>
+<script src="./fortune-memory.js?v=Y56"></script>
 <script>
 (function(){
  "use strict";
  const input=document.getElementById("photosInput"),button=document.getElementById("analyze"),count=document.getElementById("count"),status=document.getElementById("status"),output=document.getElementById("output");
  let files=[],photoTypes=[];
+ const exportButton=document.getElementById("exportTraining"),importInput=document.getElementById("importTraining"),backupStatus=document.getElementById("backupStatus");
+ exportButton.addEventListener("click",()=>{try{const data=window.YaPaYCiNFalMemory.exportTrainingSamples();const blob=new Blob([data],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="yapaycin-sembol-ornekleri.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);backupStatus.textContent="Yedek dosyası cihazına indirildi. Fotoğraf içermez."; }catch(error){backupStatus.textContent="Yedek oluşturulamadı: "+String(error.message||error);}});
+ importInput.addEventListener("change",async()=>{const file=importInput.files&&importInput.files[0];if(!file)return;try{const raw=await file.text();const result=window.YaPaYCiNFalMemory.importTrainingSamples(raw);backupStatus.textContent=result.ok?"İçe aktarma tamamlandı. Eklenen: "+result.added+", zaten bulunan: "+result.skipped+", geçersiz: "+result.rejected+".":"İçe aktarılamadı: "+result.reason;const stats=window.YaPaYCiNFalMemory.getTrainingStats();document.getElementById("trainingStats").textContent="Cihazda kayıtlı etiketli örnek: "+stats.total+" · En az 3 örneği olan sembol sınıfı: "+stats.readySymbols+". Tanıma henüz otomatik fal yorumuna açılmadı."; }catch(error){backupStatus.textContent="Dosya okunamadı: "+String(error.message||error);}finally{importInput.value="";}});
  input.addEventListener("change",()=>{
   files=Array.from(input.files||[]).filter(file=>file.type.startsWith("image/")).slice(0,4);photoTypes=files.map(()=>"cup");
   const typeBox=document.getElementById("photoTypes");typeBox.replaceChildren();typeBox.classList.toggle("hidden",!files.length);
