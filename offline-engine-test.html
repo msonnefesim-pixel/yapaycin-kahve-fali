@@ -33,6 +33,8 @@
  <label class="pick">Eğitim görseli seç <select id="datasetSelect" style="display:block;width:100%;margin-top:10px;padding:12px;border-radius:9px;background:#32101b;color:white;border:1px solid #a92d43"><option>Görseller yükleniyor…</option></select></label>
  <div id="datasetPreview" class="metric">Henüz görsel seçilmedi.</div>
  <button id="datasetAnalyze" disabled>Seçili görseli bizim motorla analiz et</button>
+ <button id="connectDataset" type="button" disabled>266 eğitim görselini yerel motora bağla</button>
+ <div id="connectStatus" class="training-status" role="status">Görseller yüklendikten sonra eğitim örnekleri cihaza aktarılabilir.</div>
  <div id="datasetResult"></div>
 </section>
 <section id="output" class="hidden">
@@ -55,6 +57,7 @@
  exportButton.addEventListener("click",()=>{try{const data=window.YaPaYCiNFalMemory.exportTrainingSamples();const blob=new Blob([data],{type:"application/json"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="yapaycin-sembol-ornekleri.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);backupStatus.textContent="Yedek dosyası cihazına indirildi. Fotoğraf içermez."; }catch(error){backupStatus.textContent="Yedek oluşturulamadı: "+String(error.message||error);}});
  importInput.addEventListener("change",async()=>{const file=importInput.files&&importInput.files[0];if(!file)return;try{const raw=await file.text();const result=window.YaPaYCiNFalMemory.importTrainingSamples(raw);backupStatus.textContent=result.ok?"İçe aktarma tamamlandı. Eklenen: "+result.added+", zaten bulunan: "+result.skipped+", geçersiz: "+result.rejected+".":"İçe aktarılamadı: "+result.reason;const stats=window.YaPaYCiNFalMemory.getTrainingStats();document.getElementById("trainingStats").textContent="Cihazda kayıtlı etiketli örnek: "+stats.total+" · En az 3 örneği olan sembol sınıfı: "+stats.readySymbols+". Tanıma henüz otomatik fal yorumuna açılmadı."; }catch(error){backupStatus.textContent="Dosya okunamadı: "+String(error.message||error);}finally{importInput.value="";}});
  const datasetSelect=document.getElementById("datasetSelect"),datasetPreview=document.getElementById("datasetPreview"),datasetAnalyze=document.getElementById("datasetAnalyze"),datasetResult=document.getElementById("datasetResult");
+ const connectDataset=document.getElementById("connectDataset"),connectStatus=document.getElementById("connectStatus");
  const DATASET_BASE="./egitim-gorselleri/250-dev-fal-sozlugu/";
  let datasetRows=[],datasetFile=null,datasetSurface="cup";
  function humanLabel(key){return String(key||"").replace(/_/g," ").replace(/\b\w/g,c=>c.toLocaleUpperCase("tr-TR"));}
@@ -64,7 +67,7 @@
    const lines=(await response.text()).trim().split(/\r?\n/).slice(1);
    datasetRows=lines.map(line=>{const p=line.split(",");return {filename:p[0],symbolKey:p[1],surface:p[2]==="tabak"?"plate":"cup"};}).filter(x=>x.filename&&x.symbolKey);
    datasetSelect.replaceChildren();datasetRows.forEach((row,i)=>{const option=document.createElement("option");option.value=String(i);option.textContent=(i+1)+". "+humanLabel(row.symbolKey)+" · "+(row.surface==="plate"?"Tabak":"Fincan")+" · "+row.filename;datasetSelect.append(option);});
-   datasetSelect.disabled=false;showDataset(); 
+   datasetSelect.disabled=false;connectDataset.disabled=false;showDataset(); 
   }catch(error){datasetPreview.textContent="Eğitim görselleri yüklenemedi: "+error.message;}
  }
  function showDataset(){
@@ -75,6 +78,41 @@
   img.onerror=()=>{datasetPreview.textContent="Görsel açılamadı: "+row.filename;};img.src=DATASET_BASE+encodeURIComponent(row.filename);
  }
  datasetSelect.addEventListener("change",showDataset);
+ connectDataset.addEventListener("click",async()=>{
+  if(!datasetRows.length)return;
+  connectDataset.disabled=true;datasetAnalyze.disabled=true;
+  const engine=window.YaPaYCiNFalMemory;
+  if(!engine){connectStatus.textContent="Yerel motor yüklenemedi.";connectDataset.disabled=false;return;}
+  let processed=0,stored=0,empty=0,failed=0;
+  connectStatus.textContent="Eğitim görselleri cihazda tek tek işleniyor…";
+  try{
+   for(let i=0;i<datasetRows.length;i++){
+    const row=datasetRows[i];
+    try{
+     const response=await fetch(DATASET_BASE+encodeURIComponent(row.filename));
+     if(!response.ok)throw Error("Görsel indirilemedi");
+     const blob=await response.blob();
+     const file=new File([blob],row.filename,{type:blob.type||"image/webp"});
+     const result=await engine.makeOfflineReading([file],[],[row.surface]);
+     const marks=(result.annotations||[]).filter(mark=>mark.features&&Array.isArray(mark.features.shapeGrid)&&Array.isArray(mark.features.radialProfile));
+     if(!marks.length){empty++;}
+     else{
+      marks.sort((x,y)=>(y.features.areaPixels||0)-(x.features.areaPixels||0));
+      const saved=engine.saveTrainingSample(row.symbolKey,marks[0].features,{surface:row.surface,source:"dataset-266",filename:row.filename});
+      if(saved.ok&&!saved.duplicate)stored++;else if(!saved.ok)failed++;
+     }
+    }catch(e){failed++;}
+    processed=i+1;
+    if(processed%5===0||processed===datasetRows.length){
+     const stats=engine.getTrainingStats();
+     connectStatus.textContent="İşlenen "+processed+"/"+datasetRows.length+" · Motora eklenen "+stored+" · Alan bulunamayan "+empty+" · Hata "+failed+" · Cihazdaki toplam örnek "+stats.total;
+     await new Promise(resolve=>setTimeout(resolve,0));
+    }
+   }
+   const stats=engine.getTrainingStats();
+   connectStatus.textContent="Bağlantı tamamlandı. İşlenen fotoğraf: "+processed+" · Yeni eğitim örneği: "+stored+" · Alan bulunamayan: "+empty+" · Hata: "+failed+" · Cihazdaki toplam etiketli örnek: "+stats.total+" · En az 3 örneği olan sınıf: "+stats.readySymbols+". Tek örnekli sınıflar yalnızca sıkı eşiklerle ön eşleşme yapar; doğrulanmış model değildir.";
+  }finally{connectDataset.disabled=false;datasetAnalyze.disabled=!datasetFile;}
+ });
  datasetAnalyze.addEventListener("click",async()=>{
   if(!datasetFile)return;datasetAnalyze.disabled=true;datasetResult.textContent="Yerel motor görseli analiz ediyor…";
   try{
