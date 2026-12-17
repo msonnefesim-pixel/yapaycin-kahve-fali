@@ -17,6 +17,11 @@ function reply(data, status, origin) {
     headers: { ...cors(origin), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
   });
 }
+function turkeyDayKey() {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return values.year + "-" + values.month + "-" + values.day;
+}
 function imageParts(images) {
   return images.map(image => ({ inline_data: { mime_type: image.mimeType, data: image.data } }));
 }
@@ -92,28 +97,6 @@ export default {
     const origin = request.headers.get("Origin") || "";
     const url = new URL(request.url);
 
-    if (url.pathname === "/translate" && request.method === "POST") {
-      if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
-      if (!env.GEMINI_API_KEY) return reply({ error: "Çeviri servisi henüz yapılandırılmadı." }, 503, origin);
-      let body;
-      try { body = await request.json(); } catch { return reply({ error: "Çeviri isteği okunamadı." }, 400, origin); }
-      const source = body.sourceLanguage === "en" ? "English" : "Turkish";
-      const target = body.targetLanguage === "en" ? "English" : "Turkish";
-      const sections = body.sections;
-      if (!sections || typeof sections !== "object" || Object.keys(sections).length > 12 ||
-          Object.values(sections).some(value => typeof value !== "string" || value.length > 5000)) {
-        return reply({ error: "Çevrilecek fal metni uygun değil." }, 400, origin);
-      }
-      try {
-        const prompt = "Translate the following coffee fortune reading from " + source + " into " + target + ". Preserve the exact JSON keys and meaning. Translate every sentence and heading; do not leave words in the source language. Keep it warm, natural, concise and faithful. Do not add predictions or new details. Return only valid JSON with the same keys and string values.\\n" + JSON.stringify(sections);
-        const translatedText = await askGemini(env, [{ text: prompt }], { temperature: 0.1, maxOutputTokens: 2600, responseMimeType: "application/json" });
-        let translated;
-        try { translated = JSON.parse(translatedText); } catch { const match = translatedText.match(/\\{[\\s\\S]*\\}/); if (match) { try { translated = JSON.parse(match[0]); } catch {} } }
-        if (!translated || Object.keys(sections).some(key => typeof translated[key] !== "string" || !translated[key].trim())) return reply({ error: "Fal çevirisi tamamlanamadı. Tekrar deneyebilirsin." }, 502, origin);
-        return reply({ sections: translated }, 200, origin);
-      } catch (error) { return reply({ error: error.message || "Fal çevrilemedi." }, error.status || 502, origin); }
-    }
-
     if (url.pathname === "/jobs" && request.method === "POST") {
       if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
       if (!env.FORTUNE_JOBS) return reply({ error: "Kalıcı fal altyapısı henüz etkinleştirilmedi." }, 503, origin);
@@ -130,14 +113,32 @@ export default {
             typeof image.data !== "string" || image.data.length > 5000000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(image.data))) {
         return reply({ error: isPersonal ? "Kişiye özel fal için 3 ile 6 fotoğraf gerekli." : "Fal için uygun biçimde 3 veya 4 fotoğraf gerekli." }, 400, origin);
       }
+      let deviceHash = "", quotaDay = "";
+      if (!isPersonal) {
+        const deviceId = String(body.deviceId || "");
+        if (deviceId.length < 8 || deviceId.length > 160) return reply({ error: "Cihaz bilgisi alınamadı. Uygulamayı yenileyip tekrar dene." }, 400, origin);
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(deviceId));
+        deviceHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        quotaDay = turkeyDayKey();
+        const quotaStub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName("daily-free-fal-limit-v1"));
+        const quotaResponse = await quotaStub.fetch("https://fortune-job/quota/reserve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceHash, day: quotaDay }) });
+        const quota = await quotaResponse.json();
+        if (!quotaResponse.ok || !quota.allowed) return reply({ error: "Bugünkü ücretsiz fal hakkını kullandın. Yeni ücretsiz fal hakkın Türkiye saatiyle gece yarısı yenilenecek. ☕" }, 429, origin);
+      }
       const id = crypto.randomUUID();
       const token = crypto.randomUUID() + crypto.randomUUID();
       const stub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName(id));
       const created = await stub.fetch("https://fortune-job/create", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, token, images: body.images, kind: isPersonal ? "personal" : "standard", language: body.language === "en" ? "en" : "tr" })
+        body: JSON.stringify({ id, token, images: body.images, kind: isPersonal ? "personal" : "standard", language: "tr", deviceHash, quotaDay })
       });
-      if (!created.ok) return reply({ error: "Fal işlemi başlatılamadı. Lütfen tekrar dene." }, 503, origin);
+      if (!created.ok) {
+        if (deviceHash) {
+          const quotaStub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName("daily-free-fal-limit-v1"));
+          await quotaStub.fetch("https://fortune-job/quota/release", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceHash, day: quotaDay }) });
+        }
+        return reply({ error: "Fal işlemi başlatılamadı. Lütfen tekrar dene." }, 503, origin);
+      }
       return reply({ jobId: id, accessToken: token, status: "queued" }, 202, origin);
     }
 
@@ -155,6 +156,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
     if (origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
     if (request.method !== "POST") return reply({ error: "Yalnızca POST isteği kabul edilir." }, 405, origin);
+    return reply({ error: "Bu fal uç noktası artık kullanılmıyor." }, 410, origin);
     if (!env.GEMINI_API_KEY) return reply({ error: "Fal servisi henüz yapılandırılmadı." }, 503, origin);
 
     let body;
@@ -302,10 +304,24 @@ export class FortuneJob {
   constructor(state, env) { this.state = state; this.env = env; }
   async fetch(request) {
     const url = new URL(request.url);
+    if (url.pathname === "/quota/reserve" && request.method === "POST") {
+      const data = await request.json();
+      if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "") || !/^\\d{4}-\\d{2}-\\d{2}$/.test(data.day || "")) return Response.json({ error: "invalid" }, { status: 400 });
+      const key = "used:" + data.deviceHash;
+      if (await this.state.storage.get(key) === data.day) return Response.json({ allowed: false });
+      await this.state.storage.put(key, data.day);
+      return Response.json({ allowed: true });
+    }
+    if (url.pathname === "/quota/release" && request.method === "POST") {
+      const data = await request.json();
+      const key = "used:" + data.deviceHash;
+      if (/^[a-f0-9]{64}$/.test(data.deviceHash || "") && /^\\d{4}-\\d{2}-\\d{2}$/.test(data.day || "") && await this.state.storage.get(key) === data.day) await this.state.storage.delete(key);
+      return Response.json({ released: true });
+    }
     if (url.pathname === "/create" && request.method === "POST") {
       if (await this.state.storage.get("job")) return new Response("exists", { status: 409 });
       const job = await request.json();
-      await this.state.storage.put("job", { id: job.id, token: job.token, status: "queued", images: job.images, kind: job.kind === "personal" ? "personal" : "standard", language: job.language === "en" ? "en" : "tr", createdAt: Date.now() });
+      await this.state.storage.put("job", { id: job.id, token: job.token, status: "queued", images: job.images, kind: job.kind === "personal" ? "personal" : "standard", language: "tr", deviceHash: job.deviceHash || "", quotaDay: job.quotaDay || "", createdAt: Date.now() });
       await this.state.storage.setAlarm(Date.now() + 1000);
       return Response.json({ ok: true });
     }
@@ -439,6 +455,10 @@ export class FortuneJob {
       // Fotoğraflar hata kaydında tutulmaz; kullanıcı verisini gereksiz yere saklamayız.
       delete job.images;
       await this.state.storage.put("job", job);
+      if (job.deviceHash) {
+        const quotaStub = this.env.FORTUNE_JOBS.get(this.env.FORTUNE_JOBS.idFromName("daily-free-fal-limit-v1"));
+        await quotaStub.fetch("https://fortune-job/quota/release", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deviceHash: job.deviceHash, day: job.quotaDay || turkeyDayKey() }) });
+      }
     }
   }
 }
