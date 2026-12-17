@@ -23,6 +23,7 @@
   <input id="photosInput" type="file" accept="image/*" multiple hidden>
  </label>
  <p id="count" class="muted">Henüz fotoğraf seçilmedi.</p>
+ <div id="photoTypes" class="metric hidden" aria-label="Fotoğraf türleri"></div>
  <button id="analyze" disabled>Fotoğrafları cihazda analiz et</button>
  <div id="status" role="status"></div>
 </div>
@@ -38,10 +39,12 @@
 (function(){
  "use strict";
  const input=document.getElementById("photosInput"),button=document.getElementById("analyze"),count=document.getElementById("count"),status=document.getElementById("status"),output=document.getElementById("output");
- let files=[];
+ let files=[],photoTypes=[];
  input.addEventListener("change",()=>{
-  files=Array.from(input.files||[]).filter(file=>file.type.startsWith("image/")).slice(0,4);
-  count.textContent=files.length+" fotoğraf seçildi. "+(files.length>=3&&files.length<=4?"Analize hazır.":"Lütfen 3 veya 4 fotoğraf seç.");
+  files=Array.from(input.files||[]).filter(file=>file.type.startsWith("image/")).slice(0,4);photoTypes=files.map(()=>"cup");
+  const typeBox=document.getElementById("photoTypes");typeBox.replaceChildren();typeBox.classList.toggle("hidden",!files.length);
+  files.forEach((file,index)=>{const row=document.createElement("label");row.style.display="block";row.style.margin="8px 0";row.textContent=(index+1)+". fotoğraf türü: ";const select=document.createElement("select");select.style.marginLeft="8px";select.style.padding="8px";select.style.borderRadius="8px";select.style.background="#401522";select.style.color="white";[["cup","Fincan"],["plate","Tabak"]].forEach(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;select.append(option);});select.addEventListener("change",()=>{photoTypes[index]=select.value;});row.append(select);typeBox.append(row);});
+  count.textContent=files.length+" fotoğraf seçildi. "+(files.length>=3&&files.length<=4?"Fotoğraf türlerini seçip analize geçebilirsin.":"Lütfen 3 veya 4 fotoğraf seç.");
   button.disabled=files.length<3||files.length>4;
   status.textContent="";output.classList.add("hidden");
  });
@@ -51,7 +54,7 @@
   try{
    if(!window.YaPaYCiNFalMemory)throw new Error("Yerel motor dosyası yüklenemedi.");
    const fingerprints=await window.YaPaYCiNFalMemory.fingerprintFiles(files);
-   const result=await window.YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);
+   const result=await window.YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints,photoTypes);
    const photoResults=document.getElementById("photoResults");photoResults.replaceChildren();
    files.forEach((file,index)=>{
     const card=document.createElement("article");card.className="photo-card";
@@ -65,7 +68,7 @@
    });
    const metrics=document.getElementById("metrics");metrics.replaceChildren();
    const values=result.metrics||{};
-   [["Ayrıştırılan telve alanı",values.detectedAreas??0],["Baskın geometrik görünüm",values.dominantShape||"Belirlenemedi"],["Ortalama koyu alan oranı",Number.isFinite(values.darkness)?(values.darkness*100).toFixed(1)+"%":"—"],["Ortalama kontrast",Number.isFinite(values.contrast)?values.contrast.toFixed(1):"—"]].forEach(([name,value])=>{
+   [["Fincan fotoğrafı",values.cupPhotos??0],["Tabak fotoğrafı",values.platePhotos??0],["Fincanda ayrıştırılan alan",values.detectedAreas??0],["Tabakta ayrıştırılan alan",values.plateAreas??0],["Baskın geometrik görünüm",values.dominantShape||"Belirlenemedi"],["Ortalama koyu alan oranı",Number.isFinite(values.darkness)?(values.darkness*100).toFixed(1)+"%":"—"],["Ortalama kontrast",Number.isFinite(values.contrast)?values.contrast.toFixed(1):"—"]].forEach(([name,value])=>{
     const row=document.createElement("div");row.className="metric";const strong=document.createElement("strong");strong.textContent=name+": ";row.append(strong,document.createTextNode(String(value)));metrics.append(row);
    });
    const reading=document.getElementById("reading");reading.replaceChildren();
