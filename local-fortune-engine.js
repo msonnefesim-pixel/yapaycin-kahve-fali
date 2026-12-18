@@ -140,12 +140,14 @@
     const saucer = evidence.filter(item => item.surface === "saucer");
     const all = evidence.slice(0, 6);
 
-    if (cup.length < 2) {
+    const cupZones = new Set(cup.map(item => item.zone));
+    if (cup.length < 2 || cupZones.size < 2) {
       return {
         ok: false,
         reason: "insufficient-visual-evidence",
-        message: "Fotoğraflarda güvenilir yorum için yeterli sayıda belirgin fincan izi seçilemedi. Yanlış bir fal uydurmak yerine yeniden, daha aydınlık ve net fotoğraf bekliyorum.",
+        message: "Güvenilir yorum için en az iki farklı fincan bölgesinde belirgin iz gerekli. Aynı bölgedeki birden fazla izi ayrı dönemlerin kanıtı saymıyorum.",
         evidenceCount: evidence.length,
+        distinctCupZones: cupZones.size,
         engine: "yapaycin-local-rules-v1"
       };
     }
@@ -204,6 +206,6 @@
     compose: composeLocalFortune,
     normalizeEvidence: normalizeEvidence,
     extractEvidence: extractEvidence,
-    version: "1.1.0"
+    version: "1.2.0"
   });
 })(typeof window !== "undefined" ? window : globalThis);
