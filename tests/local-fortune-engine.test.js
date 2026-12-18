@@ -3,10 +3,20 @@ const assert = require("node:assert/strict");
 require("../local-fortune-engine.js");
 const engine = globalThis.YaPaYCiNLocalFortune;
 
-assert.equal(engine.version, "1.1.0");
+assert.equal(engine.version, "1.2.0");
 assert.equal(engine.compose([
   { surface: "cup", shape: "elongated", zone: "upper", confidence: 0.91, sourceIndex: 0 }
 ]).reason, "insufficient-visual-evidence");
+
+// Two separate marks in the same cup zone must not be treated as
+// evidence for a multi-period reading.
+const sameZone = engine.compose([
+  { surface: "cup", shape: "elongated", zone: "upper", confidence: 0.91, sourceIndex: 0 },
+  { surface: "cup", shape: "rounded", zone: "upper", confidence: 0.88, sourceIndex: 1 }
+]);
+assert.equal(sameZone.ok, false);
+assert.equal(sameZone.reason, "insufficient-visual-evidence");
+assert.equal(sameZone.distinctCupZones, 1);
 
 const result = engine.compose([
   { surface: "cup", shape: "looped", zone: "lower", confidence: 0.92, sourceIndex: 0 },
