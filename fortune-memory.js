@@ -191,6 +191,13 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels,surfaceGeometry:{centerX:interior.cx,centerY:interior.cy,radiusX:interior.rx,radiusY:interior.ry}};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
+function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNLocalFortune){
+ if(!engine||typeof engine.extractEvidence!=="function"||typeof engine.compose!=="function")return "";
+ const extracted=engine.extractEvidence(metrics,photoTypes);
+ if(!extracted||!Array.isArray(extracted.evidence)||!extracted.evidence.length)return "";
+ const result=engine.compose(extracted.evidence);
+ return result&&result.ok&&typeof result.reading==="string"?result.reading:"";
+}
 async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const list=Array.from(files||[]),metrics=[],annotations=[];
  for(let i=0;i<list.length;i++){
@@ -232,10 +239,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
   return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, dış kontur profili "+(Array.isArray(f.contourProfile)?f.contourProfile.join("/"):"—")+", yarıçap dağılımı "+(Array.isArray(f.radialDistanceProfile)?f.radialDistanceProfile.join("/"):"—")+", kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, kutu oranı "+(f.aspectRatio??0)+", ana eksen oranı "+(f.principalAspectRatio??0)+", eksantriklik "+(f.eccentricity??0)+", kapalı boşluk sayısı "+(f.holeCount??0)+", toplam boşluk pikseli "+(f.holePixels??0)+", en büyük boşluk "+(f.largestHolePixels??0)+" px ("+(f.holeRatio??0)+"), anlamlı halka: "+(f.meaningfulHole?"evet":"hayır")+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik "+(f.solidity??0)+".";
  });
  const symbolReadings=buildDetectedSymbolReadings(annotations,photoTypes).filter((item,index,array)=>array.findIndex(other=>other.key===item.key)===index).slice(0,4);
- const localEngine=window.YaPaYCiNLocalFortune;
- const localEvidence=localEngine?localEngine.extractEvidence(metrics,photoTypes):{evidence:[],skippedSaucer:0};
- const localGeometryResult=localEngine?localEngine.compose(localEvidence.evidence):null;
- const localGeometryReading=localGeometryResult&&localGeometryResult.ok?localGeometryResult.reading:"";
+ const localGeometryReading=buildLocalGeometryReading(metrics,photoTypes);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nTanıma yerel en yakın-örnek karşılaştırmasıdır; sinir ağı veya doğrulanmış genel model değildir. Bir sembol için aynı yüzeyde en az dört gerçek etiketli örnek ve karşılaştırma için en az iki sembol sınıfı gerekir. Yetersiz veya belirsiz eşleşmeler reddedilir.";
  const composeReading=()=>{
   if(!symbolReadings.length)return "Fincanına ve tabağına baktım; ancak bu fotoğraflardaki şekiller, cihazda öğrenilmiş sembol örnekleriyle henüz yeterince güçlü eşleşmedi. Yanlış yönlendirmemek için kuş, kalp ya da başka bir sembol uydurmayacağım. Yeni ve doğru etiketlenmiş örneklerle YaPaYCiN'in tanıma hafızasını geliştirebiliriz.";
@@ -670,5 +674,5 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+window.YaPaYCiNFalMemory={buildLocalGeometryReading,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
