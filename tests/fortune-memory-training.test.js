@@ -131,3 +131,16 @@ test("recursively separates three compact regions connected by narrow bridges",(
  assert.ok(result.every(part=>part.length>=16));
 });
 
+test("recursively separates four compact regions without losing any region",()=>{
+ const {api}=engineWith();
+ const disk=(cx,cy,r)=>{const out=[];for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if((x-cx)**2+(y-cy)**2<=r*r)out.push(y*48+x);return out;};
+ const points=[];
+ for(const cx of [6,16,26,36])points.push(...disk(cx,12,3));
+ for(const x of [9,10,11,12,13,19,20,21,22,23,29,30,31,32,33])points.push(12*48+x);
+ const unique=[...new Set(points)];
+ const result=api.splitNarrowBridge(unique,48,28,16);
+ assert.equal(result.length,4,"four compact lobes should remain four separate regions");
+ assert.equal(result.reduce((sum,part)=>sum+part.length,0),unique.length,"no foreground pixels should be lost");
+ assert.ok(result.every(part=>part.length>=16));
+});
+
