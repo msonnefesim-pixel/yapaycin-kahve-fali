@@ -62,3 +62,26 @@ assert.equal(adapted.source, "geometric-analysis-only-with-surface-geometry");
 assert.equal(engine.compose(adapted.evidence).ok, true);
 
 console.log("local-fortune-engine: all tests passed");
+
+
+// Y130: plate evidence is withheld unless its own ellipse geometry exists.
+const missingPlateGeometry = engine.extractEvidence([
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.99,
+    marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.98, x: 500, y: 500 }]
+  }
+], ["plate"]);
+assert.equal(missingPlateGeometry.evidence.length, 0);
+assert.equal(missingPlateGeometry.skippedSaucer, 1);
+
+// Mark confidence may never exceed the confidence of the detected surface.
+const cappedConfidence = engine.extractEvidence([
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.73,
+    marks: [{ label: "Uzun-ince telve alanı", confidence: 0.99, x: 500, y: 180 }]
+  }
+], ["cup"]);
+assert.equal(cappedConfidence.evidence.length, 1);
+assert.equal(cappedConfidence.evidence[0].confidence, 0.73);
