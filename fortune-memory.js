@@ -29,7 +29,7 @@ function splitNarrowBridge(points,width,height,minPart=16){
    }
    if(groups.length!==2||groups.some(g=>g.length<minPart))continue;
    const shapeQuality=g=>{let minX=width,minY=height,maxX=0,maxY=0;for(const at of g){const x=at%width,y=Math.floor(at/width);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}const boxWidth=maxX-minX+1,boxHeight=maxY-minY+1;return {compactness:g.length/(boxWidth*boxHeight),minDimension:Math.min(boxWidth,boxHeight)};};
-   if(groups.every(g=>{const shape=shapeQuality(g);return shape.minDimension>=3&&shape.compactness>=.18;}))return groups;
+   if(groups.every(g=>{const shape=shapeQuality(g);return shape.minDimension>=3&&shape.compactness>=.18;})){let target=0,bestDistance=Infinity;for(let i=0;i<groups.length;i++){let nearest=Infinity;for(const at of groups[i]){const distance=Math.abs(at%width-candidate%width)+Math.abs(Math.floor(at/width)-Math.floor(candidate/width));if(distance<nearest)nearest=distance;}if(nearest<bestDistance){bestDistance=nearest;target=i;}}groups[target].push(candidate);return groups;}
   }
   return null;
  }
