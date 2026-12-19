@@ -346,3 +346,19 @@ test("quarantines older backup versions even when they contain real-photo proven
  assert.equal(api.getTrainingStats().eligibleTotal,0);
  assert.equal(api.getTrainingStats().pendingReview,1);
 });
+
+test("clamps imported geometry descriptor values to the supported zero-to-one range",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
+ shape.shapeGrid[0]=1.7;shape.shapeGrid[1]=-.4;
+ shape.radialProfile[0]=1.3;shape.radialProfile[1]=-.2;
+ shape.radialDistanceProfile=Array(8).fill(.5);shape.radialDistanceProfile[0]=2;shape.radialDistanceProfile[1]=-.1;
+ shape.contourProfile=Array(12).fill(.5);shape.contourProfile[0]=1.4;shape.contourProfile[1]=-.3;
+ const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-clamp",imageId:"image-clamp",zone:"upper",features:shape};
+ const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
+ assert.equal(result.added,1);
+ const saved=api.getTrainingSamples()[0].features;
+ assert.equal(saved.shapeGrid[0],1);assert.equal(saved.shapeGrid[1],0);
+ assert.equal(saved.radialProfile[0],1);assert.equal(saved.radialProfile[1],0);
+ assert.equal(saved.radialDistanceProfile[0],1);assert.equal(saved.radialDistanceProfile[1],0);
+ assert.equal(saved.contourProfile[0],1);assert.equal(saved.contourProfile[1],0);
+});
