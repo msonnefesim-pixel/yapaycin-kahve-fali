@@ -34,7 +34,7 @@ function splitNarrowBridge(points,width,height,minPart=16){
   return null;
  }
  function splitRecursively(input,depth){
-  if(depth>=3)return [input];
+  if(depth>=7)return [input];
   const parts=splitOnce(input);
   if(!parts)return [input];
   return parts.flatMap(part=>splitRecursively(part,depth+1));
