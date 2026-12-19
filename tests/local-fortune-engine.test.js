@@ -85,3 +85,14 @@ const cappedConfidence = engine.extractEvidence([
 ], ["cup"]);
 assert.equal(cappedConfidence.evidence.length, 1);
 assert.equal(cappedConfidence.evidence[0].confidence, 0.73);
+
+
+// Y134: the installed app must precache the local engine with the same
+// versioned URL that index.html loads, and rotate its service-worker cache.
+const fs = require("node:fs");
+const path = require("node:path");
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
+assert.match(html, /local-fortune-engine\\.js\\?v=Y134/);
+assert.match(worker, /local-fortune-engine\\.js\\?v=Y134/);
+assert.match(worker, /yapaycin-web-v78/);
