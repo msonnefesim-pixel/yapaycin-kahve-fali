@@ -321,7 +321,7 @@ test("quarantines version-four imports that claim real photos but lack complete 
  assert.equal(result.ok,true);
  assert.equal(result.added,1);
  const sample=api.getTrainingSamples()[0];
- assert.equal(sample.source,"imported-unverified");
+ assert.equal(sample.source,"legacy-unknown");
  assert.equal(sample.labelStatus,"pending_review");
  assert.equal(sample.cupId,"");
  assert.equal(sample.imageId,"");
