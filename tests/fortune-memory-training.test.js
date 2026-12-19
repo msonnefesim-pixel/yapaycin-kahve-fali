@@ -402,3 +402,25 @@ test("discards optional geometry descriptors with unsupported lengths during imp
  assert.deepEqual(Array.from(saved.contourProfile),[],"a partial contour profile must not be used");
  assert.ok(Number.isFinite(api.compareShapeFeatures(saved,saved)),"the normalized record must remain safe to compare");
 });
+
+
+// Y132: integration helper must withhold commentary when the local engine
+// is absent, receives no evidence, or rejects evidence as insufficient.
+const memoryApi = globalThis.YaPaYCiNFalMemory;
+assert.equal(memoryApi.buildLocalGeometryReading([], [], null), "");
+assert.equal(memoryApi.buildLocalGeometryReading([], [], {
+  extractEvidence: () => ({ evidence: [] }),
+  compose: () => ({ ok: true, reading: "must not appear" })
+}), "");
+
+const insufficientGeometry = memoryApi.buildLocalGeometryReading([], [], {
+  extractEvidence: () => ({ evidence: [{ surface: "cup" }] }),
+  compose: () => ({ ok: false, reason: "insufficient-visual-evidence" })
+});
+assert.equal(insufficientGeometry, "");
+
+const acceptedGeometry = memoryApi.buildLocalGeometryReading([], [], {
+  extractEvidence: () => ({ evidence: [{ surface: "cup" }, { surface: "cup" }] }),
+  compose: () => ({ ok: true, reading: "Yerel geometrik yorum hazır." })
+});
+assert.equal(acceptedGeometry, "Yerel geometrik yorum hazır.");
