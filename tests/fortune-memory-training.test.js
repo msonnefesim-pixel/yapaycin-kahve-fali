@@ -302,3 +302,14 @@ test("re-importing the same backup is idempotent across separate import calls",(
  assert.equal(second.skipped,1);
  assert.equal(api.getTrainingSamples().length,1);
 });
+
+test("keeps different symbol labels from the same photo as separate training examples",()=>{
+ const {api}=engineWith(),dictionary=api.getFortuneDictionary(),keys=[...new Set(dictionary.slice(0,2).map(item=>item.key))];
+ assert.equal(keys.length,2,"test requires two distinct dictionary symbols");
+ const base={surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-multi-symbol",imageId:"image-multi-symbol",zone:"upper",features:features()};
+ const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:keys.map(symbolKey=>({...base,symbolKey}))});
+ const result=api.importTrainingSamples(payload);
+ assert.equal(result.added,2);
+ assert.equal(result.skipped,0);
+ assert.deepEqual(api.getTrainingSamples().map(row=>row.symbolKey).sort(),keys.sort());
+});
