@@ -313,3 +313,18 @@ test("keeps different symbol labels from the same photo as separate training exa
  assert.equal(result.skipped,0);
  assert.deepEqual(api.getTrainingSamples().map(row=>row.symbolKey).sort(),keys.sort());
 });
+
+test("quarantines version-four imports that claim real photos but lack complete provenance",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",features:features()}]};
+ const result=api.importTrainingSamples(JSON.stringify(payload));
+ assert.equal(result.ok,true);
+ assert.equal(result.added,1);
+ const sample=api.getTrainingSamples()[0];
+ assert.equal(sample.source,"imported-unverified");
+ assert.equal(sample.labelStatus,"pending_review");
+ assert.equal(sample.cupId,"");
+ assert.equal(sample.imageId,"");
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+});
