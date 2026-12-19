@@ -120,3 +120,14 @@ test("does not promote isolated tiny specks into separate meaningful regions",()
  assert.equal(result[0].length,points.length);
 });
 
+test("recursively separates three compact regions connected by narrow bridges",()=>{
+ const {api}=engineWith();
+ const disk=(cx,cy,r)=>{const out=[];for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if((x-cx)**2+(y-cy)**2<=r*r)out.push(y*40+x);return out;};
+ const points=[...disk(7,10,3),...disk(17,10,3),...disk(27,10,3)];
+ for(let x=10;x<=14;x++)points.push(10*40+x);
+ for(let x=20;x<=24;x++)points.push(10*40+x);
+ const result=api.splitNarrowBridge([...new Set(points)],40,24,16);
+ assert.equal(result.length,3,"each compact lobe should be isolated after repeated narrow-bridge checks");
+ assert.ok(result.every(part=>part.length>=16));
+});
+
