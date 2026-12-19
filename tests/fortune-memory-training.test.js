@@ -462,6 +462,8 @@ test("ellipse confidence accounts for support from every boundary quadrant",()=>
  const uneven=api.ellipseBoundaryConfidence(30,1,.25);
  assert.equal(balanced,.99,"fully supported boundaries reach the confidence cap");
  assert.ok(uneven<balanced,"weak support in one quadrant must lower surface confidence");
+ assert.ok(uneven<.70,"one weak quadrant must prevent the surface from reaching the local evidence acceptance threshold");
+ assert.ok(api.ellipseBoundaryConfidence(30,1,.5)>=.70,"moderate quadrant support can retain a usable confidence score");
  assert.equal(api.ellipseBoundaryConfidence(NaN,1,1),0);
  assert.equal(api.ellipseBoundaryConfidence(30,1,1.2),0);
 });
