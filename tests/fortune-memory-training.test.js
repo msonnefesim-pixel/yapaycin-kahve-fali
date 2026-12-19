@@ -36,6 +36,22 @@ test("rejects imported samples with symbol keys outside the dictionary",()=>{
  assert.equal(api.getTrainingSamples().length,0);
 });
 
+test("rejects imported samples with unknown cup or plate surface labels",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"unknown",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-x",imageId:"image-x",zone:"upper",features:features()}]};
+ const result=api.importTrainingSamples(JSON.stringify(payload));
+ assert.equal(result.added,0);
+ assert.equal(result.rejected,1);
+ assert.equal(api.getTrainingSamples().length,0);
+});
+
+test("requires an explicit cup or plate surface when saving labeled samples",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const result=api.saveTrainingSample(key,features(),{...metadata,surface:"bowl"});
+ assert.equal(result.ok,false);
+ assert.equal(api.getTrainingSamples().length,0);
+});
+
 test("rejects drawings and records without real-photo provenance",()=>{
  const {api}=engineWith();const key=api.getFortuneDictionary()[0].key;
  assert.equal(api.saveTrainingSample(key,features(),{...metadata,source:"dataset-266"}).ok,false);
