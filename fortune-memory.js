@@ -27,8 +27,8 @@ function splitNarrowBridge(points,width,height,minPart=16){
    groups.push(group);if(groups.length>2)break;
   }
   if(groups.length!==2||groups.some(g=>g.length<minPart))continue;
-  const compact=g=>{let minX=width,minY=height,maxX=0,maxY=0;for(const at of g){const x=at%width,y=Math.floor(at/width);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}return g.length/((maxX-minX+1)*(maxY-minY+1));};
-  if(groups.every(g=>compact(g)>=.18))return groups;
+  const shapeQuality=g=>{let minX=width,minY=height,maxX=0,maxY=0;for(const at of g){const x=at%width,y=Math.floor(at/width);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}const boxWidth=maxX-minX+1,boxHeight=maxY-minY+1;return {compactness:g.length/(boxWidth*boxHeight),minDimension:Math.min(boxWidth,boxHeight)};};
+  if(groups.every(g=>{const shape=shapeQuality(g);return shape.minDimension>=3&&shape.compactness>=.18;}))return groups;
  }
  return [points];
 }
