@@ -1,0 +1,54 @@
+"use strict";
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
+function engineWith(seed=[]){
+ const store=new Map([["yapaycin_real_telve_training_v1",JSON.stringify(seed)]]);
+ const context={window:{},localStorage:{getItem:key=>store.has(key)?store.get(key):null,setItem:(key,value)=>store.set(key,String(value))},console,Date,Math,JSON,Intl,Uint8Array,Uint16Array,Uint32Array,Float32Array,Float64Array,Array,Object,Number,String,Boolean,Set,Map,Promise,RegExp,Error,TextEncoder};
+ vm.runInNewContext(source,context,{filename:"fortune-memory.js"});
+ return {api:context.window.YaPaYCiNFalMemory,store};
+}
+function features(seed=0){
+ const grid=Array(64).fill(0);
+ for(let i=0;i<12;i++)grid[(i*5+seed*7)%64]=.08+(seed%3)*.01;
+ return {shapeGrid:grid,radialProfile:Array(12).fill(1/12),radialDistanceProfile:Array(8).fill(1/8),contourProfile:Array(12).fill(.5),aspectRatio:1.2,principalAspectRatio:1.3,eccentricity:.3,holeCount:0,holeRatio:0,meaningfulHole:false,fillRatio:.3,circularity:.5,solidity:.8,orientationDegrees:20};
+}
+const metadata={surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-01",imageId:"image-01",zone:"upper",annotator:"user",positionXPermille:500,positionYPermille:200};
+test("rejects drawings and records without real-photo provenance",()=>{
+ const {api}=engineWith();const key=api.getFortuneDictionary()[0].key;
+ assert.equal(api.saveTrainingSample(key,features(),{...metadata,source:"dataset-266"}).ok,false);
+ assert.equal(api.saveTrainingSample(key,features(),{surface:"cup"}).ok,false);
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+});
+test("stores a user-labeled real photo with cup, image and zone provenance",()=>{
+ const {api}=engineWith();const key=api.getFortuneDictionary()[0].key;
+ assert.equal(api.saveTrainingSample(key,features(),metadata).ok,true);
+ const sample=api.getTrainingSamples()[0];
+ assert.equal(sample.source,"real-photo");assert.equal(sample.labelStatus,"user_labeled");
+ assert.equal(sample.cupId,"cup-01");assert.equal(sample.imageId,"image-01");assert.equal(sample.zone,"upper");
+ assert.equal(api.getTrainingStats().eligibleTotal,1);
+});
+test("quarantines legacy records instead of treating them as verified training data",()=>{
+ const legacy={id:"legacy-1",symbolKey:"bird",vector:"legacy",features:features(),surface:"cup"};
+ const {api}=engineWith([legacy]);
+ assert.equal(api.getTrainingSamples()[0].labelStatus,"pending_review");
+ assert.equal(api.getTrainingStats().pendingReview,1);assert.equal(api.getTrainingStats().eligibleTotal,0);
+});
+test("does not validate examples against other photos from the same cup group",()=>{
+ const seed=[];
+ for(const symbolKey of ["bird","heart"])for(let i=0;i<4;i++){
+  seed.push({id:symbolKey+"-"+i,schemaVersion:2,symbolKey,vector:symbolKey+"-"+i,features:features(i+(symbolKey==="heart"?2:0)),surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"same-cup",imageId:symbolKey+"-"+i,zone:"upper"});
+ }
+ const {api}=engineWith(seed),report=api.validateTrainingSet();
+ assert.equal(report.cupGroups,1);assert.equal(report.tested,0);assert.equal(report.notEvaluable,8);
+});
+test("classifier waits for examples from at least two separate cup groups",()=>{
+ const seed=[];
+ for(const symbolKey of ["bird","heart"])for(let i=0;i<4;i++)
+  seed.push({id:symbolKey+"-"+i,symbolKey,vector:symbolKey+"-"+i,features:features(i+(symbolKey==="heart"?2:0)),surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"same-cup",imageId:symbolKey+"-"+i,zone:"upper"});
+ const {api}=engineWith(seed);
+ assert.equal(api.classifyShape(features(0),"cup").reason,"insufficient-classes");
+});
