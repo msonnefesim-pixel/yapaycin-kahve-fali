@@ -388,3 +388,17 @@ test("rejects imported non-finite core geometry instead of silently converting i
  assert.equal(result.rejected,1);
  assert.equal(api.getTrainingSamples().length,0);
 });
+
+
+test("discards optional geometry descriptors with unsupported lengths during import",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
+ shape.radialDistanceProfile=[.2,.4,.6];
+ shape.contourProfile=[.1,.2,.3,.4];
+ const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-bad-lengths",imageId:"image-bad-lengths",zone:"upper",features:shape};
+ const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
+ assert.equal(result.added,1,"valid core geometry should remain importable");
+ const saved=api.getTrainingSamples()[0].features;
+ assert.deepEqual(Array.from(saved.radialDistanceProfile),[],"a partial radial-distance profile must not be used");
+ assert.deepEqual(Array.from(saved.contourProfile),[],"a partial contour profile must not be used");
+ assert.ok(Number.isFinite(api.compareShapeFeatures(saved,saved)),"the normalized record must remain safe to compare");
+});
