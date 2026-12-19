@@ -92,13 +92,20 @@
   function extractEvidence(metrics, photoTypes) {
     const evidence = [];
     let skippedSaucer = 0;
+    let skippedCup = 0;
     (Array.isArray(metrics) ? metrics : []).forEach((result, imageIndex) => {
       const surfaceType = (Array.isArray(photoTypes) ? photoTypes[imageIndex] : "cup") || "cup";
       if (!result || result.surfaceDetected !== true || !Number.isFinite(result.surfaceConfidence)) return;
       const isSaucer = surfaceType === "plate" || surfaceType === "saucer";
       const geometry = result.surfaceGeometry;
-      if (isSaucer && (!geometry || !Number.isFinite(geometry.centerX) || !Number.isFinite(geometry.centerY) || !Number.isFinite(geometry.radiusX) || !Number.isFinite(geometry.radiusY) || geometry.radiusX <= 0 || geometry.radiusY <= 0)) {
-        skippedSaucer += Array.isArray(result.marks) ? result.marks.length : 0;
+      const validGeometry = geometry &&
+        Number.isFinite(geometry.centerX) && Number.isFinite(geometry.centerY) &&
+        Number.isFinite(geometry.radiusX) && Number.isFinite(geometry.radiusY) &&
+        geometry.radiusX > 0 && geometry.radiusY > 0;
+      if (!validGeometry) {
+        const skipped = Array.isArray(result.marks) ? result.marks.length : 0;
+        if (isSaucer) skippedSaucer += skipped;
+        else skippedCup += skipped;
         return;
       }
       (Array.isArray(result.marks) ? result.marks : []).forEach((mark, markIndex) => {
@@ -117,7 +124,11 @@
           zone = radial <= 0.48 ? "center" : radial >= 0.76 ? "edge" : null;
           if (!zone) return;
         } else {
-          zone = y < 340 ? "upper" : y > 660 ? "lower" : "middle";
+          // Cup zones are relative to the detected cup interior, not the
+          // image canvas; portrait/landscape padding must not shift the reading.
+          const verticalPosition = (y / 1000 * 95 - geometry.centerY) / geometry.radiusY;
+          if (verticalPosition < -1.08 || verticalPosition > 1.08) return;
+          zone = verticalPosition <= -0.30 ? "upper" : verticalPosition >= 0.30 ? "lower" : "middle";
         }
         const surfacePixels = Number(result.surfacePixels);
         const areaPixels = Number(mark.features && mark.features.areaPixels);
@@ -131,7 +142,7 @@
         });
       });
     });
-    return { evidence, skippedSaucer, source: "geometric-analysis-only-with-surface-geometry" };
+    return { evidence, skippedSaucer, skippedCup, source: "geometric-analysis-only-with-surface-geometry" };
   }
 
   function composeLocalFortune(input) {
