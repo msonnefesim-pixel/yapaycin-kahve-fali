@@ -91,8 +91,8 @@ function countEnclosedHoles(points,minX,minY,maxX,maxY){
  return {count,totalPixels,largestPixels};
 }
 function ellipseBoundaryConfidence(median,support,minimumQuadrantSupport){
- const values=[Number(median),Number(support),Number(minimumQuadrantSupport)];
- if(values.some(value=>!Number.isFinite(value)))return 0;
+ const values=[median,support,minimumQuadrantSupport];
+ if(values.some(value=>typeof value!=="number"||!Number.isFinite(value)))return 0;
  const [edge,supported,quadrant]=values;
  if(edge<0||supported<0||supported>1||quadrant<0||quadrant>1)return 0;
  const overall=(Math.min(1,edge/30)*.45)+(supported*.35)+(quadrant*.20);
