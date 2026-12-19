@@ -290,3 +290,15 @@ test("rejects invalid shape grids instead of fabricating symmetry values",()=>{
  assert.equal(api.summarizeShapeGrid([]),null);
  assert.equal(api.summarizeShapeGrid(Array(64).fill("x")),null);
 });
+
+test("re-importing the same backup is idempotent across separate import calls",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-repeat",imageId:"image-repeat",zone:"upper",features:features()};
+ const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]});
+ const first=api.importTrainingSamples(payload);
+ const second=api.importTrainingSamples(payload);
+ assert.equal(first.added,1);
+ assert.equal(second.added,0);
+ assert.equal(second.skipped,1);
+ assert.equal(api.getTrainingSamples().length,1);
+});
