@@ -587,8 +587,13 @@ function rotationInvariantProfileCosine(a,b){
 function compareShapeFeatures(a,b){
  const cosine=(x,y)=>{let dot=0,xx=0,yy=0;for(let i=0;i<Math.min(x.length,y.length);i++){dot+=x[i]*y[i];xx+=x[i]*x[i];yy+=y[i]*y[i];}return xx&&yy?dot/Math.sqrt(xx*yy):0;};
  const grid=rotationInvariantGridCosine(a.shapeGrid||[],b.shapeGrid||[]),radial=rotationInvariantProfileCosine(a.radialProfile||[],b.radialProfile||[]),hasDistance=Array.isArray(a.radialDistanceProfile)&&a.radialDistanceProfile.length===8&&Array.isArray(b.radialDistanceProfile)&&b.radialDistanceProfile.length===8,distanceProfile=hasDistance?cosine(a.radialDistanceProfile,b.radialDistanceProfile):0,hasContour=Array.isArray(a.contourProfile)&&a.contourProfile.length===12&&Array.isArray(b.contourProfile)&&b.contourProfile.length===12,contour=hasContour?rotationInvariantCosine(a.contourProfile,b.contourProfile):0;
- const descriptors=[["horizontalSymmetry",1,.02],["verticalSymmetry",1,.02],["aspectRatio",4,.05],["fillRatio",1,.04],["circularity",1,.04],["solidity",1,.03],["orientationDegrees",90,.01],["principalAspectRatio",4,.07],["eccentricity",1,.05],["holeRatio",.5,.03],["holeCount",4,.02]];
+ const hasSymmetry=[a.horizontalSymmetry,a.verticalSymmetry,b.horizontalSymmetry,b.verticalSymmetry].every(value=>value!==null&&value!==undefined&&Number.isFinite(Number(value)));
+ const symmetryDirect=hasSymmetry?(Math.abs(Number(a.horizontalSymmetry)-Number(b.horizontalSymmetry))+Math.abs(Number(a.verticalSymmetry)-Number(b.verticalSymmetry)))/2:0;
+ const symmetrySwapped=hasSymmetry?(Math.abs(Number(a.horizontalSymmetry)-Number(b.verticalSymmetry))+Math.abs(Number(a.verticalSymmetry)-Number(b.horizontalSymmetry)))/2:0;
+ const symmetryScore=hasSymmetry?Math.max(0,1-Math.min(symmetryDirect,symmetrySwapped)) :0;
+ const descriptors=[["aspectRatio",4,.05],["fillRatio",1,.04],["circularity",1,.04],["solidity",1,.03],["principalAspectRatio",4,.07],["eccentricity",1,.05],["holeRatio",.5,.03],["holeCount",4,.02]];
  let geometry=0,geometryWeight=0;
+ if(hasSymmetry){geometry+=symmetryScore*.04;geometryWeight+=.04;}
  for(const [key,scale,weight] of descriptors){if(a[key]!==null&&a[key]!==undefined&&b[key]!==null&&b[key]!==undefined&&Number.isFinite(Number(a[key]))&&Number.isFinite(Number(b[key]))){geometry+=Math.max(0,1-Math.abs(Number(a[key])-Number(b[key]))/scale)*weight;geometryWeight+=weight;}}
  if(typeof a.meaningfulHole==="boolean"&&typeof b.meaningfulHole==="boolean"){geometry+=(a.meaningfulHole===b.meaningfulHole?1:0)*.01;geometryWeight+=.01;}
  const geometryScore=geometryWeight?geometry/geometryWeight:0;
