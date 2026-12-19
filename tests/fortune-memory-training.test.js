@@ -75,6 +75,6 @@ test("splits a one-pixel bridge between two compact telve regions but keeps a th
  const split=api.splitNarrowBridge([...left,...right,...bridge],32,24,16);
  assert.equal(split.length,2,"compact lobes joined by a one-pixel bridge should separate");
  assert.ok(split.every(part=>part.length>=16));
- const line=Array.from({length:40},(_,i)=>5*32+i+2);
- assert.equal(api.splitNarrowBridge(line,32,12,16).length,1,"thin elongated marks must not be split");
+ const line=Array.from({length:40},(_,i)=>5*64+i+2);
+ assert.equal(api.splitNarrowBridge(line,64,12,16).length,1,"thin elongated marks must not be split");
 });
