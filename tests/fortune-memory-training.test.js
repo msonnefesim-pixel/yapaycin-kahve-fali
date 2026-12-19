@@ -26,6 +26,16 @@ test("rejects malformed optional geometry descriptors during training import",()
  assert.equal(saved.verticalSymmetry,0);
 });
 
+test("rejects imported samples with symbol keys outside the dictionary",()=>{
+ const {api}=engineWith();
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:"not-a-real-dictionary-symbol",surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-x",imageId:"image-x",zone:"upper",features:features()}]};
+ const result=api.importTrainingSamples(JSON.stringify(payload));
+ assert.equal(result.ok,true);
+ assert.equal(result.added,0);
+ assert.equal(result.rejected,1);
+ assert.equal(api.getTrainingSamples().length,0);
+});
+
 test("rejects drawings and records without real-photo provenance",()=>{
  const {api}=engineWith();const key=api.getFortuneDictionary()[0].key;
  assert.equal(api.saveTrainingSample(key,features(),{...metadata,source:"dataset-266"}).ok,false);
