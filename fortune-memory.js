@@ -99,6 +99,9 @@ function ellipseBoundaryConfidence(median,support,minimumQuadrantSupport){
  return Math.max(0,Math.min(.99,overall,.55+quadrant*.44));
 }
 function detectInteriorEllipse(gray,size){
+ const rejected={detected:false,confidence:0,mask:null};
+ if(!Number.isInteger(size)||size<48||size>512||!gray||!Number.isInteger(gray.length)||gray.length!==size*size)return rejected;
+ for(let i=0;i<gray.length;i++)if(!Number.isFinite(gray[i])||gray[i]<0||gray[i]>255)return rejected;
  const candidates=[];
  for(let cy=32;cy<=64;cy+=4)for(let cx=32;cx<=64;cx+=4){
   for(let ry=20;ry<=44;ry+=2)for(let rx=24;rx<=46;rx+=2){
