@@ -107,7 +107,7 @@ const shiftedCup = engine.extractEvidence([
     surfaceConfidence: 0.91,
     surfaceGeometry: { centerX: 48, centerY: 60, radiusX: 30, radiusY: 20 },
     marks: [
-      { label: "Uzun-ince telve alanı", confidence: 0.88, x: 500, y: 400 },
+      { label: "Uzun-ince telve alanı", confidence: 0.88, x: 500, y: 420 },
       { label: "Yuvarlağa yakın telve alanı", confidence: 0.87, x: 500, y: 600 },
       { label: "Düzensiz telve alanı", confidence: 0.86, x: 500, y: 800 }
     ]
