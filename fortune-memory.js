@@ -18,19 +18,28 @@ function connectedForegroundNeighbors(index,width,height){
  return neighbors;
 }
 function splitNarrowBridge(points,width,height,minPart=16){
- const set=new Set(points),candidates=[];
- for(const at of points){const neighbors=connectedForegroundNeighbors(at,width,height).filter(n=>set.has(n));if(neighbors.length===2)candidates.push({at,neighbors});}
- for(const candidate of candidates){
-  const remaining=new Set(set);remaining.delete(candidate.at);const groups=[];
-  while(remaining.size){const start=remaining.values().next().value,group=[],queue=[start];remaining.delete(start);
-   for(let head=0;head<queue.length;head++){const at=queue[head];group.push(at);for(const n of connectedForegroundNeighbors(at,width,height))if(remaining.has(n)){remaining.delete(n);queue.push(n);}}
-   groups.push(group);if(groups.length>2)break;
+ function splitOnce(input){
+  const set=new Set(input),candidates=[];
+  for(const at of input){const neighbors=connectedForegroundNeighbors(at,width,height).filter(n=>set.has(n));if(neighbors.length===2)candidates.push(at);}
+  for(const candidate of candidates){
+   const remaining=new Set(set);remaining.delete(candidate);const groups=[];
+   while(remaining.size){const start=remaining.values().next().value,group=[],queue=[start];remaining.delete(start);
+    for(let head=0;head<queue.length;head++){const at=queue[head];group.push(at);for(const n of connectedForegroundNeighbors(at,width,height))if(remaining.has(n)){remaining.delete(n);queue.push(n);}}
+    groups.push(group);if(groups.length>2)break;
+   }
+   if(groups.length!==2||groups.some(g=>g.length<minPart))continue;
+   const shapeQuality=g=>{let minX=width,minY=height,maxX=0,maxY=0;for(const at of g){const x=at%width,y=Math.floor(at/width);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}const boxWidth=maxX-minX+1,boxHeight=maxY-minY+1;return {compactness:g.length/(boxWidth*boxHeight),minDimension:Math.min(boxWidth,boxHeight)};};
+   if(groups.every(g=>{const shape=shapeQuality(g);return shape.minDimension>=3&&shape.compactness>=.18;}))return groups;
   }
-  if(groups.length!==2||groups.some(g=>g.length<minPart))continue;
-  const shapeQuality=g=>{let minX=width,minY=height,maxX=0,maxY=0;for(const at of g){const x=at%width,y=Math.floor(at/width);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}const boxWidth=maxX-minX+1,boxHeight=maxY-minY+1;return {compactness:g.length/(boxWidth*boxHeight),minDimension:Math.min(boxWidth,boxHeight)};};
-  if(groups.every(g=>{const shape=shapeQuality(g);return shape.minDimension>=3&&shape.compactness>=.18;}))return groups;
+  return null;
  }
- return [points];
+ function splitRecursively(input,depth){
+  if(depth>=3)return [input];
+  const parts=splitOnce(input);
+  if(!parts)return [input];
+  return parts.flatMap(part=>splitRecursively(part,depth+1));
+ }
+ return splitRecursively(points,0);
 }
 function convexHullArea(points){
  if(points.length<3)return 0;
