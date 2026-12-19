@@ -41,6 +41,16 @@ function splitNarrowBridge(points,width,height,minPart=16){
  }
  return splitRecursively(points,0);
 }
+function summarizeShapeGrid(grid){
+ if(!Array.isArray(grid)||grid.length!==64||grid.some(v=>!Number.isFinite(Number(v))))return null;
+ let horizontal=0,vertical=0,total=0;
+ for(let y=0;y<8;y++)for(let x=0;x<4;x++){
+  horizontal+=Math.abs(Number(grid[y*8+x])-Number(grid[y*8+(7-x)]));
+  vertical+=Math.abs(Number(grid[y*8+x])-Number(grid[(7-y)*8+x]));
+  total++;
+ }
+ return {horizontalSymmetry:Number(Math.max(0,1-horizontal/total).toFixed(4)),verticalSymmetry:Number(Math.max(0,1-vertical/total).toFixed(4))};
+}
 function convexHullArea(points){
  if(points.length<3)return 0;
  const sorted=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -171,7 +181,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    else if(c.solidity<.48||(c.solidity<.58&&c.circularity<.13)){label='Düzensiz telve alanı';meaning='düşük dışbükeylik ve/veya düşük dairesellik birlikte düzensiz bir sınırı destekliyor';confidence=.58;}
    else if(c.principalRatio>=1.75&&c.solidity>=.58&&c.circularity>=.12){label='Uzamış-kıvrımlı telve alanı';meaning='ana eksen boyunca uzayan, ancak uzun-ince sınıfı için yeterli olmayan yapı';confidence=.56;}
    else{label='Belirsiz telve alanı';meaning='ölçümler tek bir geometrik sınıfı güvenle desteklemiyor';confidence=.45;}
-   const shapeFeatures={areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),principalAspectRatio:Number(c.principalRatio.toFixed(2)),eccentricity:Number(c.eccentricity.toFixed(3)),holeCount:c.holeCount,holePixels:c.holePixels,largestHolePixels:c.largestHolePixels,holeRatio:Number(c.holeRatio.toFixed(3)),meaningfulHole:c.meaningfulHole,fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile,radialDistanceProfile:c.radialDistanceProfile,contourProfile:c.contourProfile};
+   const gridSymmetry=summarizeShapeGrid(c.shapeGrid);\n   const shapeFeatures={horizontalSymmetry:gridSymmetry?gridSymmetry.horizontalSymmetry:null,verticalSymmetry:gridSymmetry?gridSymmetry.verticalSymmetry:null,areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),principalAspectRatio:Number(c.principalRatio.toFixed(2)),eccentricity:Number(c.eccentricity.toFixed(3)),holeCount:c.holeCount,holePixels:c.holePixels,largestHolePixels:c.largestHolePixels,holeRatio:Number(c.holeRatio.toFixed(3)),meaningfulHole:c.meaningfulHole,fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile,radialDistanceProfile:c.radialDistanceProfile,contourProfile:c.contourProfile};
    const learned=classifyShape(shapeFeatures,surfaceType);
    const symbolKey=learned&&learned.accepted?learned.key:"";
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
@@ -649,5 +659,5 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={connectedForegroundNeighbors,splitNarrowBridge,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+window.YaPaYCiNFalMemory={connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
