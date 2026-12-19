@@ -466,6 +466,9 @@ test("ellipse confidence accounts for support from every boundary quadrant",()=>
  assert.ok(api.ellipseBoundaryConfidence(30,1,.5)>=.70,"moderate quadrant support can retain a usable confidence score");
  assert.equal(api.ellipseBoundaryConfidence(NaN,1,1),0);
  assert.equal(api.ellipseBoundaryConfidence(30,1,1.2),0);
+ assert.equal(api.ellipseBoundaryConfidence(null,1,1),0,"missing median must not be coerced to zero");
+ assert.equal(api.ellipseBoundaryConfidence(30,"1",1),0,"string support must not be accepted as a measured ratio");
+ assert.equal(api.ellipseBoundaryConfidence(30,1,""),0,"empty quadrant support must not masquerade as a measurement");
 });
 
 test("ellipse detection uses consistent boundary evidence instead of isolated glare",()=>{
