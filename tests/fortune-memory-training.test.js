@@ -328,3 +328,21 @@ test("quarantines version-four imports that claim real photos but lack complete 
  assert.equal(api.getTrainingStats().eligibleTotal,0);
  assert.equal(api.getTrainingStats().pendingReview,1);
 });
+
+
+test("quarantines older backup versions even when they contain real-photo provenance fields",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-old-version",imageId:"image-old-version",zone:"upper",features:features()};
+ const payload=JSON.stringify({format:"yapaycin-symbol-training",version:3,samples:[record]});
+ const result=api.importTrainingSamples(payload);
+ assert.equal(result.ok,true);
+ assert.equal(result.added,1);
+ const sample=api.getTrainingSamples()[0];
+ assert.equal(sample.source,"imported-unverified");
+ assert.equal(sample.labelStatus,"pending_review");
+ assert.equal(sample.cupId,"");
+ assert.equal(sample.imageId,"");
+ assert.equal(sample.zone,"unknown");
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+});
