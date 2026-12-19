@@ -20,10 +20,10 @@ const metadata={surface:"cup",source:"real-photo",labelStatus:"user_labeled",cup
 test("rejects malformed optional geometry descriptors during training import",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
  const malformed={...features(),horizontalSymmetry:2,verticalSymmetry:-.2};
- assert.equal(api.saveTrainingSample(key,malformed,metadata).ok,true,"optional symmetry fields are currently not range-checked by the vector validator");
+ assert.equal(api.saveTrainingSample(key,malformed,metadata).ok,true,"optional symmetry values are safely clamped before storage");
  const saved=api.getTrainingSamples()[0].features;
- assert.equal(saved.horizontalSymmetry,null);
- assert.equal(saved.verticalSymmetry,null);
+ assert.equal(saved.horizontalSymmetry,1);
+ assert.equal(saved.verticalSymmetry,0);
 });
 
 test("rejects drawings and records without real-photo provenance",()=>{
