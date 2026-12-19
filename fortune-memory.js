@@ -95,31 +95,33 @@ function detectInteriorEllipse(gray,size){
  for(let cy=32;cy<=64;cy+=4)for(let cx=32;cx<=64;cx+=4){
   for(let ry=20;ry<=44;ry+=2)for(let rx=24;rx<=46;rx+=2){
    const ratio=rx/ry;if(ratio<.62||ratio>1.35)continue;
-   const contrasts=[];let supported=0;
+   const contrasts=[];let supported=0;const quadrantCounts=[0,0,0,0];
    for(let n=0;n<48;n++){
     const angle=n*Math.PI/24,ux=Math.cos(angle),uy=Math.sin(angle);
     const innerX=Math.round(cx+ux*rx*.94),innerY=Math.round(cy+uy*ry*.94);
     const outerX=Math.round(cx+ux*rx*1.06),outerY=Math.round(cy+uy*ry*1.06);
     if(innerX<1||innerY<1||outerX>=size-1||outerY>=size-1)continue;
     const contrast=Math.abs(gray[innerY*size+innerX]-gray[outerY*size+outerX]);
-    contrasts.push(contrast);if(contrast>=10)supported++;
+    contrasts.push(contrast);
+    if(contrast>=10){supported++;quadrantCounts[Math.floor(n/12)]++;}
    }
    if(contrasts.length<40)continue;
    contrasts.sort((a,b)=>a-b);
    const middle=contrasts.length>>1;
    const median=contrasts.length%2?contrasts[middle]:(contrasts[middle-1]+contrasts[middle])/2;
-   const support=supported/48,score=median*support;
-   if(!candidates.length||score>candidates[0].score)candidates[0]={cx,cy,rx,ry,score,median,support};
+   const support=supported/48,minimumQuadrantSupport=Math.min(...quadrantCounts)/12;
+   const score=median*support*minimumQuadrantSupport;
+   if(!candidates.length||score>candidates[0].score)candidates[0]={cx,cy,rx,ry,score,median,support,minimumQuadrantSupport};
   }
  }
  const best=candidates[0];
- if(!best||best.median<8||best.support<.5)return {detected:false,confidence:0,mask:null};
+ if(!best||best.median<8||best.support<.5||best.minimumQuadrantSupport<.25)return {detected:false,confidence:0,mask:null};
  const mask=new Uint8Array(size*size);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const dx=(x-best.cx)/best.rx,dy=(y-best.cy)/best.ry;
   if(dx*dx+dy*dy<=.94*.94)mask[y*size+x]=1;
  }
- return {detected:true,confidence:Math.min(.99,(best.median/30)*.55+best.support*.45),cx:best.cx,cy:best.cy,rx:best.rx,ry:best.ry,mask,edgeMedian:best.median,edgeSupport:best.support};
+ return {detected:true,confidence:Math.min(.99,(best.median/30)*.55+best.support*.45),cx:best.cx,cy:best.cy,rx:best.rx,ry:best.ry,mask,edgeMedian:best.median,edgeSupport:best.support,edgeMinimumQuadrantSupport:best.minimumQuadrantSupport};
 }
 async function analyzeTelve(file,imageIndex,surfaceType="cup"){
  const surfaceName=surfaceType==="plate"?"Tabak":"Fincan";
