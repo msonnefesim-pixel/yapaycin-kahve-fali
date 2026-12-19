@@ -111,7 +111,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
      const ni=ny*size+nx;if(!seen[ni]&&surfaceMask[ni]&&gray[ni]<=thresholdMap[ni]){seen[ni]=1;queue.push(ni);}
     }
    }
-   if(total>=24&&total<=Math.floor(size*size*.12)){
+   if(total>=16&&total<=Math.floor(size*size*.12)){
     const w=maxX-minX+1,h=maxY-minY+1,ratio=Math.max(w,h)/Math.max(1,Math.min(w,h));
     const fill=total/(w*h),circularity=(4*Math.PI*total)/(perimeter*perimeter);
     const cx=sx/total,cy=sy/total,muXX=sxx/total-cx*cx,muYY=syy/total-cy*cy,muXY=sxy/total-cx*cy;const trace=muXX+muYY,disc=Math.sqrt(Math.max(0,(muXX-muYY)*(muXX-muYY)+4*muXY*muXY)),majorEigen=Math.max(.01,(trace+disc)/2),minorEigen=Math.max(.01,(trace-disc)/2),principalRatio=Math.sqrt(majorEigen/minorEigen),eccentricity=Math.sqrt(Math.max(0,1-minorEigen/majorEigen));const hullArea=convexHullArea(queue.map(at=>[at%size,Math.floor(at/size)]));const solidity=hullArea>0?Math.min(1,total/hullArea):1;const holeStats=countEnclosedHoles(queue,minX,minY,maxX,maxY),holeRatio=holeStats.largestPixels/Math.max(1,total),meaningfulHole=holeStats.largestPixels>=Math.max(4,Math.ceil(total*.035));let orientation=(.5*Math.atan2(2*muXY,muXX-muYY)*180/Math.PI)%180;if(orientation<0)orientation+=180;
@@ -125,7 +125,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    }
   }
   components.sort((a,b)=>b.total-a.total);
-  const selected=components.filter(c=>c.total>=24).slice(0,3),marks=selected.map((c,n)=>{
+  const selected=components.filter(c=>c.total>=16).slice(0,8),marks=selected.map((c,n)=>{
    const zoneX=c.cx<size*.34?'sol tarafında':c.cx>size*.66?'sağ tarafında':'orta bölümünde';
    const zoneY=c.cy<size*.34?'üst kısımda':c.cy>size*.66?'alt kısımda':'orta seviyede';
    let label,meaning,confidence;
