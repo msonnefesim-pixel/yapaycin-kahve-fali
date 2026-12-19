@@ -93,6 +93,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-assert.match(html, /local-fortune-engine\\.js\\?v=Y134/);
-assert.match(worker, /local-fortune-engine\\.js\\?v=Y134/);
+assert.match(html, /local-fortune-engine\.js\?v=Y134/);
+assert.match(worker, /local-fortune-engine\.js\?v=Y134/);
 assert.ok(worker.includes("yapaycin-web-v78"));
