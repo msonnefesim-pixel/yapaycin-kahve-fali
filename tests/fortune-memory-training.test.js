@@ -454,3 +454,32 @@ test("adaptive telve threshold rejects uniformly dark shadow while retaining loc
  assert.equal(api.adaptiveTelveThreshold(180,4),165,"bright smooth surface threshold remains bounded");
  assert.equal(api.adaptiveTelveThreshold(20,0),12,"very dark uniform regions use a low floor instead of the old 42-level floor");
 });
+
+test("ellipse detection uses consistent boundary evidence instead of isolated glare",()=>{
+ const {api}=engineWith(),size=96;
+ const makeImage=(glare=false,gradient=0)=>{
+  const pixels=new Float32Array(size*size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const dx=(x-48)/32,dy=(y-48)/28,inside=dx*dx+dy*dy<=1;
+   let value=(inside?190:75)+x*gradient;
+   if(glare&&x>60&&x<67&&y>35&&y<43)value=250;
+   pixels[y*size+x]=value;
+  }
+  return pixels;
+ };
+ const even=api.detectInteriorEllipse(makeImage(false),size);
+ const glare=api.detectInteriorEllipse(makeImage(true),size);
+ assert.equal(even.detected,true);
+ assert.equal(glare.detected,true);
+ assert.ok(Math.abs(glare.cx-48)<=4,"glare should not pull the center away from the cup");
+ assert.ok(Math.abs(glare.cy-48)<=4,"glare should not pull the center away from the cup");
+ assert.ok(Math.abs(glare.rx-32)<=6,"glare should not distort the horizontal radius");
+ assert.ok(Math.abs(glare.ry-28)<=6,"glare should not distort the vertical radius");
+});
+test("ellipse detection rejects a smooth lighting gradient without a cup boundary",()=>{
+ const {api}=engineWith(),size=96,pixels=new Float32Array(size*size);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++)pixels[y*size+x]=65+x*.8+y*.25;
+ const result=api.detectInteriorEllipse(pixels,size);
+ assert.equal(result.detected,false);
+ assert.equal(result.mask,null);
+});
