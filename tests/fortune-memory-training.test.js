@@ -44,6 +44,8 @@ test("uses symmetry descriptors in shape similarity while keeping legacy records
  const symmetric={...base,horizontalSymmetry:1,verticalSymmetry:1};
  const asymmetric={...base,horizontalSymmetry:0,verticalSymmetry:0};
  assert.ok(api.compareShapeFeatures(symmetric,symmetric)>api.compareShapeFeatures(symmetric,asymmetric));
+ const missing={...base,horizontalSymmetry:null,verticalSymmetry:null};
+ assert.ok(api.compareShapeFeatures(symmetric,missing)>api.compareShapeFeatures(symmetric,asymmetric));
  assert.ok(Number.isFinite(api.compareShapeFeatures(base,base)));
 });
 test("quarantines legacy records instead of treating them as verified training data",()=>{
