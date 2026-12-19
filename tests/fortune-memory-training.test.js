@@ -192,6 +192,13 @@ test("recursively separates nine compact regions in a long narrow chain",()=>{
 });
 
 
+test("keeps symmetry similarity stable when the same shape is rotated by 90 degrees",()=>{
+ const {api}=engineWith(),base=features();
+ const horizontal={...base,horizontalSymmetry:.9,verticalSymmetry:.3,orientationDegrees:15};
+ const rotated={...base,horizontalSymmetry:.3,verticalSymmetry:.9,orientationDegrees:105};
+ assert.ok(api.compareShapeFeatures(horizontal,rotated)>.99,"rotating a shape should swap symmetry axes without reducing similarity");
+});
+
 test("measures perfect horizontal and vertical symmetry in an 8x8 shape grid",()=>{
  const {api}=engineWith();
  const grid=Array(64).fill(0);
