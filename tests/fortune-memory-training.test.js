@@ -475,6 +475,16 @@ test("ellipse detection uses consistent boundary evidence instead of isolated gl
  assert.ok(Math.abs(glare.cy-48)<=4,"glare should not pull the center away from the cup");
  assert.ok(Math.abs(glare.rx-32)<=6,"glare should not distort the horizontal radius");
  assert.ok(Math.abs(glare.ry-28)<=6,"glare should not distort the vertical radius");
+ assert.ok(glare.edgeMinimumQuadrantSupport>=.25,"valid cup boundaries need support in every quadrant");
+});
+test("ellipse detection rejects a boundary visible in only one half of the image",()=>{
+ const {api}=engineWith(),size=96,pixels=new Float32Array(size*size);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const dx=(x-48)/32,dy=(y-48)/28,inside=dx*dx+dy*dy<=1;
+  pixels[y*size+x]=y<48?(inside?190:75):130;
+ }
+ const result=api.detectInteriorEllipse(pixels,size);
+ assert.equal(result.detected,false,"a partial arc must not be accepted as a complete cup boundary");
 });
 test("ellipse detection rejects a smooth lighting gradient without a cup boundary",()=>{
  const {api}=engineWith(),size=96,pixels=new Float32Array(size*size);
