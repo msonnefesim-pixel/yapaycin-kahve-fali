@@ -95,7 +95,8 @@ function ellipseBoundaryConfidence(median,support,minimumQuadrantSupport){
  if(values.some(value=>!Number.isFinite(value)))return 0;
  const [edge,supported,quadrant]=values;
  if(edge<0||supported<0||supported>1||quadrant<0||quadrant>1)return 0;
- return Math.min(.99,(Math.min(1,edge/30)*.45)+(supported*.35)+(quadrant*.20));
+ const overall=(Math.min(1,edge/30)*.45)+(supported*.35)+(quadrant*.20);
+ return Math.max(0,Math.min(.99,overall,.55+quadrant*.44));
 }
 function detectInteriorEllipse(gray,size){
  const candidates=[];
