@@ -90,6 +90,13 @@ function countEnclosedHoles(points,minX,minY,maxX,maxY){
  }
  return {count,totalPixels,largestPixels};
 }
+function ellipseBoundaryConfidence(median,support,minimumQuadrantSupport){
+ const values=[Number(median),Number(support),Number(minimumQuadrantSupport)];
+ if(values.some(value=>!Number.isFinite(value)))return 0;
+ const [edge,supported,quadrant]=values;
+ if(edge<0||supported<0||supported>1||quadrant<0||quadrant>1)return 0;
+ return Math.min(.99,(Math.min(1,edge/30)*.45)+(supported*.35)+(quadrant*.20));
+}
 function detectInteriorEllipse(gray,size){
  const candidates=[];
  for(let cy=32;cy<=64;cy+=4)for(let cx=32;cx<=64;cx+=4){
@@ -121,7 +128,7 @@ function detectInteriorEllipse(gray,size){
   const dx=(x-best.cx)/best.rx,dy=(y-best.cy)/best.ry;
   if(dx*dx+dy*dy<=.94*.94)mask[y*size+x]=1;
  }
- return {detected:true,confidence:Math.min(.99,(best.median/30)*.55+best.support*.45),cx:best.cx,cy:best.cy,rx:best.rx,ry:best.ry,mask,edgeMedian:best.median,edgeSupport:best.support,edgeMinimumQuadrantSupport:best.minimumQuadrantSupport};
+ return {detected:true,confidence:ellipseBoundaryConfidence(best.median,best.support,best.minimumQuadrantSupport),cx:best.cx,cy:best.cy,rx:best.rx,ry:best.ry,mask,edgeMedian:best.median,edgeSupport:best.support,edgeMinimumQuadrantSupport:best.minimumQuadrantSupport};
 }
 async function analyzeTelve(file,imageIndex,surfaceType="cup"){
  const surfaceName=surfaceType==="plate"?"Tabak":"Fincan";
@@ -685,5 +692,5 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={buildLocalGeometryReading,detectInteriorEllipse,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+window.YaPaYCiNFalMemory={buildLocalGeometryReading,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
