@@ -51,6 +51,11 @@ function summarizeShapeGrid(grid){
  }
  return {horizontalSymmetry:Number(Math.max(0,1-horizontal/total).toFixed(4)),verticalSymmetry:Number(Math.max(0,1-vertical/total).toFixed(4))};
 }
+function adaptiveTelveThreshold(localMean,localVariance){
+ const mean=Number(localMean),variance=Number(localVariance);
+ if(!Number.isFinite(mean)||!Number.isFinite(variance)||variance<0)return 12;
+ return Math.max(12,Math.min(165,mean-Math.max(8,Math.sqrt(variance)*.35)));
+}
 function convexHullArea(points){
  if(points.length<3)return 0;
  const sorted=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -135,7 +140,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    const count=(x1-x0)*(y1-y0),a=y1*stride+x1,b=y0*stride+x1,c=y1*stride+x0,d=y0*stride+x0;
    const localMean=(integral[a]-integral[b]-integral[c]+integral[d])/count;
    const localVariance=Math.max(0,(integral2[a]-integral2[b]-integral2[c]+integral2[d])/count-localMean*localMean);
-   thresholdMap[y*size+x]=Math.max(42,Math.min(165,localMean-Math.max(5,Math.sqrt(localVariance)*.22)));
+   thresholdMap[y*size+x]=adaptiveTelveThreshold(localMean,localVariance);
   }
   const seen=new Uint8Array(size*size),components=[];
   for(let start=0;start<gray.length;start++){
@@ -674,5 +679,5 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={buildLocalGeometryReading,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+window.YaPaYCiNFalMemory={buildLocalGeometryReading,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
