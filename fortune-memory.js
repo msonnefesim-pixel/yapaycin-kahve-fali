@@ -17,6 +17,21 @@ function connectedForegroundNeighbors(index,width,height){
  if(y+1<height)neighbors.push(index+width);
  return neighbors;
 }
+function splitNarrowBridge(points,width,height,minPart=16){
+ const set=new Set(points),candidates=[];
+ for(const at of points){const neighbors=connectedForegroundNeighbors(at,width,height).filter(n=>set.has(n));if(neighbors.length===2)candidates.push({at,neighbors});}
+ for(const candidate of candidates){
+  const remaining=new Set(set);remaining.delete(candidate.at);const groups=[];
+  while(remaining.size){const start=remaining.values().next().value,group=[],queue=[start];remaining.delete(start);
+   for(let head=0;head<queue.length;head++){const at=queue[head];group.push(at);for(const n of connectedForegroundNeighbors(at,width,height))if(remaining.has(n)){remaining.delete(n);queue.push(n);}}
+   groups.push(group);if(groups.length>2)break;
+  }
+  if(groups.length!==2||groups.some(g=>g.length<minPart))continue;
+  const compact=g=>{let minX=width,minY=height,maxX=0,maxY=0;for(const at of g){const x=at%width,y=Math.floor(at/width);minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);}return g.length/((maxX-minX+1)*(maxY-minY+1));};
+  if(groups.every(g=>compact(g)>=.18))return groups;
+ }
+ return [points];
+}
 function convexHullArea(points){
  if(points.length<3)return 0;
  const sorted=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -118,6 +133,10 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
      if(!seen[ni]&&surfaceMask[ni]&&gray[ni]<=thresholdMap[ni]){seen[ni]=1;queue.push(ni);}
     }
    }
+   for(const candidate of splitNarrowBridge(queue,size,size,16)){
+    const queue=candidate,total=queue.length;let minX=size,minY=size,maxX=0,maxY=0,sx=0,sy=0,sxx=0,syy=0,sxy=0,perimeter=0;
+    for(const at of queue){const x=at%size,y=Math.floor(at/size);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);sx+=x;sy+=y;sxx+=x*x;syy+=y*y;sxy+=x*y;
+     for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=size||ny>=size||!surfaceMask[ny*size+nx]||gray[ny*size+nx]>thresholdMap[ny*size+nx])perimeter++;}}
    if(total>=16&&total<=Math.floor(size*size*.12)){
     const w=maxX-minX+1,h=maxY-minY+1,ratio=Math.max(w,h)/Math.max(1,Math.min(w,h));
     const fill=total/(w*h),circularity=(4*Math.PI*total)/(perimeter*perimeter);
@@ -129,6 +148,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
     const rimLike=surfaceType==="cup"&&w>=size*.34&&h<=size*.18&&ratio>=2.5&&cy<size*.55;
     if(touchesFrame||rimLike)continue;
     components.push({total,minX,minY,maxX,maxY,w,h,ratio,principalRatio,eccentricity,holeCount:holeStats.count,holePixels:holeStats.totalPixels,largestHolePixels:holeStats.largestPixels,holeRatio,meaningfulHole,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile,radialDistanceProfile,contourProfile});
+   }
    }
   }
   components.sort((a,b)=>b.total-a.total);
@@ -620,5 +640,5 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={connectedForegroundNeighbors,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+window.YaPaYCiNFalMemory={connectedForegroundNeighbors,splitNarrowBridge,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
