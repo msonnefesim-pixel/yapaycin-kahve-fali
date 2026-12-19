@@ -36,6 +36,16 @@ test("rejects imported samples with symbol keys outside the dictionary",()=>{
  assert.equal(api.getTrainingSamples().length,0);
 });
 
+test("skips duplicate imported training samples without duplicating storage",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-dup",imageId:"image-dup",zone:"upper",features:features()};
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[record,record]};
+ const result=api.importTrainingSamples(JSON.stringify(payload));
+ assert.equal(result.ok,true);
+ assert.equal(result.added,1);
+ assert.equal(result.skipped,1);
+ assert.equal(api.getTrainingSamples().length,1);
+});
+
 test("keeps identical imported shapes separate across cup and plate surfaces",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,base={symbolKey:key,source:"real-photo",labelStatus:"user_labeled",cupId:"cup-shared",imageId:"image-shared",zone:"upper",features:features()};
  const payload={format:"yapaycin-symbol-training",version:4,samples:[{...base,surface:"cup"},{...base,surface:"plate"}]};
