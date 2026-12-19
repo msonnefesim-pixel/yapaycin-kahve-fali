@@ -78,3 +78,24 @@ test("splits a one-pixel bridge between two compact telve regions but keeps a th
  const line=Array.from({length:40},(_,i)=>5*64+i+2);
  assert.equal(api.splitNarrowBridge(line,64,12,16).length,1,"thin elongated marks must not be split");
 });
+
+
+test("keeps two regions joined by a two-pixel bridge as one component",()=>{
+ const {api}=engineWith();
+ const disk=(cx,cy,r)=>{const out=[];for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if((x-cx)**2+(y-cy)**2<=r*r)out.push(y*32+x);return out;};
+ const left=disk(8,10,5),right=disk(20,10,5),bridge=[];
+ for(let x=12;x<=16;x++){bridge.push(9*32+x,10*32+x);}
+ const points=[...new Set([...left,...right,...bridge])];
+ const result=api.splitNarrowBridge(points,32,24,16);
+ assert.equal(result.length,1,"a two-pixel-wide connection must not be treated as a one-pixel bridge");
+ assert.equal(result[0].length,points.length);
+});
+
+test("keeps a closed square ring intact when one pixel is removed",()=>{
+ const {api}=engineWith(),points=[];
+ for(let x=4;x<=16;x++){points.push(4*32+x,16*32+x);}
+ for(let y=5;y<16;y++){points.push(y*32+4,y*32+16);}
+ const result=api.splitNarrowBridge(points,32,24,16);
+ assert.equal(result.length,1,"a closed loop has an alternate path and must stay connected");
+ assert.equal(result[0].length,points.length);
+});
