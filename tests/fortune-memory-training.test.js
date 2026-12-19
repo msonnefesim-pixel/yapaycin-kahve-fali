@@ -79,6 +79,9 @@ test("rejects a tied match instead of arbitrarily choosing a coffee symbol",()=>
  assert.equal(result.accepted,false,"equally similar symbols must not be presented as a recognized symbol");
  assert.equal(result.reason,"ambiguous-margin");
  assert.equal(result.symbolKey,"");
+ assert.equal(result.key,"","a rejected candidate must not leak through the primary key field");
+ assert.equal(result.name,"","a rejected candidate must not be exposed as the recognized symbol name");
+ assert.equal(result.candidates.length,2,"diagnostic alternatives remain available separately");
 });
 
 test("classifier waits for examples from at least two separate cup groups",()=>{
