@@ -121,6 +121,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 <p class="foot">YaPaYCiN • Bir fincan, bin hikâye</p>
 </main>
 <script src="./fortune-memory.js?v=Y100"></script>
+<script src="./local-fortune-engine.js?v=Y131"></script>
 <script src="./games.js?v=5"></script>
 <script>
 const WORKER_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
@@ -358,6 +359,8 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
    share.textContent=lang==="en"?"✨ Share this section as an image":"✨ Bu bölümü görsel kart yap ve paylaş";
    share.onclick=()=>shareFortuneCard(heading,paragraph.textContent);section.append(share);targetReading.append(section);
   });
+  const localGeometry=String(data.sections.localGeometry||"").trim();
+  if(localGeometry){const heading=lang==="en"?"Local geometric reading":"Yerel geometrik yorum";warm.push([heading,localGeometry]);const section=document.createElement("section");section.className="fortune-section";const title=document.createElement("h4");title.textContent=heading;const paragraph=document.createElement("p");paragraph.textContent=localGeometry;section.append(title,paragraph);const share=document.createElement("button");share.type="button";share.className="card-action";share.textContent=lang==="en"?"✨ Share this section as an image":"✨ Bu bölümü görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard(heading,paragraph.textContent);section.append(share);targetReading.append(section);}
   const details=String(data.sections.details||data.details||"").trim();
   if(details){const detail=document.createElement('div');detail.className='fortune-details';detail.textContent=details;targetReading.append(detail);}
   const full=warm.map(([name,value])=>name+'\\n'+value).join('\\n\\n');
