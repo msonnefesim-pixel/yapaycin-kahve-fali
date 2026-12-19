@@ -173,3 +173,29 @@ test("recursively separates nine compact regions in a long narrow chain",()=>{
  assert.equal(result.reduce((sum,part)=>sum+part.length,0),unique.length,"no foreground pixels should be lost");
  assert.ok(result.every(part=>part.length>=16));
 });
+
+
+test("measures perfect horizontal and vertical symmetry in an 8x8 shape grid",()=>{
+ const {api}=engineWith();
+ const grid=Array(64).fill(0);
+ for(let y=1;y<7;y++){grid[y*8+2]=1;grid[y*8+5]=1;}
+ for(let x=1;x<7;x++){grid[2*8+x]=1;grid[5*8+x]=1;}
+ const result=api.summarizeShapeGrid(grid);
+ assert.equal(result.horizontalSymmetry,1);
+ assert.equal(result.verticalSymmetry,1);
+});
+
+test("reports lower symmetry when a shape grid is unbalanced",()=>{
+ const {api}=engineWith();
+ const grid=Array(64).fill(0);
+ grid[2*8+1]=1;grid[3*8+2]=1;grid[4*8+3]=1;
+ const result=api.summarizeShapeGrid(grid);
+ assert.ok(result.horizontalSymmetry<1);
+ assert.ok(result.verticalSymmetry<1);
+});
+
+test("rejects invalid shape grids instead of fabricating symmetry values",()=>{
+ const {api}=engineWith();
+ assert.equal(api.summarizeShapeGrid([]),null);
+ assert.equal(api.summarizeShapeGrid(Array(64).fill("x")),null);
+});
