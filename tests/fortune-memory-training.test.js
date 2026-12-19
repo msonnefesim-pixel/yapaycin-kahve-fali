@@ -444,3 +444,13 @@ test("builds a local geometry reading only from real multi-zone adapter evidence
  ]}];
  assert.equal(api.buildLocalGeometryReading(sameZone,["cup"],context.window.YaPaYCiNLocalFortune),"");
 });
+
+test("adaptive telve threshold rejects uniformly dark shadow while retaining local dark contrast",()=>{
+ const {api}=engineWith();
+ const shadowThreshold=api.adaptiveTelveThreshold(34,25);
+ const telveThreshold=api.adaptiveTelveThreshold(130,900);
+ assert.equal(30>shadowThreshold,true,"a uniformly dark shadow pixel should not be marked as telve");
+ assert.equal(85<=telveThreshold,true,"a dark mark against a brighter local surface should remain detectable");
+ assert.equal(api.adaptiveTelveThreshold(180,4),165,"bright smooth surface threshold remains bounded");
+ assert.equal(api.adaptiveTelveThreshold(20,0),12,"very dark uniform regions use a low floor instead of the old 42-level floor");
+});
