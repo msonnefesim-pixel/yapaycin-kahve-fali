@@ -518,7 +518,7 @@ test("ellipse detection rejects malformed dimensions and invalid grayscale pixel
  }
 });
 
-testAnchor
+test("ellipse detection rejects a smooth lighting gradient without a cup boundary",()=>{
  const {api}=engineWith(),size=96,pixels=new Float32Array(size*size);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++)pixels[y*size+x]=65+x*.8+y*.25;
  const result=api.detectInteriorEllipse(pixels,size);
