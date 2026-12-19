@@ -52,3 +52,18 @@ test("classifier waits for examples from at least two separate cup groups",()=>{
  const {api}=engineWith(seed);
  assert.equal(api.classifyShape(features(0),"cup").reason,"insufficient-classes");
 });
+
+test("separates diagonal-only contacts while preserving edge-connected marks",()=>{
+ const {api}=engineWith();
+ const components=(points,width=4,height=4)=>{
+  const foreground=new Set(points),seen=new Set();let count=0;
+  for(const start of foreground){if(seen.has(start))continue;count++;const queue=[start];seen.add(start);
+   for(let head=0;head<queue.length;head++)for(const next of api.connectedForegroundNeighbors(queue[head],width,height))
+    if(foreground.has(next)&&!seen.has(next)){seen.add(next);queue.push(next);}
+  }
+  return count;
+ };
+ assert.equal(components([5,10]),2,"diagonal contact must not merge two marks");
+ assert.equal(components([5,6]),1,"edge-connected pixels must remain one mark");
+ assert.deepEqual(Array.from(api.connectedForegroundNeighbors(0,4,4)),[1,4]);
+});
