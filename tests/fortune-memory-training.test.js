@@ -67,3 +67,14 @@ test("separates diagonal-only contacts while preserving edge-connected marks",()
  assert.equal(components([5,6]),1,"edge-connected pixels must remain one mark");
  assert.deepEqual(Array.from(api.connectedForegroundNeighbors(0,4,4)),[1,4]);
 });
+
+test("splits a one-pixel bridge between two compact telve regions but keeps a thin line intact",()=>{
+ const {api}=engineWith();
+ const disk=(cx,cy,r)=>{const out=[];for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if((x-cx)**2+(y-cy)**2<=r*r)out.push(y*32+x);return out;};
+ const left=disk(8,10,4),right=disk(20,10,4),bridge=[];for(let x=12;x<=16;x++)bridge.push(10*32+x);
+ const split=api.splitNarrowBridge([...left,...right,...bridge],32,24,16);
+ assert.equal(split.length,2,"compact lobes joined by a one-pixel bridge should separate");
+ assert.ok(split.every(part=>part.length>=16));
+ const line=Array.from({length:40},(_,i)=>5*32+i+2);
+ assert.equal(api.splitNarrowBridge(line,32,12,16).length,1,"thin elongated marks must not be split");
+});
