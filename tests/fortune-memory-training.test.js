@@ -406,7 +406,7 @@ test("discards optional geometry descriptors with unsupported lengths during imp
 
 // Y132: integration helper must withhold commentary when the local engine
 // is absent, receives no evidence, or rejects evidence as insufficient.
-const memoryApi = globalThis.YaPaYCiNFalMemory;
+const { api: memoryApi } = engineWith();
 assert.equal(memoryApi.buildLocalGeometryReading([], [], null), "");
 assert.equal(memoryApi.buildLocalGeometryReading([], [], {
   extractEvidence: () => ({ evidence: [] }),
