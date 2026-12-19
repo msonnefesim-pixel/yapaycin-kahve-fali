@@ -616,7 +616,7 @@ function classifyShape(features,surface="cup"){
  if(ranked.length<2)return {accepted:false,reason:"insufficient-classes",surface:targetSurface,availableClasses:ranked.length,requiredClasses:2,minimumSamplesPerClass:4,candidates:ranked.slice(0,3)};
  const best=ranked[0],next=ranked[1],margin=best.score-next.score,minimumScore=.88,minimumMargin=.10;
  const accepted=best.score>=minimumScore&&margin>=minimumMargin;
- return {symbolKey:accepted?best.key:"",key:best.key,name:best.name,score:best.score,margin,samples:best.count,comparedSamples:Math.min(3,best.count),prototype:false,accepted,reason:accepted?"matched":best.score<minimumScore?"low-score":"ambiguous-margin",surface:targetSurface,candidates:ranked.slice(0,3).map(item=>({key:item.key,name:item.name,score:item.score,samples:item.count}))};
+ return {symbolKey:accepted?best.key:"",key:accepted?best.key:"",name:accepted?best.name:"",score:best.score,margin,samples:best.count,comparedSamples:Math.min(3,best.count),prototype:false,accepted,reason:accepted?"matched":best.score<minimumScore?"low-score":"ambiguous-margin",surface:targetSurface,candidates:ranked.slice(0,3).map(item=>({key:item.key,name:item.name,score:item.score,samples:item.count}))};
 }
 function validateTrainingSet(){
  const rows=getEligibleTrainingSamples(),surfaces=["cup","plate"],details=[];let tested=0,correct=0,rejected=0,wrong=0,covered=0,notEvaluable=0;
