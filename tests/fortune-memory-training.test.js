@@ -144,3 +144,18 @@ test("recursively separates four compact regions without losing any region",()=>
  assert.ok(result.every(part=>part.length>=16));
 });
 
+
+
+test("recursively separates eight compact regions without losing any foreground pixels",()=>{
+ const {api}=engineWith();
+ const width=112,height=28,centers=[6,18,30,42,54,66,78,90];
+ const disk=(cx,cy,r)=>{const out=[];for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if((x-cx)**2+(y-cy)**2<=r*r)out.push(y*width+x);return out;};
+ const points=[];
+ for(const cx of centers)points.push(...disk(cx,12,3));
+ for(let i=0;i<centers.length-1;i++)for(let x=centers[i]+3;x<=centers[i+1]-3;x++)points.push(12*width+x);
+ const unique=[...new Set(points)],result=api.splitNarrowBridge(unique,width,height,16);
+ assert.equal(result.length,8,"eight compact lobes should be isolated through recursive splits");
+ assert.equal(result.reduce((sum,part)=>sum+part.length,0),unique.length,"no foreground pixels should be lost");
+ assert.ok(result.every(part=>part.length>=16));
+});
+
