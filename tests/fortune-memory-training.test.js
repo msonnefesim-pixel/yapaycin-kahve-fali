@@ -380,7 +380,7 @@ test("keeps older valid feature records compatible when optional descriptors are
 
 test("rejects imported non-finite core geometry instead of silently converting it",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
- shape.shapeGrid[0]=NaN;
+ shape.shapeGrid[0]=null;
  const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-nan",imageId:"image-nan",zone:"upper",features:shape}]});
  const result=api.importTrainingSamples(payload);
  assert.equal(result.ok,true);
