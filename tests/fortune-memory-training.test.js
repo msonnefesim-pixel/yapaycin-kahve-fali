@@ -31,6 +31,21 @@ test("stores a user-labeled real photo with cup, image and zone provenance",()=>
  assert.equal(sample.cupId,"cup-01");assert.equal(sample.imageId,"image-01");assert.equal(sample.zone,"upper");
  assert.equal(api.getTrainingStats().eligibleTotal,1);
 });
+
+test("persists valid horizontal and vertical symmetry descriptors with labeled samples",()=>{
+ const {api}=engineWith();const key=api.getFortuneDictionary()[0].key;
+ assert.equal(api.saveTrainingSample(key,{...features(),horizontalSymmetry:.75,verticalSymmetry:.4},metadata).ok,true);
+ const saved=api.getTrainingSamples()[0].features;
+ assert.equal(saved.horizontalSymmetry,.75);assert.equal(saved.verticalSymmetry,.4);
+});
+
+test("uses symmetry descriptors in shape similarity while keeping legacy records compatible",()=>{
+ const {api}=engineWith(),base=features();
+ const symmetric={...base,horizontalSymmetry:1,verticalSymmetry:1};
+ const asymmetric={...base,horizontalSymmetry:0,verticalSymmetry:0};
+ assert.ok(api.compareShapeFeatures(symmetric,symmetric)>api.compareShapeFeatures(symmetric,asymmetric));
+ assert.ok(Number.isFinite(api.compareShapeFeatures(base,base)));
+});
 test("quarantines legacy records instead of treating them as verified training data",()=>{
  const legacy={id:"legacy-1",symbolKey:"bird",vector:"legacy",features:features(),surface:"cup"};
  const {api}=engineWith([legacy]);
