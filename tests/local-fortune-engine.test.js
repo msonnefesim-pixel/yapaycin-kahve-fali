@@ -38,6 +38,7 @@ const adapted = engine.extractEvidence([
     surfaceDetected: true,
     surfaceConfidence: 0.86,
     surfacePixels: 1800,
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
     marks: [
       { label: "Uzun-ince telve alanı", confidence: 0.82, x: 450, y: 180, features: { areaPixels: 90 } },
       { label: "Yuvarlağa yakın telve alanı", confidence: 0.79, x: 550, y: 520, features: { areaPixels: 70 } },
@@ -80,6 +81,7 @@ const cappedConfidence = engine.extractEvidence([
   {
     surfaceDetected: true,
     surfaceConfidence: 0.73,
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
     marks: [{ label: "Uzun-ince telve alanı", confidence: 0.99, x: 500, y: 180 }]
   }
 ], ["cup"]);
@@ -96,3 +98,30 @@ const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 assert.match(html, /local-fortune-engine\.js\?v=Y134/);
 assert.match(worker, /local-fortune-engine\.js\?v=Y134/);
 assert.ok(worker.includes("yapaycin-web-v78"));
+
+
+// Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
+const shiftedCup = engine.extractEvidence([
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.91,
+    surfaceGeometry: { centerX: 48, centerY: 60, radiusX: 30, radiusY: 20 },
+    marks: [
+      { label: "Uzun-ince telve alanı", confidence: 0.88, x: 500, y: 400 },
+      { label: "Yuvarlağa yakın telve alanı", confidence: 0.87, x: 500, y: 600 },
+      { label: "Düzensiz telve alanı", confidence: 0.86, x: 500, y: 800 }
+    ]
+  }
+], ["cup"]);
+assert.deepEqual(shiftedCup.evidence.map(item => item.zone), ["upper", "middle", "lower"]);
+assert.equal(shiftedCup.skippedCup, 0);
+
+const missingCupGeometry = engine.extractEvidence([
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.95,
+    marks: [{ label: "Uzun-ince telve alanı", confidence: 0.9, x: 500, y: 180 }]
+  }
+], ["cup"]);
+assert.equal(missingCupGeometry.evidence.length, 0);
+assert.equal(missingCupGeometry.skippedCup, 1);
