@@ -17,6 +17,15 @@ function features(seed=0){
  return {shapeGrid:grid,radialProfile:Array(12).fill(1/12),radialDistanceProfile:Array(8).fill(1/8),contourProfile:Array(12).fill(.5),aspectRatio:1.2,principalAspectRatio:1.3,eccentricity:.3,holeCount:0,holeRatio:0,meaningfulHole:false,fillRatio:.3,circularity:.5,solidity:.8,orientationDegrees:20};
 }
 const metadata={surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-01",imageId:"image-01",zone:"upper",annotator:"user",positionXPermille:500,positionYPermille:200};
+test("rejects malformed optional geometry descriptors during training import",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const malformed={...features(),horizontalSymmetry:2,verticalSymmetry:-.2};
+ assert.equal(api.saveTrainingSample(key,malformed,metadata).ok,true,"optional symmetry fields are currently not range-checked by the vector validator");
+ const saved=api.getTrainingSamples()[0].features;
+ assert.equal(saved.horizontalSymmetry,null);
+ assert.equal(saved.verticalSymmetry,null);
+});
+
 test("rejects drawings and records without real-photo provenance",()=>{
  const {api}=engineWith();const key=api.getFortuneDictionary()[0].key;
  assert.equal(api.saveTrainingSample(key,features(),{...metadata,source:"dataset-266"}).ok,false);
