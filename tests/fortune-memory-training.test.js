@@ -62,6 +62,16 @@ test("does not validate examples against other photos from the same cup group",(
  const {api}=engineWith(seed),report=api.validateTrainingSet();
  assert.equal(report.cupGroups,1);assert.equal(report.tested,0);assert.equal(report.notEvaluable,8);
 });
+test("rejects a tied match instead of arbitrarily choosing a coffee symbol",()=>{
+ const seed=[];
+ for(const symbolKey of ["bird","heart"])for(let i=0;i<4;i++)
+  seed.push({id:symbolKey+"-"+i,schemaVersion:2,symbolKey,vector:symbolKey+"-"+i,features:features(),surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:i%2?"cup-b":"cup-a",imageId:symbolKey+"-"+i,zone:"upper"});
+ const {api}=engineWith(seed),result=api.classifyShape(features(),"cup");
+ assert.equal(result.accepted,false,"equally similar symbols must not be presented as a recognized symbol");
+ assert.equal(result.reason,"ambiguous-margin");
+ assert.equal(result.symbolKey,"");
+});
+
 test("classifier waits for examples from at least two separate cup groups",()=>{
  const seed=[];
  for(const symbolKey of ["bird","heart"])for(let i=0;i<4;i++)
