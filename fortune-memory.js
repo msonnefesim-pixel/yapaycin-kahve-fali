@@ -9,6 +9,14 @@ function findRepeat(fingerprints){const current=Array.from(fingerprints||[]);if(
 function save(fingerprints,reading,kind="standard"){const history=readHistory();history.unshift({id:Date.now().toString(36),kind:kind==="personal"?"personal":"standard",createdAt:new Date().toISOString(),fingerprints:Array.from(fingerprints||[]),reading:String(reading?.reading||'').slice(0,9000),sections:reading?.sections||null,details:String(reading?.details||'').slice(0,4000),language:reading?.language==="en"?"en":"tr"});const retained=[...history.filter(item=>item.kind==="personal").slice(0,LIMIT),...history.filter(item=>item.kind!=="personal").slice(0,LIMIT)].sort((a,b)=>String(b.createdAt||"").localeCompare(String(a.createdAt||"")));try{localStorage.setItem(KEY,JSON.stringify(retained));return true;}catch{try{localStorage.setItem(KEY,JSON.stringify(retained.slice(0,10)));return true;}catch{return false;}}}
 function dateLabel(item,language){try{return new Date(item.createdAt).toLocaleString(language==="en"?"en-US":"tr-TR",{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});}catch{return 'önceki bir tarihte';}}
 
+function connectedForegroundNeighbors(index,width,height){
+ const x=index%width,y=Math.floor(index/width),neighbors=[];
+ if(x>0)neighbors.push(index-1);
+ if(x+1<width)neighbors.push(index+1);
+ if(y>0)neighbors.push(index-width);
+ if(y+1<height)neighbors.push(index+width);
+ return neighbors;
+}
 function convexHullArea(points){
  if(points.length<3)return 0;
  const sorted=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
@@ -106,9 +114,8 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
      const nx=x+dx,ny=y+dy;
      if(nx<0||ny<0||nx>=size||ny>=size||!surfaceMask[ny*size+nx]||gray[ny*size+nx]>thresholdMap[ny*size+nx])perimeter++;
     }
-    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-     if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=size||ny>=size)continue;
-     const ni=ny*size+nx;if(!seen[ni]&&surfaceMask[ni]&&gray[ni]<=thresholdMap[ni]){seen[ni]=1;queue.push(ni);}
+    for(const ni of connectedForegroundNeighbors(at,size,size)){
+     if(!seen[ni]&&surfaceMask[ni]&&gray[ni]<=thresholdMap[ni]){seen[ni]=1;queue.push(ni);}
     }
    }
    if(total>=16&&total<=Math.floor(size*size*.12)){
@@ -613,5 +620,5 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+window.YaPaYCiNFalMemory={connectedForegroundNeighbors,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
