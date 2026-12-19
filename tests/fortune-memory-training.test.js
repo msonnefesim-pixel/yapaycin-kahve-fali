@@ -99,3 +99,24 @@ test("keeps a closed square ring intact when one pixel is removed",()=>{
  assert.equal(result.length,1,"a closed loop has an alternate path and must stay connected");
  assert.equal(result[0].length,points.length);
 });
+
+test("does not split a compact mark because of a single attached noise pixel",()=>{
+ const {api}=engineWith();
+ const points=[];
+ for(let y=6;y<=14;y++)for(let x=6;x<=14;x++)if((x-10)**2+(y-10)**2<=16)points.push(y*32+x);
+ points.push(10*32+15);
+ const result=api.splitNarrowBridge(points,32,24,16);
+ assert.equal(result.length,1,"a one-pixel spur is not a second meaningful region");
+ assert.equal(result[0].length,points.length);
+});
+
+test("does not promote isolated tiny specks into separate meaningful regions",()=>{
+ const {api}=engineWith();
+ const points=[];
+ for(let y=6;y<=14;y++)for(let x=6;x<=14;x++)if((x-10)**2+(y-10)**2<=16)points.push(y*32+x);
+ points.push(22*32+22,22*32+23);
+ const result=api.splitNarrowBridge(points,32,24,16);
+ assert.equal(result.length,1,"tiny disconnected specks must not qualify as a split region");
+ assert.equal(result[0].length,points.length);
+});
+
