@@ -362,3 +362,18 @@ test("clamps imported geometry descriptor values to the supported zero-to-one ra
  assert.equal(saved.radialDistanceProfile[0],1);assert.equal(saved.radialDistanceProfile[1],0);
  assert.equal(saved.contourProfile[0],1);assert.equal(saved.contourProfile[1],0);
 });
+
+test("keeps older valid feature records compatible when optional descriptors are absent",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
+ delete shape.horizontalSymmetry;delete shape.verticalSymmetry;
+ delete shape.radialDistanceProfile;delete shape.contourProfile;
+ const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-legacy-feature",imageId:"image-legacy-feature",zone:"upper",features:shape};
+ const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
+ assert.equal(result.added,1);
+ const saved=api.getTrainingSamples()[0].features;
+ assert.equal(saved.horizontalSymmetry,null);
+ assert.equal(saved.verticalSymmetry,null);
+ assert.deepEqual(Array.from(saved.radialDistanceProfile),[]);
+ assert.deepEqual(Array.from(saved.contourProfile),[]);
+ assert.ok(Number.isFinite(api.compareShapeFeatures(saved,saved)));
+});
