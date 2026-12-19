@@ -431,14 +431,14 @@ test("builds a local geometry reading only from real multi-zone adapter evidence
  const {api,context}=engineWith();
  const localSource=fs.readFileSync(path.join(__dirname,"..","local-fortune-engine.js"),"utf8");
  vm.runInNewContext(localSource,context,{filename:"local-fortune-engine.js"});
- const metrics=[{surfaceDetected:true,surfaceConfidence:.94,surfacePixels:1800,marks:[
+ const metrics=[{surfaceDetected:true,surfaceConfidence:.94,surfacePixels:1800,surfaceGeometry:{centerX:48,centerY:48,radiusX:30,radiusY:30},marks:[
   {label:"Uzun-ince telve alanı",confidence:.91,x:480,y:180,features:{areaPixels:90}},
   {label:"Yuvarlağa yakın telve alanı",confidence:.89,x:510,y:820,features:{areaPixels:75}}
  ]}];
  const reading=api.buildLocalGeometryReading(metrics,["cup"],context.window.YaPaYCiNLocalFortune);
  assert.match(reading,/Fincanda/);
  assert.match(reading,/Yakın vadeye dair geleneksel yorum/);
- const sameZone=[{surfaceDetected:true,surfaceConfidence:.94,marks:[
+ const sameZone=[{surfaceDetected:true,surfaceConfidence:.94,surfaceGeometry:{centerX:48,centerY:48,radiusX:30,radiusY:30},marks:[
   {label:"Uzun-ince telve alanı",confidence:.91,x:480,y:180},
   {label:"Yuvarlağa yakın telve alanı",confidence:.89,x:510,y:250}
  ]}];
