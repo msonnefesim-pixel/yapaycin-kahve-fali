@@ -502,7 +502,23 @@ test("ellipse detection rejects a boundary visible in only one half of the image
  const result=api.detectInteriorEllipse(pixels,size);
  assert.equal(result.detected,false,"a partial arc must not be accepted as a complete cup boundary");
 });
-test("ellipse detection rejects a smooth lighting gradient without a cup boundary",()=>{
+test("ellipse detection rejects malformed dimensions and invalid grayscale pixels safely",()=>{
+ const {api}=engineWith(),size=96,valid=new Float32Array(size*size).fill(128);
+ for(const [pixels,dimension] of [[null,size],[valid,size-1],[valid,47],[valid,513],[new Float32Array(size*size-1),size]]){
+  const result=api.detectInteriorEllipse(pixels,dimension);
+  assert.equal(result.detected,false);
+  assert.equal(result.confidence,0);
+  assert.equal(result.mask,null);
+ }
+ for(const bad of [NaN,Infinity,-1,256]){
+  const pixels=valid.slice();pixels[100]=bad;
+  const result=api.detectInteriorEllipse(pixels,size);
+  assert.equal(result.detected,false,"invalid grayscale values must not be interpreted as image evidence");
+  assert.equal(result.mask,null);
+ }
+});
+
+testAnchor
  const {api}=engineWith(),size=96,pixels=new Float32Array(size*size);
  for(let y=0;y<size;y++)for(let x=0;x<size;x++)pixels[y*size+x]=65+x*.8+y*.25;
  const result=api.detectInteriorEllipse(pixels,size);
