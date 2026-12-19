@@ -455,6 +455,17 @@ test("adaptive telve threshold rejects uniformly dark shadow while retaining loc
  assert.equal(api.adaptiveTelveThreshold(20,0),12,"very dark uniform regions use a low floor instead of the old 42-level floor");
 });
 
+
+test("ellipse confidence accounts for support from every boundary quadrant",()=>{
+ const {api}=engineWith();
+ const balanced=api.ellipseBoundaryConfidence(30,1,1);
+ const uneven=api.ellipseBoundaryConfidence(30,1,.25);
+ assert.equal(balanced,.99,"fully supported boundaries reach the confidence cap");
+ assert.ok(uneven<balanced,"weak support in one quadrant must lower surface confidence");
+ assert.equal(api.ellipseBoundaryConfidence(NaN,1,1),0);
+ assert.equal(api.ellipseBoundaryConfidence(30,1,1.2),0);
+});
+
 test("ellipse detection uses consistent boundary evidence instead of isolated glare",()=>{
  const {api}=engineWith(),size=96;
  const makeImage=(glare=false,gradient=0)=>{
