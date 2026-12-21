@@ -95,11 +95,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-assert.match(html, /local-fortune-engine\.js\?v=Y147/);
-assert.match(worker, /local-fortune-engine\.js\?v=Y147/);
-assert.match(html, /fortune-memory\.js\?v=Y147/);
-assert.match(worker, /fortune-memory\.js\?v=Y147/);
-assert.ok(worker.includes("yapaycin-web-v82"));
+assert.match(html, /local-fortune-engine\.js\?v=Y149/);
+assert.match(worker, /local-fortune-engine\.js\?v=Y149/);
+assert.match(html, /fortune-memory\.js\?v=Y149/);
+assert.match(worker, /fortune-memory\.js\?v=Y149/);
+assert.ok(worker.includes("yapaycin-web-v83"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
@@ -133,4 +133,4 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v82"));
+assert.ok(worker.includes("yapaycin-web-v83"));
