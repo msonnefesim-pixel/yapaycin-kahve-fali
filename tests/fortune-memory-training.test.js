@@ -569,3 +569,10 @@ test("treats a missing optional geometry engine as an empty supplemental section
  assert.equal(api.buildLocalGeometryReading([],[],{}),"");
 });
 
+
+test("does not treat malformed stored fingerprints as duplicate photos",()=>{
+ const {api,store}=engineWith();
+ const historyKey="yapaycin-fal-memory-v1";
+ store.set(historyKey,JSON.stringify([{id:"bad-history",fingerprints:["zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzzz"]}]));
+ assert.equal(api.findRepeat(["zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzzz"]),null);
+});
