@@ -214,11 +214,16 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
 function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNLocalFortune){
- if(!engine||typeof engine.extractEvidence!=="function"||typeof engine.compose!=="function")return "";
- const extracted=engine.extractEvidence(metrics,photoTypes);
- if(!extracted||!Array.isArray(extracted.evidence)||!extracted.evidence.length)return "";
- const result=engine.compose(extracted.evidence);
- return result&&result.ok&&typeof result.reading==="string"?result.reading:"";
+ try{
+  if(!engine||typeof engine.extractEvidence!=="function"||typeof engine.compose!=="function")return "";
+  const extracted=engine.extractEvidence(metrics,photoTypes);
+  if(!extracted||!Array.isArray(extracted.evidence)||!extracted.evidence.length)return "";
+  const result=engine.compose(extracted.evidence);
+  return result&&result.ok&&typeof result.reading==="string"?result.reading:"";
+ }catch(error){
+  // Optional geometry commentary must never break the primary offline reading.
+  return "";
+ }
 }
 async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const list=Array.from(files||[]),metrics=[],annotations=[];
