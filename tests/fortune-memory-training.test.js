@@ -36,6 +36,19 @@ test("rejects imported samples with symbol keys outside the dictionary",()=>{
  assert.equal(api.getTrainingSamples().length,0);
 });
 
+test("quarantines version 4 imports with incomplete shape descriptors",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const incomplete=features();delete incomplete.contourProfile;
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-incomplete",imageId:"image-incomplete",zone:"upper",features:incomplete}]};
+ const result=api.importTrainingSamples(JSON.stringify(payload));
+ assert.equal(result.ok,true);
+ assert.equal(result.added,1);
+ assert.equal(result.rejected,0);
+ assert.equal(api.getTrainingSamples()[0].source,"imported-unverified");
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+});
+
 test("skips duplicate imported training samples without duplicating storage",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-dup",imageId:"image-dup",zone:"upper",features:features()};
  const payload={format:"yapaycin-symbol-training",version:4,samples:[record,record]};
