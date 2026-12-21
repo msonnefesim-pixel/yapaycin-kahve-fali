@@ -17,6 +17,26 @@ function features(seed=0){
  return {shapeGrid:grid,radialProfile:Array(12).fill(1/12),radialDistanceProfile:Array(8).fill(1/8),contourProfile:Array(12).fill(.5),aspectRatio:1.2,principalAspectRatio:1.3,eccentricity:.3,holeCount:0,holeRatio:0,meaningfulHole:false,fillRatio:.3,circularity:.5,solidity:.8,orientationDegrees:20};
 }
 const metadata={surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-01",imageId:"image-01",zone:"upper",annotator:"user",positionXPermille:500,positionYPermille:200};
+test("quarantines malformed persisted training vectors but keeps older valid core vectors compatible",()=>{
+ const key="kus",valid={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-old-valid",imageId:"image-old-valid",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
+ const {api,store}=engineWith();
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([valid]));
+ assert.equal(api.getTrainingStats().eligibleTotal,1,"older records without optional descriptors remain usable");
+ const malformed=JSON.parse(JSON.stringify(valid));
+ malformed.cupId="cup-bad";malformed.imageId="image-bad";malformed.features.shapeGrid[0]="0.5";
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([malformed]));
+ const quarantined=api.getTrainingSamples()[0];
+ assert.equal(quarantined.source,"legacy-unknown");
+ assert.equal(quarantined.labelStatus,"pending_review");
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+ const badOptional=JSON.parse(JSON.stringify(valid));
+ badOptional.cupId="cup-bad-optional";badOptional.imageId="image-bad-optional";badOptional.features.radialDistanceProfile=[.2,.3];
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([badOptional]));
+ assert.equal(api.getTrainingSamples()[0].source,"legacy-unknown");
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+});
+
 test("rejects malformed optional geometry descriptors during training import",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
  const malformed={...features(),horizontalSymmetry:2,verticalSymmetry:-.2};
