@@ -563,3 +563,9 @@ test("returns no optional geometry text when there is no usable evidence",()=>{
  assert.equal(composed,false);
 });
 
+test("treats a missing optional geometry engine as an empty supplemental section",()=>{
+ const {api}=engineWith();
+ assert.equal(api.buildLocalGeometryReading([],[],null),"");
+ assert.equal(api.buildLocalGeometryReading([],[],{}),"");
+});
+
