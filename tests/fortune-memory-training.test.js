@@ -157,6 +157,17 @@ test("rejects coerced non-string cup and image provenance identifiers",()=>{
  assert.equal(api.getTrainingSamples().length,0);
 });
 
+
+
+test("rejects malformed annotator metadata instead of coercing it",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ for(const annotator of [{},[],42,true,"   "]) {
+  assert.equal(api.saveTrainingSample(key,features(),{...metadata,annotator}).ok,false);
+ }
+ assert.equal(api.saveTrainingSample(key,features(),metadata).ok,true);
+ assert.equal(api.getTrainingSamples()[0].annotator,"user");
+});
+
 test("stores only strict numeric permille coordinates in labeled samples",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
  const result=api.saveTrainingSample(key,features(),{...metadata,positionXPermille:"500",positionYPermille:null});
