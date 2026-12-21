@@ -17,6 +17,21 @@ function features(seed=0){
  return {shapeGrid:grid,radialProfile:Array(12).fill(1/12),radialDistanceProfile:Array(8).fill(1/8),contourProfile:Array(12).fill(.5),aspectRatio:1.2,principalAspectRatio:1.3,eccentricity:.3,holeCount:0,holeRatio:0,meaningfulHole:false,fillRatio:.3,circularity:.5,solidity:.8,orientationDegrees:20};
 }
 const metadata={surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-01",imageId:"image-01",zone:"upper",annotator:"user",positionXPermille:500,positionYPermille:200};
+test("quarantines stored samples with unknown symbols or invalid surfaces",()=>{
+ const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const base={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-valid",imageId:"image-valid",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
+ const unknown={...base,symbolKey:"not-a-real-symbol",cupId:"cup-unknown",imageId:"image-unknown"};
+ const badSurface={...base,surface:"bowl",cupId:"cup-surface",imageId:"image-surface"};
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([base,unknown,badSurface]));
+ const rows=api.getTrainingSamples();
+ assert.equal(rows.length,3);
+ assert.equal(rows[0].source,"real-photo");
+ assert.equal(rows[1].source,"legacy-unknown");
+ assert.equal(rows[2].source,"legacy-unknown");
+ assert.equal(api.getTrainingStats().eligibleTotal,1);
+ assert.equal(api.getTrainingStats().pendingReview,2);
+});
+
 test("quarantines malformed persisted training vectors but keeps older valid core vectors compatible",()=>{
  const key="kus",valid={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-old-valid",imageId:"image-old-valid",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
  const {api,store}=engineWith();
