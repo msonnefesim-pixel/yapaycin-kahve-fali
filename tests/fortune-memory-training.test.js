@@ -803,3 +803,15 @@ test("does not let quarantined samples block a valid training import",()=>{
  assert.equal(api.getTrainingStats().eligibleTotal,1);
  assert.equal(api.getTrainingStats().pendingReview,1);
 });
+
+
+test("deduplicates repeated quarantined imports without blocking trusted promotion",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
+ const unverified={symbolKey:key,surface:"cup",features:shape};
+ const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[unverified]});
+ const first=api.importTrainingSamples(payload),second=api.importTrainingSamples(payload);
+ assert.equal(first.added,1);
+ assert.equal(second.added,0);
+ assert.equal(second.skipped,1);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+});
