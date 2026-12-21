@@ -552,13 +552,15 @@ function buildSymbolInterpretation(key,context={}){
  return {key:found,name:item.name,reading:item.reading,narrative:opening+item.name.toLocaleLowerCase("tr-TR")+" izi öne çıkıyor. "+item.narrative,domains:[...item.domains]};
 }
 function distinctSymbolReadings(readings,limit=4){
+ const max=Number.isFinite(Number(limit))?Math.max(0,Math.floor(Number(limit))):0;
+ if(max===0)return [];
  const seen=new Set(),result=[];
  for(const item of Array.isArray(readings)?readings:[]){
   if(!item||!item.key)continue;
   const identity=[item.key,item.surface||"",item.zone||""].join("|");
   if(seen.has(identity))continue;
   seen.add(identity);result.push(item);
-  if(result.length>=Math.max(0,Number(limit)||0))break;
+  if(result.length>=max)break;
  }
  return result;
 }

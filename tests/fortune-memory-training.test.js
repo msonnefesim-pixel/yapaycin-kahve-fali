@@ -638,6 +638,15 @@ test("keeps the same learned symbol when it appears on both cup and saucer",()=>
  ]);
 });
 
+test("respects zero and invalid limits when selecting learned symbols",()=>{
+ const {api}=engineWith();
+ const readings=[{key:"kus",surface:"cup",zone:"üst"}];
+ assert.deepEqual(Array.from(api.distinctSymbolReadings(readings,0)),[]);
+ assert.deepEqual(Array.from(api.distinctSymbolReadings(readings,-2)),[]);
+ assert.deepEqual(Array.from(api.distinctSymbolReadings(readings,NaN)),[]);
+ assert.equal(api.distinctSymbolReadings(readings).length,1);
+});
+
 test("removes only repeated learned symbols from the same surface and zone",()=>{
  const {api}=engineWith();
  const readings=[
