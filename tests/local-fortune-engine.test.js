@@ -127,3 +127,10 @@ const missingCupGeometry = engine.extractEvidence([
 ], ["cup"]);
 assert.equal(missingCupGeometry.evidence.length, 0);
 assert.equal(missingCupGeometry.skippedCup, 1);
+
+
+// Y145: saved offline readings must show and share the local geometry section.
+assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
+assert.match(html, /localGeometry:"Local geometric reading"/);
+assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
+assert.ok(worker.includes("yapaycin-web-v80"));
