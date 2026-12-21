@@ -62,7 +62,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 .theme-reset{width:100%;margin-top:12px;padding:12px;border:1px solid var(--theme-border);border-radius:11px;background:var(--theme-soft);color:#fff;font:800 13px "Nunito",sans-serif}
 </style>
 </head>
-<body><main><span class="version" aria-label="Uygulama sürümü Y144">Y144</span>
+<body><main><span class="version" aria-label="Uygulama sürümü Y145">Y145</span>
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>KAHVE FALI</h2>
 <p class="tagline">Fincanını göster, hikâyeni YaPaYCiN anlatsın!</p>
 <nav class="main-tabs" aria-label="Ana menü">
@@ -194,13 +194,13 @@ document.querySelector("#luckAgain").hidden=true;
 initLuckCards();
 document.querySelector("#shareLuck").onclick=()=>{if(luckState?.selected)shareQuoteCard(langMessageForLuck());};
 let activeHistoryItem=null;
-function historySectionLabels(lang){return lang==="en"?{past:"Past",present:"Present",future:"Future",money:"Money Reading",love:"Love & Relationships",nearFuture:"Near Future",details:"Cup Observation"}:{past:"Geçmiş",present:"Şimdi",future:"Gelecek",money:"Para Falı",love:"Aşk ve İlişkiler",nearFuture:"Yakın Dönem",details:"Fincan Gözlemi"};}
+function historySectionLabels(lang){return lang==="en"?{past:"Past",present:"Present",future:"Future",money:"Money Reading",love:"Love & Relationships",nearFuture:"Near Future",localGeometry:"Local geometric reading",details:"Cup Observation"}:{past:"Geçmiş",present:"Şimdi",future:"Gelecek",money:"Para Falı",love:"Aşk ve İlişkiler",nearFuture:"Yakın Dönem",localGeometry:"Yerel geometrik yorum",details:"Fincan Gözlemi"};}
 function renderHistoryDetail(item,sections,lang){
  const root=document.querySelector("#historyReading");root.replaceChildren();const labels=historySectionLabels(lang);
  if(sections&&typeof sections==="object"&&typeof sections.reading==="string"){
   const paragraph=document.createElement("p");paragraph.className="personal-reading-text";paragraph.textContent=sections.reading;root.append(paragraph);
  }else if(sections&&typeof sections==="object"){
-  ["past","present","future","money","love","nearFuture"].forEach(key=>{if(!String(sections[key]||"").trim())return;const section=document.createElement("section");section.className="fortune-section";const heading=document.createElement("h4");heading.textContent=labels[key];const paragraph=document.createElement("p");paragraph.textContent=String(sections[key]);section.append(heading,paragraph);const share=document.createElement("button");share.type="button";share.className="card-action";share.textContent=lang==="en"?"✨ Share this section as an image":"✨ Bu bölümü görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard(labels[key],paragraph.textContent);section.append(share);root.append(section);});
+  ["past","present","future","money","love","nearFuture","localGeometry"].forEach(key=>{if(!String(sections[key]||"").trim())return;const section=document.createElement("section");section.className="fortune-section";const heading=document.createElement("h4");heading.textContent=labels[key];const paragraph=document.createElement("p");paragraph.textContent=String(sections[key]);section.append(heading,paragraph);const share=document.createElement("button");share.type="button";share.className="card-action";share.textContent=lang==="en"?"✨ Share this section as an image":"✨ Bu bölümü görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard(labels[key],paragraph.textContent);section.append(share);root.append(section);});
   if(sections.details||item.details){const detail=document.createElement("div");detail.className="fortune-details";detail.textContent=String(sections.details||item.details||"");root.append(detail);}
  }else root.textContent=String(item.reading||"");
  const full=sections&&typeof sections.reading==="string"?sections.reading:sections?Object.entries(sections).filter(([k,v])=>String(v||"").trim()).map(([k,v])=>(labels[k]||k)+"\\n"+v).join("\\n\\n"):String(item.reading||"");
