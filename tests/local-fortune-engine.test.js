@@ -95,11 +95,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-assert.match(html, /local-fortune-engine\.js\?v=Y166/);
-assert.match(worker, /local-fortune-engine\.js\?v=Y166/);
-assert.match(html, /fortune-memory\.js\?v=Y166/);
-assert.match(worker, /fortune-memory\.js\?v=Y166/);
-assert.ok(worker.includes("yapaycin-web-v100"));
+assert.match(html, /local-fortune-engine\.js\?v=Y167/);
+assert.match(worker, /local-fortune-engine\.js\?v=Y167/);
+assert.match(html, /fortune-memory\.js\?v=Y167/);
+assert.match(worker, /fortune-memory\.js\?v=Y167/);
+assert.ok(worker.includes("yapaycin-web-v101"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.

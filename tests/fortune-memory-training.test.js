@@ -143,6 +143,18 @@ test("stores a user-labeled real photo with cup, image and zone provenance",()=>
  assert.equal(api.getTrainingStats().eligibleTotal,1);
 });
 
+test("stores only strict numeric permille coordinates in labeled samples",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const result=api.saveTrainingSample(key,features(),{...metadata,positionXPermille:"500",positionYPermille:null});
+ assert.equal(result.ok,true);
+ const saved=api.getTrainingSamples()[0];
+ assert.equal(saved.positionXPermille,null);assert.equal(saved.positionYPermille,null);
+ const {api:api2}=engineWith();
+ assert.equal(api2.saveTrainingSample(key,features(),{...metadata,positionXPermille:1000,positionYPermille:0}).ok,true);
+ assert.equal(api2.getTrainingSamples()[0].positionXPermille,1000);
+ assert.equal(api2.getTrainingSamples()[0].positionYPermille,0);
+});
+
 test("keeps matching labeled marks in different zones as separate samples",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
  const first=api.saveTrainingSample(key,features(),metadata);
@@ -366,6 +378,16 @@ test("keeps identical imported shapes when their labeled zones differ",()=>{
  const result=api.importTrainingSamples(payload);
  assert.equal(result.added,2);assert.equal(result.skipped,0);
  assert.deepEqual(api.getTrainingSamples().map(row=>row.zone).sort(),["middle","upper"]);
+});
+
+test("quarantines coerced or out-of-range imported photo coordinates",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-coords",imageId:"image-coords",zone:"upper",positionXPermille:"500",positionYPermille:1001,features:features()};
+ const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
+ assert.equal(result.added,1);
+ const saved=api.getTrainingSamples()[0];
+ assert.equal(saved.source,"real-photo");
+ assert.equal(saved.positionXPermille,null);assert.equal(saved.positionYPermille,null);
 });
 
 test("re-importing the same backup is idempotent across separate import calls",()=>{
