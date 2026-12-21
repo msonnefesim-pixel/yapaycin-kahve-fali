@@ -591,12 +591,28 @@ function buildDetectedSymbolReadings(annotations,photoTypes=[],metrics=[]){
 
 const TRAINING_KEY="yapaycin_real_telve_training_v1";
 function rotationInvariantCosine(a,b){if(!Array.isArray(a)||!Array.isArray(b)||a.length!==12||b.length!==12)return 0;let best=0;for(let shift=0;shift<12;shift++){let dot=0,aa=0,bb=0;for(let i=0;i<12;i++){const x=Number(a[i])||0,y=Number(b[(i+shift)%12])||0;dot+=x*y;aa+=x*x;bb+=y*y;}const score=aa&&bb?dot/Math.sqrt(aa*bb):0;if(score>best)best=score;}return best;}
+function validStoredFeatureVector(features){
+ if(!features||!Array.isArray(features.shapeGrid)||features.shapeGrid.length!==64||!Array.isArray(features.radialProfile)||features.radialProfile.length!==12)return false;
+ const core=[features.shapeGrid,features.radialProfile];
+ if(core.some(vector=>vector.some(value=>typeof value!=="number"||!Number.isFinite(value)||value<0||value>1)))return false;
+ if(features.shapeGrid.reduce((sum,value)=>sum+value,0)<.02||features.radialProfile.reduce((sum,value)=>sum+value,0)<.02)return false;
+ for(const [key,length] of [["radialDistanceProfile",8],["contourProfile",12]]){
+  const vector=features[key];
+  if(vector===undefined||vector===null||(Array.isArray(vector)&&vector.length===0))continue;
+  if(!Array.isArray(vector)||vector.length!==length||vector.some(value=>typeof value!=="number"||!Number.isFinite(value)||value<0||value>1))return false;
+ }
+ for(const key of ["horizontalSymmetry","verticalSymmetry"]){
+  const value=features[key];
+  if(value!==undefined&&value!==null&&(typeof value!=="number"||!Number.isFinite(value)||value<0||value>1))return false;
+ }
+ return true;
+}
 function getTrainingSamples(){
  try{
   const rows=JSON.parse(localStorage.getItem(TRAINING_KEY)||"[]");if(!Array.isArray(rows))return [];
   return rows.filter(row=>row&&row.symbolKey&&row.features&&Array.isArray(row.features.shapeGrid)&&Array.isArray(row.features.radialProfile)).map(row=>{
-   const valid=row.source==="real-photo"&&typeof row.cupId==="string"&&!!row.cupId.trim()&&typeof row.imageId==="string"&&!!row.imageId.trim()&&["upper","middle","lower","center","edge","unmapped"].includes(row.zone);
-   return {...row,schemaVersion:Number(row.schemaVersion)||1,source:valid?"real-photo":"legacy-unknown",labelStatus:valid&&row.labelStatus==="user_labeled"?"user_labeled":"pending_review",cupId:valid?row.cupId:"",imageId:valid?row.imageId:"",zone:valid?row.zone:"unknown"};
+   const valid=row.source==="real-photo"&&row.labelStatus==="user_labeled"&&typeof row.cupId==="string"&&!!row.cupId.trim()&&typeof row.imageId==="string"&&!!row.imageId.trim()&&["upper","middle","lower","center","edge","unmapped"].includes(row.zone)&&validStoredFeatureVector(row.features);
+   return {...row,schemaVersion:Number(row.schemaVersion)||1,source:valid?"real-photo":"legacy-unknown",labelStatus:valid?"user_labeled":"pending_review",cupId:valid?row.cupId:"",imageId:valid?row.imageId:"",zone:valid?row.zone:"unknown"};
   });
  }catch{return [];}
 }
