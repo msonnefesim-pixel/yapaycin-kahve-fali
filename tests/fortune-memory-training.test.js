@@ -143,6 +143,20 @@ test("stores a user-labeled real photo with cup, image and zone provenance",()=>
  assert.equal(api.getTrainingStats().eligibleTotal,1);
 });
 
+
+
+test("rejects coerced non-string cup and image provenance identifiers",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ for(const bad of [
+  {...metadata,cupId:{}},
+  {...metadata,cupId:123},
+  {...metadata,imageId:[]},
+  {...metadata,imageId:456},
+  {...metadata,zone:1}
+ ]) assert.equal(api.saveTrainingSample(key,features(),bad).ok,false);
+ assert.equal(api.getTrainingSamples().length,0);
+});
+
 test("stores only strict numeric permille coordinates in labeled samples",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
  const result=api.saveTrainingSample(key,features(),{...metadata,positionXPermille:"500",positionYPermille:null});

@@ -634,8 +634,8 @@ function saveTrainingSample(symbolKey,features,metadata={}){
  const key=normalizeSymbolKey(symbolKey);
  if(metadata.surface!=="cup"&&metadata.surface!=="plate")return {ok:false,reason:"Yüzey fincan veya tabak olarak açıkça belirtilmeli."};
  if(metadata.source!=="real-photo")return {ok:false,reason:"Yalnızca gerçek fincan/tabak fotoğrafları eğitim örneği olabilir; çizimler ve dış kaynaklı örnekler kabul edilmez."};
- const cupId=String(metadata.cupId||"").trim().slice(0,120),imageId=String(metadata.imageId||"").trim().slice(0,160),zone=String(metadata.zone||"");
- if(!cupId||!imageId||!isValidTrainingZone(metadata.surface,zone)||metadata.labelStatus!=="user_labeled")return {ok:false,reason:"Fincan grubu, fotoğraf kimliği, bölge ve kullanıcı etiketi gerekli."};
+ const cupId=typeof metadata.cupId==="string"?metadata.cupId.trim().slice(0,120):"",imageId=typeof metadata.imageId==="string"?metadata.imageId.trim().slice(0,160):"",zone=metadata.zone;
+ if(!cupId||!imageId||typeof zone!=="string"||!isValidTrainingZone(metadata.surface,zone)||metadata.labelStatus!=="user_labeled")return {ok:false,reason:"Fincan grubu, fotoğraf kimliği, bölge ve kullanıcı etiketi gerekli."};
  if(!key||!validateShapeFeatureVector(features).ok||!Array.isArray(features.shapeGrid)||features.shapeGrid.length!==64||!Array.isArray(features.radialProfile)||features.radialProfile.length!==12||!Array.isArray(features.radialDistanceProfile)||features.radialDistanceProfile.length!==8||!Array.isArray(features.contourProfile)||features.contourProfile.length!==12||![...features.shapeGrid,...features.radialProfile,...features.radialDistanceProfile,...features.contourProfile].every(value=>Number.isFinite(Number(value))))return {ok:false,reason:"Geçersiz sembol veya şekil verisi."};
  const rows=getTrainingSamples(),eligible=getEligibleTrainingSamples(),surface=metadata.surface==="plate"?"plate":"cup";
  const vector=JSON.stringify(features.shapeGrid.slice(0,64))+"|"+JSON.stringify(features.radialProfile.slice(0,12))+"|"+JSON.stringify(features.radialDistanceProfile.slice(0,8))+"|"+JSON.stringify(features.contourProfile.slice(0,12));
