@@ -736,7 +736,7 @@ function importTrainingSamples(raw){
  let parsed;try{parsed=JSON.parse(raw);}catch{return {ok:false,reason:"JSON dosyası okunamadı."};}
  if(!parsed||parsed.format!=="yapaycin-symbol-training"||![1,2,3,4].includes(parsed.version)||!Array.isArray(parsed.samples))return {ok:false,reason:"Bu dosya YaPaYCiN sembol örneği yedeği değil."};
  if(parsed.samples.length>5000)return {ok:false,reason:"Dosyada 5.000 örnek sınırı aşılıyor; hiçbir kayıt içe aktarılmadı."};
- const rows=getTrainingSamples(),known=new Set(rows.map(row=>(row.symbolKey||"")+"|"+(row.surface==="plate"?"plate":"cup")+"|"+(row.imageId||"legacy")+"|"+row.vector));let added=0,skipped=0,rejected=0;
+ const rows=getTrainingSamples(),known=new Set(getEligibleTrainingSamples().map(row=>(row.symbolKey||"")+"|"+(row.surface==="plate"?"plate":"cup")+"|"+(row.imageId||"legacy")+"|"+row.vector));let added=0,skipped=0,rejected=0;
  for(const item of parsed.samples){
   const key=normalizeSymbolKey(item&&item.symbolKey),f=item&&item.features;
   if(!item||!(item.surface==="cup"||item.surface==="plate")||!key||!f||!Array.isArray(f.shapeGrid)||f.shapeGrid.length!==64||!Array.isArray(f.radialProfile)||f.radialProfile.length!==12||![...f.shapeGrid,...f.radialProfile].every(v=>typeof v==="number"&&Number.isFinite(v))||(Array.isArray(f.radialDistanceProfile)&&f.radialDistanceProfile.some(v=>typeof v!=="number"||!Number.isFinite(v)))||(Array.isArray(f.contourProfile)&&f.contourProfile.some(v=>typeof v!=="number"||!Number.isFinite(v)))){rejected++;continue;}

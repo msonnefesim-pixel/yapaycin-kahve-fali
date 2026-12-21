@@ -790,3 +790,16 @@ test("rejects imports above 5000 samples without partially changing stored data"
  assert.equal(store.get("yapaycin_real_telve_training_v1"),before);
  assert.equal(api.getTrainingSamples().length,0);
 });
+
+
+test("does not let quarantined samples block a valid training import",()=>{
+ const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
+ const quarantined={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"pending_review",cupId:"cup-quarantine",imageId:"image-quarantine",zone:"upper",features:shape};
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([quarantined]));
+ const trusted={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-quarantine",imageId:"image-quarantine",zone:"upper",features:shape};
+ const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[trusted]}));
+ assert.equal(result.ok,true);
+ assert.equal(result.added,1,"a quarantined row must not suppress a valid re-import");
+ assert.equal(api.getTrainingStats().eligibleTotal,1);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+});
