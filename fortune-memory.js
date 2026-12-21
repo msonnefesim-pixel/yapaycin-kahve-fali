@@ -535,7 +535,8 @@ const FAL_SOZLUGU={
  su_kulesi:{name:"Su Kulesi",aliases:["su kulesi"],shapeHints:["çatı, kemer, sütun, kule veya cephe çizgileri","dış konturunda su kulesi biçimini ayırt ettiren çıkıntı veya girinti","su kulesi siluetinin farklı açıdan görünen ana parçaları"],zones:["orta","alt"],domains:["yerleşim","değişim","plan"],reading:"Geleneksel kahve falı yorumunda su kulesi yeni kapı, yer değişikliği ve plan temasıyla ilişkilendirilir. Şeklin fincandaki yeri ve çevresindeki izlerle birlikte değerlendirilmesi gerekir.",narrative:"Su Kulesi şekli yeni kapı, yer değişikliği ve plan konusunu öne çıkarıyor. Bir yer, ev veya iş planı yeniden konuşulabilir. Önünde bir seçenek belirirken ayrıntıları ve şartları birlikte değerlendirmek gerekecek."}
 };
 function normalizeSymbolKey(value){
- const raw=String(value||"").toLocaleLowerCase("tr-TR").trim();
+ if(typeof value!=="string")return null;
+ const raw=value.toLocaleLowerCase("tr-TR").trim();
  const folded=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
  for(const [key,item] of Object.entries(FAL_SOZLUGU)){
   if(key===raw||key===folded)return key;

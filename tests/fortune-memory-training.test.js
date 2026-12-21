@@ -764,3 +764,17 @@ test("quarantines stored rows even when symbol or required feature arrays are mi
  assert.equal(api.getTrainingStats().eligibleTotal,0);
  assert.equal(api.getTrainingStats().pendingReview,2);
 });
+
+
+test("quarantines malformed symbol-key objects without hiding valid stored samples",()=>{
+ const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const valid={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-valid-after-malformed",imageId:"image-valid-after-malformed",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
+ const malformed={...valid,symbolKey:{toString:"not-a-string"},cupId:"cup-malformed",imageId:"image-malformed"};
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([malformed,valid]));
+ const rows=api.getTrainingSamples();
+ assert.equal(rows.length,2);
+ assert.equal(rows[0].source,"legacy-unknown");
+ assert.equal(rows[1].source,"real-photo");
+ assert.equal(api.getTrainingStats().eligibleTotal,1);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+});
