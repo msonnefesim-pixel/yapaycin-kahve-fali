@@ -143,6 +143,17 @@ test("stores a user-labeled real photo with cup, image and zone provenance",()=>
  assert.equal(api.getTrainingStats().eligibleTotal,1);
 });
 
+test("keeps matching labeled marks in different zones as separate samples",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const first=api.saveTrainingSample(key,features(),metadata);
+ const second=api.saveTrainingSample(key,features(),{...metadata,zone:"middle",positionYPermille:500});
+ const repeated=api.saveTrainingSample(key,features(),{...metadata,zone:"middle",positionYPermille:520});
+ assert.equal(first.ok,true);assert.equal(second.ok,true);
+ assert.equal(repeated.ok,true);assert.equal(repeated.duplicate,true);
+ assert.deepEqual(api.getTrainingSamples().map(row=>row.zone).sort(),["middle","upper"]);
+ assert.equal(api.getTrainingStats().eligibleTotal,2);
+});
+
 test("persists valid horizontal and vertical symmetry descriptors with labeled samples",()=>{
  const {api}=engineWith();const key=api.getFortuneDictionary()[0].key;
  assert.equal(api.saveTrainingSample(key,{...features(),horizontalSymmetry:.75,verticalSymmetry:.4},metadata).ok,true);
@@ -346,6 +357,15 @@ test("rejects invalid shape grids instead of fabricating symmetry values",()=>{
  const {api}=engineWith();
  assert.equal(api.summarizeShapeGrid([]),null);
  assert.equal(api.summarizeShapeGrid(Array(64).fill("x")),null);
+});
+
+test("keeps identical imported shapes when their labeled zones differ",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const base={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-zones",imageId:"image-zones",features:features()};
+ const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[{...base,zone:"upper"},{...base,zone:"middle"}]});
+ const result=api.importTrainingSamples(payload);
+ assert.equal(result.added,2);assert.equal(result.skipped,0);
+ assert.deepEqual(api.getTrainingSamples().map(row=>row.zone).sort(),["middle","upper"]);
 });
 
 test("re-importing the same backup is idempotent across separate import calls",()=>{
