@@ -633,7 +633,7 @@ test("keeps the same learned symbol when it appears on both cup and saucer",()=>
   {key:"kalp",name:"Kalp",surface:"cup",zone:"orta"}
  ];
  const selected=api.distinctSymbolReadings(readings,4);
- assert.deepEqual(selected.map(item=>[item.key,item.surface,item.zone]),[
+ assert.deepEqual(Array.from(selected,item=>[item.key,item.surface,item.zone]),[
   ["kus","cup","üst"],["kus","plate","merkez"],["kalp","cup","orta"]
  ]);
 });
@@ -646,5 +646,5 @@ test("removes only repeated learned symbols from the same surface and zone",()=>
   {key:"kalp",surface:"cup",zone:"alt",id:3},
   {key:"kalp",surface:"plate",zone:"merkez",id:4}
  ];
- assert.deepEqual(api.distinctSymbolReadings(readings,4).map(item=>item.id),[1,3,4]);
+ assert.deepEqual(Array.from(api.distinctSymbolReadings(readings,4),item=>item.id),[1,3,4]);
 });
