@@ -44,7 +44,7 @@ test("quarantines version 4 imports with incomplete shape descriptors",()=>{
  assert.equal(result.ok,true);
  assert.equal(result.added,1);
  assert.equal(result.rejected,0);
- assert.equal(api.getTrainingSamples()[0].source,"imported-unverified");
+ assert.equal(api.getTrainingSamples()[0].source,"legacy-unknown");
  assert.equal(api.getTrainingStats().eligibleTotal,0);
  assert.equal(api.getTrainingStats().pendingReview,1);
 });
