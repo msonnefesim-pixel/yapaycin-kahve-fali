@@ -571,8 +571,8 @@ function buildDetectedSymbolReadings(annotations,photoTypes=[],metrics=[]){
   const surface=(photoTypes[imageIndex]||"cup")==="plate"?"plate":"cup";
   const metric=metrics[imageIndex],geometry=metric&&metric.surfaceDetected===true?metric.surfaceGeometry:null;
   if(!geometry||![geometry.centerX,geometry.centerY,geometry.radiusX,geometry.radiusY].every(Number.isFinite)||geometry.radiusX<=0||geometry.radiusY<=0)return null;
-  const x=Number(mark.x),y=Number(mark.y);
-  if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+  const x=mark.x,y=mark.y;
+  if(typeof x!=="number"||typeof y!=="number"||!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1000||y<0||y>1000)return null;
   const px=x/1000*95,py=y/1000*95;
   let zone;
   if(surface==="plate"){

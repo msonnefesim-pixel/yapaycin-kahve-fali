@@ -838,3 +838,19 @@ test("classifier rejects unknown surfaces instead of silently treating them as c
  assert.equal(result.surface,"");
  assert.deepEqual(Array.from(result.candidates),[]);
 });
+
+
+test("rejects missing, coerced, and out-of-range annotation coordinates",()=>{
+ const {api}=engineWith();
+ const metrics=[{surfaceDetected:true,surfaceGeometry:{centerX:48,centerY:48,radiusX:30,radiusY:30}}];
+ const marks=[
+  {imageIndex:0,x:null,y:500,symbolKey:"kus"},
+  {imageIndex:0,x:500,y:"500",symbolKey:"kus"},
+  {imageIndex:0,x:-1,y:500,symbolKey:"kus"},
+  {imageIndex:0,x:1001,y:500,symbolKey:"kus"},
+  {imageIndex:0,x:500,y:500,symbolKey:"kus"}
+ ];
+ const readings=api.buildDetectedSymbolReadings(marks,["cup"],metrics);
+ assert.equal(readings.length,1,"only the annotation with valid numeric permille coordinates should be interpreted");
+ assert.equal(readings[0].key,"kus");
+});
