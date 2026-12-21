@@ -624,3 +624,27 @@ test("does not assign learned-symbol locations without valid detected surface ge
  assert.deepEqual(api.buildDetectedSymbolReadings(marks,["cup"],[{surfaceDetected:false}]),[]);
  assert.deepEqual(api.buildDetectedSymbolReadings(marks,["cup"],[{surfaceDetected:true,surfaceGeometry:null}]),[]);
 });
+
+test("keeps the same learned symbol when it appears on both cup and saucer",()=>{
+ const {api}=engineWith();
+ const readings=[
+  {key:"kus",name:"Kuş",surface:"cup",zone:"üst"},
+  {key:"kus",name:"Kuş",surface:"plate",zone:"merkez"},
+  {key:"kalp",name:"Kalp",surface:"cup",zone:"orta"}
+ ];
+ const selected=api.distinctSymbolReadings(readings,4);
+ assert.deepEqual(selected.map(item=>[item.key,item.surface,item.zone]),[
+  ["kus","cup","üst"],["kus","plate","merkez"],["kalp","cup","orta"]
+ ]);
+});
+
+test("removes only repeated learned symbols from the same surface and zone",()=>{
+ const {api}=engineWith();
+ const readings=[
+  {key:"kalp",surface:"cup",zone:"üst",id:1},
+  {key:"kalp",surface:"cup",zone:"üst",id:2},
+  {key:"kalp",surface:"cup",zone:"alt",id:3},
+  {key:"kalp",surface:"plate",zone:"merkez",id:4}
+ ];
+ assert.deepEqual(api.distinctSymbolReadings(readings,4).map(item=>item.id),[1,3,4]);
+});
