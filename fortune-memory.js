@@ -604,7 +604,7 @@ function getEligibleTrainingSamples(){return getTrainingSamples().filter(row=>ro
 function validateShapeFeatureVector(features){
  if(!features||!Array.isArray(features.shapeGrid)||features.shapeGrid.length!==64||!Array.isArray(features.radialProfile)||features.radialProfile.length!==12||!Array.isArray(features.radialDistanceProfile)||features.radialDistanceProfile.length!==8||!Array.isArray(features.contourProfile)||features.contourProfile.length!==12)return {ok:false,reason:"descriptor-length"};
  const vectors=[features.shapeGrid,features.radialProfile,features.radialDistanceProfile,features.contourProfile];
- if(vectors.some(vector=>!vector.every(value=>Number.isFinite(Number(value)))))return {ok:false,reason:"non-finite"};
+ if(vectors.some(vector=>!vector.every(value=>typeof value==="number"&&Number.isFinite(value))))return {ok:false,reason:"non-finite"};
  if(vectors.some(vector=>vector.some(value=>Number(value)<0||Number(value)>1)))return {ok:false,reason:"out-of-range"};
  if(features.shapeGrid.reduce((sum,value)=>sum+Number(value),0)<.02)return {ok:false,reason:"empty-shape"};
  if(features.radialProfile.reduce((sum,value)=>sum+Number(value),0)<.02)return {ok:false,reason:"empty-radial"};
