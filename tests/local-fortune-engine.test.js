@@ -99,7 +99,7 @@ assert.match(html, /local-fortune-engine\.js\?v=Y134/);
 assert.match(worker, /local-fortune-engine\.js\?v=Y134/);
 assert.match(html, /fortune-memory\.js\?v=Y144/);
 assert.match(worker, /fortune-memory\.js\?v=Y144/);
-assert.ok(worker.includes("yapaycin-web-v79"));
+assert.ok(worker.includes("yapaycin-web-v80"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
