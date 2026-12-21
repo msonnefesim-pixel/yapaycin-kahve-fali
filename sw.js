@@ -1,5 +1,5 @@
-const CACHE='yapaycin-web-v87';
-const FILES=['./','./index.html','./fortune-memory.js?v=Y153','./local-fortune-engine.js?v=Y153','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='yapaycin-web-v88';
+const FILES=['./','./index.html','./fortune-memory.js?v=Y154','./local-fortune-engine.js?v=Y154','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
 });
