@@ -26,6 +26,15 @@ test("rejects malformed optional geometry descriptors during training import",()
  assert.equal(saved.verticalSymmetry,0);
 });
 
+test("rejects non-number values in labeled shape descriptors",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ for(const invalid of ["0.5",null,true]){
+  const sample=features();sample.shapeGrid[0]=invalid;
+  assert.equal(api.saveTrainingSample(key,sample,metadata).ok,false);
+ }
+ assert.equal(api.getTrainingSamples().length,0);
+});
+
 test("rejects imported samples with symbol keys outside the dictionary",()=>{
  const {api}=engineWith();
  const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:"not-a-real-dictionary-symbol",surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-x",imageId:"image-x",zone:"upper",features:features()}]};
