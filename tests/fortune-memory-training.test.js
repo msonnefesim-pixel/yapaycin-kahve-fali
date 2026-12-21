@@ -609,7 +609,7 @@ test("maps learned saucer symbols only to center or edge using the saucer ellips
  const marks=[
   {imageIndex:0,x:500,y:500,symbolKey:"kus"},
   {imageIndex:0,x:750,y:500,symbolKey:"kalp"},
-  {imageIndex:0,x:650,y:500,symbolKey:"yol"},
+  {imageIndex:0,x:660,y:500,symbolKey:"yol"},
   {imageIndex:0,x:990,y:500,symbolKey:"kus"}
  ];
  const readings=api.buildDetectedSymbolReadings(marks,["plate"],metrics);
