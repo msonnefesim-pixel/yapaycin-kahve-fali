@@ -95,11 +95,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-assert.match(html, /local-fortune-engine\.js\?v=Y167/);
-assert.match(worker, /local-fortune-engine\.js\?v=Y167/);
-assert.match(html, /fortune-memory\.js\?v=Y167/);
-assert.match(worker, /fortune-memory\.js\?v=Y167/);
-assert.ok(worker.includes("yapaycin-web-v101"));
+assert.match(html, /local-fortune-engine\.js\?v=Y168/);
+assert.match(worker, /local-fortune-engine\.js\?v=Y168/);
+assert.match(html, /fortune-memory\.js\?v=Y168/);
+assert.match(worker, /fortune-memory\.js\?v=Y168/);
+assert.ok(worker.includes("yapaycin-web-v102"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
@@ -133,4 +133,21 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v101"));
+assert.ok(worker.includes("yapaycin-web-v102"));
+
+
+// Y168: the local-engine adapter must reject coerced and out-of-range coordinates.
+const invalidAdapterCoordinates = engine.extractEvidence([{
+  surfaceDetected: true,
+  surfaceConfidence: 0.95,
+  surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+  marks: [
+    { label: "Uzun-ince telve alanı", confidence: 0.9, x: null, y: 500 },
+    { label: "Uzun-ince telve alanı", confidence: 0.9, x: 500, y: "500" },
+    { label: "Uzun-ince telve alanı", confidence: 0.9, x: -1, y: 500 },
+    { label: "Uzun-ince telve alanı", confidence: 0.9, x: 1001, y: 500 },
+    { label: "Uzun-ince telve alanı", confidence: 0.9, x: 500, y: 500 }
+  ]
+}], ["cup"]);
+assert.equal(invalidAdapterCoordinates.evidence.length, 1);
+assert.equal(invalidAdapterCoordinates.evidence[0].zone, "middle");

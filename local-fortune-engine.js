@@ -113,8 +113,10 @@
         if (!shape || !Number.isFinite(mark.confidence)) return;
         const confidence = Math.min(mark.confidence, result.surfaceConfidence);
         if (confidence < 0.70 || confidence > 1) return;
-        const x = Number(mark.x), y = Number(mark.y);
-        if (!Number.isFinite(y) || !Number.isFinite(x)) return;
+        const x = mark.x, y = mark.y;
+        if (typeof x !== "number" || typeof y !== "number" ||
+            !Number.isFinite(x) || !Number.isFinite(y) ||
+            x < 0 || x > 1000 || y < 0 || y > 1000) return;
         let zone;
         if (isSaucer) {
           const dx = (x / 1000 * 95 - geometry.centerX) / geometry.radiusX;
