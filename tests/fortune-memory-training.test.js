@@ -714,3 +714,37 @@ test("removes only repeated learned symbols from the same surface and zone",()=>
  ];
  assert.deepEqual(Array.from(api.distinctSymbolReadings(readings,4),item=>item.id),[1,3,4]);
 });
+
+
+test("only accepts training zones that belong to the labeled surface",()=>{
+ const key=engineWith().api.getFortuneDictionary()[0].key;
+ for(const invalid of [{...metadata,zone:"unmapped"},{...metadata,surface:"plate",zone:"upper"},{...metadata,surface:"cup",zone:"center"}]){
+  const {api}=engineWith();
+  assert.equal(api.saveTrainingSample(key,features(),invalid).ok,false);
+  assert.equal(api.getTrainingStats().eligibleTotal,0);
+ }
+ const {api}=engineWith();
+ assert.equal(api.saveTrainingSample(key,features(),{...metadata,surface:"plate",zone:"edge"}).ok,true);
+ assert.equal(api.getTrainingStats().eligibleTotal,1);
+});
+
+test("quarantines stored training samples with unmapped or surface-mismatched zones",()=>{
+ const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key,base={symbolKey:key,source:"real-photo",labelStatus:"user_labeled",cupId:"cup-zone",imageId:"image-zone",features:features()};
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([
+  {...base,surface:"cup",zone:"unmapped"},
+  {...base,surface:"plate",zone:"upper",imageId:"image-wrong"},
+  {...base,surface:"plate",zone:"center",imageId:"image-valid"}
+ ]));
+ assert.equal(api.getTrainingStats().eligibleTotal,1);
+ assert.equal(api.getTrainingStats().pendingReview,2);
+});
+
+test("quarantines imported real-photo samples whose zone does not match their surface",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"plate",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-import-zone",imageId:"image-import-zone",zone:"upper",features:features()}]};
+ const result=api.importTrainingSamples(JSON.stringify(payload));
+ assert.equal(result.ok,true);
+ assert.equal(result.added,1);
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+});
