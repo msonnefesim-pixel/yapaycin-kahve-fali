@@ -525,3 +525,41 @@ test("ellipse detection rejects a smooth lighting gradient without a cup boundar
  assert.equal(result.detected,false);
  assert.equal(result.mask,null);
 });
+
+test("keeps the primary offline reading safe when the optional geometry adapter throws",()=>{
+ const {api}=engineWith();
+ const metrics=[{surfaceDetected:true}],photoTypes=["cup"];
+ const expectedEvidence=[{surface:"cup",shape:"elongated",zone:"upper",confidence:.9}];
+ let receivedMetrics=null,receivedTypes=null,receivedEvidence=null;
+ const fakeEngine={
+  extractEvidence(input,types){receivedMetrics=input;receivedTypes=types;return {evidence:expectedEvidence};},
+  compose(input){receivedEvidence=input;return {ok:true,reading:"Yerel geometri yorumu"};}
+ };
+ assert.equal(api.buildLocalGeometryReading(metrics,photoTypes,fakeEngine),"Yerel geometri yorumu");
+ assert.equal(receivedMetrics,metrics);
+ assert.equal(receivedTypes,photoTypes);
+ assert.equal(receivedEvidence,expectedEvidence);
+});
+
+test("does not let an optional geometry extraction or composition error abort offline reading",()=>{
+ const {api}=engineWith();
+ assert.equal(api.buildLocalGeometryReading([],[],{
+  extractEvidence(){throw new Error("bad image metrics");},
+  compose(){throw new Error("must not run");}
+ }),"");
+ assert.equal(api.buildLocalGeometryReading([],[],{
+  extractEvidence(){return {evidence:[{surface:"cup"}]};},
+  compose(){throw new Error("composition failed");}
+ }),"");
+});
+
+test("returns no optional geometry text when there is no usable evidence",()=>{
+ const {api}=engineWith();
+ let composed=false;
+ assert.equal(api.buildLocalGeometryReading([],[],{
+  extractEvidence(){return {evidence:[]};},
+  compose(){composed=true;return {ok:true,reading:"should not appear"};}
+ }),"");
+ assert.equal(composed,false);
+});
+
