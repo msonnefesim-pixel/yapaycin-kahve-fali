@@ -815,3 +815,16 @@ test("deduplicates repeated quarantined imports without blocking trusted promoti
  assert.equal(second.skipped,1);
  assert.equal(api.getTrainingStats().pendingReview,1);
 });
+
+
+test("deduplicates trusted imports when a stored row is missing its cached vector string",()=>{
+ const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
+ const existing={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-vector",imageId:"image-vector",zone:"upper",features:shape};
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([existing]));
+ const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[existing]});
+ const result=api.importTrainingSamples(payload);
+ assert.equal(result.ok,true);
+ assert.equal(result.added,0);
+ assert.equal(result.skipped,1);
+ assert.equal(api.getTrainingStats().eligibleTotal,1);
+});
