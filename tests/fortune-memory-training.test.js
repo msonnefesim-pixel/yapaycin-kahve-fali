@@ -576,3 +576,16 @@ test("does not treat malformed stored fingerprints as duplicate photos",()=>{
  store.set(historyKey,JSON.stringify([{id:"bad-history",fingerprints:["zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzzz"]}]));
  assert.equal(api.findRepeat(["zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzzz","zzzzzzzzzzzzzzzz"]),null);
 });
+
+
+test("ignores malformed history rows without losing valid saved readings",()=>{
+ const {api,store}=engineWith();
+ const key="yapaycin-fal-memory-v1";
+ const valid={id:"valid-reading",kind:"standard",createdAt:"2026-12-20T10:00:00.000Z",fingerprints:["0123456789abcdef","1123456789abcdef","2123456789abcdef"],reading:"Önceki fal"};
+ store.set(key,JSON.stringify([null,"broken",[],valid]));
+ assert.deepEqual(api.getHistory().map(item=>item.id),["valid-reading"]);
+ assert.equal(api.findRepeat(["0123456789abcdef","1123456789abcdef","2123456789abcdef"]).id,"valid-reading");
+ assert.equal(api.save(["3123456789abcdef","4123456789abcdef","5123456789abcdef"],{reading:"Yeni fal"}),true);
+ assert.equal(api.getHistory().length,2);
+ assert.equal(api.getHistory().some(item=>item===null),false);
+});
