@@ -589,3 +589,38 @@ test("ignores malformed history rows without losing valid saved readings",()=>{
  assert.equal(api.getHistory().length,2);
  assert.equal(api.getHistory().some(item=>item===null),false);
 });
+
+test("maps learned cup symbols to zones relative to the detected cup ellipse",()=>{
+ const {api}=engineWith();
+ const metrics=[{surfaceDetected:true,surfaceGeometry:{centerX:48,centerY:60,radiusX:30,radiusY:20}}];
+ const marks=[
+  {imageIndex:0,x:500,y:420,symbolKey:"kus"},
+  {imageIndex:0,x:500,y:600,symbolKey:"kalp"},
+  {imageIndex:0,x:500,y:800,symbolKey:"yol"}
+ ];
+ const readings=api.buildDetectedSymbolReadings(marks,["cup"],metrics);
+ assert.deepEqual(readings.map(item=>item.zone),["üst","orta","alt"]);
+ assert.match(readings[0].narrative,/Fincanda üst bölümünde/);
+});
+
+test("maps learned saucer symbols only to center or edge using the saucer ellipse",()=>{
+ const {api}=engineWith();
+ const metrics=[{surfaceDetected:true,surfaceGeometry:{centerX:48,centerY:48,radiusX:30,radiusY:30}}];
+ const marks=[
+  {imageIndex:0,x:500,y:500,symbolKey:"kus"},
+  {imageIndex:0,x:750,y:500,symbolKey:"kalp"},
+  {imageIndex:0,x:650,y:500,symbolKey:"yol"},
+  {imageIndex:0,x:990,y:500,symbolKey:"kus"}
+ ];
+ const readings=api.buildDetectedSymbolReadings(marks,["plate"],metrics);
+ assert.deepEqual(readings.map(item=>item.zone),["merkez","kenar"]);
+ assert.match(readings[0].narrative,/Tabakta merkez bölümünde/);
+ assert.match(readings[1].narrative,/Tabakta kenar bölümünde/);
+});
+
+test("does not assign learned-symbol locations without valid detected surface geometry",()=>{
+ const {api}=engineWith();
+ const marks=[{imageIndex:0,x:500,y:200,symbolKey:"kus"}];
+ assert.deepEqual(api.buildDetectedSymbolReadings(marks,["cup"],[{surfaceDetected:false}]),[]);
+ assert.deepEqual(api.buildDetectedSymbolReadings(marks,["cup"],[{surfaceDetected:true,surfaceGeometry:null}]),[]);
+});

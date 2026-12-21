@@ -265,7 +265,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
   const f=m.features||{};
   return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, dış kontur profili "+(Array.isArray(f.contourProfile)?f.contourProfile.join("/"):"—")+", yarıçap dağılımı "+(Array.isArray(f.radialDistanceProfile)?f.radialDistanceProfile.join("/"):"—")+", kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, kutu oranı "+(f.aspectRatio??0)+", ana eksen oranı "+(f.principalAspectRatio??0)+", eksantriklik "+(f.eccentricity??0)+", kapalı boşluk sayısı "+(f.holeCount??0)+", toplam boşluk pikseli "+(f.holePixels??0)+", en büyük boşluk "+(f.largestHolePixels??0)+" px ("+(f.holeRatio??0)+"), anlamlı halka: "+(f.meaningfulHole?"evet":"hayır")+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik "+(f.solidity??0)+".";
  });
- const symbolReadings=buildDetectedSymbolReadings(annotations,photoTypes).filter((item,index,array)=>array.findIndex(other=>other.key===item.key)===index).slice(0,4);
+ const symbolReadings=buildDetectedSymbolReadings(annotations,photoTypes,metrics).filter((item,index,array)=>array.findIndex(other=>other.key===item.key)===index).slice(0,4);
  const localGeometryReading=buildLocalGeometryReading(metrics,photoTypes);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nTanıma yerel en yakın-örnek karşılaştırmasıdır; sinir ağı veya doğrulanmış genel model değildir. Bir sembol için aynı yüzeyde en az dört gerçek etiketli örnek ve karşılaştırma için en az iki sembol sınıfı gerekir. Yetersiz veya belirsiz eşleşmeler reddedilir.";
  const composeReading=()=>{
@@ -551,12 +551,28 @@ function buildSymbolInterpretation(key,context={}){
  const opening=zone?(surface+" "+zone+" bölümünde "):(surface+" ");
  return {key:found,name:item.name,reading:item.reading,narrative:opening+item.name.toLocaleLowerCase("tr-TR")+" izi öne çıkıyor. "+item.narrative,domains:[...item.domains]};
 }
-function buildDetectedSymbolReadings(annotations,photoTypes=[]){
+function buildDetectedSymbolReadings(annotations,photoTypes=[],metrics=[]){
  return (annotations||[]).filter(mark=>mark&&mark.symbolKey).map(mark=>{
-  const surface=(photoTypes[mark.imageIndex]||"cup")==="plate"?"plate":"cup";
-  const zone=mark.y<340?"üst":mark.y>660?"alt":"orta";
+  const imageIndex=Number.isInteger(mark.imageIndex)?mark.imageIndex:-1;
+  const surface=(photoTypes[imageIndex]||"cup")==="plate"?"plate":"cup";
+  const metric=metrics[imageIndex],geometry=metric&&metric.surfaceDetected===true?metric.surfaceGeometry:null;
+  if(!geometry||![geometry.centerX,geometry.centerY,geometry.radiusX,geometry.radiusY].every(Number.isFinite)||geometry.radiusX<=0||geometry.radiusY<=0)return null;
+  const x=Number(mark.x),y=Number(mark.y);
+  if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+  const px=x/1000*95,py=y/1000*95;
+  let zone;
+  if(surface==="plate"){
+   const dx=(px-geometry.centerX)/geometry.radiusX,dy=(py-geometry.centerY)/geometry.radiusY,radial=Math.hypot(dx,dy);
+   if(radial>1.08)return null;
+   zone=radial<=.48?"merkez":radial>=.76?"kenar":null;
+  }else{
+   const vertical=(py-geometry.centerY)/geometry.radiusY;
+   if(vertical< -1.08||vertical>1.08)return null;
+   zone=vertical<=-.30?"üst":vertical>=.30?"alt":"orta";
+  }
+  if(!zone)return null;
   const interpretation=buildSymbolInterpretation(mark.symbolKey,{surface,zone});
-  return interpretation?{...interpretation,imageIndex:mark.imageIndex,zone,surface}:null;
+  return interpretation?{...interpretation,imageIndex,zone,surface}:null;
  }).filter(Boolean);
 }
 
@@ -701,5 +717,5 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={buildLocalGeometryReading,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,buildLocalGeometryReading,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
 })();
