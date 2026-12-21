@@ -778,3 +778,15 @@ test("quarantines malformed symbol-key objects without hiding valid stored sampl
  assert.equal(api.getTrainingStats().eligibleTotal,1);
  assert.equal(api.getTrainingStats().pendingReview,1);
 });
+
+
+test("rejects imports above 5000 samples without partially changing stored data",()=>{
+ const {api,store}=engineWith();
+ const before=store.get("yapaycin_real_telve_training_v1");
+ const payload={format:"yapaycin-symbol-training",version:4,samples:Array(5001).fill(null)};
+ const result=api.importTrainingSamples(JSON.stringify(payload));
+ assert.equal(result.ok,false);
+ assert.match(result.reason,/5\.000 örnek sınırı/);
+ assert.equal(store.get("yapaycin_real_telve_training_v1"),before);
+ assert.equal(api.getTrainingSamples().length,0);
+});
