@@ -828,3 +828,13 @@ test("deduplicates trusted imports when a stored row is missing its cached vecto
  assert.equal(result.skipped,1);
  assert.equal(api.getTrainingStats().eligibleTotal,1);
 });
+
+
+test("classifier rejects unknown surfaces instead of silently treating them as cups",()=>{
+ const {api}=engineWith();
+ const result=api.classifyShape(features(),"bowl");
+ assert.equal(result.accepted,false);
+ assert.equal(result.reason,"unsupported-surface");
+ assert.equal(result.surface,"");
+ assert.deepEqual(Array.from(result.candidates),[]);
+});

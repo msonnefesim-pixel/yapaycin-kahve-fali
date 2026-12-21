@@ -692,6 +692,7 @@ function scoreNearestSamples(features,items,k=3){
  return Math.max(0,mean-Math.sqrt(variance)*.18);
 }
 function classifyShape(features,surface="cup"){
+ if(surface!=="cup"&&surface!=="plate")return {accepted:false,reason:"unsupported-surface",surface:"",candidates:[]};
  const vectorCheck=validateShapeFeatureVector(features);if(!vectorCheck.ok)return {accepted:false,reason:vectorCheck.reason,surface:surface==="plate"?"plate":"cup",candidates:[]};
  const targetSurface=surface==="plate"?"plate":"cup";
  const rows=getEligibleTrainingSamples().filter(row=>(row.surface==="plate"?"plate":"cup")===targetSurface),bySymbol={};
