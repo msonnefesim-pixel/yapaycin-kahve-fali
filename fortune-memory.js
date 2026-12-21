@@ -611,7 +611,7 @@ function isValidTrainingZone(surface,zone){return surface==="cup"?["upper","midd
 function getTrainingSamples(){
  try{
   const rows=JSON.parse(localStorage.getItem(TRAINING_KEY)||"[]");if(!Array.isArray(rows))return [];
-  return rows.filter(row=>row&&row.symbolKey&&row.features&&Array.isArray(row.features.shapeGrid)&&Array.isArray(row.features.radialProfile)).map(row=>{
+  return rows.filter(row=>row&&typeof row==="object"&&!Array.isArray(row)).map(row=>{
    const canonicalKey=normalizeSymbolKey(row.symbolKey);
    const valid=row.source==="real-photo"&&row.labelStatus==="user_labeled"&&canonicalKey===row.symbolKey&&(row.surface==="cup"||row.surface==="plate")&&typeof row.cupId==="string"&&!!row.cupId.trim()&&typeof row.imageId==="string"&&!!row.imageId.trim()&&isValidTrainingZone(row.surface,row.zone)&&validStoredFeatureVector(row.features);
    return {...row,schemaVersion:Number(row.schemaVersion)||1,source:valid?"real-photo":"legacy-unknown",labelStatus:valid?"user_labeled":"pending_review",cupId:valid?row.cupId:"",imageId:valid?row.imageId:"",zone:valid?row.zone:"unknown"};

@@ -748,3 +748,19 @@ test("quarantines imported real-photo samples whose zone does not match their su
  assert.equal(api.getTrainingStats().eligibleTotal,0);
  assert.equal(api.getTrainingStats().pendingReview,1);
 });
+
+
+test("quarantines stored rows even when symbol or required feature arrays are missing",()=>{
+ const {api,store}=engineWith();
+ store.set("yapaycin_real_telve_training_v1",JSON.stringify([
+  {id:"missing-features",symbolKey:"kus",surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-missing-features",imageId:"image-missing-features",zone:"upper"},
+  {id:"missing-symbol",surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-missing-symbol",imageId:"image-missing-symbol",zone:"upper",features:features()},
+  null,
+  ["not-a-training-row"]
+ ]));
+ const rows=api.getTrainingSamples();
+ assert.equal(rows.length,2);
+ assert.ok(rows.every(row=>row.source==="legacy-unknown"&&row.labelStatus==="pending_review"));
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,2);
+});
