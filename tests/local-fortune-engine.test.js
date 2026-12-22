@@ -95,10 +95,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-assert.match(html, /local-fortune-engine\.js\?v=Y170/);
-assert.match(worker, /local-fortune-engine\.js\?v=Y170/);
-assert.match(html, /fortune-memory\.js\?v=Y170/);
-assert.match(worker, /fortune-memory\.js\?v=Y170/);
+assert.match(html, /local-fortune-engine\.js\?v=Y171/);
+assert.match(worker, /local-fortune-engine\.js\?v=Y171/);
+assert.match(html, /fortune-memory\.js\?v=Y171/);
+assert.match(worker, /fortune-memory\.js\?v=Y171/);
 assert.ok(worker.includes("yapaycin-web-v105"));
 
 
