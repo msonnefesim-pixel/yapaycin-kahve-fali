@@ -259,3 +259,27 @@ assert.equal(memory.getTrainingStats().total, 1);
 assert.equal(memory.importTrainingSamples("{bad json").ok, false);
 assert.equal(memory.importTrainingSamples("x".repeat(2000001)).ok, false);
 
+assert.doesNotMatch(trainingBackup, /data:image\\//);
+assert.equal(parsedTrainingBackup.samples[0].source, "real-photo");
+assert.equal(parsedTrainingBackup.samples[0].labelStatus, "user_labeled");
+
+// Y182: a fresh device can restore a current backup without losing its trusted label.
+memoryStore.clear();
+const freshRestore = memory.importTrainingSamples(trainingBackup);
+assert.equal(freshRestore.ok, true);
+assert.equal(freshRestore.added, 1);
+assert.equal(memory.getTrainingStats().eligibleTotal, 1);
+assert.equal(memory.getTrainingStats().pendingReview, 0);
+assert.equal(memory.getTrainingSamples()[0].source, "real-photo");
+assert.equal(memory.getTrainingSamples()[0].labelStatus, "user_labeled");
+
+// Legacy backup formats are restored for review, never silently trusted for recognition.
+const legacyBackup = JSON.stringify({ ...parsedTrainingBackup, version: 3 });
+const legacyRestore = memory.importTrainingSamples(legacyBackup);
+assert.equal(legacyRestore.ok, true);
+assert.equal(legacyRestore.added, 1);
+assert.equal(memory.getTrainingStats().eligibleTotal, 1);
+assert.equal(memory.getTrainingStats().pendingReview, 1);
+assert.equal(memory.getTrainingSamples().some(sample => sample.source === "imported-unverified" && sample.labelStatus === "pending_review"), true);
+
+
