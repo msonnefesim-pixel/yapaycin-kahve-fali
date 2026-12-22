@@ -280,3 +280,23 @@ Bu örneklemde iki etiket görselden doğrulanamıyor; mercan ise benzer dallı 
 - Bu turda böcek ve karides görselleri belirgin; solucan ve deniz kabuğu etiketleri zayıf, mercan yorumu orta belirsizlikte.
 - Görsel görünüş kaynak, üretim yöntemi veya lisansı kanıtlamaz. Sonuçlar yalnızca incelenen 65 dosya için geçerlidir.
 - Hiçbir görsel eğitim hafızasına aktarılmadı; otomatik sembol tanıma bu arşivle eğitilmedi.
+
+
+## On dördüncü örneklem incelemesi
+
+Bu turda sıradaki beş manifest kaydı (070–074) açılarak incelendi. 074_El.webp daha önceki örneklemde de yer aldığından yeni benzersiz dosya sayısına ikinci kez eklenmedi.
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| 070_Kalamar.webp | fincan / kalamar | Baş/gövde ve aşağı kıvrılan çok sayıda kol belirgin; kalamar figürü kolayca okunuyor. Kolların düzenli ve çizgisel görünümü hazırlanmış sembol kompozisyonu olasılığını düşündürüyor, ancak kaynağı kanıtlamıyor. |
+| 071_Goz.webp | fincan / göz | Göz, iris ve çevresindeki kontur çok net. Şekil, telve izleriyle özellikle oluşturulmuş yüksek kontrastlı bir göz kompozisyonu gibi görünüyor. |
+| 072_Kalp.webp | fincan / kalp | Açık renk kalp, koyu telve alanının ortasında kusursuza yakın ve belirgin biçimde ayrışıyor; sembol sunumu izlenimi güçlü. |
+| 073_KirikKalp.webp | fincan / kırık kalp | Kalp silueti ve ortasındaki çatlak çizgileri çok açık; etiket-görsel eşleşmesi güçlü, kompozisyon oldukça kontrollü. |
+| 074_El.webp | fincan / el | Parmaklar ve avuç içi belirgin bir el silueti oluşturuyor. Bu dosya önceki örneklemde de incelendi; tekrar sayılmadı. |
+
+### Bu turun değerlendirmesi
+
+- Dört yeni benzersiz dosya incelendi; göz, kalp ve kırık kalp örnekleri son derece okunaklı, kalamar da belirgin bir figür.
+- Bu görünüm, fotoğrafların doğal kullanıcı fincanlarından geldiğini veya telvenin kendiliğinden bu biçimde biriktiğini kanıtlamaz.
+- Önceki rapor bölümlerinde üç dosya tekrarlanmıştı (050_Timsah.webp, 065_Bocek.webp, 267_Tabak_Dag.webp). Bu nedenle kümülatif sayım benzersiz dosya adına göre düzeltildi: **66 benzersiz görsel (55 fincan, 11 tabak)**.
+- Hiçbir görsel eğitim hafızasına aktarılmadı. Kaynak/provenans ve lisans doğrulaması yapılmış sayılmaz; arşiv otomatik sembol tanıma için kullanılmadı.
