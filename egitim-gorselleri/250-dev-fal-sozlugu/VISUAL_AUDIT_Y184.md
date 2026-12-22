@@ -130,3 +130,23 @@ Bu turda özellikle soyut/figüratif bir insan pozu ve tabakta para sembolü de 
 - Örnekler içinde bazı daha dağınık telve alanları bulunsa da, seçilen sembollerin çoğu hâlâ çok okunaklı ve belirgin biçimde sunuluyor.
 - Bu görsel gözlemi kaynak veya üretim yöntemi kanıtı değildir; 266 dosyanın tamamına genellenemez.
 - Hiçbir örnek eğitim hafızasına aktarılmadı ve otomatik sembol tanıma için kullanılmadı.
+
+## Yedinci örneklem incelemesi
+
+Bu turda üç fincan ve iki tabak görseli açılarak incelendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `007_Kelebek.webp` | fincan / kelebek | İki kanat, gövde ve antenler simetrik ve çok net; sembol özellikle görünür kılınmış izlenimi veriyor. |
+| `085_Beyin.webp` | fincan / beyin | Yoğun ve kıvrımlı telve dokusu var; ancak tek bakışta açık bir beyin silueti seçilmiyor. Etiketin görselden bağımsız doğrulanması gerekir. |
+| `120_Ada.webp` | fincan / ada | Ortada tek, koyu ve düzensiz bir telve birikimi bulunuyor; ada biçimi güvenle ayırt edilemiyor. |
+| `278_Tabak_Baykus.webp` | tabak / baykuş | Gözler, kulak/tüy çıkıntıları ve gövde ayrıntıları çok belirgin; grafik bir baykuş sunumu gibi. |
+| `298_Tabak_Carpi.webp` | tabak / çarpı | İki çapraz telve izi net bir X/çarpı oluşturuyor; biçim oldukça okunaklı ve düzenli. |
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 35 (25 fincan, 10 tabak).
+- Bu örneklemde bazı etiketler (beyin ve ada) görüntüden açıkça doğrulanamıyor. Bu, etiket kalitesinin ayrıca insan incelemesi gerektirdiğini gösteriyor.
+- Kelebek, baykuş ve çarpı görselleri sembolü özellikle okunur kılan belirgin kompozisyonlar taşıyor.
+- Görsel görünüm tek başına kaynağı, lisansı veya üretim yöntemini kanıtlamaz; bu gözlemler 266 dosyanın tamamına genellenemez.
+- Hiçbir görsel eğitim hafızasına aktarılmadı. Otomatik sembol tanıma bu arşivle eğitilmedi.
