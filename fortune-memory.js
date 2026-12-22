@@ -749,6 +749,19 @@ function importTrainingSamples(raw){
  }
  try{localStorage.setItem(TRAINING_KEY,JSON.stringify(rows));return {ok:true,added,skipped,rejected,total:rows.length};}catch{return {ok:false,reason:"Cihaz hafızası dolu; içe aktarma kaydedilemedi."};}
 }
+function updateTrainingSample(id,symbolKey,zone){
+ const key=normalizeSymbolKey(symbolKey),rows=getTrainingSamples(),index=rows.findIndex(row=>row.id===id);
+ if(index<0)return {ok:false,reason:"Eğitim örneği bulunamadı."};
+ const row=rows[index];
+ if(row.source!=="real-photo"||row.labelStatus!=="user_labeled"||!row.cupId||!row.imageId||!validStoredFeatureVector(row.features))return {ok:false,reason:"Yalnızca doğrulanmış gerçek fotoğraf etiketleri düzenlenebilir."};
+ if(!key)return {ok:false,reason:"Sözlükte bulunan bir sembol seçilmeli."};
+ if(!isValidTrainingZone(row.surface,zone))return {ok:false,reason:"Seçilen bölge bu yüzey için geçerli değil."};
+ const duplicate=rows.some((other,i)=>i!==index&&other.source==="real-photo"&&other.labelStatus==="user_labeled"&&other.symbolKey===key&&other.surface===row.surface&&other.cupId===row.cupId&&other.zone===zone&&other.features&&compareShapeFeatures(row.features,other.features)>=.99999);
+ if(duplicate)return {ok:false,reason:"Aynı fincan grubunda bu sembol ve bölgede çok benzer bir örnek zaten var."};
+ const next=rows.slice();next[index]={...row,symbolKey:key,zone};
+ try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return {ok:true,sample:next[index]};}
+ catch{return {ok:false,reason:"Cihaz hafızasına kaydedilemedi."};}
+}
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
@@ -758,5 +771,5 @@ async function analyzeTrainingPhoto(file,surface="cup"){
  try{const result=await analyzeTelve(file,0,surface);if(!result.surfaceDetected)return {ok:false,reason:"Fotoğrafta fincan/tabak iç yüzeyi güvenle bulunamadı."};return {ok:true,imageId:await fingerprint(file),surface,marks:result.marks||[],surfaceConfidence:result.surfaceConfidence};}
  catch(error){return {ok:false,reason:"Fotoğraf analiz edilemedi. Başka bir fotoğraf dene."};}
 }
-window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
+window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,updateTrainingSample,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
 })();
