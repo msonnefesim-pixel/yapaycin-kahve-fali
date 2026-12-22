@@ -131,7 +131,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 <label style="display:flex;gap:8px;align-items:flex-start"><input id="trainingConfirm" type="checkbox" style="margin-top:4px">Bu benim çektiğim gerçek fincan/tabak fotoğrafı; sembol etiketini fotoğrafa bakarak kendim verdim.</label>
 <button type="button" id="trainingSave" class="theme-reset">Gerçek fotoğraf örneğini kaydet</button>
 <p id="trainingStatus" role="status" aria-live="polite" style="margin:0"></p>
-<div id="trainingStats" style="border-top:1px solid #75546b;padding-top:10px"></div><div id="trainingCoveragePanel" style="border-top:1px solid #75546b;padding-top:12px"><strong>Sembol ve yüzey bazında eğitim kapsamı</strong><p style="margin:5px 0">Her sembol için en az 4 etiketli örnek ve 2 farklı fincan grubu gerekir.</p><div id="trainingCoverage" style="display:grid;gap:4px">Kapsam bilgisi yükleniyor…</div></div><div id="trainingValidation" style="border-top:1px solid #75546b;padding-top:12px;display:grid;gap:8px"><strong>Eğitim doğrulama raporu</strong><p style="margin:0">Örnekleri, aynı fincan grubunu eğitimden dışarıda tutarak diğer fincan gruplarıyla sınar. Yeterli veri yoksa sonuç üretmez.</p><button type="button" id="trainingValidate" class="theme-reset">Eğitim verisini doğrula</button><div id="trainingValidationResult" aria-live="polite">Henüz doğrulama yapılmadı.</div></div><div id="trainingReview" style="border-top:1px solid #75546b;padding-top:12px"><strong>Kaydedilen örnekleri incele</strong><p style="margin:6px 0 10px">Yanlış sembol veya bölge etiketini düzeltebilir, hatalı örneği silebilirsin. İnceleme bekleyen doğrulanmamış yedekler burada düzenlenemez.</p><div id="trainingReviewList" style="display:grid;gap:9px;max-height:520px;overflow:auto"></div></div><div id="trainingBackup" style="border-top:1px solid #75546b;padding-top:12px;display:grid;gap:9px">
+<div id="trainingStats" style="border-top:1px solid #75546b;padding-top:10px"></div><div id="trainingCoveragePanel" style="border-top:1px solid #75546b;padding-top:12px"><strong>Sembol ve yüzey bazında eğitim kapsamı</strong><p style="margin:5px 0">Her sembol için en az 4 etiketli örnek ve 2 farklı fincan grubu gerekir.</p><div id="trainingCoverage" style="display:grid;gap:4px">Kapsam bilgisi yükleniyor…</div></div><div id="trainingValidation" style="border-top:1px solid #75546b;padding-top:12px;display:grid;gap:8px"><strong>Eğitim doğrulama raporu</strong><p style="margin:0">Örnekleri, aynı fincan grubunu eğitimden dışarıda tutarak diğer fincan gruplarıyla sınar. Yeterli veri yoksa sonuç üretmez.</p><button type="button" id="trainingValidate" class="theme-reset">Eğitim verisini doğrula</button><button type="button" id="trainingValidationExport" class="theme-reset">Doğrulama raporunu JSON indir</button><div id="trainingValidationResult" aria-live="polite">Henüz doğrulama yapılmadı.</div></div><div id="trainingReview" style="border-top:1px solid #75546b;padding-top:12px"><strong>Kaydedilen örnekleri incele</strong><p style="margin:6px 0 10px">Yanlış sembol veya bölge etiketini düzeltebilir, hatalı örneği silebilirsin. İnceleme bekleyen doğrulanmamış yedekler burada düzenlenemez.</p><div id="trainingReviewList" style="display:grid;gap:9px;max-height:520px;overflow:auto"></div></div><div id="trainingBackup" style="border-top:1px solid #75546b;padding-top:12px;display:grid;gap:9px">
 <strong>Yedekle ve geri yükle</strong>
 <p style="margin:0">Etiketlediğin örnekleri JSON dosyası olarak telefonuna kaydet. Başka cihazda veya tarayıcı verileri silindikten sonra bu dosyayla geri yükleyebilirsin.</p>
 <button type="button" id="trainingExport" class="theme-reset">Eğitim verilerimi yedekle</button>
@@ -143,8 +143,8 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 </div></section><section class="settings-panel"><h3 class="settings-heading">🎨 Renk Teması</h3><p class="settings-intro">Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.</p><div class="color-wheel-wrap"><div class="color-wheel" id="colorWheel" role="slider" tabindex="0" aria-label="Renk halkası. İstediğin renge dokun." aria-valuetext="Bordo"><div class="color-wheel-center"><span>Rengini</span><span>Seç</span><small id="wheelColorName">Bordo</small></div></div></div><div class="theme-current"><span class="theme-current-swatch" id="themeCurrentSwatch"></span><span id="themeCurrentLabel">Seçili renk: Bordo</span></div><label class="theme-custom"><span>🎨 Daha fazla renk tonu seç</span><input type="color" id="customThemeColor" value="#a92d43" aria-label="Özel renk seç"></label><button type="button" class="theme-reset" id="resetTheme">Varsayılan bordo-kırmızı temaya dön</button></section></section>
 <p class="foot">YaPaYCiN • Bir fincan, bin hikâye</p>
 </main>
-<script src="./fortune-memory.js?v=Y179"></script>
-<script src="./local-fortune-engine.js?v=Y179"></script>
+<script src="./fortune-memory.js?v=Y180"></script>
+<script src="./local-fortune-engine.js?v=Y180"></script>
 <script src="./games.js?v=5"></script>
 <script>
 const WORKER_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
@@ -628,6 +628,16 @@ function runTrainingValidation(){
  finally{button.disabled=false;}
 }
 el("trainingValidate").addEventListener("click",runTrainingValidation);
+function exportTrainingValidationReport(){
+ try{
+  const report=memory.validateTrainingSet(),statsData=memory.getTrainingStats();
+  const payload={format:"yapaycin-training-validation-report",version:1,createdAt:new Date().toISOString(),note:"Bu rapor mevcut cihazdaki kullanıcı etiketli eğitim örneklerinin grup bazlı geriye dönük testidir; gerçek kullanım başarısı garantisi değildir.",recognitionReady:statsData.recognitionReady,trainingCoverage:statsData.classDetails,validation:report};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="yapaycin-egitim-dogrulama-raporu-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ }catch(error){el("trainingValidationResult").textContent="Rapor dosyası oluşturulamadı.";}
+}
+el("trainingValidationExport").addEventListener("click",exportTrainingValidationReport);
 function renderTrainingCoverage(statsData){
  const host=el("trainingCoverage");host.replaceChildren();
  if(!statsData.classDetails.length){host.textContent="Henüz doğrulanabilir etiketli sınıf yok.";return;}
