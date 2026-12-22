@@ -163,3 +163,40 @@ assert.equal(invalidAdapterCoordinates.evidence[0].zone, "middle");
 // matches the analyzer's centered, aspect-preserving resize.
 assert.match(html, /\.photo\{position:relative;aspect-ratio:1;/);
 assert.match(html, /\.photo img\{width:100%;height:100%;object-fit:contain\}/);
+
+
+// Y173: exercise the real-photo training API in an isolated in-memory browser store.
+// These are contract tests only; synthetic vectors here are never production training data.
+const memoryStore = new Map();
+globalThis.window = globalThis;
+globalThis.localStorage = {
+  getItem(key) { return memoryStore.has(key) ? memoryStore.get(key) : null; },
+  setItem(key, value) { memoryStore.set(key, String(value)); },
+  removeItem(key) { memoryStore.delete(key); }
+};
+require("../fortune-memory.js");
+const memory = globalThis.YaPaYCiNFalMemory;
+assert.equal(typeof memory.saveTrainingSample, "function");
+assert.equal(typeof memory.getTrainingStats, "function");
+assert.equal(typeof memory.validateTrainingSet, "function");
+const testFeatures = {
+  shapeGrid: Array(64).fill(1 / 64),
+  radialProfile: Array(12).fill(1 / 12),
+  radialDistanceProfile: Array(8).fill(1 / 8),
+  contourProfile: Array(12).fill(0.5)
+};
+const untrustedTraining = memory.saveTrainingSample("kus", testFeatures, {
+  surface: "cup", source: "drawing", cupId: "test-cup",
+  imageId: "drawing-1", zone: "upper", labelStatus: "user_labeled"
+});
+assert.equal(untrustedTraining.ok, false);
+assert.match(untrustedTraining.reason, /gerçek fincan\/tabak fotoğrafları/);
+const oneClassTraining = memory.saveTrainingSample("kus", testFeatures, {
+  surface: "cup", source: "real-photo", cupId: "test-cup-1",
+  imageId: "photo-1", zone: "upper", labelStatus: "user_labeled"
+});
+assert.equal(oneClassTraining.ok, true);
+assert.equal(memory.getTrainingStats().total, 1);
+assert.equal(memory.getTrainingStats().recognitionReady, false);
+assert.equal(memory.classifyShape(testFeatures, "cup").accepted, false);
+assert.equal(memory.classifyShape(testFeatures, "cup").reason, "insufficient-classes");
