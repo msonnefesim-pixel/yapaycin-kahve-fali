@@ -95,11 +95,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-assert.match(html, /local-fortune-engine\.js\?v=Y176/);
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y176"));
-assert.match(html, /fortune-memory\.js\?v=Y176/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y176"));
-assert.ok(worker.includes("yapaycin-web-v109"));
+assert.match(html, /local-fortune-engine\.js\?v=Y177/);
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y177"));
+assert.match(html, /fortune-memory\.js\?v=Y177/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y177"));
+assert.ok(worker.includes("yapaycin-web-v110"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
@@ -133,7 +133,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v109"));
+assert.ok(worker.includes("yapaycin-web-v110"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -176,12 +176,15 @@ assert.match(html, /analyzeTrainingPhoto/);
 assert.match(html, /trainingExport/);
 assert.match(html, /trainingImportFile/);
 assert.match(html, /trainingImport/);
+assert.match(html, /trainingReviewList/);
+assert.match(html, /Etiketi düzelt/);
+assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y176"));
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y176"));
-assert.ok(worker.includes("yapaycin-web-v109"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y177"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y177"));
+assert.ok(worker.includes("yapaycin-web-v110"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
@@ -196,6 +199,7 @@ require("../fortune-memory.js");
 const memory = globalThis.YaPaYCiNFalMemory;
 assert.equal(typeof memory.analyzeTrainingPhoto, "function");
 assert.equal(typeof memory.saveTrainingSample, "function");
+assert.equal(typeof memory.updateTrainingSample, "function");
 assert.equal(typeof memory.getTrainingStats, "function");
 assert.equal(typeof memory.validateTrainingSet, "function");
 const testFeatures = {
@@ -217,6 +221,12 @@ const oneClassTraining = memory.saveTrainingSample("kus", testFeatures, {
 assert.equal(oneClassTraining.ok, true);
 assert.equal(memory.getTrainingStats().total, 1);
 assert.equal(memory.getTrainingStats().recognitionReady, false);
+const storedBeforeEdit = memory.getTrainingSamples()[0];
+const correctedTraining = memory.updateTrainingSample(storedBeforeEdit.id, "kus", "middle");
+assert.equal(correctedTraining.ok, true);
+assert.equal(memory.getTrainingSamples()[0].zone, "middle");
+assert.equal(memory.updateTrainingSample(storedBeforeEdit.id, "olmayan-sembol", "middle").ok, false);
+assert.equal(memory.updateTrainingSample(storedBeforeEdit.id, "kus", "edge").ok, false);
 assert.equal(memory.classifyShape(testFeatures, "cup").accepted, false);
 assert.equal(memory.classifyShape(testFeatures, "cup").reason, "insufficient-classes");
 const trainingBackup = memory.exportTrainingSamples();
