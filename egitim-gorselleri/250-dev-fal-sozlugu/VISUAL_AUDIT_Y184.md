@@ -170,3 +170,25 @@ Bu turda üç fincan ve iki tabak görseli açılarak incelendi:
 - Yanardağ örneği daha belirsiz; etiket ile görsel eşleşmesi kesin kabul edilmemeli.
 - Görsel inceleme kaynak/lisans/provenans doğrulaması değildir ve kalan 226 görsel hakkında sonuç vermez.
 - Hiçbir görsel eğitim hafızasına aktarılmadı; otomatik tanıma verisi olarak kullanılmadı.
+
+
+## Dokuzuncu örneklem incelemesi
+
+Bu turda beş yeni fincan görseli incelendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `009_Kaplumbaga.webp` | fincan / kaplumbağa | Kabuk, baş ve uzuvlar belirgin; merkezde tek ve okunaklı bir kaplumbağa kompozisyonu var. |
+| `010_Aslan.webp` | fincan / aslan | Yele, yüz ve burun profili çok net; telve, aslan portresi biçiminde özellikle okunabilir sunulmuş. |
+| `045_Tavsan.webp` | fincan / tavşan | Uzun kulaklar ve gövde kolayca seçiliyor; yüksek kontrastlı, tek figürlü bir kompozisyon. |
+| `046_Sincap.webp` | fincan / sincap | Baş, gövde ve büyük kuyruk net bir sincap silueti oluşturuyor; görüntüde sembol yorumu oldukça belirgin. |
+| `047_Kirpi.webp` | fincan / kirpi | Yüz ve çok sayıda diken açıkça seçiliyor; düzenli diken dizilimi hazırlanmış sembol gösterimi izlenimi veriyor. |
+
+Bu beş örnekte de etiketlenen hayvan figürleri ilk bakışta kolayca tanınabiliyor. Görsellerin fotoğraf biçiminde olması, bunların doğal kullanıcı fincanlarından geldiğini veya eğitim için temsil gücü taşıdığını kanıtlamaz. Kaynak ve üretim geçmişi ayrıca belgelenmeli.
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 45 (33 fincan, 12 tabak).
+- Bu turdaki beş görsel de belirgin, tek sembollü kompozisyonlar içeriyor.
+- Görünüşten üretim yöntemi, kaynak veya lisans hakkında kesin hüküm verilemez; kalan 221 görsel incelenmiş sayılmaz.
+- Hiçbir görsel eğitim hafızasına aktarılmadı. Otomatik sembol tanıma bu arşivle eğitilmedi.
