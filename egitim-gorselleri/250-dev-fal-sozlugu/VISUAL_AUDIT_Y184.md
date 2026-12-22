@@ -339,3 +339,22 @@ Bu turda manifest sırasındaki 080–084 numaralı beş yeni fincan görseli in
 - Önceki raporun dosya adları tekilleştirilmiş toplamı bu tur öncesinde **69 benzersiz görsel (57 fincan, 12 tabak)** idi. Bu beş yeni dosyayla toplam **74 benzersiz görsel (62 fincan, 12 tabak)** oldu.
 - Bu beş dosyanın tamamı fincan görselidir. Kaynak/provenans ve lisans doğrulanmış değildir; görünüşleri doğal kullanıcı telvesi olduklarını kanıtlamaz.
 - Hiçbir görsel eğitim hafızasına aktarılmadı.
+
+
+## On yedinci örneklem incelemesi
+
+Bu turda manifest sırasındaki 085–089 numaralı beş fincan görseli incelendi.
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| 085_Beyin.webp | fincan / beyin | Merkezde kıvrımlı beyin benzeri yapı seçiliyor; ancak kıvrımlar düzensiz ve etiket eşleşmesi tek başına kesin değil. Orta güven. |
+| 086_Kemik.webp | fincan / kemik | İki ucu genişleyen uzun kemik silueti çok açık ve yüksek kontrastlı; hazırlanmış sembol kompozisyonu izlenimi güçlü. |
+| 087_KuruKafa.webp | fincan / kuru kafa | Göz boşlukları, burun ve diş hattıyla kafatası yüzü son derece net; kontrollü kompozisyon görünümü veriyor. |
+| 088_Hayalet.webp | fincan / hayalet | Baş, yüz ve aşağı doğru genişleyen örtü/beden biçimi belirgin; hayalet yorumu mümkün, ancak insan/örtülü figür olarak da okunabilir. Orta güven. |
+| 089_Melek.webp | fincan / melek | İnsan figürü ve iki yana açılan kanatlar çok belirgin; sembol düzeni oldukça kontrollü. |
+
+### Kümülatif sayım notu
+
+- Bu turda beş yeni dosya incelendi. Önceki rapordaki dosya adları yeniden tekilleştirildiğinde **74 benzersiz görsel (62 fincan, 12 tabak)** bulunuyordu. Bu beş yeni fincan görseliyle güncel toplam **79 benzersiz görsel (67 fincan, 12 tabak)** oldu.
+- Önceki bölümlerde yer alan ara toplamlar arasında tutarsızlık vardı; bu son tekilleştirilmiş dosya adı sayımı, eski ara toplamların yerine esas alınmalıdır.
+- Görsellerin kaynağı/provenansı ve lisansı doğrulanmış değildir. Görsel görünümü doğal kullanıcı telvesi olduğunu kanıtlamaz. Hiçbir görsel eğitim hafızasına aktarılmadı.
