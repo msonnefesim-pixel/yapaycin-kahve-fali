@@ -112,3 +112,21 @@ Bu turda özellikle soyut/figüratif bir insan pozu ve tabakta para sembolü de 
 - Örnekler genel olarak yüksek okunabilirlikte, sembolü açıkça gösterecek biçimde sunulmuş görsellerdir.
 - Görsel incelemesi kaynak, lisans veya üretim yöntemini kanıtlamaz; 266 dosyanın tamamı için kesin hüküm değildir.
 - Hiçbir örnek eğitim hafızasına aktarılmadı. Otomatik sembol tanıma bu görsellerle eğitilmiş değildir.
+
+
+## Altıncı örneklem incelemesi
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `006_Kedi.webp` | fincan / kedi | Koyu telve alanı kedi başı/gövdesi gibi okunuyor; önceki bazı örneklere göre sınırlar daha dağınık, yine de kedi benzeri form seçiliyor. |
+| `052_Yengec.webp` | fincan / yengeç | Gövde, iki kıskaç ve bacaklar simetrik, çok belirgin bir yengeç kompozisyonu oluşturuyor. |
+| `110_Cicek.webp` | fincan / çiçek | Merkezden dışa açılan taç yaprakları düzenli ve yüksek kontrastlı bir çiçek görünümü veriyor. |
+| `138_Elmas.webp` | fincan / elmas | Keskin geometrik kenarlar ve iç bölmeler, doğal rastlantısal telve izinden ziyade özellikle oluşturulmuş elmas çizimi izlenimi veriyor. |
+| `290_Tabak_Merdiven.webp` | tabak / merdiven | Basamaklar paralel, eşit aralıklı ve net; merdiven sembolü grafik biçimde sunulmuş. |
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 30 (22 fincan, 8 tabak).
+- Örnekler içinde bazı daha dağınık telve alanları bulunsa da, seçilen sembollerin çoğu hâlâ çok okunaklı ve belirgin biçimde sunuluyor.
+- Bu görsel gözlemi kaynak veya üretim yöntemi kanıtı değildir; 266 dosyanın tamamına genellenemez.
+- Hiçbir örnek eğitim hafızasına aktarılmadı ve otomatik sembol tanıma için kullanılmadı.
