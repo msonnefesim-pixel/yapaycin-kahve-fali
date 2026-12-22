@@ -156,3 +156,10 @@ const invalidAdapterCoordinates = engine.extractEvidence([{
 }], ["cup"]);
 assert.equal(invalidAdapterCoordinates.evidence.length, 1);
 assert.equal(invalidAdapterCoordinates.evidence[0].zone, "middle");
+
+
+// Y172: marker coordinates are normalized against a square analysis canvas.
+// Keep the preview square and contain the full source image so letterboxing
+// matches the analyzer's centered, aspect-preserving resize.
+assert.match(html, /\.photo\{position:relative;aspect-ratio:1;/);
+assert.match(html, /\.photo img\{width:100%;height:100%;object-fit:contain\}/);
