@@ -355,7 +355,7 @@ Bu turda manifest sırasındaki 085–089 numaralı beş fincan görseli incelen
 
 ### Kümülatif sayım notu
 
-- Bu turda beş yeni dosya incelendi. Önceki rapordaki dosya adları yeniden tekilleştirildiğinde **74 benzersiz görsel (62 fincan, 12 tabak)** bulunuyordu. Bu beş yeni fincan görseliyle güncel toplam **79 benzersiz görsel (67 fincan, 12 tabak)** oldu.
+- Bu turda beş yeni dosya incelendi. Önceki rapordaki dosya adları yeniden tekilleştirildiğinde **74 benzersiz görsel (62 fincan, 12 tabak)** bulunuyordu. Bu beş yeni fincan görseliyle güncel toplam **78 benzersiz görsel (66 fincan, 12 tabak)** oldu.
 - Önceki bölümlerde yer alan ara toplamlar arasında tutarsızlık vardı; bu son tekilleştirilmiş dosya adı sayımı, eski ara toplamların yerine esas alınmalıdır.
 - Görsellerin kaynağı/provenansı ve lisansı doğrulanmış değildir. Görsel görünümü doğal kullanıcı telvesi olduğunu kanıtlamaz. Hiçbir görsel eğitim hafızasına aktarılmadı.
 
