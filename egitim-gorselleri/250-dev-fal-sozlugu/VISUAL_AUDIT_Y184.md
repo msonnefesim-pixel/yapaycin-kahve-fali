@@ -377,3 +377,18 @@ Bu turda manifest sırasındaki 090–094 numaralı beş fincan görseli incelen
 - Bu tur öncesi rapordaki tekil dosya sayısı **78 (66 fincan, 12 tabak)** idi. Beş yeni fincan dosyasıyla toplam **83 benzersiz görsel (71 fincan, 12 tabak)** oldu.
 - Görseldeki belirgin ve belirsiz yorumlar ayrı kaydedildi; dosya etiketini otomatik olarak doğru kabul etmedim.
 - Görsellerin kaynağı/provenansı ve lisansı doğrulanmış değildir. Hiçbir görsel eğitim hafızasına aktarılmadı.
+
+
+## Yeni örneklem incelemesi: 095–099
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `095_Meditasyon.webp` | fincan / meditasyon | Oturan meditasyon figürü çok belirgin; insan gövdesi ve bağdaş kurmuş bacaklar tek, yüksek kontrastlı bir siluet oluşturuyor. |
+| `096_TirmananInsan.webp` | fincan / tırmanan insan | Yukarı uzanan kolu ve basamak alan bacağı seçilen tırmanıcı figürü belirgin; sembol özellikle okunur hâle getirilmiş. |
+| `097_DansEdenKadin.webp` | fincan / dans eden kadın | Kolları açık, hareket hâlindeki kadın silueti belirgin; telve büyük ölçüde tek figür çevresinde toplanmış. |
+| `098_Dedektif.webp` | fincan / dedektif | Şapkalı ve paltolu insan silueti çok net; dedektif yorumu kıyafet/pozla destekleniyor ancak yine de etiketin yorumsal olduğu not edilmeli. |
+| `099_Buyucu.webp` | fincan / büyücü | Sivri şapkalı, asa benzeri nesne taşıyan figür açıkça seçiliyor; masalsı karakter görünümü oldukça düzenlenmiş. |
+
+Bu beş dosyanın tamamında tekil insan/karakter siluetleri yüksek kontrastla ve kolay okunacak biçimde öne çıkarılmış. Görünüm, önceden belirlenmiş sembolü göstermeye yönelik düzenlenmiş örnek izlenimi veriyor; ancak yalnızca görsele bakarak kaynağı veya üretim yöntemini kanıtlamak mümkün değil. Özellikle `098_Dedektif.webp` ve `099_Buyucu.webp` etiketleri, doğrudan nesne tanımından ziyade karakter yorumuna dayanıyor.
+
+Bu beş örnek de doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi sayılmadı. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Veri kümesinin kaynağı/provenansı belirsiz olduğundan bu görseller eğitim amacıyla kullanılmamalı.
