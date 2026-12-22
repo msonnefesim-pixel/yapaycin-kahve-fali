@@ -407,3 +407,18 @@ Bu beş örnek de doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi s
 Bu beş örnek de tek bir hedef şekli kolay okunacak biçimde öne çıkarıyor. Görsel görünüm önceden düzenlenmiş sembol gösterimi izlenimi verse de yalnızca görüntüden kaynağı veya üretim yöntemini kanıtlamak mümkün değil. Özellikle `100_DenizKizi.webp`, `101_Peri.webp` ve `102_Vampir.webp` doğrudan nesne tanımından çok karakter yorumuna dayanıyor.
 
 Bu dosyalar doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Veri kümesinin kaynak/provenans bilgisi doğrulanana kadar eğitimde kullanılmamalı.
+
+
+## Yeni örneklem incelemesi: 105–109
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `105_Dis.webp` | fincan / diş | İki köklü azı dişini andıran tek koyu şekil çok net; simetrik ve hedeflenmiş kompozisyon izlenimi veriyor. |
+| `106_Agac.webp` | fincan / ağaç | Gövde ve çok sayıda dallı taç belirgin; ağaç silueti okunaklı, ancak üst bölüm telve dokusuyla yoğun biçimde doldurulmuş. |
+| `107_CamAgaci.webp` | fincan / çam ağacı | Üçgensi, katmanlı dallar ve dik gövde çam ağacı yorumunu destekliyor; şekil oldukça düzenli. |
+| `108_Palmiye.webp` | fincan / palmiye | İnce gövde ve iki yana açılan uzun yapraklar net; palmiye silueti yüksek okunabilirlikte. |
+| `109_Kaktus.webp` | fincan / kaktüs | Dikey ana gövde ve iki yana çıkan kollarla kaktüs biçimi çok net; belirgin biçimde tek sembole odaklanmış. |
+
+Bu beş görselde etiketlenen şekiller kolay seçiliyor; özellikle diş, palmiye ve kaktüs örnekleri tek ve yüksek kontrastlı sembol kompozisyonları. Ağaç ve çam ağacı görüntüleri de okunaklı, fakat doğal telve dağılımından çok hedef sembolü göstermek üzere düzenlenmiş olabilir. Görünüş tek başına kaynağı veya üretim yöntemini kanıtlamaz.
+
+Hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi sayılmadı; `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
