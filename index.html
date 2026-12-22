@@ -131,12 +131,20 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 <label style="display:flex;gap:8px;align-items:flex-start"><input id="trainingConfirm" type="checkbox" style="margin-top:4px">Bu benim çektiğim gerçek fincan/tabak fotoğrafı; sembol etiketini fotoğrafa bakarak kendim verdim.</label>
 <button type="button" id="trainingSave" class="theme-reset">Gerçek fotoğraf örneğini kaydet</button>
 <p id="trainingStatus" role="status" aria-live="polite" style="margin:0"></p>
-<div id="trainingStats" style="border-top:1px solid #75546b;padding-top:10px"></div>
+<div id="trainingStats" style="border-top:1px solid #75546b;padding-top:10px"></div><div id="trainingBackup" style="border-top:1px solid #75546b;padding-top:12px;display:grid;gap:9px">
+<strong>Yedekle ve geri yükle</strong>
+<p style="margin:0">Etiketlediğin örnekleri JSON dosyası olarak telefonuna kaydet. Başka cihazda veya tarayıcı verileri silindikten sonra bu dosyayla geri yükleyebilirsin.</p>
+<button type="button" id="trainingExport" class="theme-reset">Eğitim verilerimi yedekle</button>
+<label>Yedek dosyasını seç<input id="trainingImportFile" type="file" accept=".json,application/json" style="display:block;width:100%;margin-top:6px"></label>
+<p id="trainingImportPreview" style="margin:0" aria-live="polite">İçe aktarılacak dosya henüz seçilmedi.</p>
+<button type="button" id="trainingImport" class="theme-reset" disabled>Seçilen yedeği içe aktar</button>
+<p style="margin:0;font-size:.9em">İçe aktarma mevcut kayıtları silmez; yinelenen örnekleri atlar. Yalnızca geçerli yedek dosyaları kabul edilir. Dosya en fazla 2 MB olabilir.</p>
+</div>
 </div></section><section class="settings-panel"><h3 class="settings-heading">🎨 Renk Teması</h3><p class="settings-intro">Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.</p><div class="color-wheel-wrap"><div class="color-wheel" id="colorWheel" role="slider" tabindex="0" aria-label="Renk halkası. İstediğin renge dokun." aria-valuetext="Bordo"><div class="color-wheel-center"><span>Rengini</span><span>Seç</span><small id="wheelColorName">Bordo</small></div></div></div><div class="theme-current"><span class="theme-current-swatch" id="themeCurrentSwatch"></span><span id="themeCurrentLabel">Seçili renk: Bordo</span></div><label class="theme-custom"><span>🎨 Daha fazla renk tonu seç</span><input type="color" id="customThemeColor" value="#a92d43" aria-label="Özel renk seç"></label><button type="button" class="theme-reset" id="resetTheme">Varsayılan bordo-kırmızı temaya dön</button></section></section>
 <p class="foot">YaPaYCiN • Bir fincan, bin hikâye</p>
 </main>
-<script src="./fortune-memory.js?v=Y175"></script>
-<script src="./local-fortune-engine.js?v=Y175"></script>
+<script src="./fortune-memory.js?v=Y176"></script>
+<script src="./local-fortune-engine.js?v=Y176"></script>
 <script src="./games.js?v=5"></script>
 <script>
 const WORKER_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
@@ -609,6 +617,10 @@ current.marks.forEach((mark,index)=>{const option=document.createElement("option
 photo.addEventListener("change",analyzeSelectedPhoto);
 surface.addEventListener("change",()=>{zone.innerHTML=surface.value==="plate"?'<option value="center">Merkez</option><option value="edge">Kenar</option>':'<option value="upper">Üst bölüm</option><option value="middle" selected>Orta bölüm</option><option value="lower">Alt bölüm</option>';analyzeSelectedPhoto();});
 region.addEventListener("change",drawOverlay);
+const backupFile=el("trainingImportFile"),backupPreview=el("trainingImportPreview"),backupButton=el("trainingImport");let pendingBackup=null;
+el("trainingExport").addEventListener("click",()=>{try{const json=memory.exportTrainingSamples(),blob=new Blob([json],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a"),date=new Date().toISOString().slice(0,10);link.href=url;link.download="yapaycin-sembol-yedegi-"+date+".json";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent="Yedek dosyası hazırlandı. Telefonunun indirmeler klasörünü kontrol et.";}catch(error){status.textContent="Yedek oluşturulamadı."; }});
+backupFile.addEventListener("change",async()=>{pendingBackup=null;backupButton.disabled=true;const file=backupFile.files&&backupFile.files[0];if(!file){backupPreview.textContent="İçe aktarılacak dosya henüz seçilmedi.";return;}if(file.size>2000000){backupPreview.textContent="Dosya 2 MB sınırını aşıyor.";return;}try{const raw=await file.text(),parsed=JSON.parse(raw);if(!parsed||parsed.format!=="yapaycin-symbol-training"||![1,2,3,4].includes(parsed.version)||!Array.isArray(parsed.samples)||parsed.samples.length>5000){backupPreview.textContent="Bu dosya geçerli YaPaYCiN yedeği değil veya örnek sınırını aşıyor.";return;}pendingBackup=raw;backupButton.disabled=false;backupPreview.textContent="Yedek doğrulandı: "+parsed.samples.length+" örnek. İçe aktarma mevcut kayıtlarla birleştirilir; hiçbir mevcut kayıt silinmez.";}catch(error){backupPreview.textContent="Dosya okunamadı. Geçerli JSON yedeği seç."; }});
+backupButton.addEventListener("click",()=>{if(!pendingBackup)return;if(!window.confirm("Yedekteki örnekler mevcut kayıtlarla birleştirilsin mi? Mevcut kayıtlar silinmez."))return;const result=memory.importTrainingSamples(pendingBackup);if(!result.ok){backupPreview.textContent=result.reason||"Yedek içe aktarılamadı.";return;}pendingBackup=null;backupButton.disabled=true;backupFile.value="";backupPreview.textContent="İçe aktarma tamamlandı: "+result.added+" eklendi, "+result.skipped+" yinelenen atlandı, "+result.rejected+" geçersiz kayıt reddedildi. Toplam kayıt: "+result.total+".";refreshStats();status.textContent="Yedek güvenli biçimde birleştirildi.";});
 el("trainingSave").addEventListener("click",()=>{if(!current){status.textContent="Önce fotoğraf seç ve analizini bekle.";return;}const mark=current.marks[Number(region.value)],cupId=el("trainingCupId").value.trim(),symbolKey=symbol.value;if(!mark||!cupId||!symbolKey||!el("trainingConfirm").checked){status.textContent="Fincan grubu, telve alanı, sembol ve gerçek fotoğraf onayı gerekli.";return;}
 const result=memory.saveTrainingSample(symbolKey,mark.features,{surface:surface.value,source:"real-photo",cupId,imageId:current.imageId,zone:zone.value,labelStatus:"user_labeled",annotator:"user",positionXPermille:mark.x,positionYPermille:mark.y});
 status.textContent=result.ok?(result.duplicate?"Bu örnek zaten kayıtlı.":"Örnek kaydedildi. Teşekkürler!"):result.reason||"Kayıt yapılamadı.";refreshStats();});
