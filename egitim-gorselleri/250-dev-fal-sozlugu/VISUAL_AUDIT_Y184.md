@@ -358,3 +358,22 @@ Bu turda manifest sırasındaki 085–089 numaralı beş fincan görseli incelen
 - Bu turda beş yeni dosya incelendi. Önceki rapordaki dosya adları yeniden tekilleştirildiğinde **74 benzersiz görsel (62 fincan, 12 tabak)** bulunuyordu. Bu beş yeni fincan görseliyle güncel toplam **79 benzersiz görsel (67 fincan, 12 tabak)** oldu.
 - Önceki bölümlerde yer alan ara toplamlar arasında tutarsızlık vardı; bu son tekilleştirilmiş dosya adı sayımı, eski ara toplamların yerine esas alınmalıdır.
 - Görsellerin kaynağı/provenansı ve lisansı doğrulanmış değildir. Görsel görünümü doğal kullanıcı telvesi olduğunu kanıtlamaz. Hiçbir görsel eğitim hafızasına aktarılmadı.
+
+
+## On sekizinci örneklem incelemesi
+
+Bu turda manifest sırasındaki 090–094 numaralı beş fincan görseli incelendi.
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| 090_Seytan.webp | fincan / şeytan | İki yana kıvrılan boynuz benzeri üst hat ve aşağı uzanan gövde seçiliyor; şeytan yorumu mümkün fakat figür bütünüyle açık değil. Orta güven. |
+| 091_KralKralice.webp | fincan / kral-kraliçe | Taçlı, profilden insan başı/gövdesi belirgin; kral veya kraliçe ayrımı görselden yapılamıyor. Taçlı kişi yorumu yüksek güven. |
+| 092_IkiKisi.webp | fincan / iki kişi | Birbirine dönük iki yüz ve üst bedenleri çok net; etiketle güçlü eşleşme. |
+| 093_Aile.webp | fincan / aile | El ele duran iki yetişkin ve iki çocuk silueti açıkça görülüyor; aile kompozisyonu belirgin ve kontrollü. |
+| 094_KosanInsan.webp | fincan / koşan insan | Üst sol bölgede hareket halinde insan benzeri bir şekil var; koşma yorumu olası ancak uzuvlar tam ayrışmıyor. Orta güven. |
+
+### Kümülatif sayım
+
+- Bu tur öncesi rapordaki tekil dosya sayısı **78 (66 fincan, 12 tabak)** idi. Beş yeni fincan dosyasıyla toplam **83 benzersiz görsel (71 fincan, 12 tabak)** oldu.
+- Görseldeki belirgin ve belirsiz yorumlar ayrı kaydedildi; dosya etiketini otomatik olarak doğru kabul etmedim.
+- Görsellerin kaynağı/provenansı ve lisansı doğrulanmış değildir. Hiçbir görsel eğitim hafızasına aktarılmadı.
