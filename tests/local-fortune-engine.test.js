@@ -95,11 +95,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-assert.match(html, /local-fortune-engine\.js\?v=Y171/);
-assert.match(worker, /local-fortune-engine\.js\?v=Y171/);
-assert.match(html, /fortune-memory\.js\?v=Y171/);
-assert.match(worker, /fortune-memory\.js\?v=Y171/);
-assert.ok(worker.includes("yapaycin-web-v105"));
+assert.match(html, /local-fortune-engine\.js\?v=Y172/);
+assert.match(worker, /local-fortune-engine\.js\?v=Y172/);
+assert.match(html, /fortune-memory\.js\?v=Y172/);
+assert.match(worker, /fortune-memory\.js\?v=Y172/);
+assert.ok(worker.includes("yapaycin-web-v106"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
@@ -133,10 +133,10 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v105"));
+assert.ok(worker.includes("yapaycin-web-v106"));
 
 
-// Y171: offline photo annotations must be carried into the visible photo markers.
+// Y172: offline photo annotations must be carried into the visible photo markers.
 assert.match(html, /data\.offline===true&&Array\.isArray\(data\.annotations\)/);
 assert.match(html, /visualAnnotations=data\.annotations\.filter\(/);
 assert.match(html, /update\(targetMessage\.textContent\)/);
