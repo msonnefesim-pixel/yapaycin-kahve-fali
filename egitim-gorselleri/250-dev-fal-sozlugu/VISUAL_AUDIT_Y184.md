@@ -298,7 +298,7 @@ Bu turda sıradaki beş manifest kaydı (070–074) açılarak incelendi. 074_El
 
 - Dört yeni benzersiz dosya incelendi; göz, kalp ve kırık kalp örnekleri son derece okunaklı, kalamar da belirgin bir figür.
 - Bu görünüm, fotoğrafların doğal kullanıcı fincanlarından geldiğini veya telvenin kendiliğinden bu biçimde biriktiğini kanıtlamaz.
-- Önceki rapor bölümlerinde üç dosya tekrarlanmıştı (050_Timsah.webp, 065_Bocek.webp, 267_Tabak_Dag.webp). Bu nedenle kümülatif sayım benzersiz dosya adına göre düzeltildi: **66 benzersiz görsel (55 fincan, 11 tabak)**.
+- Önceki rapor bölümlerinde üç dosya tekrarlanmıştı (050_Timsah.webp, 065_Bocek.webp, 267_Tabak_Dag.webp). Bu nedenle kümülatif sayım benzersiz dosya adına göre düzeltildi: **64 benzersiz görsel (52 fincan, 12 tabak)**.
 - Hiçbir görsel eğitim hafızasına aktarılmadı. Kaynak/provenans ve lisans doğrulaması yapılmış sayılmaz; arşiv otomatik sembol tanıma için kullanılmadı.
 
 
@@ -317,7 +317,7 @@ Bu turda manifest sırasındaki 075–079 numaralı beş yeni fincan görseli in
 ### Sayım düzeltmesi ve değerlendirme
 
 - Bu turda beş yeni dosya incelendi; 075, 076 ve 077 çok net semboller, 078 daha belirsiz, 079 ise belirgin bir figür sunuyor.
-- Önceki kümülatif sayımda hata vardı. Rapor içindeki dosya adları tekilleştirildiğinde bu tur öncesinde **62 benzersiz görsel (50 fincan, 12 tabak)** bulunuyordu. Bu beş yeni fincan görseliyle doğru toplam **67 benzersiz görsel (55 fincan, 12 tabak)** oldu.
+- Önceki kümülatif sayımda hata vardı. Rapor içindeki dosya adları tekilleştirildiğinde bu tur öncesinde **64 benzersiz görsel (52 fincan, 12 tabak)** bulunuyordu. Bu beş yeni fincan görseliyle doğru toplam **69 benzersiz görsel (57 fincan, 12 tabak)** oldu.
 - Görsellerin gerçek kullanıcı fincanlarından geldiği, telvenin doğal biçimde bu şekilleri oluşturduğu veya kaynak/lisans durumu kanıtlanmış değildir. Hiçbir görsel eğitim hafızasına aktarılmadı.
 
 
@@ -336,6 +336,6 @@ Bu turda manifest sırasındaki 080–084 numaralı beş yeni fincan görseli in
 ### Bu turun değerlendirmesi
 
 - Beş dosyanın tamamı incelendi. Damat, insan silueti, dudak ve kulak belirgin; burun yorumu daha belirsiz.
-- Önceki raporun dosya adları tekilleştirilmiş toplamı bu tur öncesinde **62 benzersiz görsel** idi. Bu beş yeni dosyayla toplam **67 benzersiz görsel** oldu.
+- Önceki raporun dosya adları tekilleştirilmiş toplamı bu tur öncesinde **69 benzersiz görsel (57 fincan, 12 tabak)** idi. Bu beş yeni dosyayla toplam **74 benzersiz görsel (62 fincan, 12 tabak)** oldu.
 - Bu beş dosyanın tamamı fincan görselidir. Kaynak/provenans ve lisans doğrulanmış değildir; görünüşleri doğal kullanıcı telvesi olduklarını kanıtlamaz.
 - Hiçbir görsel eğitim hafızasına aktarılmadı.
