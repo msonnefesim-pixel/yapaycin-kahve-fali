@@ -259,7 +259,7 @@ assert.equal(memory.getTrainingStats().total, 1);
 assert.equal(memory.importTrainingSamples("{bad json").ok, false);
 assert.equal(memory.importTrainingSamples("x".repeat(2000001)).ok, false);
 
-assert.doesNotMatch(trainingBackup, /data:image\\//);
+assert.equal(trainingBackup.includes("data:image/"), false);
 assert.equal(parsedTrainingBackup.samples[0].source, "real-photo");
 assert.equal(parsedTrainingBackup.samples[0].labelStatus, "user_labeled");
 
