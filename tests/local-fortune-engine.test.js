@@ -166,7 +166,6 @@ assert.match(html, /\.photo img\{width:100%;height:100%;object-fit:contain\}/);
 
 
 // Y174: verify the real-photo analysis helper is exposed and the workshop is wired to the local API.
-assert.equal(typeof memory.analyzeTrainingPhoto, "function");
 assert.match(html, /Sembol Öğrenme Atölyesi/);
 assert.match(html, /trainingPhoto/);
 assert.match(html, /trainingConfirm/);
@@ -186,6 +185,7 @@ globalThis.localStorage = {
 };
 require("../fortune-memory.js");
 const memory = globalThis.YaPaYCiNFalMemory;
+assert.equal(typeof memory.analyzeTrainingPhoto, "function");
 assert.equal(typeof memory.saveTrainingSample, "function");
 assert.equal(typeof memory.getTrainingStats, "function");
 assert.equal(typeof memory.validateTrainingSet, "function");
