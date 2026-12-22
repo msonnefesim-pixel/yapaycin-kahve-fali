@@ -59,3 +59,13 @@ Bu ek örnekler de ilk turdaki izlenimi destekliyor: farklı sembol kategorileri
 - 12 örneğin hiçbirisi gerçek kullanıcı fotoğraflarından oluşan doğrulanmış eğitim verisi olarak kabul edilmedi.
 - Hiçbir örnek eğitim hafızasına aktarılmadı.
 - Veri kümesinin geri kalanı incelenmeden tüm 266 görsel hakkında kesin sınıflandırma yapılmayacak.
+
+
+## Üçüncü örneklem incelemesi
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `211_Elma.webp` | fincan / elma | Elma gövdesi ve sap/yaprak ayrıntısı merkezde, net bir siluet halinde. |
+| `297_Tabak_SoruIsareti.webp` | tabak / soru işareti | Soru işareti telveyle neredeyse grafik bir işaret gibi, çok yüksek okunabilirlikte oluşturulmuş. |
+
+Bu iki örnek de belirgin sembol sunumu eğilimini destekliyor. İncelenen toplam örnek sayısı 14 oldu: 11 fincan ve 3 tabak. Bu hâlâ 266 dosyanın tamamını temsil eden istatistiksel bir örneklem değildir; kaynak/provenans doğrulaması yerine geçmez. Hiçbir görsel eğitim hafızasına aktarılmadı.
