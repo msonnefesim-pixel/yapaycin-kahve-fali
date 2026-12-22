@@ -280,6 +280,6 @@ assert.equal(legacyRestore.ok, true);
 assert.equal(legacyRestore.added, 1);
 assert.equal(memory.getTrainingStats().eligibleTotal, 1);
 assert.equal(memory.getTrainingStats().pendingReview, 1);
-assert.equal(memory.getTrainingSamples().some(sample => sample.source === "imported-unverified" && sample.labelStatus === "pending_review"), true);
+assert.equal(memory.getTrainingSamples().some(sample => sample.source === "legacy-unknown" && sample.labelStatus === "pending_review"), true);
 
 
