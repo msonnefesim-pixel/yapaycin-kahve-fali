@@ -392,3 +392,18 @@ Bu turda manifest sırasındaki 090–094 numaralı beş fincan görseli incelen
 Bu beş dosyanın tamamında tekil insan/karakter siluetleri yüksek kontrastla ve kolay okunacak biçimde öne çıkarılmış. Görünüm, önceden belirlenmiş sembolü göstermeye yönelik düzenlenmiş örnek izlenimi veriyor; ancak yalnızca görsele bakarak kaynağı veya üretim yöntemini kanıtlamak mümkün değil. Özellikle `098_Dedektif.webp` ve `099_Buyucu.webp` etiketleri, doğrudan nesne tanımından ziyade karakter yorumuna dayanıyor.
 
 Bu beş örnek de doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi sayılmadı. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Veri kümesinin kaynağı/provenansı belirsiz olduğundan bu görseller eğitim amacıyla kullanılmamalı.
+
+
+## Yeni örneklem incelemesi: 100–104
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `100_DenizKizi.webp` | fincan / deniz kızı | İnsan gövdesi ve balık kuyruğu benzeri alt bölüm tek bir figür olarak seçiliyor; deniz kızı yorumu belirgin ancak kompozisyon oldukça düzenlenmiş. |
+| `101_Peri.webp` | fincan / peri | Küçük insan silueti ve kanat benzeri iki şekil net; peri yorumu görsel düzenle destekleniyor. |
+| `102_Vampir.webp` | fincan / vampir | Pelerinli, sivri/uzun yüzlü karakter silueti güçlü; vampir kimliği doğrudan telveden kanıtlanamaz, karakter etiketi yorumsal. |
+| `103_KasliKol.webp` | fincan / kaslı kol | Bükülmüş kol ve belirgin pazu biçimi yüksek kontrastla seçiliyor; tek parçalı, hedeflenmiş şekil izlenimi veriyor. |
+| `104_Bacak.webp` | fincan / bacak | Kalça/diz/ayak yönelimi olan tek bacak silueti belirgin; etiket görsel biçimle uyumlu. |
+
+Bu beş örnek de tek bir hedef şekli kolay okunacak biçimde öne çıkarıyor. Görsel görünüm önceden düzenlenmiş sembol gösterimi izlenimi verse de yalnızca görüntüden kaynağı veya üretim yöntemini kanıtlamak mümkün değil. Özellikle `100_DenizKizi.webp`, `101_Peri.webp` ve `102_Vampir.webp` doğrudan nesne tanımından çok karakter yorumuna dayanıyor.
+
+Bu dosyalar doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Veri kümesinin kaynak/provenans bilgisi doğrulanana kadar eğitimde kullanılmamalı.
