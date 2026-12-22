@@ -752,5 +752,11 @@ function importTrainingSamples(raw){
 function removeTrainingSample(id){const rows=getTrainingSamples(),next=rows.filter(row=>row.id!==id);try{localStorage.setItem(TRAINING_KEY,JSON.stringify(next));return next.length!==rows.length;}catch{return false;}}
 function getHistory(kind){return readHistory().filter(item=>kind==="personal"?item.kind==="personal":kind==="standard"?(item.kind!=="personal"):true).map(item=>({...item}));}
 function removeHistory(id){const next=readHistory().filter(item=>item.id!==id);try{localStorage.setItem(KEY,JSON.stringify(next));return true;}catch{return false;}}
-window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape};
+async function analyzeTrainingPhoto(file,surface="cup"){
+ if(!file||typeof file.type!=="string"||!file.type.startsWith("image/"))return {ok:false,reason:"Gerçek fotoğraf dosyası seçilmeli."};
+ if(surface!=="cup"&&surface!=="plate")return {ok:false,reason:"Yüzey fincan veya tabak olmalı."};
+ try{const result=await analyzeTelve(file,0,surface);if(!result.surfaceDetected)return {ok:false,reason:"Fotoğrafta fincan/tabak iç yüzeyi güvenle bulunamadı."};return {ok:true,imageId:await fingerprint(file),surface,marks:result.marks||[],surfaceConfidence:result.surfaceConfidence};}
+ catch(error){return {ok:false,reason:"Fotoğraf analiz edilemedi. Başka bir fotoğraf dene."};}
+}
+window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
 })();
