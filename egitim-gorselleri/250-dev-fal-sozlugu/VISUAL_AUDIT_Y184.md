@@ -300,3 +300,22 @@ Bu turda sıradaki beş manifest kaydı (070–074) açılarak incelendi. 074_El
 - Bu görünüm, fotoğrafların doğal kullanıcı fincanlarından geldiğini veya telvenin kendiliğinden bu biçimde biriktiğini kanıtlamaz.
 - Önceki rapor bölümlerinde üç dosya tekrarlanmıştı (050_Timsah.webp, 065_Bocek.webp, 267_Tabak_Dag.webp). Bu nedenle kümülatif sayım benzersiz dosya adına göre düzeltildi: **66 benzersiz görsel (55 fincan, 11 tabak)**.
 - Hiçbir görsel eğitim hafızasına aktarılmadı. Kaynak/provenans ve lisans doğrulaması yapılmış sayılmaz; arşiv otomatik sembol tanıma için kullanılmadı.
+
+
+## On beşinci örneklem incelemesi
+
+Bu turda manifest sırasındaki 075–079 numaralı beş yeni fincan görseli incelendi.
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| 075_TokalaSma.webp | fincan / tokalaşma | İki elin tokalaşması çok net; parmak ve el konturları düzenli, özellikle oluşturulmuş sembol kompozisyonu izlenimi güçlü. |
+| 076_BasparmakYukari.webp | fincan / başparmak yukarı | El ve yukarı kalkmış başparmak çok belirgin; parmak boğumları sıralı ve şekil yüksek kontrastlı. Hazırlanmış kompozisyon olasılığını düşündürüyor. |
+| 077_AyakIzi.webp | fincan / ayak izi | Taban ve beş parmak izi açıkça seçiliyor; etiket-görsel eşleşmesi güçlü, şekil oldukça kontrollü. |
+| 078_Bebek.webp | fincan / bebek | Yana yatmış bebek/embriyo benzeri figür okunabiliyor; ancak yüz ve uzuv ayrıntıları net değil, etiket eşleşmesi orta güven düzeyinde. |
+| 079_Gelin.webp | fincan / gelin | Baş ve geniş gelinlik silueti belirgin; duvak/elbise çizgileri kontrollü bir figür oluşturuyor. |
+
+### Sayım düzeltmesi ve değerlendirme
+
+- Bu turda beş yeni dosya incelendi; 075, 076 ve 077 çok net semboller, 078 daha belirsiz, 079 ise belirgin bir figür sunuyor.
+- Önceki kümülatif sayımda hata vardı. Rapor içindeki dosya adları tekilleştirildiğinde bu tur öncesinde **62 benzersiz görsel (50 fincan, 12 tabak)** bulunuyordu. Bu beş yeni fincan görseliyle doğru toplam **67 benzersiz görsel (55 fincan, 12 tabak)** oldu.
+- Görsellerin gerçek kullanıcı fincanlarından geldiği, telvenin doğal biçimde bu şekilleri oluşturduğu veya kaynak/lisans durumu kanıtlanmış değildir. Hiçbir görsel eğitim hafızasına aktarılmadı.
