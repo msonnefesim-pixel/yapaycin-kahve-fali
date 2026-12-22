@@ -99,7 +99,7 @@ assert.match(html, /local-fortune-engine\.js\?v=Y172/);
 assert.match(worker, /local-fortune-engine\.js\?v=Y172/);
 assert.match(html, /fortune-memory\.js\?v=Y172/);
 assert.match(worker, /fortune-memory\.js\?v=Y172/);
-assert.ok(worker.includes("yapaycin-web-v106"));
+assert.ok(worker.includes("yapaycin-web-v107"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
@@ -133,7 +133,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v106"));
+assert.ok(worker.includes("yapaycin-web-v107"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -164,6 +164,16 @@ assert.equal(invalidAdapterCoordinates.evidence[0].zone, "middle");
 assert.match(html, /\.photo\{position:relative;aspect-ratio:1;/);
 assert.match(html, /\.photo img\{width:100%;height:100%;object-fit:contain\}/);
 
+
+// Y174: verify the real-photo analysis helper is exposed and the workshop is wired to the local API.
+assert.equal(typeof memory.analyzeTrainingPhoto, "function");
+assert.match(html, /Sembol Öğrenme Atölyesi/);
+assert.match(html, /trainingPhoto/);
+assert.match(html, /trainingConfirm/);
+assert.match(html, /analyzeTrainingPhoto/);
+assert.match(worker, /fortune-memory\\.js\\?v=Y174/);
+assert.match(worker, /local-fortune-engine\\.js\\?v=Y174/);
+assert.ok(worker.includes("yapaycin-web-v107"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
