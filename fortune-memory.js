@@ -728,9 +728,16 @@ function validateTrainingSet(){
 function getTrainingStats(){
  const all=getTrainingSamples(),rows=getEligibleTrainingSamples(),counts={},groups={},surfaces={cup:{total:0,classes:0,readyClasses:0,missingSamples:0},plate:{total:0,classes:0,readyClasses:0,missingSamples:0}};
  rows.forEach(row=>{counts[row.symbolKey]=(counts[row.symbolKey]||0)+1;const surface=row.surface==="plate"?"plate":"cup",group=row.symbolKey+"|"+surface;(groups[group]||(groups[group]=[])).push(row);surfaces[surface].total++;});
- for(const surface of Object.keys(surfaces)){const entries=Object.entries(groups).filter(([key])=>key.endsWith("|"+surface));surfaces[surface].classes=entries.length;surfaces[surface].readyClasses=entries.filter(([,items])=>items.length>=4&&new Set(items.map(row=>row.cupId)).size>=2).length;surfaces[surface].missingSamples=entries.reduce((sum,[,items])=>sum+Math.max(0,4-items.length),0);}
- const readyGroups=Object.entries(groups).filter(([,items])=>items.length>=4&&new Set(items.map(row=>row.cupId)).size>=2).map(([key])=>key);
- return {total:all.length,eligibleTotal:rows.length,pendingReview:all.length-rows.length,counts,readySymbols:new Set(readyGroups.map(key=>key.split("|")[0])).size,readyGroups:readyGroups.length,surfaces,recognitionReady:Object.values(surfaces).some(item=>item.readyClasses>=2),minimumSamplesPerClass:4,minimumCupGroupsPerClass:2,minimumClassesPerSurface:2};
+ const classDetails=[];
+ for(const surface of Object.keys(surfaces)){
+  const entries=Object.entries(groups).filter(([key])=>key.endsWith("|"+surface));
+  surfaces[surface].classes=entries.length;
+  surfaces[surface].readyClasses=entries.filter(([,items])=>items.length>=4&&new Set(items.map(row=>row.cupId)).size>=2).length;
+  surfaces[surface].missingSamples=entries.reduce((sum,[,items])=>sum+Math.max(0,4-items.length),0);
+  entries.forEach(([key,items])=>{const symbol=key.slice(0,-("|"+surface).length),cupGroups=new Set(items.map(row=>row.cupId)).size;classDetails.push({symbol,surface,total:items.length,cupGroups,missingSamples:Math.max(0,4-items.length),missingCupGroups:Math.max(0,2-cupGroups),ready:items.length>=4&&cupGroups>=2});});
+ }
+ const readyGroups=classDetails.filter(item=>item.ready);
+ return {total:all.length,eligibleTotal:rows.length,pendingReview:all.length-rows.length,counts,readySymbols:new Set(readyGroups.map(item=>item.symbol)).size,readyGroups:readyGroups.length,surfaces,classDetails,recognitionReady:Object.values(surfaces).some(item=>item.readyClasses>=2),minimumSamplesPerClass:4,minimumCupGroupsPerClass:2,minimumClassesPerSurface:2};
 }
 function exportTrainingSamples(){return JSON.stringify({format:"yapaycin-symbol-training",version:4,descriptor:"rotation-invariant-contour-profile-v1",exportedAt:new Date().toISOString(),samples:getTrainingSamples()},null,2);}
 function importTrainingSamples(raw){
