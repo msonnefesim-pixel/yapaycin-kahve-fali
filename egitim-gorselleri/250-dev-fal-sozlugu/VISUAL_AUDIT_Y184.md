@@ -38,3 +38,24 @@ Aşağıdaki WebP dosyaları gerçek piksel içerikleri açılarak incelendi:
 ## Sonraki adım
 
 Fincan ve tabak görsellerinden daha geniş, dengeli bir örneklem incelemesi yapılmalı; doğal telve fotoğrafı, düzenlenmiş/şekillendirilmiş örnek ve çizim/illüstrasyon kategorileri ayrı tutulmalı. Ancak bu inceleme ve bağımsız testlerden sonra eğitim yaklaşımı seçilmeli.
+
+
+## İkinci örneklem incelemesi
+
+İkinci turda farklı sembol türleri ve yüzeylerden üç ek dosya açılarak incelendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `005_Kopek.webp` | fincan / köpek | Köpek silueti fincan içinde büyük, tek parça ve kolay seçilir şekilde düzenlenmiş görünüyor. |
+| `072_Kalp.webp` | fincan / kalp | Açık renk kalp, çevresindeki telve kontrastıyla çok net biçimde ortaya çıkarılmış. |
+| `141_Ev.webp` | fincan / ev | Çatı, duvar ve kapı ayrıntıları belirgin bir ev silueti oluşturuyor. |
+| `274_Tabak_Kaplan.webp` | tabak / kaplan | Kaplanın gövde, baş, bacak ve kuyruk ayrıntıları oldukça net; tabak üzerinde sembol sunumu gibi görünüyor. |
+
+Bu ek örnekler de ilk turdaki izlenimi destekliyor: farklı sembol kategorilerinde ve tabak yüzeyinde de şekiller özellikle tanınabilir olacak kadar belirgin. Yine de görsel görünüm tek başına üretim yöntemini veya kaynağı kanıtlamaz; tüm veri kümesi için kesin hüküm değildir.
+
+### Güncellenen karar
+
+- Görsel incelemesi toplam 12 örneğe ulaştı: 9 fincan, 3 tabak.
+- 12 örneğin hiçbirisi gerçek kullanıcı fotoğraflarından oluşan doğrulanmış eğitim verisi olarak kabul edilmedi.
+- Hiçbir örnek eğitim hafızasına aktarılmadı.
+- Veri kümesinin geri kalanı incelenmeden tüm 266 görsel hakkında kesin sınıflandırma yapılmayacak.
