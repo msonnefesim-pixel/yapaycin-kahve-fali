@@ -236,3 +236,25 @@ Bu grupta etiket-görsel eşleşmeleri güçlü. Özellikle karınca görseli te
 - Bu beş görselin tümünde etiketlenen canlı/figürler görsel olarak belirgin.
 - Görsel inceleme, fotoğrafların doğal kullanıcı fincanlarından geldiğini, üretim yöntemini veya lisansını kanıtlamaz. Değerlendirme yalnızca incelenen 55 dosyayla sınırlıdır.
 - Hiçbir görsel eğitim hafızasına aktarılmadı; otomatik sembol tanıma bu arşivle eğitilmedi.
+
+
+## On ikinci örneklem incelemesi
+
+Bu turda beş yeni fincan görseli incelendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `060_Sivrisinek.webp` | fincan / sivrisinek | İnce bacaklar, gövde ve kanat/anten çizgileri üst bölgede seçiliyor; küçük ama belirgin bir böcek figürü. |
+| `061_Akrep.webp` | fincan / akrep | Kıskaçlar, gövde ve yukarı kıvrılan kuyruk kolayca ayırt ediliyor; çok net bir akrep kompozisyonu. |
+| `062_Salyangoz.webp` | fincan / salyangoz | Görselin merkezinde belirgin bir spiral var; ancak kabuk dışında baş ve gövde ayrıntıları seçilmediği için salyangoz etiketi tek başına görselden doğrulanamıyor. |
+| `063_Tirtil.webp` | fincan / tırtıl | Üst kenarda sıralı koyu parçalar görülüyor; bütünlüklü baş/gövde/ayak ayrımı net değil, tırtıl yorumu belirsiz. |
+| `064_Sinek.webp` | fincan / sinek | Gövde, kanatlar ve bacaklara benzeyen uzantılar merkezde seçiliyor; sinek figürü genel olarak okunaklı. |
+
+Bu grup önemli bir ayrım gösteriyor: bazı dosyalarda etiketlenen canlı açıkça görünürken, salyangoz ve tırtıl örneklerinde etiket görselden güvenle doğrulanamıyor. Bu nedenle dosya adını tek başına doğru etiket kabul etmek uygun değil.
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 60 (48 fincan, 12 tabak).
+- Bu beşli içinde en az iki örneğin etiketi yalnızca görüntüden güvenle doğrulanamıyor.
+- Görsellerin kaynağı, üretim yöntemi ve lisansı görünüşten kanıtlanamaz; kalan 206 dosya henüz incelenmedi.
+- Hiçbir görsel eğitim hafızasına aktarılmadı. Arşiv, gerçek kullanıcı fotoğraflarıyla karıştırılmadı ve otomatik sembol tanıma bu arşivle eğitilmedi.
