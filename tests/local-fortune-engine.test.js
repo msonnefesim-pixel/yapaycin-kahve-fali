@@ -219,3 +219,16 @@ assert.equal(memory.getTrainingStats().total, 1);
 assert.equal(memory.getTrainingStats().recognitionReady, false);
 assert.equal(memory.classifyShape(testFeatures, "cup").accepted, false);
 assert.equal(memory.classifyShape(testFeatures, "cup").reason, "insufficient-classes");
+const trainingBackup = memory.exportTrainingSamples();
+const parsedTrainingBackup = JSON.parse(trainingBackup);
+assert.equal(parsedTrainingBackup.format, "yapaycin-symbol-training");
+assert.equal(parsedTrainingBackup.version, 4);
+assert.equal(parsedTrainingBackup.samples.length, 1);
+const duplicateRestore = memory.importTrainingSamples(trainingBackup);
+assert.equal(duplicateRestore.ok, true);
+assert.equal(duplicateRestore.added, 0);
+assert.equal(duplicateRestore.skipped, 1);
+assert.equal(memory.getTrainingStats().total, 1);
+assert.equal(memory.importTrainingSamples("{bad json").ok, false);
+assert.equal(memory.importTrainingSamples("x".repeat(2000001)).ok, false);
+
