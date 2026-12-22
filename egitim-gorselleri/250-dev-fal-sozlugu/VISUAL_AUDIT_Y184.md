@@ -150,3 +150,23 @@ Bu turda üç fincan ve iki tabak görseli açılarak incelendi:
 - Kelebek, baykuş ve çarpı görselleri sembolü özellikle okunur kılan belirgin kompozisyonlar taşıyor.
 - Görsel görünüm tek başına kaynağı, lisansı veya üretim yöntemini kanıtlamaz; bu gözlemler 266 dosyanın tamamına genellenemez.
 - Hiçbir görsel eğitim hafızasına aktarılmadı. Otomatik sembol tanıma bu arşivle eğitilmedi.
+
+## Sekizinci örneklem incelemesi
+
+Önceki turda bağlantı hatası nedeniyle açılamayan beş dosya bu turda tek tek açılarak incelendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `008_Kurbaga.webp` | fincan / kurbağa | Fincan içinde kurbağa benzeri belirgin bir telve figürü görülüyor. Figür çok okunaklı; ancak doğal birikim mi, özellikle şekillendirilmiş mi olduğu yalnızca görüntüden kanıtlanamaz. |
+| `119_Yanardag.webp` | fincan / yanardağ | Merkezde yoğun koyu birikim ve yukarı uzanan izler var; yanardağ yorumu mümkün, fakat tek ve tartışmasız bir siluet değil. |
+| `154_Tren.webp` | fincan / tren | Lokomotif ve vagon ayrıntıları olağanüstü net, çizim/kompozisyon görünümünde. Doğal telve fotoğrafı olarak eğitim için uygunluğu şüpheli. |
+| `262_Tabak_Anahtar.webp` | tabak / anahtar | Anahtar şekli çok net, tek parça ve düzenli biçimde sunulmuş; doğal tabak tortusundan ziyade hazırlanmış sembol görseli izlenimi veriyor. |
+| `267_Tabak_Dag.webp` | tabak / dağ | Birden fazla keskin zirve ve dağ sırası biçimi açıkça seçiliyor; sembol kompozisyonu oldukça belirgin. |
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 40 (28 fincan, 12 tabak).
+- Tren ve anahtar görselleri özellikle hazırlanmış/çizgisel sembol kompozisyonları izlenimi veriyor. Kurbağa ve dağ da çok belirgin; kaynakları yine de yalnızca görünüşten kesinleştirilemez.
+- Yanardağ örneği daha belirsiz; etiket ile görsel eşleşmesi kesin kabul edilmemeli.
+- Görsel inceleme kaynak/lisans/provenans doğrulaması değildir ve kalan 226 görsel hakkında sonuç vermez.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; otomatik tanıma verisi olarak kullanılmadı.
