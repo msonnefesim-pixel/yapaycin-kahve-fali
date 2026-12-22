@@ -96,9 +96,9 @@ const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 assert.match(html, /local-fortune-engine\.js\?v=Y174/);
-assert.match(worker, /local-fortune-engine\.js\?v=Y174/);
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y174"));
 assert.match(html, /fortune-memory\.js\?v=Y174/);
-assert.match(worker, /fortune-memory\.js\?v=Y174/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y174"));
 assert.ok(worker.includes("yapaycin-web-v107"));
 
 
@@ -170,8 +170,8 @@ assert.match(html, /Sembol Öğrenme Atölyesi/);
 assert.match(html, /trainingPhoto/);
 assert.match(html, /trainingConfirm/);
 assert.match(html, /analyzeTrainingPhoto/);
-assert.match(worker, /fortune-memory\\.js\\?v=Y174/);
-assert.match(worker, /local-fortune-engine\\.js\\?v=Y174/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y174"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y174"));
 assert.ok(worker.includes("yapaycin-web-v107"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
