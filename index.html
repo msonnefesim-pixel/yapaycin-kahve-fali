@@ -659,7 +659,7 @@ function refreshTrainingReview(){
   list.appendChild(card);
  });
 }
-function refreshStats(){const s=memory.getTrainingStats();stats.textContent="Kaydedilen: "+s.total+" • Kullanılabilir etiket: "+s.eligibleTotal+" • İnceleme bekleyen: "+s.pendingReview+" • Tanıma: "+(s.recognitionReady?"hazır":"henüz hazır değil")+" (sembol/yüzey başına en az 4 örnek, 2 farklı fincan grubu ve yüzey başına en az 2 sembol).";renderTrainingCoverage(s);refreshTrainingReview();
+function refreshStats(){const s=memory.getTrainingStats();stats.textContent="Kaydedilen: "+s.total+" • Kullanılabilir etiket: "+s.eligibleTotal+" • İnceleme bekleyen: "+s.pendingReview+" • Tanıma: "+(s.recognitionReady?"hazır":"henüz hazır değil")+" (sembol/yüzey başına en az 4 örnek, 2 farklı fincan grubu ve yüzey başına en az 2 sembol).";renderTrainingCoverage(s);refreshTrainingReview();}
 function clearCanvas(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);}
 function drawOverlay(){clearCanvas();if(previewBitmap){const scale=Math.min(canvas.width/previewBitmap.width,canvas.height/previewBitmap.height),w=previewBitmap.width*scale,h=previewBitmap.height*scale;ctx.drawImage(previewBitmap,(canvas.width-w)/2,(canvas.height-h)/2,w,h);}
 if(!current||!current.marks.length)return;
