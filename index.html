@@ -117,11 +117,26 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
  <section class="history-panel" id="historyPanel"><h3>📚 Fal Geçmişim</h3><p class="sub">Son 20 falın bu cihazda saklanır.</p><div id="historyList"></div></section>
  <section id="historyDetail" class="result" hidden aria-live="polite"><h3>☕ Geçmişteki falın</h3><div id="historyReading"></div><button type="button" class="card-action" id="backToHistory">← Fal listesine dön</button></section>
 </section>
-<section class="settings-view" id="settingsView" hidden><section class="settings-panel"><h3 class="settings-heading">🎨 Renk Teması</h3><p class="settings-intro">Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.</p><div class="color-wheel-wrap"><div class="color-wheel" id="colorWheel" role="slider" tabindex="0" aria-label="Renk halkası. İstediğin renge dokun." aria-valuetext="Bordo"><div class="color-wheel-center"><span>Rengini</span><span>Seç</span><small id="wheelColorName">Bordo</small></div></div></div><div class="theme-current"><span class="theme-current-swatch" id="themeCurrentSwatch"></span><span id="themeCurrentLabel">Seçili renk: Bordo</span></div><label class="theme-custom"><span>🎨 Daha fazla renk tonu seç</span><input type="color" id="customThemeColor" value="#a92d43" aria-label="Özel renk seç"></label><button type="button" class="theme-reset" id="resetTheme">Varsayılan bordo-kırmızı temaya dön</button></section></section>
+<section class="settings-view" id="settingsView" hidden><section class="settings-panel" id="symbolTrainingPanel" style="margin-top:16px">
+<h3 class="settings-heading">☕ Sembol Öğrenme Atölyesi</h3>
+<p class="settings-intro">Kendi gerçek fincan fotoğraflarındaki telve alanlarını sen etiketle. Bu kayıtlar yalnızca bu cihazda saklanır; yeterli ve çeşitli örnek oluşmadan sembol tanıma açılmaz.</p>
+<div style="display:grid;gap:10px">
+<label>Fotoğraf (gerçek fincan veya tabak)<input id="trainingPhoto" type="file" accept="image/*" capture="environment" style="display:block;width:100%;margin-top:6px"></label>
+<label>Yüzey<select id="trainingSurface" style="display:block;width:100%;padding:10px;margin-top:6px"><option value="cup">Fincan</option><option value="plate">Tabak</option></select></label>
+<label>Fincan grubu kimliği<input id="trainingCupId" type="text" maxlength="120" placeholder="Örn. fincan-1 (aynı fincan için hep aynı)" style="display:block;width:100%;padding:10px;margin-top:6px"></label>
+<div id="trainingPreview" style="display:none;border:1px solid #75546b;border-radius:12px;padding:10px"><img id="trainingPhotoPreview" alt="Seçilen gerçek fotoğraf" style="width:100%;max-height:220px;object-fit:contain;border-radius:8px"><p id="trainingPhotoInfo" style="margin:8px 0 0"></p></div>
+<label>İncelenecek telve alanı<select id="trainingRegion" style="display:block;width:100%;padding:10px;margin-top:6px" disabled><option value="">Önce fotoğraf seç</option></select></label>
+<label>Fotoğrafta gördüğün sembol<select id="trainingSymbol" style="display:block;width:100%;padding:10px;margin-top:6px"></select></label>
+<label>Alan hangi bölgede?<select id="trainingZone" style="display:block;width:100%;padding:10px;margin-top:6px"><option value="upper">Üst bölüm</option><option value="middle" selected>Orta bölüm</option><option value="lower">Alt bölüm</option></select></label>
+<label style="display:flex;gap:8px;align-items:flex-start"><input id="trainingConfirm" type="checkbox" style="margin-top:4px">Bu benim çektiğim gerçek fincan/tabak fotoğrafı; sembol etiketini fotoğrafa bakarak kendim verdim.</label>
+<button type="button" id="trainingSave" class="theme-reset">Gerçek fotoğraf örneğini kaydet</button>
+<p id="trainingStatus" role="status" aria-live="polite" style="margin:0"></p>
+<div id="trainingStats" style="border-top:1px solid #75546b;padding-top:10px"></div>
+</div></section><section class="settings-panel"><h3 class="settings-heading">🎨 Renk Teması</h3><p class="settings-intro">Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.</p><div class="color-wheel-wrap"><div class="color-wheel" id="colorWheel" role="slider" tabindex="0" aria-label="Renk halkası. İstediğin renge dokun." aria-valuetext="Bordo"><div class="color-wheel-center"><span>Rengini</span><span>Seç</span><small id="wheelColorName">Bordo</small></div></div></div><div class="theme-current"><span class="theme-current-swatch" id="themeCurrentSwatch"></span><span id="themeCurrentLabel">Seçili renk: Bordo</span></div><label class="theme-custom"><span>🎨 Daha fazla renk tonu seç</span><input type="color" id="customThemeColor" value="#a92d43" aria-label="Özel renk seç"></label><button type="button" class="theme-reset" id="resetTheme">Varsayılan bordo-kırmızı temaya dön</button></section></section>
 <p class="foot">YaPaYCiN • Bir fincan, bin hikâye</p>
 </main>
-<script src="./fortune-memory.js?v=Y172"></script>
-<script src="./local-fortune-engine.js?v=Y172"></script>
+<script src="./fortune-memory.js?v=Y174"></script>
+<script src="./local-fortune-engine.js?v=Y174"></script>
 <script src="./games.js?v=5"></script>
 <script>
 const WORKER_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
@@ -570,4 +585,22 @@ document.documentElement.lang="tr";
  window.__yapaycinDailyArrays={dailyTr,luckTr,trSymbols};
  })();
 </script>
-</body></html>
+<script>
+(()=>{const memory=window.YaPaYCiNFalMemory;if(!memory)return;
+const el=id=>document.getElementById(id),photo=el("trainingPhoto"),surface=el("trainingSurface"),region=el("trainingRegion"),symbol=el("trainingSymbol"),zone=el("trainingZone"),status=el("trainingStatus"),stats=el("trainingStats");
+let current=null,previewUrl=null;
+const dictionary=memory.getFortuneDictionary();
+symbol.innerHTML='<option value="">Sembol seç</option>'+dictionary.map(item=>'<option value="'+String(item.key).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+String(item.name).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</option>').join("");
+function refreshStats(){const s=memory.getTrainingStats();stats.textContent="Kaydedilen: "+s.total+" • Kullanılabilir etiket: "+s.eligibleTotal+" • İnceleme bekleyen: "+s.pendingReview+" • Tanıma: "+(s.recognitionReady?"hazır":"henüz hazır değil")+" (her sembol için en az 4 örnek ve 2 farklı fincan grubu; yüzey başına en az 2 sembol).";}
+function resetRegions(){current=null;region.disabled=true;region.innerHTML='<option value="">Önce fotoğraf seç</option>';}
+surface.addEventListener("change",()=>{zone.innerHTML=surface.value==="plate"?'<option value="center">Merkez</option><option value="edge">Kenar</option>':'<option value="upper">Üst bölüm</option><option value="middle" selected>Orta bölüm</option><option value="lower">Alt bölüm</option>';resetRegions();});
+photo.addEventListener("change",async()=>{resetRegions();status.textContent="Fotoğraf inceleniyor…";const file=photo.files&&photo.files[0];if(!file){status.textContent="";return;}if(!file.type.startsWith("image/")){status.textContent="Lütfen bir fotoğraf seç.";return;}
+if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=URL.createObjectURL(file);el("trainingPhotoPreview").src=previewUrl;el("trainingPreview").style.display="block";
+const result=await memory.analyzeTrainingPhoto(file,surface.value);if(!result.ok){status.textContent=result.reason;return;}current={file,imageId:result.imageId,marks:result.marks};region.innerHTML="";if(!current.marks.length){region.innerHTML='<option value="">Kaydedilebilir telve alanı bulunamadı</option>';status.textContent="Bu fotoğrafta yeterli büyüklükte telve alanı bulunamadı. Daha net bir fotoğraf dene.";return;}
+current.marks.forEach((mark,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index+1)+". alan — "+mark.label+" ("+Math.round(mark.confidence*100)+"% geometrik güven)";region.appendChild(option);});region.disabled=false;el("trainingPhotoInfo").textContent=current.marks.length+" geometrik telve alanı bulundu. Bunlar sembol tahmini değil; doğru sembolü sen seçmelisin.";status.textContent="Fotoğraf hazır. Etiketlemeden önce görüntüyü kendin kontrol et.";});
+el("trainingSave").addEventListener("click",()=>{if(!current){status.textContent="Önce fotoğraf seç ve analizini bekle.";return;}const mark=current.marks[Number(region.value)],cupId=el("trainingCupId").value.trim(),symbolKey=symbol.value;if(!mark||!cupId||!symbolKey||!el("trainingConfirm").checked){status.textContent="Fincan grubu, telve alanı, sembol ve gerçek fotoğraf onayı gerekli.";return;}
+const result=memory.saveTrainingSample(symbolKey,mark.features,{surface:surface.value,source:"real-photo",cupId,imageId:current.imageId,zone:zone.value,labelStatus:"user_labeled",annotator:"user",positionXPermille:mark.x,positionYPermille:mark.y});
+status.textContent=result.ok?(result.duplicate?"Bu örnek zaten kayıtlı.":"Örnek kaydedildi. Teşekkürler!"):result.reason||"Kayıt yapılamadı.";refreshStats();});
+refreshStats();
+})();
+</script></body></html>
