@@ -192,3 +192,25 @@ Bu beş örnekte de etiketlenen hayvan figürleri ilk bakışta kolayca tanınab
 - Bu turdaki beş görsel de belirgin, tek sembollü kompozisyonlar içeriyor.
 - Görünüşten üretim yöntemi, kaynak veya lisans hakkında kesin hüküm verilemez; kalan 221 görsel incelenmiş sayılmaz.
 - Hiçbir görsel eğitim hafızasına aktarılmadı. Otomatik sembol tanıma bu arşivle eğitilmedi.
+
+
+## Onuncu örneklem incelemesi
+
+Bu turda beş yeni fincan görseli incelendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `048_Fare.webp` | fincan / fare | Üst bölgede küçük bir fare profiline benzeyen koyu şekil var; figür diğer örneklere göre daha küçük ve daha az ayrıntılı. |
+| `049_Maymun.webp` | fincan / maymun | Yüz, gövde ve kıvrımlı kuyruk çok belirgin; tek bakışta maymun figürü okunuyor. |
+| `050_Timsah.webp` | fincan / timsah | Uzun gövde, çene ve kuyruk yatay bir timsah silueti oluşturuyor; şekil belirgin fakat kenarları telve dokulu. |
+| `053_Ahtapot.webp` | fincan / ahtapot | Merkez gövde çevresinde sekiz kola benzeyen kıvrımlar düzenli ve açık biçimde dağılıyor; oldukça hazırlanmış bir sembol kompozisyonu izlenimi veriyor. |
+| `054_Yunus.webp` | fincan / yunus | Sıçrayan yunus profili net biçimde seçiliyor; çevresindeki açık alan figürü güçlü biçimde ayırıyor. |
+
+Fare örneğinde etiket görselden daha az kesin okunuyor; diğer dört görselde sembol daha açık. Ahtapotun kollarındaki düzenlilik, arşivin doğal fincan fotoğrafı olarak eğitimde kullanılmadan önce kaynak ve çekim geçmişinin doğrulanması gerektiğini bir kez daha gösteriyor.
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 50 (38 fincan, 12 tabak).
+- Örneklemde sembolü çok açık gösteren kompozisyonlar yanında, fare gibi daha belirsiz etiket eşleşmeleri de bulunuyor.
+- Görsel görünüş; üretim yöntemi, kaynak, telvenin nasıl oluşturulduğu veya lisans hakkında kesin kanıt değildir. Bu sonuç yalnızca incelenen 50 dosyayla sınırlıdır.
+- Hiçbir görsel eğitim hafızasına aktarılmadı. Otomatik sembol tanıma bu arşivle eğitilmedi.
