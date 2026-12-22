@@ -131,7 +131,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 <label style="display:flex;gap:8px;align-items:flex-start"><input id="trainingConfirm" type="checkbox" style="margin-top:4px">Bu benim çektiğim gerçek fincan/tabak fotoğrafı; sembol etiketini fotoğrafa bakarak kendim verdim.</label>
 <button type="button" id="trainingSave" class="theme-reset">Gerçek fotoğraf örneğini kaydet</button>
 <p id="trainingStatus" role="status" aria-live="polite" style="margin:0"></p>
-<div id="trainingStats" style="border-top:1px solid #75546b;padding-top:10px"></div><div id="trainingReview" style="border-top:1px solid #75546b;padding-top:12px"><strong>Kaydedilen örnekleri incele</strong><p style="margin:6px 0 10px">Yanlış sembol veya bölge etiketini düzeltebilir, hatalı örneği silebilirsin. İnceleme bekleyen doğrulanmamış yedekler burada düzenlenemez.</p><div id="trainingReviewList" style="display:grid;gap:9px;max-height:520px;overflow:auto"></div></div><div id="trainingBackup" style="border-top:1px solid #75546b;padding-top:12px;display:grid;gap:9px">
+<div id="trainingStats" style="border-top:1px solid #75546b;padding-top:10px"></div><div id="trainingValidation" style="border-top:1px solid #75546b;padding-top:12px;display:grid;gap:8px"><strong>Eğitim doğrulama raporu</strong><p style="margin:0">Örnekleri, aynı fincan grubunu eğitimden dışarıda tutarak diğer fincan gruplarıyla sınar. Yeterli veri yoksa sonuç üretmez.</p><button type="button" id="trainingValidate" class="theme-reset">Eğitim verisini doğrula</button><div id="trainingValidationResult" aria-live="polite">Henüz doğrulama yapılmadı.</div></div><div id="trainingReview" style="border-top:1px solid #75546b;padding-top:12px"><strong>Kaydedilen örnekleri incele</strong><p style="margin:6px 0 10px">Yanlış sembol veya bölge etiketini düzeltebilir, hatalı örneği silebilirsin. İnceleme bekleyen doğrulanmamış yedekler burada düzenlenemez.</p><div id="trainingReviewList" style="display:grid;gap:9px;max-height:520px;overflow:auto"></div></div><div id="trainingBackup" style="border-top:1px solid #75546b;padding-top:12px;display:grid;gap:9px">
 <strong>Yedekle ve geri yükle</strong>
 <p style="margin:0">Etiketlediğin örnekleri JSON dosyası olarak telefonuna kaydet. Başka cihazda veya tarayıcı verileri silindikten sonra bu dosyayla geri yükleyebilirsin.</p>
 <button type="button" id="trainingExport" class="theme-reset">Eğitim verilerimi yedekle</button>
@@ -143,8 +143,8 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 </div></section><section class="settings-panel"><h3 class="settings-heading">🎨 Renk Teması</h3><p class="settings-intro">Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.</p><div class="color-wheel-wrap"><div class="color-wheel" id="colorWheel" role="slider" tabindex="0" aria-label="Renk halkası. İstediğin renge dokun." aria-valuetext="Bordo"><div class="color-wheel-center"><span>Rengini</span><span>Seç</span><small id="wheelColorName">Bordo</small></div></div></div><div class="theme-current"><span class="theme-current-swatch" id="themeCurrentSwatch"></span><span id="themeCurrentLabel">Seçili renk: Bordo</span></div><label class="theme-custom"><span>🎨 Daha fazla renk tonu seç</span><input type="color" id="customThemeColor" value="#a92d43" aria-label="Özel renk seç"></label><button type="button" class="theme-reset" id="resetTheme">Varsayılan bordo-kırmızı temaya dön</button></section></section>
 <p class="foot">YaPaYCiN • Bir fincan, bin hikâye</p>
 </main>
-<script src="./fortune-memory.js?v=Y177"></script>
-<script src="./local-fortune-engine.js?v=Y177"></script>
+<script src="./fortune-memory.js?v=Y178"></script>
+<script src="./local-fortune-engine.js?v=Y178"></script>
 <script src="./games.js?v=5"></script>
 <script>
 const WORKER_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
@@ -599,6 +599,35 @@ const el=id=>document.getElementById(id),photo=el("trainingPhoto"),surface=el("t
 let current=null,previewUrl=null,analysisToken=0,previewBitmap=null;
 const dictionary=memory.getFortuneDictionary();
 symbol.innerHTML='<option value="">Sembol seç</option>'+dictionary.map(item=>'<option value="'+String(item.key).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+String(item.name).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</option>').join("");
+function runTrainingValidation(){
+ const button=el("trainingValidate"),output=el("trainingValidationResult");
+ button.disabled=true;output.textContent="Eğitim örnekleri kontrol ediliyor…";
+ try{
+  const report=memory.validateTrainingSet(),percent=value=>Math.round((Number(value)||0)*100)+"%";
+  const summary=document.createElement("div");summary.style.cssText="display:grid;gap:5px";
+  const lines=[
+   "Kullanılabilir örnek: "+report.totalSamples,
+   "Değerlendirilebilen: "+report.tested,
+   "Doğru tanıma: "+report.correct,
+   "Yanlış kabul: "+report.wrong,
+   "Kararsız kalıp reddedilen: "+report.rejected,
+   "Sınanamayan: "+report.notEvaluable,
+   "Değerlendirilenlerde doğruluk: "+percent(report.accuracy),
+   "Kabul edilen sonuçlarda doğruluk: "+percent(report.acceptedAccuracy),
+   "Kapsama oranı: "+percent(report.coverage),
+   "Farklı fincan grubu: "+report.cupGroups
+  ];
+  lines.forEach(line=>{const p=document.createElement("p");p.style.margin="0";p.textContent=line;summary.appendChild(p);});
+  const note=document.createElement("small");note.textContent=report.tested===0?"Henüz yeterli çeşitlilikte örnek yok. Bu rapor tek başına sembol tanımanın hazır olduğu anlamına gelmez.":"Bu sonuçlar mevcut cihazdaki etiketli örneklerin grup bazlı geriye dönük testidir; gerçek kullanım başarısı garantisi değildir.";summary.appendChild(note);
+  if(report.details&&report.details.length){
+   const heading=document.createElement("strong");heading.textContent="Sembol bazında";summary.appendChild(heading);
+   report.details.forEach(item=>{const p=document.createElement("p");p.style.margin="0";p.textContent=item.symbol+" ("+(item.surface==="plate"?"tabak":"fincan")+"): "+item.correct+" doğru, "+item.wrong+" yanlış kabul, "+item.rejected+" reddedildi, "+item.notEvaluable+" sınanamadı.";summary.appendChild(p);});
+  }
+  output.replaceChildren(summary);
+ }catch(error){output.textContent="Doğrulama raporu oluşturulamadı.";}
+ finally{button.disabled=false;}
+}
+el("trainingValidate").addEventListener("click",runTrainingValidation);
 function refreshTrainingReview(){
  const list=el("trainingReviewList"),rows=memory.getTrainingSamples(),dictionary=memory.getFortuneDictionary();
  list.replaceChildren();
