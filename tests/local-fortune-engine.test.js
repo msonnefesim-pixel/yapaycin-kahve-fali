@@ -96,9 +96,9 @@ const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 assert.match(html, /local-fortune-engine\.js\?v=Y180/);
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y179"));
-assert.match(html, /fortune-memory\.js\?v=Y179/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y179"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y180"));
+assert.match(html, /fortune-memory\.js\?v=Y180/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y180"));
 assert.ok(worker.includes("yapaycin-web-v113"));
 
 
