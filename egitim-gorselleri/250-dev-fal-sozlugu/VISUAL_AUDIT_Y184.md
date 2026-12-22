@@ -91,3 +91,24 @@ Bu tur, sembollerin yalnızca hayvan/nesne değil, insan eli ve doğa biçimleri
 - Bu örneklerin tamamı, etiketli ve sembolü özellikle seçilebilir gösterim görselleri niteliğinde; kaynakları doğrulanmış doğal kullanıcı fotoğrafları oldukları kanıtlanmış değil.
 - Bu görsellerden hiçbiri eğitim hafızasına aktarılmadı.
 - İnceleme görsel örneklemidir; dosyaların üretim kaynağına veya 266 dosyanın tamamına dair kesin hüküm değildir.
+
+
+## Beşinci örneklem incelemesi
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `051_Kertenkele.webp` | fincan / kertenkele | Baş, gövde, kuyruk ve ayaklar ayrı ayrı seçilebilen, yüksek kontrastlı bir kertenkele biçimi. |
+| `065_Bocek.webp` | fincan / böcek | Gövde, baş, antenler ve bacaklar simetrik, grafik bir böcek silueti oluşturuyor. |
+| `095_Meditasyon.webp` | fincan / meditasyon | Oturan insan figürü ve bağdaş kurmuş bacaklar çok belirgin bir kompozisyon. |
+| `155_Ucak.webp` | fincan / uçak | Uçak silueti merkezde ve çevresindeki açık alanla güçlü biçimde ayrılmış. |
+| `265_Tabak_El.webp` | tabak / el | Parmaklar ve avuç içi net bir el izi biçiminde; fincan örneğindeki el ile benzer sunum dili taşıyor. |
+| `285_Tabak_Para.webp` | tabak / para | Birkaç yuvarlak, madeni para benzeri kabartı/iz bir arada sunulmuş; doğal telve lekesinden çok hazırlanmış sembol gösterimi izlenimi veriyor. |
+
+Bu turda özellikle soyut/figüratif bir insan pozu ve tabakta para sembolü de incelendi. Para görselinin kaynağı veya telveye nasıl aktarıldığı görüntüden doğrulanamaz; yalnızca düzenli yuvarlak izlerin para benzeri şekilde sunulduğu kaydedilmiştir.
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 25 (18 fincan, 7 tabak).
+- Örnekler genel olarak yüksek okunabilirlikte, sembolü açıkça gösterecek biçimde sunulmuş görsellerdir.
+- Görsel incelemesi kaynak, lisans veya üretim yöntemini kanıtlamaz; 266 dosyanın tamamı için kesin hüküm değildir.
+- Hiçbir örnek eğitim hafızasına aktarılmadı. Otomatik sembol tanıma bu görsellerle eğitilmiş değildir.
