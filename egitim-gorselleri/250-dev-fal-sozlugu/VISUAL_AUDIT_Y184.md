@@ -214,3 +214,25 @@ Fare örneğinde etiket görselden daha az kesin okunuyor; diğer dört görseld
 - Örneklemde sembolü çok açık gösteren kompozisyonlar yanında, fare gibi daha belirsiz etiket eşleşmeleri de bulunuyor.
 - Görsel görünüş; üretim yöntemi, kaynak, telvenin nasıl oluşturulduğu veya lisans hakkında kesin kanıt değildir. Bu sonuç yalnızca incelenen 50 dosyayla sınırlıdır.
 - Hiçbir görsel eğitim hafızasına aktarılmadı. Otomatik sembol tanıma bu arşivle eğitilmedi.
+
+
+## On birinci örneklem incelemesi
+
+Bu turda beş yeni fincan görseli incelendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `055_Balina.webp` | fincan / balina | Büyük gövde, baş ve kuyruk net; balina profili kolayca okunuyor. |
+| `056_Ari.webp` | fincan / arı | Kanatlar, gövde ve antenler ayrı ayrı seçiliyor; merkezde oldukça düzenli bir arı figürü var. |
+| `057_Karinca.webp` | fincan / karınca | Tek bir karınca yerine fincan duvarında çok sayıda küçük karınca figürü ve izleri görülüyor; sahne kompozisyonu belirgin. |
+| `058_UgurBocegi.webp` | fincan / uğur böceği | Gövde, baş ve açık renk benekler çok net; sembol yüksek kontrastla sunulmuş. |
+| `059_Cekirge.webp` | fincan / çekirge | Uzun arka bacaklar, gövde ve antenler belirgin; çekirge profili kolayca ayırt ediliyor. |
+
+Bu grupta etiket-görsel eşleşmeleri güçlü. Özellikle karınca görseli tekil şekil yerine tekrarlanan çoklu figürler içeriyor; ileride gerçek fincan fotoğraflarında tek bölge/tek sembol varsayımının her zaman geçerli olmayabileceğini hatırlatıyor.
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 55 (43 fincan, 12 tabak).
+- Bu beş görselin tümünde etiketlenen canlı/figürler görsel olarak belirgin.
+- Görsel inceleme, fotoğrafların doğal kullanıcı fincanlarından geldiğini, üretim yöntemini veya lisansını kanıtlamaz. Değerlendirme yalnızca incelenen 55 dosyayla sınırlıdır.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; otomatik sembol tanıma bu arşivle eğitilmedi.
