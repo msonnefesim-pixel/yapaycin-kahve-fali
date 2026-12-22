@@ -319,3 +319,23 @@ Bu turda manifest sırasındaki 075–079 numaralı beş yeni fincan görseli in
 - Bu turda beş yeni dosya incelendi; 075, 076 ve 077 çok net semboller, 078 daha belirsiz, 079 ise belirgin bir figür sunuyor.
 - Önceki kümülatif sayımda hata vardı. Rapor içindeki dosya adları tekilleştirildiğinde bu tur öncesinde **62 benzersiz görsel (50 fincan, 12 tabak)** bulunuyordu. Bu beş yeni fincan görseliyle doğru toplam **67 benzersiz görsel (55 fincan, 12 tabak)** oldu.
 - Görsellerin gerçek kullanıcı fincanlarından geldiği, telvenin doğal biçimde bu şekilleri oluşturduğu veya kaynak/lisans durumu kanıtlanmış değildir. Hiçbir görsel eğitim hafızasına aktarılmadı.
+
+
+## On altıncı örneklem incelemesi
+
+Bu turda manifest sırasındaki 080–084 numaralı beş yeni fincan görseli incelendi.
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| 080_Damat.webp | fincan / damat | Takım elbiseli erkek figürü baş, gövde ve kıyafet ayrıntılarıyla çok net; telve özellikle figür biçiminde düzenlenmiş izlenimi veriyor. |
+| 081_InsanSilueti.webp | fincan / insan silueti | Açık renk insan silueti koyu telve alanı içinde belirgin; baş ve gövde kolayca seçiliyor. |
+| 082_Dudak.webp | fincan / dudak | İki dudak ve aradaki ince açıklık kusursuza yakın biçimde ayrışıyor; güçlü bir sembol sunumu izlenimi var. |
+| 083_Kulak.webp | fincan / kulak | Kulak dış hattı ve iç kıvrımları çok net, çizgisel ve kontrollü. |
+| 084_Burun.webp | fincan / burun | Burun profili kısmen seçiliyor; çevresindeki telve yoğunluğu nedeniyle sınırlar diğer örneklere göre daha az net. Etiket eşleşmesi orta güven düzeyinde. |
+
+### Bu turun değerlendirmesi
+
+- Beş dosyanın tamamı incelendi. Damat, insan silueti, dudak ve kulak belirgin; burun yorumu daha belirsiz.
+- Önceki raporun dosya adları tekilleştirilmiş toplamı bu tur öncesinde **62 benzersiz görsel** idi. Bu beş yeni dosyayla toplam **67 benzersiz görsel** oldu.
+- Bu beş dosyanın tamamı fincan görselidir. Kaynak/provenans ve lisans doğrulanmış değildir; görünüşleri doğal kullanıcı telvesi olduklarını kanıtlamaz.
+- Hiçbir görsel eğitim hafızasına aktarılmadı.
