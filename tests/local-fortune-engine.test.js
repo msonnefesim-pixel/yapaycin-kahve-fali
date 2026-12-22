@@ -95,11 +95,11 @@ const fs = require("node:fs");
 const path = require("node:path");
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
-assert.match(html, /local-fortune-engine\.js\?v=Y175/);
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y175"));
-assert.match(html, /fortune-memory\.js\?v=Y175/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y175"));
-assert.ok(worker.includes("yapaycin-web-v108"));
+assert.match(html, /local-fortune-engine\.js\?v=Y176/);
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y176"));
+assert.match(html, /fortune-memory\.js\?v=Y176/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y176"));
+assert.ok(worker.includes("yapaycin-web-v109"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
@@ -133,7 +133,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v108"));
+assert.ok(worker.includes("yapaycin-web-v109"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -173,9 +173,15 @@ assert.match(html, /trainingOverlay/);
 assert.match(html, /region.addEventListener\("change",drawOverlay\)/);
 assert.match(html, /surface.addEventListener\("change"[\s\S]*analyzeSelectedPhoto/);
 assert.match(html, /analyzeTrainingPhoto/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y175"));
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y175"));
-assert.ok(worker.includes("yapaycin-web-v108"));
+assert.match(html, /trainingExport/);
+assert.match(html, /trainingImportFile/);
+assert.match(html, /trainingImport/);
+assert.match(html, /memory\.exportTrainingSamples\(\)/);
+assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
+assert.match(html, /Mevcut kayıtlar silinmez/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y176"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y176"));
+assert.ok(worker.includes("yapaycin-web-v109"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
