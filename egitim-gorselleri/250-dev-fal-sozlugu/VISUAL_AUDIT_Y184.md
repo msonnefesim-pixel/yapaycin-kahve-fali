@@ -69,3 +69,25 @@ Bu ek örnekler de ilk turdaki izlenimi destekliyor: farklı sembol kategorileri
 | `297_Tabak_SoruIsareti.webp` | tabak / soru işareti | Soru işareti telveyle neredeyse grafik bir işaret gibi, çok yüksek okunabilirlikte oluşturulmuş. |
 
 Bu iki örnek de belirgin sembol sunumu eğilimini destekliyor. İncelenen toplam örnek sayısı 14 oldu: 11 fincan ve 3 tabak. Bu hâlâ 266 dosyanın tamamını temsil eden istatistiksel bir örneklem değildir; kaynak/provenans doğrulaması yerine geçmez. Hiçbir görsel eğitim hafızasına aktarılmadı.
+
+
+## Dördüncü örneklem incelemesi
+
+Bu turda farklı görsel kategorileri ve tabak yüzeyi de örneklendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `050_Timsah.webp` | fincan / timsah | Uzun gövde, baş ve kuyruk tek bir timsah silueti oluşturuyor; biçim kolay seçiliyor. |
+| `074_El.webp` | fincan / el | Parmaklar ve avuç içi belirgin bir el izi/silueti halinde. |
+| `122_Gunes.webp` | fincan / güneş | Merkez çevresine düzenli biçimde dağılan ışınlar grafik bir güneş görünümü veriyor. |
+| `267_Tabak_Dag.webp` | tabak / dağ | Birden fazla sivri tepe ve sırt çizgisi dağ siluetini belirginleştiriyor; telve dokusu önceki bazı örneklere göre daha düzensiz. |
+| `280_Tabak_Guvercin.webp` | tabak / güvercin | Baş, gövde, kanat ve kuyruk ayrıntıları okunaklı bir kuş siluetinde birleşiyor. |
+
+Bu tur, sembollerin yalnızca hayvan/nesne değil, insan eli ve doğa biçimleri gibi farklı kategorilerde de önceden okunabilir şekilde sunulduğunu gösteriyor. Dağ örneği daha düzensiz telve dokusu taşısa da tek başına doğal, kullanıcı kaynaklı eğitim fotoğrafı olduğunu kanıtlamaz.
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 19 (14 fincan, 5 tabak).
+- Bu örneklerin tamamı, etiketli ve sembolü özellikle seçilebilir gösterim görselleri niteliğinde; kaynakları doğrulanmış doğal kullanıcı fotoğrafları oldukları kanıtlanmış değil.
+- Bu görsellerden hiçbiri eğitim hafızasına aktarılmadı.
+- İnceleme görsel örneklemidir; dosyaların üretim kaynağına veya 266 dosyanın tamamına dair kesin hüküm değildir.
