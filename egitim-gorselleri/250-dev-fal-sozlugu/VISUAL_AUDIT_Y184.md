@@ -258,3 +258,25 @@ Bu grup önemli bir ayrım gösteriyor: bazı dosyalarda etiketlenen canlı aç�
 - Bu beşli içinde en az iki örneğin etiketi yalnızca görüntüden güvenle doğrulanamıyor.
 - Görsellerin kaynağı, üretim yöntemi ve lisansı görünüşten kanıtlanamaz; kalan 206 dosya henüz incelenmedi.
 - Hiçbir görsel eğitim hafızasına aktarılmadı. Arşiv, gerçek kullanıcı fotoğraflarıyla karıştırılmadı ve otomatik sembol tanıma bu arşivle eğitilmedi.
+
+
+## On üçüncü örneklem incelemesi
+
+Bu turda beş yeni fincan görseli incelendi:
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `065_Bocek.webp` | fincan / böcek | Baş, gövde, kanatlar/sert kanat örtüleri ve bacaklar simetrik, çok belirgin bir böcek figürü oluşturuyor. |
+| `066_Solucan.webp` | fincan / solucan | Koyu iz kıvrımlı ve uzun; ancak baş, segment veya ayırt edici solucan ayrıntısı görünmüyor. Etiket yalnızca görüntüden doğrulanamıyor. |
+| `067_DenizKabugu.webp` | fincan / deniz kabuğu | Telve geniş, dallanan/katmanlı bir alan oluşturuyor; belirgin bir kabuk konturu veya spiral kabuk seçilemiyor. Etiket belirsiz. |
+| `068_Mercan.webp` | fincan / mercan | Dallanmış, ağaçsı yapı çok net; mercan benzeri yorum mümkün, ancak ağaç/dal görünümüyle de karışabilir. |
+| `069_Karides.webp` | fincan / karides | Kavisli gövde, kuyruk, bıyık ve küçük uzantılar net; karides figürü güçlü biçimde okunuyor. |
+
+Bu örneklemde iki etiket görselden doğrulanamıyor; mercan ise benzer dallı şekillerle karışabilecek durumda. Bu tür örnekleri otomatik eğitim sınıfına dahil etmek yanlış eşleşme riskini artırır.
+
+### Kümülatif durum
+
+- İncelenen örnek sayısı: 65 (53 fincan, 12 tabak).
+- Bu turda böcek ve karides görselleri belirgin; solucan ve deniz kabuğu etiketleri zayıf, mercan yorumu orta belirsizlikte.
+- Görsel görünüş kaynak, üretim yöntemi veya lisansı kanıtlamaz. Sonuçlar yalnızca incelenen 65 dosya için geçerlidir.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; otomatik sembol tanıma bu arşivle eğitilmedi.
