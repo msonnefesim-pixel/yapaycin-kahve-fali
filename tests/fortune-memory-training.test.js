@@ -1015,8 +1015,8 @@ test("standard and personal local readings reserve the daily quota and release i
 
 test("training UI saves only user-confirmed real photos with a cup group and explicit label",()=>{
  const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
- const start=html.indexOf('el("trainingSave").addEventListener("click",()=>{');
- const end=html.indexOf("\\nclearCanvas();refreshStats();",start);
+ const start=html.indexOf('trainingSave").addEventListener("click",()=>{');
+ const end=html.indexOf("clearCanvas();refreshStats();",start);
  assert.ok(start>=0&&end>start,"training save handler must exist");
  const handler=html.slice(start,end);
  assert.match(handler,/if\(!current\)/,"a photo analysis must exist before saving");
