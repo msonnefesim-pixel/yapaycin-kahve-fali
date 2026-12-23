@@ -448,6 +448,18 @@ function getDailyDeviceId(){
  }
 const DAILY_QUOTA_MESSAGE="Bugünkü ücretsiz fal hakkını kullandın. Yeni ücretsiz fal hakkın Türkiye saatiyle gece yarısı yenilenecek. ☕";
 let quotaCheckState="checking";
+async function reserveDailyQuota(){
+ const deviceId=getDailyDeviceId();
+ if(!deviceId)throw new Error("Cihaz bilgisi alınamadı.");
+ const response=await fetch(WORKER_URL+"quota/reserve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});
+ const data=await response.json();
+ if(!response.ok||data.allowed!==true)throw new Error(data.error||DAILY_QUOTA_MESSAGE);
+ return deviceId;
+}
+async function releaseDailyQuota(deviceId){
+ if(!deviceId)return;
+ try{await fetch(WORKER_URL+"quota/release",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});}catch{}
+}
 async function checkStandardQuota(silent=false){
  const deviceId=getDailyDeviceId();
  if(!deviceId){quotaCheckState="unavailable";if(!silent)message.textContent="Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.";return false;}
@@ -475,12 +487,13 @@ document.querySelectorAll('label[for="cameraPicker"],label[for="picker"],label[f
 checkStandardQuota(true);
 read.onclick=async()=>{
  if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}const deviceId=getDailyDeviceId();if(!deviceId){message.textContent='Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.';return;}
- let fingerprints=[];
+ let fingerprints=[],reservedDeviceId="";
  try{
   fingerprints=await YaPaYCiNFalMemory.fingerprintFiles(files);
   const previous=YaPaYCiNFalMemory.findRepeat(fingerprints);
   if(previous){message.textContent='Bu fincanı daha önce '+YaPaYCiNFalMemory.dateLabel(previous)+' tarihinde yorumlamıştık. Aynı fincana yeni bir hikâye uydurmak istemiyorum. ☕';return;}
  }catch(error){fingerprints=[];}
+ try{reservedDeviceId=await reserveDailyQuota();}catch(quotaError){message.textContent=quotaError.message||DAILY_QUOTA_MESSAGE;read.disabled=files.length<3;return;}
  read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';visualAnnotations=[];visualMarks.hidden=true;result.hidden=true;
  message.textContent='☕ Fotoğrafların cihazında inceleniyor; fincan görselleri sunucuya gönderilmiyor…';
  try{
@@ -488,6 +501,7 @@ read.onclick=async()=>{
   displayFortuneResult(localResult,fingerprints);
   message.textContent='Falın cihazında hazırlandı. Fotoğrafların bu işlem için sunucuya yüklenmedi. ☕';
  }catch(localError){
+  await releaseDailyQuota(reservedDeviceId);
   message.textContent='Yerel fal hazırlığında sorun oluştu. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';
   read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
  }
@@ -508,6 +522,8 @@ let personalPollActive=false;
 async function pollPersonalJob(jobId,token){if(personalPollActive)return;personalPollActive=true;try{for(let attempt=0;attempt<90;attempt++){try{const response=await fetch(WORKER_URL+"jobs/"+encodeURIComponent(jobId)+"?token="+encodeURIComponent(token),{cache:"no-store"});const data=await response.json();if(response.ok&&data.status==="done"){const savedFiles=files.slice();files.splice(0,files.length,...personalFiles);displayFortuneResult({...data.result,annotations:[]},personalFingerprints,"personal");files.splice(0,files.length,...savedFiles);read.disabled=savedFiles.length<3;personalStep("entry");document.querySelector("#personalResult").scrollIntoView({behavior:"smooth",block:"start"});personalMessage.textContent="Kişiye özel falın hazır! ☕";if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(jobId);return;}if(data.status==="error"){personalMessage.textContent=data.error||"Falın hazırlanamadı. Fotoğraflarını kontrol edip tekrar deneyebilirsin.";personalRead.disabled=personalFiles.length<3;personalRead.textContent="📤 Fotoğrafları Yükle";return;}}catch{}await new Promise(resolve=>setTimeout(resolve,5000));}personalMessage.textContent="Falın hazırlanmaya devam ediyor. Biraz sonra tekrar kontrol edebilirsin.";}finally{personalPollActive=false;}}
 personalRead.onclick=async()=>{
  if(personalFiles.length<3||personalFiles.length>6){personalMessage.textContent="En az 3, en fazla 6 fotoğraf gerekli.";return;}
+ let reservedDeviceId="";
+ try{reservedDeviceId=await reserveDailyQuota();}catch(quotaError){personalMessage.textContent=quotaError.message||DAILY_QUOTA_MESSAGE;personalRead.disabled=personalFiles.length<3;return;}
  personalRead.disabled=true;personalRead.textContent="☕ Falın hazırlanıyor...";
  personalMessage.textContent="☕ Fotoğrafların cihazında inceleniyor; fincan görselleri sunucuya gönderilmiyor…";
  try{
@@ -517,6 +533,7 @@ personalRead.onclick=async()=>{
   if(!shown)throw new Error("Yerel fal sonucu ekranda açılamadı.");
   personalMessage.textContent="Kişiye özel falın cihazında hazırlandı. Fotoğrafların sunucuya yüklenmedi. ☕";
  }catch(error){
+  await releaseDailyQuota(reservedDeviceId);
   personalMessage.textContent=error.message||"Yerel fal hazırlığında sorun oluştu. Fotoğraflarını kontrol edip yeniden deneyebilirsin.";
   personalRead.disabled=personalFiles.length<3;personalRead.textContent="📤 Fotoğrafları işle";
  }
