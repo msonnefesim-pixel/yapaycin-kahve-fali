@@ -500,3 +500,33 @@ Bu turda manifestte fincan olarak kayıtlı on yeni dosya açılarak görsel iç
 ### Güncel benzersiz dosya sayımı
 
 Önceki raporun erişilebilen tam metninde tekilleştirilmiş sayım 118 idi (106 fincan, 12 tabak). Bu turdaki on yeni ve benzersiz dosyanın tamamı manifestte fincan olarak kayıtlı olduğundan güncel toplam **128 benzersiz görsel: 116 fincan ve 12 tabak** olarak güncellendi. Sayım, raporda açıkça listelenen dosya adlarına dayanır; henüz incelenmeyen arşiv dosyaları bu sayıya dahil değildir.
+
+
+## Yeni örneklem incelemesi: 196–205
+
+Bu turda manifestte fincan olarak kayıtlı on yeni dosya tek tek açılarak incelendi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| `196_Bardak.webp` | fincan / bardak | Bardak silueti fincanın dışında, arka plandaki duvar yüzeyinde telveyle çizilmiş. Fincan içi sembol örneği olarak yüzey/konum uyumsuz. |
+| `197_Mum.webp` | fincan / mum | Fincan tabanında mum biçimi çok net; üstte gerçek alev görüntüsü de var. Alevin telve deseninden geldiği söylenemez; fotoğraf kontrollü/kompoze görünüyor. |
+| `198_Lamba.webp` | fincan / lamba | Abajur başlığı, gövde ve ayak tek parça lamba silueti oluşturuyor; çok net ve düzenli. |
+| `199_Ampul.webp` | fincan / ampul | Ampulün yuvarlak başı ve çizgili vida tabanı açıkça seçiliyor; güçlü etiket eşleşmesi. |
+| `200_Semsiye.webp` | fincan / şemsiye | Kubbe, dilimli kenar ve kıvrık sap net; tek sembollü, düzenlenmiş bir kompozisyon. |
+| `201_Canta.webp` | fincan / çanta | Gövde, üst kenar ve sap belirgin; çanta biçimi kolayca ayırt ediliyor. |
+| `202_Ayakkabi.webp` | fincan / ayakkabı | Görsel özellikle yüksek topuklu kadın ayakkabısı biçiminde; genel “ayakkabı” etiketinden daha dar bir şekil. |
+| `203_Elbise.webp` | fincan / elbise | Baş/üst gövde ve geniş etekli elbise silueti çok belirgin; insan figürüyle birleştirilmiş stilize kompozisyon. |
+| `204_Pantolon.webp` | fincan / pantolon | Bel kısmı ve iki paça net; pantolon şekli kolayca tanınıyor. |
+| `205_Gomlek.webp` | fincan / gömlek | Yaka, omuzlar, kısa kollar ve gövde belirgin; gömlek/tişört benzeri siluet çok net. |
+
+### Bu turun değerlendirmesi
+
+- On dosyanın tamamı açıldı; manifestte onunun da yüzeyi fincan olarak kayıtlı.
+- `196_Bardak.webp` sembolü fincan dışında, duvar yüzeyinde. Bu nedenle fincan içi telve sembolü olarak geçerli değil.
+- `197_Mum.webp` içinde alevin fotoğrafik olarak bulunması, telve analizinde alev algılandığı anlamına gelmez; alev ayrı görsel unsur olarak değerlendirilmelidir.
+- Kalan sekiz şekil çok net ve tek sembollü/özenle düzenlenmiş görünüyor. Kaynak ve üretim geçmişi bilinmediğinden gerçek kullanıcı fincanı oldukları kanıtlanmış değildir.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; `saveTrainingSample()` çağrılmadı ve otomatik sembol tanıma bu arşivle eğitilmedi.
+
+### Güncel benzersiz dosya sayımı
+
+Önceki raporun erişilebilen tam metninde tekilleştirilmiş sayım 128 idi (116 fincan, 12 tabak). Bu turdaki on yeni ve benzersiz dosyanın tamamı manifestte fincan olarak kayıtlı olduğundan güncel toplam **138 benzersiz görsel: 126 fincan ve 12 tabak** olarak güncellendi. Sayım, raporda açıkça listelenen dosya adlarına dayanır; henüz incelenmeyen arşiv dosyaları bu sayıya dahil değildir.
