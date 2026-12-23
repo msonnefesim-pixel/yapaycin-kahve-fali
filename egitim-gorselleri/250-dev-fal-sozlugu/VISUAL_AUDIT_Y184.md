@@ -952,3 +952,28 @@ Bu turda 196–205 aralığındaki 10 WEBP dosyasının tamamı tek tek açılar
 - 10 etiketin tamamı genel görsel biçimle uyumlu bulundu.
 - Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 206–215
+
+Bu turda 206–215 aralığındaki 10 WEBP dosyasının tamamı tek tek açılarak kontrol edildi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 206_Ceket.webp | fincan / ceket | Yaka, ön gövde ve iki kol biçimi seçiliyor; etiketle uyumlu. |
+| 207_Kravat.webp | fincan / kravat | Düğüm ve aşağı doğru daralan/ucu sivrilen kravat gövdesi net; güçlü eşleşme. |
+| 208_Kolye.webp | fincan / kolye | Boyun çevresini izleyen zincir ve merkezde sarkan kolye ucu belirgin; güçlü eşleşme. |
+| 209_Bilezik.webp | fincan / bilezik | Kapalı, yuvarlak halka biçimi belirgin. Bilezik etiketiyle uyumlu; halka tek başına olduğundan yüzük/bilezik ayrımı görselden kesinleştirilemez. |
+| 210_Kupe.webp | fincan / küpe | İki adet kancalı, aşağı sarkan küpe şekli belirgin; güçlü eşleşme. |
+| 211_Elma.webp | fincan / elma | Yuvarlak meyve gövdesi, sap ve yaprak net; güçlü eşleşme. |
+| 212_Armut.webp | fincan / armut | Dar üst ve geniş alt gövde ile kıvrık sap belirgin; güçlü eşleşme. |
+| 213_Muz.webp | fincan / muz | Uzun, belirgin kıvrımlı muz silueti net; güçlü eşleşme. |
+| 214_Cilek.webp | fincan / çilek | Kalp biçimli meyve gövdesi ve üstte yaprak/çanak yaprakları belirgin; güçlü eşleşme. |
+| 215_Uzum.webp | fincan / üzüm | Bir araya gelmiş çok sayıda yuvarlak üzüm tanesi ve üstte kıvrımlı sap belirgin; güçlü eşleşme. |
+
+### Değerlendirme
+
+- 206–215 aralığındaki 10 dosyanın tamamı açıldı ve görsel olarak kontrol edildi.
+- 10 etiketin tamamı genel görsel biçimle uyumlu bulundu; 209 numarada halka biçimi bilezikle uyumlu olsa da yüzükle görsel ayrımı yapılamaz.
+- Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
