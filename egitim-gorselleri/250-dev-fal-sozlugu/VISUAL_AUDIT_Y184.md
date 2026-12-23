@@ -1068,3 +1068,21 @@ Bu turda 251–264 aralığından 251–264 arasındaki aşağıdaki 14 tabak do
 - 251–264 aralığındaki 14 dosya açıldı ve kontrol edildi; tamamı etiketleriyle uyumlu.
 - 265–270 bu ek kaydın kapsamına dahil edilmedi; ayrıca denetlenmeden tamamlandı sayılmayacak.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 265–270
+
+Bu turda 265–270 aralığındaki altı tabak WEBP dosyası tek tek açılarak kontrol edildi.
+
+| Dosya | Etiket | Görsel gözlem |
+|---|---|---|
+| 265_Tabak_El.webp | el | Avuç içi ve beş parmak biçimi belirgin; güçlü eşleşme. |
+| 266_Tabak_Yol.webp | yol | Kıvrılarak uzaklaşan yol, çevresel arazi ve küçük yerleşim izleri belirgin; güçlü eşleşme. |
+| 267_Tabak_Dag.webp | dağ | Birden fazla sivri dağ zirvesi ve yamaçlar net; güçlü eşleşme. |
+| 268_Tabak_Kopru.webp | köprü | Kemer/bağlantı biçimi seçiliyor ancak köprü tabliyesi ve ayakları net değil; orta güven. |
+| 269_Tabak_Melek.webp | melek | İnsan silueti, kanatlar ve baş çevresindeki hale belirgin; güçlü eşleşme. |
+| 270_Tabak_Yilan.webp | yılan | Uzun kıvrımlı gövde ve baş biçimi belirgin; güçlü eşleşme. |
+
+- 265–270 aralığındaki altı dosya açıldı ve kontrol edildi.
+- 268 köprü görseli orta güvenli; diğer beş etiket belirgin biçimde uyumlu.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
