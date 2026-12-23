@@ -697,3 +697,41 @@ Bu gruptaki on görsel GitHub deposundaki özgün WebP dosyaları açılarak tek
 ### Güncel benzersiz dosya sayımı
 
 Raporun önceki toplamı 182 benzersiz dosyaydı (170 fincan, 12 tabak). Bu turda 10 yeni tabak dosyası incelendi. Güncel rapor toplamı 192 benzersiz dosya: 170 fincan ve 22 tabak. 251–270 aralığına ilişkin önceki sohbet notları bu raporda ayrıca görsel olarak doğrulanmış sayılmamıştır.
+
+## Son tabak grubu: 281–300
+
+Manifestteki son 20 tabak görseli açılarak tek tek incelendi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 281_Tabak_Bebek.webp | tabak / bebek | Baş ve kıvrılmış gövde/kol-bacak kütleleriyle bebek profili seçiliyor; orta-yüksek güven. |
+| 282_Tabak_Gelin.webp | tabak / gelin | Gelin profili, geniş elbise ve uzun duvak çizgileri belirgin; güçlü eşleşme. |
+| 283_Tabak_Damat.webp | tabak / damat | Erkek profili, takım elbise yakası ve papyon belirgin; güçlü eşleşme. |
+| 284_Tabak_Tac.webp | tabak / taç | Birden fazla sivri uçlu taç biçimi net; güçlü eşleşme. |
+| 285_Tabak_Para.webp | tabak / para | Birkaç yuvarlak madeni para/jeton biçimi açıkça görülüyor; para etiketiyle uyumlu. |
+| 286_Tabak_Mektup.webp | tabak / mektup | Dikdörtgen zarf, kapak çizgileri ve ortada kalp biçimi net; güçlü eşleşme. |
+| 287_Tabak_Ucak.webp | tabak / uçak | Kanatlar, gövde ve kuyruk görünümü olan uçak silueti net. |
+| 288_Tabak_Gemi.webp | tabak / gemi | Gövde, direkler, yelkenler ve dalga çizgileri belirgin; güçlü eşleşme. |
+| 289_Tabak_Araba.webp | tabak / araba | Otomobil gövdesi, camlar ve iki tekerlek açıkça seçiliyor; çok güçlü eşleşme. |
+| 290_Tabak_Merdiven.webp | tabak / merdiven | İki yan taşıyıcı ve düzenli basamaklar belirgin; güçlü eşleşme. |
+| 291_Tabak_Kapi.webp | tabak / kapı | Kemerli kapı gövdesi ve kapı kolu noktası net; güçlü eşleşme. |
+| 292_Tabak_Pencere.webp | tabak / pencere | Dört bölmeli pencere çerçevesi ve kemerli üst kısım açık; güçlü eşleşme. |
+| 293_Tabak_Bulut.webp | tabak / bulut | Üstte kümelenen açık renkli kabarık alanlar bulut/yağmur bulutu izlenimi veriyor; orta güven, tek başına güçlü bulut silueti değil. |
+| 294_Tabak_Yagmur.webp | tabak / yağmur | Çok sayıda damla ve aşağı yönlü akış izleri net; güçlü eşleşme. |
+| 295_Tabak_Ates.webp | tabak / ateş | Yukarı uzanan, farklı boylarda alev dilleri belirgin; güçlü eşleşme. |
+| 296_Tabak_Simsek.webp | tabak / şimşek | Keskin zikzaklı yıldırım biçimi çok net; güçlü eşleşme. |
+| 297_Tabak_SoruIsareti.webp | tabak / soru işareti | Kıvrımlı soru işareti ve ayrı nokta net; çok güçlü eşleşme. |
+| 298_Tabak_Carpi.webp | tabak / çarpı | İki çapraz çizginin oluşturduğu X biçimi net; güçlü eşleşme. |
+| 299_Tabak_Sonsuzluk.webp | tabak / sonsuzluk | Yatay sekiz/sonsuzluk döngüsü net; çok güçlü eşleşme. |
+| 300_Tabak_Ucgen.webp | tabak / üçgen | Üç kenarlı kapalı üçgen biçimi net; güçlü eşleşme. |
+
+### Bu turun değerlendirmesi
+
+- 281–300 aralığındaki 20 dosyanın tamamı açıldı ve incelendi.
+- 19 görselin etiketi belirgin veya yeterince uyumlu; 293 Bulut orta güvenli olarak işaretlendi.
+- Bu son grupla manifestteki 300 görselin tamamı için görsel inceleme turu tamamlandı; ancak önceki denetim raporunun ayrıntılı kayıtları yalnızca kendi raporunda açılıp incelenmiş grupları kapsar. Sohbet notlarıyla rapor kayıtlarını birbirine karıştırmamak gerekir.
+- Kaynak ve lisans bilgisi bilinmediğinden bu arşiv görselleri gerçek kullanıcı fincanı fotoğrafı olarak kabul edilmemelidir. Hiçbiri eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+### Güncel rapor sayımı
+
+Önceki rapor toplamı 192 benzersiz dosyaydı (170 fincan, 22 tabak). Bu son turda 20 yeni tabak dosyası incelendi. Rapor toplamı 212 benzersiz dosyaya ulaştı: 170 fincan ve 42 tabak.
