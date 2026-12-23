@@ -39,3 +39,13 @@ Denetim yalnızca `local-fortune-engine` dalında yapılmıştır. Ana dal ve ca
 2. Denetlenen görsellerin şüpheli etiketlerini ayrı inceleme listesinde tutmak; kanıt olmadan otomatik düzeltmemek.
 3. Kullanıcının kendi gerçek fincan/tabak fotoğraflarıyla, açık etiket onayı ve fincan grubu ayrımı korunarak örnek toplamak.
 4. Sınıf bazında doğruluk, yanlış pozitif ve kapsama oranlarını bağımsız fincan gruplarında ölçmeden üretim tanıması iddiasında bulunmamak.
+
+
+## Y188 — bağımsız fincan grubu doğrulaması (23 Aralık 2026)
+
+- `validateTrainingSet()` artık her test örneğinin ait olduğu fincan grubunu eğitimden çıkarıyor ve her aday sembol için kalan eğitim örneklerinin en az 3 ayrı fincan grubundan gelmesini şart koşuyor.
+- Böylece aynı fincandan çekilmiş çok sayıda fotoğraf, bağımsız fincanlardan gelmiş örnekler gibi sayılarak doğruluk ölçümünü yapay biçimde yükseltemiyor.
+- Regresyon testi, iki sembolün her birinde üç fotoğrafın tek bir fincan grubunda, bir fotoğrafın da ayrı bir grupta bulunduğu senaryoyu kuruyor. Bu senaryoda doğrulama 8 örneğin tamamını `notEvaluable` saymalı; 0 örnek test edilmiş kabul edilmeli.
+- Üretim sınıflandırma eşiği değiştirilmedi: sembol başına en az 4 onaylı örnek, en az 2 farklı fincan grubu, iki aday sınıf, benzerlik en az 0.88 ve ikinci sınıfa fark en az 0.10.
+- Doğrulama henüz gerçek kullanıcı fotoğrafları üzerinde ölçülmedi. Bu değişiklik değerlendirme yöntemini sıkılaştırır; model doğruluğunu kanıtlamaz.
+- Run #309 (`607f8c3`) ve Run #310 (`868ebd1`) başarılıdır. Ana dal ve canlı uygulama değiştirilmemiştir.
