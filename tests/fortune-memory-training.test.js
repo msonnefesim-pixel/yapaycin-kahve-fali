@@ -179,7 +179,7 @@ test("stores a user-labeled real photo with cup, image and zone provenance",()=>
  assert.equal(api.saveTrainingSample(key,features(),metadata).ok,true);
  const sample=api.getTrainingSamples()[0];
  assert.equal(sample.source,"real-photo");assert.equal(sample.labelStatus,"user_labeled");
- assert.equal(sample.cupId,"cup-01");assert.equal(sample.imageId,"image-01");assert.equal(sample.zone,"upper");
+ assert.equal(sample.cupId,"cup-01");assert.equal(sample.imageId,"1c6239cb62a4394a");assert.equal(sample.zone,"upper");
  assert.equal(api.getTrainingStats().eligibleTotal,1);
 });
 
