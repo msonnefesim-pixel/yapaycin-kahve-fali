@@ -452,3 +452,21 @@ Hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi sayılmad�
 Bu grupta yaprak, mantar ve dağ biçimleri oldukça kolay okunuyor; özellikle 115–117 tek hedef sembolü merkezleyen düzenli kompozisyonlar. 119 için yanardağ yorumu daha belirsiz ve alternatif şekil okumaları mümkün. Yalnızca görsellerden kaynak veya üretim yöntemi kanıtlanamaz.
 
 Hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi; `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
+
+
+## Yeni örneklem incelemesi: 121–125
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `121_Col.webp` | fincan / çöl | Fincanın içinde dalgalı, katmanlı ve birbirini izleyen açık-koyu çizgiler görülüyor. Çöl kum tepeleri/ufuk çizgileri gibi okunabilir; ancak tek ve kesin bir çöl silueti değil. Etiket yorumsal. |
+| `122_Gunes.webp` | fincan / güneş | Merkezî koyu daireden çevreye yayılan çok sayıda ışın net bir güneş biçimi oluşturuyor. Bu dosya önceki örneklemde de incelenmişti; tekrar sayılmadı. |
+| `123_Ay.webp` | fincan / ay | Fincanın üst sol iç yüzeyinde belirgin hilal biçimi var; alt bölümdeki telve lekeleri ay sembolünün parçası olarak güvenle yorumlanamıyor. Hilal eşleşmesi güçlü. |
+| `124_Yildiz.webp` | fincan / yıldız | Beş köşeli, dolu yıldız biçimi çok net ve yüksek kontrastlı; tek hedef sembolü merkezde sunulmuş. |
+| `125_KayanYildiz.webp` | fincan / kayan yıldız | Uzun, çapraz bir iz ve uçta yoğunlaşan telve yıldız/kayan yıldız yorumunu destekliyor; ancak belirgin beş köşeli yıldız başı seçilmediğinden etiket orta güven düzeyinde. |
+
+Bu turda 121, 123, 124 ve 125 yeni benzersiz dosyalar olarak incelendi. 122_Gunes.webp daha önce incelendiği için tekrar sayılmadı. Görsel görünümü dosyaların doğal kullanıcı telvesi olduğunu, kaynağını, üretim yöntemini veya lisansını kanıtlamaz. Hiçbir görsel eğitim hafızasına aktarılmadı; arşiv otomatik sembol tanıma için kullanılmadı.
+
+
+### Güncel benzersiz dosya sayımı
+
+Dosya adları tekilleştirilerek sayıldığında raporda 87 benzersiz görsel bulunuyor: 75 fincan ve 12 tabak. Önceki ara toplamlar yerine bu tekilleştirilmiş sayım esas alınmalıdır.
