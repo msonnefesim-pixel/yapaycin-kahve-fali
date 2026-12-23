@@ -1195,3 +1195,69 @@ Bu turda aşağıdaki 50 WebP dosyasının her biri GitHub dalından ayrı ayrı
 - Görsellerin çoğunda sembol telveyle özellikle belirginleştirilmiş, sunum amaçlı bir şekil olarak görünüyor. Bu gözlem görsellerin üretim kaynağını veya lisansını kanıtlamaz.
 - Hiçbir görsel gerçek kullanıcı fotoğrafı olarak doğrulanmadı ve hiçbiri eğitim hafızasına aktarılmadı; `saveTrainingSample()` çağrılmadı.
 - Bu inceleme yalnızca görsel/etiket tutarlılığı içindir; gerçek fincan fotoğraflarında model doğruluğu kanıtı değildir.
+
+
+## Altıncı kapsamlı görsel denetim turu — 085–134 (23 Aralık 2026)
+
+Bu turdaki 50 WebP dosyasının tamamı GitHub dalından ayrı ayrı açılarak görsel içerikleri incelendi. Etiketler yalnızca dosya adına göre onaylanmadı.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 085_Beyin.webp | beyin | Beyin kıvrımlarını andıran girintili-çıkıntılı merkezi şekil var; beyin görünümü seçiliyor, orta-yüksek güven. |
+| 086_Kemik.webp | kemik | İki ucu geniş, ortası dar kemik silueti net. |
+| 087_KuruKafa.webp | kuru kafa | Göz boşlukları, burun boşluğu ve diş sırası belirgin; güçlü eşleşme. |
+| 088_Hayalet.webp | hayalet | Örtülü insan/ruh silueti ve yüz izleri var; hayalet yorumu mümkün, ancak kumaşlı insan siluetinden kesin ayrılmıyor. Orta güven. |
+| 089_Melek.webp | melek | İnsan silueti, iki yana açılan kanatlar ve elbise biçimi net. |
+| 090_Seytan.webp | şeytan | Boynuz benzeri iki çıkıntı ve insan başı/profilini andıran şekil var; şeytan etiketi yorum gerektiriyor, orta-düşük güven. |
+| 091_KralKralice.webp | kral/kraliçe | Taçlı bir insan profili belirgin; kral/kraliçe ayrımı görselden yapılamaz. |
+| 092_IkiKisi.webp | iki kişi | Birbirine dönük iki insan profili net. |
+| 093_Aile.webp | aile | El ele duran iki yetişkin ve iki çocuk silueti belirgin. |
+| 094_KosanInsan.webp | koşan insan | Üst sol bölgede hareketli insanı andıran şekil var; bacak/kol hareketi küçük ve tam net değil. Orta güven. |
+| 095_Meditasyon.webp | meditasyon | Bağdaş kurmuş, elleri dizlere yakın simetrik oturan insan silueti belirgin. |
+| 096_TirmananInsan.webp | tırmanan insan | Yukarı uzanan kol ve basamak/kaya yüzeyine tutunan insan biçimi net. |
+| 097_DansEdenKadin.webp | dans eden kadın | Bir kolu yukarıda, diğeri açık, etek/elbise hareketi olan dansçı silueti belirgin. |
+| 098_Dedektif.webp | dedektif | Şapkalı, paltolu insan silueti seçiliyor; dedektiflik mesleğini tek başına kanıtlayan ayrıntı yok. Orta güven. |
+| 099_Buyucu.webp | büyücü | Sivri şapka, uzun giysi ve asa benzeri nesne belirgin. |
+| 100_DenizKizi.webp | deniz kızı | İnsan üst gövdesi ve balık kuyruğunu andıran alt bölüm belirgin. |
+| 101_Peri.webp | peri | Küçük insan silueti ve iki kanat net; peri etiketiyle uyumlu. |
+| 102_Vampir.webp | vampir | Pelerinli insan profili ve sivri diş izlenimi veren yüz biçimi var; vampir yorumu mümkün ama kesin değil. Orta güven. |
+| 103_KasliKol.webp | kaslı kol | Bükülmüş kol ve belirgin pazı biçimi net. |
+| 104_Bacak.webp | bacak | Kalça/uyluk ve aşağı uzanan bacak biçimi seçiliyor; tek bacak olarak okunması daha güvenli. |
+| 105_Dis.webp | diş | Üst taç kısmı ve iki kök çıkıntısı olan diş silueti net. |
+| 106_Agac.webp | ağaç | Gövde, dallar ve geniş taç biçimi belirgin. |
+| 107_CamAgaci.webp | çam ağacı | Katmanlı üçgensi dallar ve sivri tepe çam ağacı görünümünde. |
+| 108_Palmiye.webp | palmiye | İnce gövde ve tepede yelpaze biçimli yapraklar net. |
+| 109_Kaktus.webp | kaktüs | Dikey ana gövde ve iki yana kalkık kollar kaktüs biçiminde. |
+| 110_Cicek.webp | çiçek | Merkez ve çevresine yayılan çok sayıda taç yaprağı belirgin. |
+| 111_Gul.webp | gül | Spiral merkez ve katmanlı taç yaprakları gül görünümünde. |
+| 112_Aycicegi.webp | ayçiçeği | Yuvarlak merkez ve çevresindeki uzun yapraklar ayçiçeğiyle güçlü biçimde uyumlu. |
+| 113_Lale.webp | lale | Tek çiçek başı, uzun sap ve yaprak biçimi net. |
+| 114_DortYaprakliYonca.webp | dört yapraklı yonca | Dört ayrı yaprak ve sap açıkça seçiliyor. |
+| 115_SonbaharYapragi.webp | sonbahar yaprağı | Damarlı, çok loblu akçaağaç benzeri yaprak net; sonbahar mevsimi görselden çıkarılamaz. |
+| 116_YesilYaprak.webp | yeşil yaprak | Tek, oval-mızraksı yaprak ve orta damar belirgin; renk bilgisi telve görselinden doğrulanamaz. |
+| 117_Mantar.webp | mantar | Şapka ve sap biçimi net. |
+| 118_Dag.webp | dağ | Birden çok sivri zirve/dağ sırtı görünümü var; dağ silueti belirgin, orta-yüksek güven. |
+| 119_Yanardag.webp | yanardağ | Yükselen dağ/tepe ve çevreye yayılan akış izleri var; lav püskürmesi açıkça seçilmediğinden yanardağ etiketi orta güvenli. |
+| 120_Ada.webp | ada | Ortada tek, düzensiz koyu kütle var; su/deniz sınırı görünmediği için ada olduğu doğrulanamıyor. Düşük güven; yalnızca ada benzeri leke. |
+| 121_Col.webp | çöl | Katmanlı dalgalı yatay çizgiler görülüyor; kum tepesi/çöl çağrışımı mümkün fakat ayırt edici öğe yok. Düşük-orta güven. |
+| 122_Gunes.webp | güneş | Dairesel merkezden yayılan çok sayıda ışın belirgin. |
+| 123_Ay.webp | ay | Hilal biçimi çok net. |
+| 124_Yildiz.webp | yıldız | Beş köşeli yıldız silueti net. |
+| 125_KayanYildiz.webp | kayan yıldız | Uzun iz ve ucunda parlak/dağılan şekil var; kuyruklu yıldız veya meteor çağrışımı güçlü, kayan yıldız etiketi orta güvenli. |
+| 126_Bulut.webp | bulut | Birkaç dağınık koyu küme görülüyor; tek ve net bulut sınırı yok. Düşük güven. |
+| 127_Yagmur.webp | yağmur | Çok sayıda aşağı yönlü damla/akış çizgisi belirgin. |
+| 128_Simsek.webp | şimşek | Keskin zikzaklı, aşağı uzanan yıldırım biçimi net. |
+| 129_Gokkusagi.webp | gökkuşağı | Birbirini izleyen geniş kavisli yaylar belirgin; renkler telve fotoğrafından doğrulanamaz. |
+| 130_KarTanesi.webp | kar tanesi | Merkezden altı yönlü dallanan simetrik kristal biçimi çok net. |
+| 131_KardanAdam.webp | kardan adam | Üst üste iki yuvarlak gövde, yüz ve iki yana uzanan kollar belirgin. |
+| 132_Ates.webp | ateş | Birkaç yukarı yükselen alev dili seçiliyor; alev biçimiyle uyumlu. |
+| 133_SuDamlasi.webp | su damlası | Tek, sivri uçlu damla biçimi çok net. |
+| 134_Dalga.webp | dalga | Kıvrılarak yükselen büyük su dalgası ve köpük/kıvrım çizgileri belirgin. |
+
+### Tur sonucu ve sınırlar
+
+- 085–134 aralığındaki 50 dosya tek tek açılarak kontrol edildi.
+- Özellikle 090 şeytan, 098 dedektif, 102 vampir, 119 yanardağ, 120 ada, 121 çöl, 125 kayan yıldız ve 126 bulut etiketleri daha düşük güvenle ele alınmalı.
+- 091 görseli taçlı insan profili gösterir; kral mı kraliçe mi olduğu görselden ayrılamaz. 116 görselinde yaprak biçimi görünür, ancak yeşil renk doğrulanamaz.
+- Bu tur da yalnızca arşiv görsellerinin görsel/etiket tutarlılığını değerlendirir. Kaynak/lisans doğrulaması veya gerçek kullanıcı telvesinde tanı başarısı değildir.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; `saveTrainingSample()` çağrılmadı.
