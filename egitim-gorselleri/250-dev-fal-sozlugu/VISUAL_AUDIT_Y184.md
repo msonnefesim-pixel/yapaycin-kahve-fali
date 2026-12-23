@@ -645,3 +645,27 @@ Manifestteki on dosyanın tamamı açılarak incelendi. Görsel gözlemler:
 ### Güncel benzersiz dosya sayımı
 
 Önceki tekilleştirilmiş toplam 167 benzersiz görsel (155 fincan, 12 tabak) idi. Bu turdaki on dosya yeni ve benzersizdir; manifestte hepsi fincan olarak etiketlendi. Güncel rapor toplamı 177 benzersiz görsel: 165 fincan ve 12 tabak oldu. Sayım manifest sınıfını esas alır.
+
+
+## Son örneklem incelemesi: 246–250
+
+Manifestteki son beş dosyanın tamamı açılarak incelendi. Görsel gözlemler:
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 246_Masa.webp | fincan / masa | Yuvarlak masa tablası ve iki yanında sandalyeler açıkça seçiliyor. Hedef “masa” var, ancak kompozisyon masa-sandalye takımı; yalnız masa olarak etiketlemek kısmen eksik. |
+| 247_Yatak.webp | fincan / yatak | Uzun dikdörtgen yatak gövdesi ve baş/yastık bölümü belirgin; yatak silueti güçlü. |
+| 248_Koltuk.webp | fincan / koltuk | Sırtlık, oturma minderi ve iki kolçak net; tekli koltuk biçimi güçlü. |
+| 249_Televizyon.webp | fincan / televizyon | Ekran çerçevesi, gövde ve iki anten çizgisi açıkça görülüyor; çok güçlü eşleşme. |
+| 250_Buzdolabi.webp | fincan / buzdolabı | Dikey dikdörtgen gövde, iki kapak bölümü ve tutamak/ayrım çizgileri belirgin; güçlü eşleşme. |
+
+### Bu turun değerlendirmesi
+
+- 246–250 aralığındaki beş dosyanın tamamı açıldı; beş yeni benzersiz dosya incelendi.
+- Yatak, koltuk, televizyon ve buzdolabı şekilleri belirgin. Masa örneği masa ile iki sandalyeyi birlikte gösterdiği için tek nesne etiketi eksik kalıyor.
+- Bu son grup da hedef nesneleri düzenli ve kolay okunur kompozisyonlarla sunuyor. Görsellerin kaynağı ve lisans durumu bilinmiyor; görünüşleri tek başına gerçek kullanıcı fincanı olduklarını kanıtlamaz.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı. Arşiv, gerçek fotoğraf eğitim verisi olarak kullanılmadı.
+
+### 250 görsellik sözlük denetimi – güncel sayım
+
+Önceki tekilleştirilmiş toplam 177 benzersiz görsel (165 fincan, 12 tabak) idi. Bu turdaki beş dosya yeni ve benzersizdir; manifestte hepsi fincan olarak etiketlendi. Güncel rapor toplamı 182 benzersiz görsel: 170 fincan ve 12 tabak oldu. Bu sayı rapora alınmış benzersiz dosyaları ifade eder; manifest sınıflandırmasını esas alır.
