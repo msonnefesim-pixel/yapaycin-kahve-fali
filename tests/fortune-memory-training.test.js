@@ -650,6 +650,21 @@ test("ellipse detection rejects a smooth lighting gradient without a cup boundar
  assert.equal(result.mask,null);
 });
 
+test("uses geometric evidence as a readable offline fallback without inventing object symbols",()=>{
+ const {api}=engineWith();
+ const text=api.composeGeometricFallback("Fincanda üst bölümde uzun-ince bir iz, orta bölümde yuvarlak bir iz görülüyor.");
+ assert.match(text,/Neyse hâlin, çıksın falın/);
+ assert.match(text,/uzun-ince bir iz/);
+ assert.match(text,/belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor/);
+ assert.doesNotMatch(text,/kuş sembolü öne çıkıyor/);
+});
+test("does not fabricate a geometric fallback when evidence is insufficient",()=>{
+ const {api}=engineWith();
+ const text=api.composeGeometricFallback("");
+ assert.match(text,/yeterince belirgin telve izi seçemedim/);
+ assert.doesNotMatch(text,/Neyse hâlin, çıksın falın/);
+});
+
 test("keeps the primary offline reading safe when the optional geometry adapter throws",()=>{
  const {api}=engineWith();
  const metrics=[{surfaceDetected:true}],photoTypes=["cup"];
