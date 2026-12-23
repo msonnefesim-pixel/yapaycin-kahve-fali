@@ -901,3 +901,29 @@ Bu turda 163–185 aralığındaki 23 WebP dosyasının tamamı depodan tek tek 
 - Yüzük için halka biçimi ölçütü korunmuştur: 165 numaralı görselde halka yoktur; 263 numaralı görseldeki gibi gerçek halka biçimi aranır.
 - Bu kayıt yalnızca görsel/etiket tutarlılığıdır; kaynak veya lisans doğrulaması değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 186–195
+
+Bu turda 186–195 aralığındaki 10 WEBP dosyası tek tek açılarak kontrol edildi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 186_Kalkan.webp | fincan / kalkan | Geniş üst kenarlı, aşağı doğru sivrilen kalkan biçimli koyu alan belirgin; etiketle uyumlu. |
+| 187_OkYay.webp | fincan / ok_yay | Yayın kıvrımlı gövdesi, gerilmiş kiriş ve ayrı ok silueti belirgin; güçlü eşleşme. |
+| 188_Balta.webp | fincan / balta | Geniş balta ağzı ve uzun sap net; güçlü eşleşme. |
+| 189_Cekic.webp | fincan / cekic | Çekiç başı ve uzun sap belirgin; güçlü eşleşme. |
+| 190_Makas.webp | fincan / makas | İki halka sap, merkez birleşimi ve açık ağızlar net; güçlü eşleşme. |
+| 191_Bicak.webp | fincan / bicak | Sivri bıçak ağzı ve ayrı sap bölümü belirgin; güçlü eşleşme. |
+| 192_Kasik.webp | fincan / kasik | Kaşık haznesi ve uzun sap tek parça siluet olarak açıkça seçiliyor. |
+| 193_Catal.webp | fincan / catal | Çatalın dört dişi, gövdesi ve sapı net; güçlü eşleşme. |
+| 194_Tabak.webp | fincan / tabak | Fincan tabanında eş merkezli halka/spiral telve izi var; bağımsız bir tabak silueti görünmüyor. Etiket düşük güvenli/şüpheli. |
+| 195_Sise.webp | fincan / sise | Dar boyun, ağız ve genişleyen gövdeyle şişe silueti belirgin; güçlü eşleşme. |
+
+### Değerlendirme
+
+- 186–195 aralığındaki 10 dosyanın tamamı açıldı ve görsel olarak kontrol edildi.
+- 9 dosya etiketi görsel biçimle uyumlu bulundu.
+- 194_Tabak.webp, tabak nesnesini değil fincan içinde eş merkezli telve izini gösterdiğinden otomatik eğitim için uygun kabul edilmedi.
+- Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
