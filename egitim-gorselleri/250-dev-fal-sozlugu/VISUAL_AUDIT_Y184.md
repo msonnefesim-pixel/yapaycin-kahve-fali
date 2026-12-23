@@ -835,3 +835,30 @@ Manifestte bu aralıkta bulunan 11 WEBP dosyası tek tek açılarak kontrol edil
 - 11 etiketin tamamı görsel biçimle uyumlu bulundu.
 - Bu kayıt yalnızca görsel/etiket tutarlılığıdır; kaynak veya lisans doğrulaması değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 151–162
+
+Bu turda 151–162 arasındaki 12 WebP dosyasının tamamı depodan tek tek açılarak kontrol edildi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 151_Yol.webp | fincan / yol | Koyu telve alanı içinde kıvrımlı, devam eden açık yol şeridi belirgin; güçlü eşleşme. |
+| 152_Araba.webp | fincan / araba | Gövde, camlar ve iki tekerlekli otomobil silueti net. |
+| 153_Otobus.webp | fincan / otobüs | Uzun gövde, çoklu camlar ve tekerlekler belirgin. |
+| 154_Tren.webp | fincan / tren | Lokomotif ve arkasındaki vagonlar ile ray çizgisi belirgin. |
+| 155_Ucak.webp | fincan / uçak | Gövde, kanatlar ve kuyruk görünümüyle uçak silueti net. |
+| 156_Helikopter.webp | fincan / helikopter | Ana rotor, gövde ve kuyruk rotoru seçiliyor; güçlü eşleşme. |
+| 157_Gemi.webp | fincan / gemi | Büyük gövde, birden fazla direk ve yelkenler belirgin. |
+| 158_Tekne.webp | fincan / tekne | Küçük tekne gövdesi, yelken ve su dalgaları net. |
+| 159_Bisiklet.webp | fincan / bisiklet | İki tekerlek, kadro, gidon ve sele belirgin. |
+| 160_Motosiklet.webp | fincan / motosiklet | Motor gövdesi, gidon ve iki tekerlek seçiliyor; güçlü eşleşme. |
+| 161_Roket.webp | fincan / roket | Uzun gövde ve sivri uçlu roket silueti görülüyor; egzoz/alev izi zayıf ama etiket uyumlu. |
+| 162_Balon.webp | fincan / balon | Büyük balon zarfı, dikey paneller ve alt sepet net; sıcak hava balonu olarak uyumlu. |
+
+### Değerlendirme
+
+- 151–162 aralığındaki 12 dosyanın tamamı açıldı ve görsel olarak kontrol edildi.
+- 12 etiketin tamamı görsel biçimle uyumlu bulundu.
+- Bu kayıt yalnızca görsel/etiket tutarlılığıdır; kaynak veya lisans doğrulaması değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
