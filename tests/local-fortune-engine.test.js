@@ -295,5 +295,40 @@ assert.equal(memory.getTrainingStats().eligibleTotal, 1);
 assert.equal(memory.getTrainingStats().pendingReview, 1);
 assert.equal(memory.getTrainingSamples().some(sample => sample.source === "legacy-unknown" && sample.labelStatus === "pending_review"), true);
 
-
+// Y188: cross-validation must not treat several photos of one cup as
+// independent evidence for a held-out cup group.
+memoryStore.clear();
+function validationFeatures(seed) {
+  return {
+    shapeGrid: Array.from({ length: 64 }, (_, i) => ((i * 7 + seed * 11) % 23 + 1) / 100),
+    radialProfile: Array.from({ length: 12 }, (_, i) => ((i * 3 + seed * 5) % 11 + 1) / 20),
+    radialDistanceProfile: Array.from({ length: 8 }, (_, i) => ((i * 5 + seed * 3) % 13 + 1) / 20),
+    contourProfile: Array.from({ length: 12 }, (_, i) => ((i * 11 + seed * 7) % 17 + 1) / 20)
+  };
+}
+let validationSampleIndex = 0;
+for (const symbol of ["kus", "kalp"]) {
+  for (const zone of ["upper", "middle", "lower"]) {
+    validationSampleIndex++;
+    const saved = memory.saveTrainingSample(symbol, validationFeatures(validationSampleIndex), {
+      surface: "cup", source: "real-photo", cupId: "cup-group-A",
+      imageId: symbol + "-group-A-" + zone, zone,
+      labelStatus: "user_labeled", annotator: "user"
+    });
+    assert.equal(saved.ok, true);
+  }
+  const heldOut = memory.saveTrainingSample(symbol, validationFeatures(validationSampleIndex + 10), {
+    surface: "cup", source: "real-photo", cupId: "cup-group-B",
+    imageId: symbol + "-group-B", zone: "upper",
+    labelStatus: "user_labeled", annotator: "user"
+  });
+  assert.equal(heldOut.ok, true);
+}
+const independentValidation = memory.validateTrainingSet();
+assert.equal(independentValidation.totalSamples, 8);
+assert.equal(independentValidation.tested, 0);
+assert.equal(independentValidation.notEvaluable, 8);
+assert.equal(independentValidation.minimumTrainingCupGroupsPerClass, 3);
+assert.equal(independentValidation.accuracy, 0);
+assert.equal(independentValidation.coverage, 0);
 
