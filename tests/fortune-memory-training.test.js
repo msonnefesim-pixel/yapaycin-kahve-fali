@@ -986,15 +986,16 @@ test("standard and personal fortune actions process photos locally without posti
 test("standard and personal local readings reserve the daily quota and release it on failure",()=>{
  const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
  const worker=fs.readFileSync(path.join(__dirname,"..","backend","worker.js"),"utf8");
- assert.match(html,/async function reserveDailyQuota\\(\\)/);
- assert.match(html,/async function releaseDailyQuota\\(deviceId\\)/);
+ assert.ok(html.includes("async function reserveDailyQuota()"));
+ assert.ok(html.includes("async function releaseDailyQuota(deviceId)"));
  for(const marker of ["read.onclick=async()=>{","personalRead.onclick=async()=>{"]){
-  const start=html.indexOf(marker),end=html.indexOf(marker.startsWith("read.")?"\\n};":"\\n\\nif('serviceWorker'",start);
+  const start=html.indexOf(marker);
+  const end=html.indexOf(marker.startsWith("read.")?"\\n};":"\\n\\nif('serviceWorker'",start);
   assert.ok(start>=0&&end>start,"both local reading handlers must exist");
   const handler=html.slice(start,end);
-  assert.match(handler,/reserveDailyQuota\\(/,"each reading must reserve one daily use");
-  assert.match(handler,/releaseDailyQuota\\(reservedDeviceId\\)/,"failed local processing must release the reservation");
+  assert.ok(handler.includes("reserveDailyQuota()"),"each reading must reserve one daily use");
+  assert.ok(handler.includes("releaseDailyQuota(reservedDeviceId)"),"failed local processing must release the reservation");
  }
- assert.match(worker,/url\\.pathname === "\\/quota\\/reserve"/);
- assert.match(worker,/url\\.pathname === "\\/quota\\/release"/);
+ assert.ok(worker.includes('url.pathname === "/quota/reserve"'));
+ assert.ok(worker.includes('url.pathname === "/quota/release"'));
 });
