@@ -977,3 +977,28 @@ Bu turda 206–215 aralığındaki 10 WEBP dosyasının tamamı tek tek açılar
 - 10 etiketin tamamı genel görsel biçimle uyumlu bulundu; 209 numarada halka biçimi bilezikle uyumlu olsa da yüzükle görsel ayrımı yapılamaz.
 - Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 216–225
+
+Bu turda 216–225 aralığındaki 10 WEBP dosyasının tamamı tek tek açılarak kontrol edildi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 216_Karpuz.webp | fincan / karpuz | Dilim biçimli geniş kabuk, iç alan ve çekirdek benzeri açık noktalar seçiliyor; karpuz dilimiyle uyumlu. |
+| 217_Portakal.webp | fincan / portakal | Yuvarlak meyve gövdesi ve üstte iki yaprak biçimi net; portakalla uyumlu. |
+| 218_Limon.webp | fincan / limon | Oval/yuvarlak meyve gövdesi ve tek yaprak seçiliyor; limon etiketi olası ancak siluet portakaldan kesin ayrılmıyor. Orta güven. |
+| 219_Kiraz.webp | fincan / kiraz | İki yuvarlak meyve ve yukarıda birleşen ince saplar belirgin; güçlü eşleşme. |
+| 220_Seftali.webp | fincan / seftali | Yuvarlak, ortadan oluklu meyve ve üst yaprak/sap biçimi belirgin; güçlü eşleşme. |
+| 221_Ananas.webp | fincan / ananas | Oval gövde üzerindeki çapraz kabuk deseni ve tepede yaprak tacı net; güçlü eşleşme. |
+| 222_Nar.webp | fincan / nar | Yuvarlak meyve gövdesi ve taç biçimli üst kısım belirgin; güçlü eşleşme. |
+| 223_Kavun.webp | fincan / kavun | Büyük, kavisli dilim/yarım ay biçimi var; ancak kabuk veya ayırt edici iç detay yok. Kavun etiketi mümkün fakat karpuz dilimiyle de karışabilir. Düşük-orta güven. |
+| 224_Incir.webp | fincan / incir | Damla biçimli gövde, kısa boyun/sap ve iç doku izleri belirgin; güçlü eşleşme. |
+| 225_Erik.webp | fincan / erik | Oval, dolgun meyve gövdesi ve kısa kıvrık sap seçiliyor; erikle uyumlu, ancak tek başına genel meyve silueti. Orta güven. |
+
+### Değerlendirme
+
+- 216–225 aralığındaki 10 dosyanın tamamı açıldı ve görsel olarak kontrol edildi.
+- 7 görselin etiketi belirgin biçimde uyumlu; 218 ve 225 orta güvenli, 223 ise düşük-orta güvenli olarak işaretlendi.
+- Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
