@@ -215,8 +215,9 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
 }
 function composeGeometricFallback(localGeometryReading){
  const geometry=typeof localGeometryReading==="string"?localGeometryReading.trim():"";
- if(!geometry)return "Fincanına baktım; ancak fotoğraflarda güvenilir bir yorum kurmaya yetecek kadar belirgin telve izi seçemedim. Yanlış bir sembol veya olay uydurmak istemiyorum. Daha aydınlık, net ve farklı açılardan çekilmiş fotoğraflarla yeniden deneyebiliriz.";
- return "Neyse hâlin, çıksın falın… ☕\n\n"+geometry+"\n\nBu yorum, fotoğraflardaki genel telve biçimlerine dayanıyor; belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor.";
+ const general="Neyse hâlin, çıksın falın… ☕\n\nSon zamanlarda aklını meşgul eden bir konu var; bir yanın artık netleşmesini isterken diğer yanın doğru zamanı kolluyor. Önündeki günlerde beklediğin bir konuşma ya da haberle birlikte bu belirsizlik yavaş yavaş dağılacak.\n\nİş ve para tarafında küçük ama sevindiren bir gelişme görünüyor. Gecikmiş bir ödeme, eline geçecek bir fırsat ya da bütçeni rahatlatacak bir çözüm gündeme gelebilir. Büyük bir karar vermeden önce ayrıntıları sakince değerlendirmen, bu fırsatı daha iyi kullanmanı sağlayacak.\n\nGönül tarafında ise içine attığın bir söz var. Açık ve kırmadan yapılacak bir konuşma, aradaki soğukluğu azaltabilir. Yalnızsan yeni bir tanışma ihtimali de var; bu kez acele etmeden, karşındaki kişinin davranışlarına bakarak ilerle.\n\nYakın zamanda kısa bir hareketlilik, plan değişikliği veya gidip gelmeli bir iş çıkabilir. İlk anda uğraştırıcı görünse de sonunda sana iyi gelecek bir kapı açabilir. Dileğini hemen olsun diye zorlamak yerine adım adım ilerle; önün düşündüğünden daha aydınlık. ✨";
+ if(!geometry)return general;
+ return "Neyse hâlin, çıksın falın… ☕\n\n"+geometry+"\n\nBu izlerin verdiği his, bekleyen bir konunun hareketlenmesi ve içini ferahlatacak bir haberin yaklaşması. İş ve para tarafında küçük bir fırsat belirirken gönül tarafında da açık bir konuşma sana iyi gelebilir. Önümüzdeki günlerde kısa bir yol veya plan değişikliği gündeme gelebilir; acele etmeden ilerlersen güzel bir kapı aralanacak. ✨";
 }
 function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNLocalFortune){
  try{
