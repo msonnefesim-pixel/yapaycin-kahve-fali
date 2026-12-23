@@ -1327,3 +1327,69 @@ Bu turda 085–134 arasındaki 50 WebP dosyasının her biri GitHub dalından ay
 - 116 ve 129 görsellerinde şekil tanınabilir; ancak fotoğraf üzerinden yeşil renk veya gökkuşağının gerçek renk katmanları doğrulanamaz.
 - Bu arşiv görselleri kullanıcıların doğal telve fotoğrafları olarak kabul edilmedi; hiçbiri eğitim hafızasına aktarılmadı ve `saveTrainingSample()` çağrılmadı.
 - Bu kontrol görsel/etiket tutarlılığı içindir; kaynak/lisans doğrulaması veya gerçek kullanıcı fotoğraflarında model doğruluğu değildir.
+
+
+## Görsel denetim turu: 135–185 (23 Aralık 2026)
+
+| Dosya | Görselde görülen | Değerlendirme |
+|---|---|---|
+| 135_Hortum.webp | Fincan içinde içe dönen geniş spiral | Hortum çağrışımı güçlü; tek başına hortum olduğu kesin değil, orta güven. |
+| 136_Sis.webp | Açık renkli fincanda çok soluk, dağınık telve izleri | Sis biçimi seçilemiyor; etiket görselden doğrulanamıyor, düşük güven. |
+| 137_Kaya.webp | Büyük, sivri ve tek parça koyu kütle | Kaya/dağ kütlesi çağrışımı var; kaya ile dağ ayrımı net değil, orta güven. |
+| 138_Elmas.webp | Keskin köşeli, çok yüzeyli geometrik taş | Elmas biçimi belirgin; yüksek görsel tutarlılık. |
+| 139_Dunya.webp | Kıtaları andıran koyu kara parçaları | Dünya haritası çağrışımı güçlü; yüksek görsel tutarlılık. |
+| 140_Saturn.webp | Halkalı küresel gezegen | Satürn biçimi net; yüksek görsel tutarlılık. |
+| 141_Ev.webp | Çatılı, kapı ve pencereli tek ev | Ev biçimi net. |
+| 142_Villa.webp | Geniş, iki katlı yapı, bahçe ve havuz | Villa teması net; yüksek görsel tutarlılık. |
+| 143_Apartman.webp | Çok katlı, balkon/pencereli yüksek bina | Apartman biçimi net. |
+| 144_Kale.webp | Kuleli, mazgallı sur/kale silueti | Kale biçimi net. |
+| 145_Cami.webp | Kubbe, hilal ve minare | Cami biçimi net. |
+| 146_Kilise.webp | Çan kulesi ve haçlı tepe | Kilise biçimi net. |
+| 147_Kopru.webp | İki tarafı birleştiren kemerli koyu bant | Köprü çağrışımı güçlü; korkuluk/yol ayrıntısı sınırlı, orta-yüksek güven. |
+| 148_Merdiven.webp | Basamak gibi tekrarlanan paralel kavisler | Merdiven çağrışımı mümkün ancak perspektif belirsiz; orta-düşük güven. |
+| 149_Kapi.webp | Dikdörtgen kapı kanadı ve kol/çizgi | Kapı biçimi net. |
+| 150_Pencere.webp | Çerçeveli, dört bölmeli pencere | Pencere biçimi net. |
+| 151_Yol.webp | Koyu alan içinde kıvrılarak ilerleyen açık şerit | Yol biçimi belirgin; yüksek görsel tutarlılık. |
+| 152_Araba.webp | İki tekerlekli, gövdeli otomobil profili | Araba biçimi net. |
+| 153_Otobus.webp | Pencereli uzun yolcu taşıtı | Otobüs biçimi net. |
+| 154_Tren.webp | Lokomotif ve vagonlardan oluşan tren | Tren biçimi net. |
+| 155_Ucak.webp | Kanatları ve kuyruğu görülen uçak silueti | Uçak biçimi net. |
+| 156_Helikopter.webp | Gövde, kuyruk ve uzun rotor çizgisi | Helikopter biçimi net. |
+| 157_Gemi.webp | Çok direkli, yelkenli büyük gemi | Gemi/yelkenli biçimi net. |
+| 158_Tekne.webp | Tek direkli küçük yelkenli | Tekne biçimi net; 157'deki gemiden ayırt edilebilir. |
+| 159_Bisiklet.webp | İki tekerlek, kadro ve gidon | Bisiklet biçimi net. |
+| 160_Motosiklet.webp | Motor gövdesi, sele ve iki tekerlek | Motosiklet biçimi net. |
+| 161_Roket.webp | Yukarı yönelen uzun, sivri araç silueti | Roket/uzay aracı çağrışımı var; kanat/ateş ayrıntısı net değil, orta güven. |
+| 162_Balon.webp | Sepetli, dikey çizgili sıcak hava balonu | Sıcak hava balonu biçimi net. |
+| 163_Anahtar.webp | Halkalı baş ve dişli uzun gövde | Anahtar biçimi net. |
+| 164_Kilit.webp | Kemerli halka ve anahtar deliği olan gövde | Asma kilit biçimi net. |
+| 165_Yuzuk.webp | Fincan tabanında tek kırmızı taş; halka bandı görünmüyor | Yüzük etiketi doğrulanmıyor. Görsel taş/mücevher gösteriyor; halka olmadığı için sembol eşleştirmesinde kullanılmamalı. |
+| 166_Tac.webp | Üç sivri uçlu, taşlı taç | Taç biçimi net. |
+| 167_Sapka.webp | Yuvarlak tepe ve geniş kenarlı şapka | Şapka biçimi net. |
+| 168_Gozluk.webp | İki yuvarlak camı ve köprüsü olan gözlük | Gözlük biçimi net. |
+| 169_Saat.webp | Rakamları ve akrep/yelkovanı görülen analog saat | Saat biçimi net. |
+| 170_Para.webp | Para simgeleri, madeni paralar ve artış oku | Para/finans teması net; tek bir para birimini temsil etmiyor. |
+| 171_Altin.webp | Üst üste dizilmiş külçe blokları | Altın külçesi biçimi net; renk/gerçek altın niteliği fotoğraftan doğrulanamaz. |
+| 172_Hazine.webp | Açık kapaklı, içi dolu sandık ve etrafa saçılmış parçalar | Hazine sandığı biçimi net. |
+| 173_Mektup.webp | Üzerinde yatay çizgiler bulunan dikdörtgen kâğıt | Mektup/kâğıt çağrışımı var; zarf veya yazı içeriği görünmüyor, orta güven. |
+| 174_Zarf.webp | Üçgen kapak çizgileri görülen kapalı zarf | Zarf biçimi net. |
+| 175_Kitap.webp | Ortadan ayrılmış iki sayfalı açık kitap | Kitap biçimi net. |
+| 176_Kalem.webp | Fincanın dışında duvar üzerinde büyük kalem çizimi | Kalem şekli belirgin olsa da telve fincanının içinde değil; sahne/etiket uyumsuzluğu nedeniyle eğitim örneği olarak kullanılmamalı. |
+| 177_Telefon.webp | Dikey dikdörtgen akıllı telefon gövdesi | Telefon biçimi net. |
+| 178_Bilgisayar.webp | Ekran ve klavyeli dizüstü bilgisayar | Bilgisayar biçimi net. |
+| 179_Kamera.webp | Objektifli fotoğraf makinesi gövdesi | Kamera biçimi net. |
+| 180_Gitar.webp | Gövde, sap ve telleri seçilen gitar | Gitar biçimi net. |
+| 181_Piyano.webp | Tuşlu, kapaklı kuyruklu piyano | Piyano biçimi net. |
+| 182_Keman.webp | Gövde, uzun sap ve burgulu baş | Keman biçimi net; yay görünmüyor. |
+| 183_Davul.webp | Dairesel davul yüzeyi ve çapraz iki baget | Davul biçimi net. |
+| 184_Trompet.webp | Ağızlık, boru ve genişleyen çan bölümü | Trompet biçimi net. |
+| 185_Kilic.webp | Uzun, sivri namlu ve kabzalı kılıç | Kılıç biçimi net. |
+
+### Tur sonucu ve sınırlar
+
+- 135–185 aralığındaki 51 dosyanın tamamı tek tek açılarak incelendi.
+- 136 (sis), 137 (kaya), 148 (merdiven), 161 (roket) ve 173 (mektup) düşük/orta güvenli; kesin sembol olarak kullanılmamalı.
+- 165 numaralı dosya yüzük değil, halka bandı görünmeyen tek taş görselidir. Yuvarlak halka biçimi şartını karşılamadığı için bu etiket reddedilmelidir.
+- 176 numaralı kalem çizimi fincanın dışında duvarda yer alıyor; gerçek telve sembolü olarak değerlendirilmemeli.
+- Bu arşiv görselleri doğal kullanıcı telvesi kabul edilmedi; eğitim hafızasına aktarılmadı ve saveTrainingSample() çağrılmadı.
+- Bu denetim görsel/etiket tutarlılığıdır; kaynak/lisans doğrulaması veya gerçek kullanıcı fotoğraflarında model başarısı değildir.
