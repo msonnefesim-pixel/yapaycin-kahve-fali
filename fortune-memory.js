@@ -718,7 +718,7 @@ function validateTrainingSet(){
   surfaceRows.forEach(sample=>{
    const trainingBySymbol={};
    surfaceRows.forEach(candidate=>{if(candidate.cupId===sample.cupId)return;(trainingBySymbol[candidate.symbolKey]||(trainingBySymbol[candidate.symbolKey]=[])).push(candidate);});
-   const candidates=Object.entries(trainingBySymbol).filter(([,items])=>items.length>=3).map(([key,items])=>({key,score:scoreNearestSamples(sample.features,items,3)})).sort((a,b)=>b.score-a.score);
+   const candidates=Object.entries(trainingBySymbol).filter(([,items])=>items.length>=3&&new Set(items.map(item=>item.cupId)).size>=3).map(([key,items])=>({key,score:scoreNearestSamples(sample.features,items,3)})).sort((a,b)=>b.score-a.score);
    const classKey=sample.symbolKey+"|"+surface,classResult=classResults[classKey]||(classResults[classKey]={symbol:sample.symbolKey,surface,samples:0,tested:0,correct:0,wrong:0,rejected:0,notEvaluable:0});
    classResult.samples++;
    if(candidates.length<2){notEvaluable++;classResult.notEvaluable++;return;}
@@ -729,7 +729,7 @@ function validateTrainingSet(){
   });
   Object.values(classResults).forEach(item=>{item.accuracy=item.tested?item.correct/item.tested:0;item.coverage=item.tested?(item.correct+item.wrong)/item.tested:0;details.push(item);});
  }
- return {tested,totalSamples:rows.length,notEvaluable,correct,wrong,rejected,covered,accuracy:tested?correct/tested:0,acceptedAccuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:details.length,readySymbols:new Set(details.map(item=>item.symbol)).size,details,cupGroups:allCupGroups.size,testedCupGroups:testedCupGroups.size,minimum:4,minimumTrainingSamplesPerClass:3,minimumCupGroupsPerSymbol:2};
+ return {tested,totalSamples:rows.length,notEvaluable,correct,wrong,rejected,covered,accuracy:tested?correct/tested:0,acceptedAccuracy:covered?correct/covered:0,coverage:tested?covered/tested:0,readyGroups:details.length,readySymbols:new Set(details.map(item=>item.symbol)).size,details,cupGroups:allCupGroups.size,testedCupGroups:testedCupGroups.size,minimum:4,minimumTrainingSamplesPerClass:3,minimumTrainingCupGroupsPerClass:3,minimumCupGroupsPerSymbol:2};
 }
 function getTrainingStats(){
  const all=getTrainingSamples(),rows=getEligibleTrainingSamples(),counts={},groups={},surfaces={cup:{total:0,classes:0,readyClasses:0,missingSamples:0},plate:{total:0,classes:0,readyClasses:0,missingSamples:0}};
