@@ -34,7 +34,7 @@ Manifestteki görselleri doğrudan `saveTrainingSample()` içine aktarmak doğru
 
 ## Şu anki durum
 - Envanter CSV'si 266 görsel içeriyor: 216 fincan ve 50 tabak. Numaralandırmanın 001–300 aralığında olması, 300 dosya bulunduğu anlamına gelmez; 011–044 arası eksiktir.
-- `VISUAL_AUDIT_Y184.md` raporunda 212 benzersiz görselin içerik denetimi kayıtlıdır: 170 fincan ve 42 tabak. Kalan 54 dosya için görsel denetim raporu tamamlanmamıştır.
+- `VISUAL_AUDIT_Y184.md` içinde dosya adı olarak 196 benzersiz manifest görseli geçmektedir. Bu, tek başına 196 dosyanın her birinin görsel olarak açılıp incelendiğini kanıtlamaz; rapordaki kümülatif 212 (170 fincan, 42 tabak) sayımı manifestle bağımsız olarak doğrulanamamıştır. Manifestteki 266 dosyanın 70'i raporda dosya adıyla hiç geçmemektedir. Bu nedenle tam denetim tamamlandı veya 212 görsel kesin incelendi denmeyecek; dosya bazlı denetim listesi uzlaştırılmalıdır.
 - Denetlenen arşiv görsellerinin kaynağı/lisansı doğrulanmış değildir; sembolü belirgin gösteren referans görseller gerçek kullanıcı telvesi örneği kabul edilmez.
 - Gerçek kullanıcı fincan/tabak fotoğraflarından doğrulanmış eğitim örneği henüz sağlanmadı. Bu nedenle otomatik sembol tanıma için hazır eğitim kümesi veya eğitilmiş model bulunduğu söylenemez.
 - Henüz ZIP arşivi veya eğitilmiş model oluşturulmadı.
