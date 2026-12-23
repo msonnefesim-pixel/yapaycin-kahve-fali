@@ -735,3 +735,50 @@ Manifestteki son 20 tabak görseli açılarak tek tek incelendi.
 ### Güncel rapor sayımı ve kapsam notu
 
 Önceki raporun kümülatif sayımı 212 (170 fincan, 42 tabak) olarak yazılmıştı; bu sayı manifestteki dosya adlarıyla bağımsız olarak doğrulanamadı. Rapor metninde 196 benzersiz dosya adı geçiyor; bunların her birinin gerçekten açılıp incelendiği yalnızca ad geçişinden kanıtlanamaz. Manifestte 266 dosya bulunuyor. Bu nedenle 212 sayısı kesin denetim sayısı olarak kullanılmamalı ve kalan dosyalar dosya bazında uzlaştırılmalıdır. 281–300 grubundaki 20 dosya bu bölümde tek tek kaydedilmiştir.
+
+
+## Sohbet içi yeniden açılarak denetlenen tabak grubu: 251–280
+
+Bu ek bölümde 251–280 arasındaki 30 WebP dosyası GitHub deposundan tek tek açılarak görsel olarak kontrol edildi. Bu kayıt, önceki rapordaki kümülatif sayımlara eklenmeden ayrı bir doğrulama grubu olarak tutulur.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 251_Tabak_Kalp.webp | tabak / kalp | Kalp biçimi belirgin. |
+| 252_Tabak_Yildiz.webp | tabak / yıldız | Beş köşeli yıldız biçimi belirgin. |
+| 253_Tabak_Ay.webp | tabak / ay | Hilal biçimi belirgin. |
+| 254_Tabak_Gunes.webp | tabak / güneş | Merkez ve çevresindeki ışınlar seçiliyor. |
+| 255_Tabak_Cicek.webp | tabak / çiçek | Taç yapraklar ve sap/ yaprak bölümü seçiliyor; etiketle uyumlu. |
+| 256_Tabak_Agac.webp | tabak / ağaç | Gövde ve dallı taç biçimi belirgin. |
+| 257_Tabak_Kus.webp | tabak / kuş | Baş, gaga ve gövde/kanat biçimi seçiliyor. |
+| 258_Tabak_Balik.webp | tabak / balık | Gövde, kuyruk ve yüzgeçler belirgin. |
+| 259_Tabak_At.webp | tabak / at | Baş, yele ve gövde biçimi seçiliyor. |
+| 260_Tabak_Kelebek.webp | tabak / kelebek | Gövde ve iki çift kanat belirgin. |
+| 261_Tabak_Ev.webp | tabak / ev | Çatı, duvar, pencere ve kapı biçimleri net. |
+| 262_Tabak_Anahtar.webp | tabak / anahtar | Halka başı, uzun gövde ve dişli uç belirgin. |
+| 263_Tabak_Yuzuk.webp | tabak / yüzük | Dairesel halka biçimi açıkça görülüyor; kullanıcının belirttiği ölçüte göre yüzük etiketiyle uyumlu. Taş veya süs şartı aranmadı. |
+| 264_Tabak_Goz.webp | tabak / göz | İris/göz bebeği ve badem biçimli dış hat belirgin. |
+| 265_Tabak_El.webp | tabak / el | Avuç ve parmaklar belirgin. |
+| 266_Tabak_Yol.webp | tabak / yol | Kıvrımlı yol/şerit ve çevresindeki manzara biçimleri seçiliyor. |
+| 267_Tabak_Dag.webp | tabak / dağ | Birden fazla sivri zirve ve dağ sırası belirgin. |
+| 268_Tabak_Kopru.webp | tabak / köprü | Görsel, köprüden ziyade büyüteç/mercek biçimini andırıyor; etiket uyumsuzluğu şüphesi yüksek. İnsan tarafından düzeltilmeden doğru etiket kabul edilmemeli. |
+| 269_Tabak_Melek.webp | tabak / melek | İnsan figürü, hale ve geniş kanat biçimleri belirgin. |
+| 270_Tabak_Yilan.webp | tabak / yılan | Uzun kıvrımlı gövde ve baş biçimi belirgin. |
+| 271_Tabak_Kopek.webp | tabak / köpek | Oturan köpek silueti, baş, gövde ve kıvrık kuyruk belirgin. |
+| 272_Tabak_Kedi.webp | tabak / kedi | Oturan kedi silueti ve kıvrık kuyruk belirgin. |
+| 273_Tabak_Aslan.webp | tabak / aslan | Yele, yüz profili ve gövde belirgin. |
+| 274_Tabak_Kaplan.webp | tabak / kaplan | Büyük kedi gövdesi, kuyruk ve çizgiler seçiliyor. |
+| 275_Tabak_Fil.webp | tabak / fil | Büyük gövde, dört bacak ve uzun hortum net. |
+| 276_Tabak_Deve.webp | tabak / deve | Tek hörgüç, uzun boyun ve bacaklar belirgin. |
+| 277_Tabak_Tavsan.webp | tabak / tavşan | Uzun kulaklar, gövde ve arka ayaklar belirgin. |
+| 278_Tabak_Baykus.webp | tabak / baykuş | İki büyük göz, kulak püskülleri ve gövde belirgin. |
+| 279_Tabak_Kartal.webp | tabak / kartal | Açık kanatlar, kanca gagalı baş ve pençeler belirgin. |
+| 280_Tabak_Guvercin.webp | tabak / güvercin | Baş, gaga, gövde ve kanat biçimi belirgin. |
+
+### Bu ek denetimin kapsamı
+
+- 251–280 aralığındaki 30 dosyanın tamamı bu çalışma sırasında tek tek açıldı.
+- 29 dosyanın görseli manifest etiketiyle uyumlu bulundu; 268_Tabak_Kopru.webp yüksek şüpheli etiket uyumsuzluğu olarak ayrıldı.
+- 263_Tabak_Yuzuk.webp için halka biçimi yeterli kabul edildi; taş veya süs ayrıntısı aranmadı.
+- Bu ek kayıt yalnızca görsel/etiket tutarlılığı denetimidir. Kaynak, lisans veya doğal kullanıcı fotoğrafı kökeni kanıtı değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+- Bu 30 kayıt, raporun eski 196 dosya adı/kümülatif sayımına otomatik eklenerek “toplam görsel denetim sayısı” diye sunulmamalıdır. Önce manifest ile tüm denetim kayıtları makine tarafından tekilleştirilip uzlaştırılmalıdır.
