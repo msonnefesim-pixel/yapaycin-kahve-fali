@@ -471,3 +471,32 @@ Bu turda 121, 123, 124 ve 125 yeni benzersiz dosyalar olarak incelendi. 122_Gune
 ### Güncel benzersiz dosya sayımı
 
 Dosya adları tekilleştirilerek raporun erişilebilen tam metninde **118 benzersiz görsel** sayıldı: **106 fincan ve 12 tabak**. Sayım, raporda açıkça geçen dosya adlarına dayanır.
+
+
+## Yeni örneklem incelemesi: 186–195
+
+Bu turda manifestte fincan olarak kayıtlı on yeni dosya açılarak görsel içerikleri incelendi.
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `186_Kalkan.webp` | fincan / kalkan | Kalkan biçimi çok net; ancak sembol fincanın içinde değil, fincanın arkasındaki duvar yüzeyinde telveyle oluşturulmuş görünüyor. Fincan fotoğrafı eğitim örneği olarak uygun değil. |
+| `187_OkYay.webp` | fincan / ok-yay | Yay, kiriş ve ok ucu belirgin; ok-yay kompozisyonu fincan tabanına çok düzenli biçimde yerleştirilmiş. |
+| `188_Balta.webp` | fincan / balta | Balta başı ve uzun sapı tek, yüksek kontrastlı bir siluet oluşturuyor; hedef sembolü özellikle görünür kılan düzenli bir şekil. |
+| `189_Cekic.webp` | fincan / çekiç | Çekiç başı ve sapı kolayca seçiliyor; tek sembollü ve kontrollü bir kompozisyon. |
+| `190_Makas.webp` | fincan / makas | İki halka, merkez bağlantısı ve açık bıçaklar net biçimde seçiliyor; makas etiketi görselle güçlü eşleşiyor. |
+| `191_Bicak.webp` | fincan / bıçak | Uzun bıçak ve ayrı sap bölümü çok belirgin; sade, yüksek kontrastlı bir bıçak silueti. |
+| `192_Kasik.webp` | fincan / kaşık | Geniş kaşık haznesi ve uzun sapı net; tek parça, kolay tanınan bir kompozisyon. |
+| `193_Catal.webp` | fincan / çatal | Sap ve dört diş açıkça ayırt ediliyor; etiket-görsel eşleşmesi güçlü. |
+| `194_Tabak.webp` | fincan / tabak | Fincan tabanında eş merkezli halka/spiral tortu deseni var; ayrı bir tabak nesnesi görünmüyor. “Tabak” etiketi görüntüden doğrulanamıyor. |
+| `195_Sise.webp` | fincan / şişe | Dar boyun, kapak/ağız ve geniş gövde belirgin bir şişe silueti oluşturuyor; sembol oldukça okunaklı. |
+
+### Bu turun değerlendirmesi
+
+- On dosyanın tamamı açıldı; manifestte onunun da yüzeyi fincan olarak kayıtlı.
+- Kalkan görselindeki sembol fincan dışında, arka duvar yüzeyinde yer alıyor. 194_Tabak görselinde ise tabak nesnesi yerine fincan içinde halkalı tortu deseni görülüyor; bu iki örnekte etiket/yüzey doğruluğu ayrıca sorgulanmalı.
+- Diğer nesneler çok belirgin ve tek sembollü kompozisyonlar. Bu görünüm doğal kullanıcı telvesinden geldiklerini kanıtlamaz; kaynak, lisans ve üretim geçmişi bilinmiyor.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; `saveTrainingSample()` çağrılmadı ve otomatik sembol tanıma bu arşivle eğitilmedi.
+
+### Güncel benzersiz dosya sayımı
+
+Önceki raporun erişilebilen tam metninde tekilleştirilmiş sayım 118 idi (106 fincan, 12 tabak). Bu turdaki on yeni ve benzersiz dosyanın tamamı manifestte fincan olarak kayıtlı olduğundan güncel toplam **128 benzersiz görsel: 116 fincan ve 12 tabak** olarak güncellendi. Sayım, raporda açıkça listelenen dosya adlarına dayanır; henüz incelenmeyen arşiv dosyaları bu sayıya dahil değildir.
