@@ -493,3 +493,28 @@ On görselin tamamı incelendi. Görsel biçimleri etiketlerle karşılaştırı
 ### Güncel benzersiz dosya sayımı
 
 Dosya adları tekilleştirilerek raporda 97 benzersiz görsel sayıldı: 85 fincan ve 12 tabak. Tekrarlar ikinci kez sayılmamıştır.
+
+
+## Toplu inceleme: 136–145
+
+| Dosya | Gözlem |
+|---|---|
+| `136_Sis.webp` | Fincanın iç yüzeyinde ince, dağınık ve açık-koyu geçişli izler var; sis/perde görünümü ancak zayıf ve yorumsal. Belirgin tek bir sis şekli yok. |
+| `137_Kaya.webp` | Fincanın dibinden yukarı yükselen büyük, keskin kenarlı koyu kütle kaya/kayalık oluşumunu güçlü biçimde andırıyor; tek parça yoğun telve. |
+| `138_Elmas.webp` | Ortalanmış, geometrik ve çok net çok yüzlü elmas biçimi var. Bu dosya önceki incelemede de görülmüştü; yeniden sayılmadı. |
+| `139_Dunya.webp` | Kıtaları andıran koyu parçalar küresel dağılım halinde; dünya haritası yorumu çok güçlü ve ayrıntılı. |
+| `140_Saturn.webp` | Büyük yuvarlak gövdeyi çapraz çevreleyen belirgin halka, Satürn biçimini çok net veriyor. |
+| `141_Ev.webp` | Çatılı, kapı ve penceresi seçilen küçük ev silueti çok belirgin. Bu dosya önceki incelemede de görülmüştü; yeniden sayılmadı. |
+| `142_Villa.webp` | Geniş, iki katlı yapı; balkon/pencereler, merdiven, havuz ve palmiye benzeri çevre detayları seçiliyor. Villa kompozisyonu çok açık ve ayrıntılı. |
+| `143_Apartman.webp` | Çok katlı, pencereleri ve kat çizgileri belirgin yüksek bina silueti apartman etiketini güçlü biçimde destekliyor. |
+| `144_Kale.webp` | Birden fazla kule, sivri burç ve merkezî girişten oluşan kale silueti net; ancak çok düzenli, amblem benzeri bir kompozisyon. |
+| `145_Cami.webp` | Büyük kubbe, hilal ve uzun minare belirgin; cami silueti çok güçlü ve ayrıntılı. |
+
+Bu grupta 137, 139, 140 ve 142–145 numaralı görsellerde etiketle uyumlu biçimler kolay okunuyor. 136_Sis.webp belirsiz; 138 ve 141 daha önce incelendiği için benzersiz sayıya eklenmedi. Bazı görsellerin hedef sembolü merkezleyen, yüksek kontrastlı ve düzenli kompozisyonu dikkat çekiyor; bu görünüm tek başına üretim yöntemi, kaynak veya lisans kanıtı değildir.
+
+Bu arşiv görsellerinin hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı; kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
+
+
+### Güncel benzersiz dosya sayımı
+
+Dosya adları tekilleştirilerek raporda **105 benzersiz görsel** sayıldı: **93 fincan ve 12 tabak**. 138_Elmas.webp ve 141_Ev.webp önceki incelemelerde bulunduğu için tekrar sayılmadı.
