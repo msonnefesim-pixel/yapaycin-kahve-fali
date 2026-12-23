@@ -228,7 +228,7 @@ assert.equal(untrustedTraining.ok, false);
 assert.match(untrustedTraining.reason, /gerçek fincan\/tabak fotoğrafları/);
 const oneClassTraining = memory.saveTrainingSample("kus", testFeatures, {
   surface: "cup", source: "real-photo", cupId: "test-cup-1",
-  imageId: "photo-1", zone: "upper", labelStatus: "user_labeled"
+  imageId: "photo-1", zone: "upper", labelStatus: "user_labeled", annotator: "user"
 });
 assert.equal(oneClassTraining.ok, true);
 assert.equal(memory.getTrainingStats().total, 1);
