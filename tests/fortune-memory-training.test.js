@@ -926,10 +926,10 @@ test("rejects missing, coerced, and out-of-range annotation coordinates",()=>{
 test("matches filename-keyed visual review decisions to extracted samples",()=>{
  const html=fs.readFileSync(path.join(__dirname,"..","dataset-approved-samples.html"),"utf8");
  const start=html.indexOf("function normalizeDecisions(");
- const end=html.indexOf("\\nfunction validate()",start);
+ const end=html.indexOf("\nfunction validate()",start);
  assert.ok(start>=0&&end>start,"approval page decision normalizer must exist");
  const sandbox={};
- vm.runInNewContext(html.slice(start,end)+"\\nglobalThis.normalizeDecisions=normalizeDecisions;",sandbox);
+ vm.runInNewContext(html.slice(start,end)+"\nglobalThis.normalizeDecisions=normalizeDecisions;",sandbox);
  const samples=[
   {sourceFilename:"cup-a.webp",symbolKey:"kalp",surface:"cup"},
   {sourceFilename:"plate-b.webp",symbolKey:"yildiz",surface:"plate"},
