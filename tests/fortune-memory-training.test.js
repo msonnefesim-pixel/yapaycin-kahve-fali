@@ -964,3 +964,20 @@ test("matches filename-keyed visual review decisions to extracted samples",()=>{
   {sampleIndex:2,decision:"reject",sourceFilename:"cup-c.webp",symbolKey:"kus",surface:"cup"}
  ]);
 });
+
+
+test("standard and personal fortune actions process photos locally without posting jobs",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+ const standardStart=html.indexOf("read.onclick=async()=>{");
+ const standardEnd=html.indexOf("\n};",standardStart);
+ const personalStart=html.indexOf("personalRead.onclick=async()=>{");
+ const personalEnd=html.indexOf("\n};",personalStart);
+ assert.ok(standardStart>=0&&standardEnd>standardStart,"standard reading action must exist");
+ assert.ok(personalStart>=0&&personalEnd>personalStart,"personal reading action must exist");
+ const standard=html.slice(standardStart,standardEnd);
+ const personal=html.slice(personalStart,personalEnd);
+ for(const [name,handler] of [["standard",standard],["personal",personal]]){
+  assert.match(handler,/makeOfflineReading\(/,name+" reading must use the local engine");
+  assert.doesNotMatch(handler,/WORKER_URL|fetch\s*\(/,name+" reading must not upload photos or create remote jobs");
+ }
+});
