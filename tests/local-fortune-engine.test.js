@@ -308,9 +308,9 @@ const legacyBackup = JSON.stringify({ ...parsedTrainingBackup, version: 3 });
 const legacyRestore = memory.importTrainingSamples(legacyBackup);
 assert.equal(legacyRestore.ok, true);
 assert.equal(legacyRestore.added, 1);
-assert.equal(memory.getTrainingStats().eligibleTotal, 1);
-assert.equal(memory.getTrainingStats().pendingReview, 1);
-assert.equal(memory.getTrainingSamples().some(sample => sample.source === "legacy-unknown" && sample.labelStatus === "pending_review"), true);
+assert.equal(memory.getTrainingStats().eligibleTotal, 0);
+assert.equal(memory.getTrainingStats().pendingReview, 2);
+assert.equal(memory.getTrainingSamples().filter(sample => sample.source === "legacy-unknown" && sample.labelStatus === "pending_review").length, 2);
 
 // Y188: cross-validation must not treat several photos of one cup as
 // independent evidence for a held-out cup group.
