@@ -1086,3 +1086,45 @@ Bu turda 265–270 aralığındaki altı tabak WEBP dosyası tek tek açılarak 
 - 265–270 aralığındaki altı dosya açıldı ve kontrol edildi.
 - 268 köprü görseli orta güvenli; diğer beş etiket belirgin biçimde uyumlu.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Önceki görsel kontrollerinin rapora tamamlanması: 271–300
+
+Bu bölüm, daha önce tek tek açılıp görsel olarak kontrol edilmiş 271–300 tabak görsellerinin bulgularını raporda bir araya getirir.
+
+| Dosya | Etiket | Görsel gözlem |
+|---|---|---|
+| 271_Tabak_Kopek.webp | köpek | Oturan köpek silueti; baş, gövde ve kıvrık kuyruk belirgin. |
+| 272_Tabak_Kedi.webp | kedi | Oturan kedi ve yukarı kıvrılan kuyruk belirgin. |
+| 273_Tabak_Aslan.webp | aslan | Yele, yüz profili ve gövde biçimi seçiliyor. |
+| 274_Tabak_Kaplan.webp | kaplan | Büyük kedi gövdesi, kuyruk ve çizgi izleri belirgin. |
+| 275_Tabak_Fil.webp | fil | Gövde, dört bacak ve hortum belirgin. |
+| 276_Tabak_Deve.webp | deve | Tek hörgüç, uzun boyun ve bacaklar seçiliyor. |
+| 277_Tabak_Tavsan.webp | tavşan | Uzun kulaklar, gövde ve arka bacaklar belirgin. |
+| 278_Tabak_Baykus.webp | baykuş | İki büyük göz, kulak püskülleri ve simetrik gövde belirgin. |
+| 279_Tabak_Kartal.webp | kartal | Açık kanatlar, kıvrık gaga ve pençeler seçiliyor. |
+| 280_Tabak_GuveCin.webp | güvercin | Baş, gaga, gövde ve kanat biçimi belirgin. |
+| 281_Tabak_Bebek.webp | bebek | Bebek silueti seçiliyor; orta-yüksek güven. |
+| 282_Tabak_Gelin.webp | gelin | Gelin profili, elbise ve duvak biçimi net. |
+| 283_Tabak_Damat.webp | damat | Erkek profili, takım elbise yakası ve papyon belirgin. |
+| 284_Tabak_Tac.webp | taç | Taç biçimli çıkıntılar belirgin. |
+| 285_Tabak_Para.webp | para | Birden fazla madeni para/jeton biçimli daire görülüyor. |
+| 286_Tabak_Mektup.webp | mektup | Zarf biçimi ve kalp işareti belirgin. |
+| 287_Tabak_Ucak.webp | uçak | Uçak silueti belirgin. |
+| 288_Tabak_Gemi.webp | gemi | Gövde, direkler/yelkenler ve dalga izleri seçiliyor. |
+| 289_Tabak_Araba.webp | araba | Araç gövdesi, camlar ve iki tekerlek belirgin. |
+| 290_Tabak_Merdiven.webp | merdiven | Yan destekler ve basamaklar belirgin. |
+| 291_Tabak_Kapi.webp | kapı | Kemerli kapı ve küçük kapı kolu noktası seçiliyor. |
+| 292_Tabak_Pencere.webp | pencere | Çerçeve, dört bölme ve kemerli üst kısım belirgin. |
+| 293_Tabak_Bulut.webp | bulut | Küme biçimli bulut üstü ve yağmur bulutunu andıran form; orta güven. |
+| 294_Tabak_Yagmur.webp | yağmur | Çok sayıda damla ve aşağı yönlü akış izleri belirgin. |
+| 295_Tabak_Ates.webp | ateş | Yukarı yükselen alev dilleri belirgin. |
+| 296_Tabak_Simsek.webp | şimşek | Zikzak şimşek biçimi net. |
+| 297_Tabak_SoruIsareti.webp | soru işareti | Soru işareti gövdesi ve ayrı nokta belirgin. |
+| 298_Tabak_Carpı.webp | çarpı | X biçimi net. |
+| 299_Tabak_Sonsuzluk.webp | sonsuzluk | Yatay çift döngülü sonsuzluk biçimi belirgin. |
+| 300_Tabak_Ucgen.webp | üçgen | Kapalı üçgen biçimi net. |
+
+- 271–300 aralığındaki 30 görsel önceki denetimlerde tek tek açılarak kontrol edilmişti; bu rapor bölümü o bulguları derler.
+- Bu kayıtlar görsel/etiket tutarlılığı içindir; kaynak veya lisans doğrulaması değildir.
+- Arşiv görselleri eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
