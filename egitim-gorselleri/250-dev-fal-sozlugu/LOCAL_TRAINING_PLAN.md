@@ -12,7 +12,7 @@ Kaynak envanter: `DATASET_MANIFEST.csv`
 
 ## Mevcut motorun çalışma biçimi
 `fortune-memory.js` içindeki `analyzeTelve()` fotoğrafı 96×96 alana ölçekler, yerel eşikleme ile koyu bölgeleri ayırır, bağlantılı bileşenleri bulur ve her bileşen için 8×8 şekil ızgarası, 12 dilimli radyal profil ve geometrik ölçüler çıkarır.
-`classifyShape()` bu özellikleri, cihazda daha önce elle etiketlenmiş örneklerle karşılaştırır. Her sembol ve yüzey için en az 3 örnek, ayrıca yüksek benzerlik ve sınıflar arası fark eşiği gerekir.
+`classifyShape()` bu özellikleri, cihazda daha önce elle etiketlenmiş örneklerle karşılaştırır. Üretim sınıflandırmasında her sembol/yüzey sınıfı için en az 4 onaylı örnek ve en az 2 farklı fincan grubu gerekir. Ayrıca en iyi sınıfın benzerliği en az 0.88 ve ikinci sınıfa farkı en az 0.10 olmalıdır. Bağımsız doğrulama, aynı fincan grubunu eğitim ve testte birlikte kullanmaz; karşılaştırılabilir diğer sınıflarda en az 3 ayrı fincan grubu örneği arar.
 
 ## Kritik uyumluluk kuralı
 Manifestteki görselleri doğrudan `saveTrainingSample()` içine aktarmak doğru değildir. Bu fonksiyonun beklediği veri, mevcut motorun telve bileşenlerinden çıkardığı şekil özellikleridir; tam fotoğrafın piksel verisi veya dosya adı değildir. Fotoğrafları doğrudan bu hafızaya sokmak yanlış eşleşmelere neden olabilir.
