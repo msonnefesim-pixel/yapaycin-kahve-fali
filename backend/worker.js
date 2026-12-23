@@ -125,6 +125,28 @@ export default {
       return reply({ allowed: true }, 200, origin);
     }
 
+    if ((url.pathname === "/quota/reserve" || url.pathname === "/quota/release") && request.method === "POST") {
+      if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
+      if (!env.FORTUNE_JOBS) return reply({ error: "Günlük fal hakkı şu anda kontrol edilemiyor." }, 503, origin);
+      let body;
+      try { body = await request.json(); } catch { return reply({ error: "İstek okunamadı." }, 400, origin); }
+      const deviceId = String(body.deviceId || "");
+      if (deviceId.length < 8 || deviceId.length > 160) return reply({ error: "Cihaz bilgisi alınamadı." }, 400, origin);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(deviceId));
+      const deviceHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      const day = turkeyDayKey();
+      const action = url.pathname.endsWith("/reserve") ? "reserve" : "release";
+      const quotaStub = env.FORTUNE_JOBS.get(env.FORTUNE_JOBS.idFromName("daily-free-fal-limit-v1"));
+      const quotaResponse = await quotaStub.fetch("https://fortune-job/quota/" + action, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceHash, day })
+      });
+      const quota = await quotaResponse.json();
+      if (!quotaResponse.ok) return reply({ error: "Günlük fal hakkı güncellenemedi." }, 503, origin);
+      if (action === "reserve" && !quota.allowed) return reply({ error: "Bugünkü ücretsiz fal hakkını kullandın. Yeni ücretsiz fal hakkın Türkiye saatiyle gece yarısı yenilenecek. ☕" }, 429, origin);
+      return reply({ allowed: quota.allowed !== false, released: quota.released === true }, 200, origin);
+    }
+
     if (url.pathname === "/jobs" && request.method === "POST") {
       if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
       if (!env.FORTUNE_JOBS) return reply({ error: "Kalıcı fal altyapısı henüz etkinleştirilmedi." }, 503, origin);
