@@ -241,7 +241,7 @@ assert.equal(untrustedTraining.ok, false);
 assert.match(untrustedTraining.reason, /gerçek fincan\/tabak fotoğrafları/);
 const oneClassTraining = memory.saveTrainingSample("kus", testFeatures, {
   surface: "cup", source: "real-photo", cupId: "test-cup-1",
-  imageId: "photo-1", zone: "upper", labelStatus: "user_labeled", annotator: "user"
+  imageId: "0123456789abcdef", zone: "upper", labelStatus: "user_labeled", annotator: "user"
 });
 assert.equal(oneClassTraining.ok, true);
 assert.equal(memory.getTrainingStats().total, 1);
@@ -285,6 +285,23 @@ assert.equal(memory.getTrainingStats().eligibleTotal, 1);
 assert.equal(memory.getTrainingStats().pendingReview, 0);
 assert.equal(memory.getTrainingSamples()[0].source, "real-photo");
 assert.equal(memory.getTrainingSamples()[0].labelStatus, "user_labeled");
+assert.equal(memory.saveTrainingSample("kus", testFeatures, {
+  surface: "cup", source: "real-photo", cupId: "test-cup-invalid",
+  imageId: "not-a-fingerprint", zone: "upper",
+  labelStatus: "user_labeled", annotator: "user"
+}).ok, false);
+
+// A hand-edited v4 backup cannot promote a non-fingerprint image ID to
+// trusted training data; it is retained only for manual review.
+memoryStore.clear();
+const forgedIdentityBackup = JSON.parse(trainingBackup);
+forgedIdentityBackup.samples[0].imageId = "not-a-fingerprint";
+const forgedIdentityRestore = memory.importTrainingSamples(JSON.stringify(forgedIdentityBackup));
+assert.equal(forgedIdentityRestore.ok, true);
+assert.equal(memory.getTrainingStats().eligibleTotal, 0);
+assert.equal(memory.getTrainingStats().pendingReview, 1);
+assert.equal(memory.getTrainingSamples()[0].source, "legacy-unknown");
+assert.equal(memory.getTrainingSamples()[0].labelStatus, "pending_review");
 
 // Legacy backup formats are restored for review, never silently trusted for recognition.
 const legacyBackup = JSON.stringify({ ...parsedTrainingBackup, version: 3 });
@@ -312,14 +329,14 @@ for (const symbol of ["kus", "kalp"]) {
     validationSampleIndex++;
     const saved = memory.saveTrainingSample(symbol, validationFeatures(validationSampleIndex), {
       surface: "cup", source: "real-photo", cupId: "cup-group-A",
-      imageId: symbol + "-group-A-" + zone, zone,
+      imageId: (validationSampleIndex + 100).toString(16).padStart(16, "0"), zone,
       labelStatus: "user_labeled", annotator: "user"
     });
     assert.equal(saved.ok, true);
   }
   const heldOut = memory.saveTrainingSample(symbol, validationFeatures(validationSampleIndex + 10), {
     surface: "cup", source: "real-photo", cupId: "cup-group-B",
-    imageId: symbol + "-group-B", zone: "upper",
+    imageId: (validationSampleIndex + 200).toString(16).padStart(16, "0"), zone: "upper",
     labelStatus: "user_labeled", annotator: "user"
   });
   assert.equal(heldOut.ok, true);
