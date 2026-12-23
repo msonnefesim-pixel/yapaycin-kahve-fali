@@ -569,3 +569,28 @@ Bu arşiv görsellerinin hiçbiri doğrulanmış doğal kullanıcı fotoğrafı 
 ### Güncel benzersiz dosya sayımı
 
 Dosya adları tekilleştirilerek raporda **123 benzersiz görsel** sayıldı: **111 fincan ve 12 tabak**.
+
+
+## Toplu inceleme: 166–175
+
+| Dosya | Gözlem |
+|---|---|
+| `166_Tac.webp` | Üç belirgin sivri uçlu, taban çizgileri olan taç silueti çok net; merkezî ve yüksek kontrastlı. |
+| `167_Sapka.webp` | Yuvarlak tepe ve geniş kenarlı şapka biçimi açık; tek parça koyu telve şekli. |
+| `168_Gozluk.webp` | İki yuvarlak camı ve köprüsü olan gözlük silueti çok belirgin. |
+| `169_Saat.webp` | Dairesel kadran, sayılar ve akrep-yelkovan net biçimde çizilmiş; saat etiketi çok güçlü. |
+| `170_Para.webp` | Birden fazla para birimi işareti, madeni para ve grafik benzeri simgeler birlikte görülüyor; doğal telve izi değil, tasarlanmış finans kolajı izlenimi veriyor. |
+| `171_Altin.webp` | Üst üste dizilmiş külçe biçimleri net; altın külçesi etiketi güçlü. |
+| `172_Hazine.webp` | Açık sandık, içindeki çok sayıda mücevher/para ve çevresindeki parçalar belirgin; hazine sandığı yorumu güçlü. |
+| `173_Mektup.webp` | Dikdörtgen kâğıt, kat çizgileri ve köşedeki kıvrım mektup/kâğıt görünümünü veriyor; etiket orta-yüksek güvenli. |
+| `174_Zarf.webp` | Dikdörtgen zarf ve ortada birleşen çapraz kapak çizgileri çok net. |
+| `175_Kitap.webp` | Açık kitap, iki sayfa ve orta cilt çizgisi çok belirgin. |
+
+Bu grupta taç, şapka, gözlük, saat, külçe, hazine sandığı, zarf ve açık kitap etiketleri kolay okunuyor. 173_Mektup.webp kâğıt biçiminde daha genel; 170_Para.webp ise birden çok finans simgesini bir araya getiren kompozit görsel olduğundan gerçek fincan telvesinden oluşmuş doğal bir sembol örneği olarak değerlendirilmemeli.
+
+Bu arşiv görsellerinin hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı; kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
+
+
+### Güncel benzersiz dosya sayımı
+
+Dosya adları tekilleştirilerek raporda **0 benzersiz görsel** sayıldı: **0 fincan ve 0 tabak**.
