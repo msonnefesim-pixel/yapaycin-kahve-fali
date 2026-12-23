@@ -650,6 +650,13 @@ test("ellipse detection rejects a smooth lighting gradient without a cup boundar
  assert.equal(result.mask,null);
 });
 
+test("keeps technical image diagnostics out of customer-facing reading fields",()=>{
+ const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
+ assert.match(source,/const sections=\{present:reading,localGeometry:localGeometryReading\}/);
+ assert.match(source,/return \{reading,sections,diagnostics:details,/);
+ assert.doesNotMatch(source,/const sections=\{present:reading,details,/);
+});
+
 test("uses geometric evidence as a readable offline fallback without inventing object symbols",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("Fincanda üst bölümde uzun-ince bir iz, orta bölümde yuvarlak bir iz görülüyor.");
