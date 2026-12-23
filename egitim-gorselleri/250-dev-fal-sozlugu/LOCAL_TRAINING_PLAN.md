@@ -31,6 +31,7 @@ Manifest görsellerini doğrudan `saveTrainingSample()` içine aktarmak doğru d
 - Sonraki gerekli adım, kaynağı bilinen doğal telve fotoğraflarının kullanıcı onayıyla cihaz üzerinde etiketlenmesi ve farklı fincan gruplarından yeterli örnek toplanmasıdır.
 - Her sembol/yüzey sınıfı eşikleri karşılamadan üretim sınıflandırmasına alınmamalıdır.
 - Eğitim ve test kümeleri fincan grubu bazında ayrılmalı; doğruluk, yanlış pozitif ve kapsama oranları raporlanmalıdır.
+- Y188 düzeltmesi: çapraz doğrulamada bir test fincanı dışarıda bırakıldıktan sonra her aday sembol için en az 3 ayrı fincan grubundan en az 3 örnek kalmıyorsa sonuç hesaplanmaz; çoklu fotoğraflar tek fincan grubundan geliyorsa bağımsız kanıt sayılmaz. Üretim sınıflandırmasının eşiği ayrıca en az 4 örnek ve 2 fincan grubudur.
 - Kullanıcıya gösterilen fal, sembol güveni düşük olduğunda belirli bir nesne gördüğünü iddia etmemeli; yine de doğal ve dolu bir fal metni üretmelidir.
 
 ## Güvenlik ve maliyet sınırları
