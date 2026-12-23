@@ -658,11 +658,14 @@ test("uses geometric evidence as a readable offline fallback without inventing o
  assert.match(text,/belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor/);
  assert.doesNotMatch(text,/kuş sembolü öne çıkıyor/);
 });
-test("does not fabricate a geometric fallback when evidence is insufficient",()=>{
+test("provides a warm complete fortune when no distinct geometric shape is available",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("");
- assert.match(text,/yetecek kadar belirgin telve izi seçemedim/);
- assert.doesNotMatch(text,/Neyse hâlin, çıksın falın/);
+ assert.match(text,/Neyse hâlin, çıksın falın/);
+ assert.match(text,/İş ve para tarafında/);
+ assert.match(text,/Gönül tarafında/);
+ assert.match(text,/Yakın zamanda/);
+ assert.doesNotMatch(text,/seçemedim|göremedim|yeterince belirgin/);
 });
 
 test("keeps the primary offline reading safe when the optional geometry adapter throws",()=>{
