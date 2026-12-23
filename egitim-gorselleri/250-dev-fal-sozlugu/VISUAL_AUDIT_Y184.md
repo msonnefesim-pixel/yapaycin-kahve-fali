@@ -1128,3 +1128,70 @@ Bu bölüm, daha önce tek tek açılıp görsel olarak kontrol edilmiş 271–3
 - 271–300 aralığındaki 30 görsel önceki denetimlerde tek tek açılarak kontrol edilmişti; bu rapor bölümü o bulguları derler.
 - Bu kayıtlar görsel/etiket tutarlılığı içindir; kaynak veya lisans doğrulaması değildir.
 - Arşiv görselleri eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Beşinci kapsamlı görsel denetim turu — 001–010 ve 045–084 (23 Aralık 2026)
+
+Bu turda aşağıdaki 50 WebP dosyasının her biri GitHub dalından ayrı ayrı açılarak piksel içeriği incelendi. Dosya adları/manifest etiketleri tek başına kanıt sayılmadı.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 001_At.webp | at | Atın başı, gövdesi ve bacakları tek, belirgin bir siluet oluşturuyor. |
+| 002_Balik.webp | balık | Baş, gövde, kuyruk ve göz ayrıntıları belirgin bir balık biçiminde. |
+| 003_Kus.webp | kuş | Kanat ve gövde uzantıları olan kuş silueti seçiliyor. |
+| 004_Yilan.webp | yılan | Kıvrımlı uzun gövde ve baş ucu çok net. |
+| 005_Kopek.webp | köpek | Oturan köpek profili; baş, gövde ve kuyruk biçimi seçiliyor. |
+| 006_Kedi.webp | kedi | Kulaklı baş ve oturan kedi gövdesi profili belirgin. |
+| 007_Kelebek.webp | kelebek | Simetrik dört kanat ve gövde/anten çizgileri çok net. |
+| 008_Kurbaga.webp | kurbağa | Geniş gövde, baş ve iki yana açılan uzuvlar kurbağa görünümü veriyor. |
+| 009_Kaplumbaga.webp | kaplumbağa | Yuvarlak desenli kabuk, baş ve uzuvlar belirgin. |
+| 010_Aslan.webp | aslan | Yeleli aslan başı profili belirgin; gövde ayrıntısı daha az. |
+| 045_Tavsan.webp | tavşan | Uzun iki kulak ve oturan tavşan gövdesi belirgin. |
+| 046_Sincap.webp | sincap | Dik duran küçük hayvan profili ve büyük kabarık kuyruk sincapla uyumlu. |
+| 047_Kirpi.webp | kirpi | Sivri dikenli sırt ve küçük baş/ayaklar çok net. |
+| 048_Fare.webp | fare | Küçük kemirgen profili ve ince kuyruk seçiliyor; tür ayrıntısı sınırlı. |
+| 049_Maymun.webp | maymun | Oturan maymun profili ve kıvrık kuyruk belirgin. |
+| 050_Timsah.webp | timsah | Uzun gövde, kuyruk ve çene/ağız hattı belirgin. |
+| 051_Kertenkele.webp | kertenkele | Uzun kuyruk, gövde ve dört yana açılan ayaklar net. |
+| 052_Yengec.webp | yengeç | Merkez gövde, iki kıskaç ve yan bacaklar belirgin. |
+| 053_Ahtapot.webp | ahtapot | Merkez gövde çevresindeki çok sayıda kıvrımlı kol açıkça seçiliyor. |
+| 054_Yunus.webp | yunus | Sırt yüzgeci, burun ve gövde profili yunus biçiminde. |
+| 055_Balina.webp | balina | Büyük gövde ve kuyruk yüzgeci belirgin; balina etiketiyle uyumlu. |
+| 056_Ari.webp | arı | Kanatlar, gövde ve çizgili karın bölümü arı biçiminde. |
+| 057_Karinca.webp | karınca | Tek karınca yerine fincan iç yüzeyine yayılmış çok sayıda küçük karınca figürü görülüyor; etiket tür olarak uyumlu, tekil/çoğul sunum farklı. |
+| 058_UgurBocegi.webp | uğur böceği | Oval gövde ve açık renk benekler çok belirgin. |
+| 059_Cekirge.webp | çekirge | Uzun arka bacaklar ve böcek gövdesi çekirge biçiminde. |
+| 060_Sivrisinek.webp | sivrisinek | İnce gövde, uzun bacaklar ve kanat/ince ağız uzantıları görülüyor; etiketle uyumlu. |
+| 061_Akrep.webp | akrep | Kıskaçlar ve yukarı kıvrılan kuyruk belirgin. |
+| 062_Salyangoz.webp | salyangoz | Büyük spiral kabuk benzeri şekil net; salyangozun başı/gövdesi görünmüyor. Bu nedenle tam salyangoz etiketi düşük-orta güvenli, spiral/kabuk olarak daha kesin. |
+| 063_Tirtil.webp | tırtıl | Kavisli hat boyunca dizilmiş segmentler görülüyor; baş ve ayaklar net olmadığından tırtıl etiketi orta güvenli. |
+| 064_Sinek.webp | sinek | Kanatlı bir böcek silueti var; sineğe özgü ayırt edici ayrıntılar sınırlı, genel böcek olarak daha güvenli. |
+| 065_Bocek.webp | böcek | Gövde, kanatlar/kabuk ve anten/uzuvlar belirgin bir böcek biçimi oluşturuyor. |
+| 066_Solucan.webp | solucan | Tek uzun, kıvrımlı ve bacaksız iz; solucan etiketiyle uyumlu. |
+| 067_DenizKabugu.webp | deniz kabuğu | Yelpaze/katmanlı kabuk benzeri çizgiler görülüyor; kabuk çağrışımı var ancak sınırları net değil, orta güven. |
+| 068_Mercan.webp | mercan | Çok dallı, ağaçsı mercan yapısı belirgin. |
+| 069_Karides.webp | karides | Kavisli gövde, antenler ve bacaklar karides biçiminde. |
+| 070_Kalamar.webp | kalamar | Uzun baş/gövde ve aşağı uzanan kollar kalamar biçimiyle uyumlu. |
+| 071_Goz.webp | göz | İris ve göz çevresi çizgileriyle göz şekli çok belirgin. |
+| 072_Kalp.webp | kalp | Koyu telve alanı içindeki açık kalp biçimi net. |
+| 073_KirikKalp.webp | kırık kalp | Kalp silueti ve ortasından geçen çatlak çizgisi belirgin. |
+| 074_El.webp | el | Avuç içi ve beş parmak biçimi net. |
+| 075_TokalaSma.webp | tokalaşma | Birleşen iki el ve bilek/kol biçimleri tokalaşmayı açıkça gösteriyor. |
+| 076_BasparmakYukari.webp | başparmak yukarı | Başparmak ve kapalı yumruk biçimi çok belirgin. |
+| 077_AyakIzi.webp | ayak izi | Taban ve beş parmak izi tek bir ayak izi oluşturuyor. |
+| 078_Bebek.webp | bebek | Baş ve kıvrılmış gövdeye benzeyen şekil var; bebek olduğu kesin seçilmiyor, düşük-orta güven. |
+| 079_Gelin.webp | gelin | Kadın profili, geniş elbise ve duvak/örtü biçimi belirgin. |
+| 080_Damat.webp | damat | Takım elbiseli ayakta erkek silueti ve yaka/kravat ayrıntısı seçiliyor. |
+| 081_InsanSilueti.webp | insan silueti | Açık renk insan biçimi koyu alan içinde net bir ayakta duran siluet oluşturuyor. |
+| 082_Dudak.webp | dudak | Üst ve alt dudak biçimi çok net. |
+| 083_Kulak.webp | kulak | Dış kulak kıvrımı ve iç kulak çizgileri belirgin. |
+| 084_Burun.webp | burun | Yandan yüz profili içinde burun çıkıntısı seçiliyor; tek başına burun sınırları diğer örneklere göre daha az net. |
+
+### Tur sonucu ve sınırlar
+
+- Bu turda 50 dosya tek tek açıldı: 001–010 ve 045–084.
+- 011–044 dosyaları manifest/arşiv envanterinde bulunmuyor; bu nedenle inceleme aralığına dahil edilmedi.
+- 062, 063, 064, 067, 078 ve 084 numaralı görsellerde etiketin tam özgüllüğü sınırlı; özellikle nesne türü konusunda kesin tanı iddiası yapılmamalı.
+- Görsellerin çoğunda sembol telveyle özellikle belirginleştirilmiş, sunum amaçlı bir şekil olarak görünüyor. Bu gözlem görsellerin üretim kaynağını veya lisansını kanıtlamaz.
+- Hiçbir görsel gerçek kullanıcı fotoğrafı olarak doğrulanmadı ve hiçbiri eğitim hafızasına aktarılmadı; `saveTrainingSample()` çağrılmadı.
+- Bu inceleme yalnızca görsel/etiket tutarlılığı içindir; gerçek fincan fotoğraflarında model doğruluğu kanıtı değildir.
