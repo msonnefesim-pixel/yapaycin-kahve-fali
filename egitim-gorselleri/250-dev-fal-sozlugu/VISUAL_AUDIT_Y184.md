@@ -616,3 +616,32 @@ Manifestteki on dosyanın tamamı açılarak incelendi. Görsel gözlemler:
 ### Güncel benzersiz dosya sayımı
 
 Önceki tekilleştirilmiş toplam 157 benzersiz görsel (145 fincan, 12 tabak) idi. Bu turdaki on dosya yeni ve benzersizdir; manifestte hepsi fincan olarak etiketlendi. Güncel rapor toplamı 167 benzersiz görsel: 155 fincan ve 12 tabak oldu. Sayım manifest sınıfını esas alır.
+
+
+## Yeni örneklem incelemesi: 236–245
+
+Manifestteki on dosyanın tamamı açılarak incelendi. Görsel gözlemler:
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 236_Pasta.webp | fincan / pasta | Katmanlı yuvarlak pasta gövdesi, krema çizgileri ve üstte üç mum belirgin; pasta/doğum günü pastası yorumu çok güçlü. |
+| 237_Dondurma.webp | fincan / dondurma | Üstte yuvarlak dondurma topu ve altta çapraz kafes dokulu külah net; etiketle çok güçlü eşleşme. |
+| 238_Yumurta.webp | fincan / yumurta | Görüntüde yalnızca dikey oval koyu telve alanı var; kabuk, kırık yumurta veya sarı gibi ayırt edici ayrıntı yok. Yumurta etiketi doğrulanamıyor. |
+| 239_Peynir.webp | fincan / peynir | Üçgenimsi peynir dilimi ve içindeki yuvarlak delikler çok belirgin; hedef şekil güçlü. |
+| 240_Zeytin.webp | fincan / zeytin | Dal, yapraklar ve oval meyve taneleri bir arada net biçimde seçiliyor; zeytin dalı yorumu güçlü. |
+| 241_Bal.webp | fincan / bal | Kavanoz gövdesi, ağız/kapak çizgileri ve üstte bal çubuğundan uzayan akış şekli belirgin; bal kavanozu kompozisyonu güçlü. |
+| 242_KahveFincani.webp | fincan / kahve fincanı | Küçük fincan gövdesi ve sağa uzanan kulp açıkça seçiliyor; hedef nesne belirgin. |
+| 243_Caydanlik.webp | fincan / çaydanlık | Gövde, kapak, solda emzik ve sağda kulp bir arada net; çaydanlık silueti çok güçlü. |
+| 244_Tencere.webp | fincan / tencere | Geniş gövde, iki yan kulp ve üst kapak belirgin; tencere etiketi güçlü biçimde doğrulanıyor. |
+| 245_Sandalye.webp | fincan / sandalye | Sırtlık, oturak ve ayaklar seçiliyor; sandalye biçimi anlaşılır, ancak telve çizgileri çevreye karışıyor. Orta-yüksek güven. |
+
+### Bu turun değerlendirmesi
+
+- 236–245 aralığındaki on dosyanın tamamı açıldı; on yeni benzersiz dosya incelendi.
+- Pasta, dondurma, peynir, zeytin dalı, bal kavanozu, kahve fincanı, çaydanlık ve tencere şekilleri belirgin. 238_Yumurta.webp yalnızca oval telve alanı sunduğundan etiketi doğrulanamadı.
+- Bu örneklerde hedef nesneler çoğunlukla çok düzenli ve tek bakışta okunabilir kompozisyonlarla sunuluyor. Bu, gerçek kullanıcı fincanı kökenini veya telvenin oluşum biçimini kanıtlamaz; kaynak/lisans bilgisi bilinmiyor.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı ve otomatik sembol tanıma bu arşivle eğitilmedi.
+
+### Güncel benzersiz dosya sayımı
+
+Önceki tekilleştirilmiş toplam 167 benzersiz görsel (155 fincan, 12 tabak) idi. Bu turdaki on dosya yeni ve benzersizdir; manifestte hepsi fincan olarak etiketlendi. Güncel rapor toplamı 177 benzersiz görsel: 165 fincan ve 12 tabak oldu. Sayım manifest sınıfını esas alır.
