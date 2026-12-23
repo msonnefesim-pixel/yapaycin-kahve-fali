@@ -782,3 +782,30 @@ Bu ek bölümde 251–280 arasındaki 30 WebP dosyası GitHub deposundan tek tek
 - Bu ek kayıt yalnızca görsel/etiket tutarlılığı denetimidir. Kaynak, lisans veya doğal kullanıcı fotoğrafı kökeni kanıtı değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
 - Bu 30 kayıt, raporun eski 196 dosya adı/kümülatif sayımına otomatik eklenerek “toplam görsel denetim sayısı” diye sunulmamalıdır. Önce manifest ile tüm denetim kayıtları makine tarafından tekilleştirilip uzlaştırılmalıdır.
+
+
+## Ek görsel denetimi: 126–137
+
+Bu turda aşağıdaki 12 WebP dosyası depodan tek tek açılarak kontrol edildi:
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 126_Bulut.webp | fincan / bulut | Birkaç koyu, kümelenmiş telve alanı görülüyor; belirgin kabarık bulut dış hattı yok. Etiket düşük güvenli. |
+| 127_Yagmur.webp | fincan / yağmur | Çok sayıda aşağı yönlü akış ve damla izi belirgin; etiketle uyumlu. |
+| 128_Simsek.webp | fincan / şimşek | Keskin zikzaklı yıldırım biçimi seçiliyor; güçlü eşleşme. |
+| 129_Gokkusagi.webp | fincan / gökkuşağı | Birbirini izleyen yay biçimli çizgiler belirgin; gökkuşağı yorumu güçlü. |
+| 130_KarTanesi.webp | fincan / kar tanesi | Merkezden yayılan dallı ve simetrik kristal biçimi çok net. |
+| 131_KardanAdam.webp | fincan / kardan adam | Üst üste iki yuvarlak gövde, yüz ve kollar belirgin. |
+| 132_Ates.webp | fincan / ateş | Yukarı uzanan alev benzeri sivri şekiller seçiliyor; etiketle uyumlu. |
+| 133_SuDamlasi.webp | fincan / su damlası | Tek, dolgun ve üstü sivrilen damla biçimi net. |
+| 134_Dalga.webp | fincan / dalga | Büyük kıvrımlı dalga/akıntı biçimi belirgin. |
+| 135_Hortum.webp | fincan / hortum | Merkezde spiral girdap biçimi var; hortum/fırtına yorumu mümkün ancak belirgin bir huni veya aşağı uzanan hortum silueti yok. Etiket düşük güvenli. |
+| 136_Sis.webp | fincan / sis | Açık ve dağınık telve izleri var; sis biçimi görselden güvenle ayırt edilemiyor. Etiket doğrulanamadı. |
+| 137_Kaya.webp | fincan / kaya | Büyük, tek parça, köşeli/tepe biçimli telve kütlesi görülüyor; kaya yorumu mümkün ancak dağ/tepe ile karışabilir. Orta-düşük güven. |
+
+### Değerlendirme
+
+- 126–137 aralığındaki 12 dosyanın tamamı açıldı.
+- Yağmur, şimşek, gökkuşağı, kar tanesi, kardan adam, ateş, su damlası ve dalga etiketleri görsel biçimle uyumlu.
+- Bulut, hortum ve sis etiketleri görselden güvenle doğrulanamadı; kaya etiketi ise genel kaya/tepe biçimi nedeniyle orta-düşük güvenli.
+- Bu denetim yalnızca görsel/etiket tutarlılığı içindir. Kaynak veya lisans doğrulaması değildir; hiçbir görsel eğitim hafızasına aktarılmadı.
