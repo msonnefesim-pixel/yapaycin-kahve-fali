@@ -544,3 +544,28 @@ Bu arşiv görsellerinin hiçbiri doğrulanmış doğal kullanıcı fotoğrafı 
 ### Güncel benzersiz dosya sayımı
 
 Dosya adları tekilleştirilerek raporda **113 benzersiz görsel** sayıldı: **101 fincan ve 12 tabak**. 154_Tren.webp ve 155_Ucak.webp önceki incelemelerde bulunduğu için tekrar sayılmadı.
+
+
+## Toplu inceleme: 156–165
+
+| Dosya | Gözlem |
+|---|---|
+| `156_Helikopter.webp` | Gövde, uzun ana rotor kanadı ve kuyruk rotoru seçiliyor; helikopter silueti güçlü ve kolay okunuyor. |
+| `157_Gemi.webp` | Gövde, direkler, yelkenler ve üst yapı ayrıntıları olan büyük gemi biçimi çok net. |
+| `158_Tekne.webp` | Küçük gövde, tek direk ve yelken açıkça seçiliyor; tekne/yelkenli yorumu güçlü. |
+| `159_Bisiklet.webp` | İki tekerlek, kadro, gidon ve sele ayrıntıları net; bisiklet biçimi çok belirgin. |
+| `160_Motosiklet.webp` | İki tekerlek, motor gövdesi ve gidonla motosiklet silueti güçlü biçimde okunuyor. |
+| `161_Roket.webp` | Uzun, sivri ve üçgensi koyu kütle roketi çağrıştırıyor; ancak gövde/kanat ayrımı belirgin değil, roket etiketi orta güvenli. |
+| `162_Balon.webp` | Oval balon zarfı, dikey çizgiler ve alttaki sepet net; sıcak hava balonu görünümü çok belirgin. |
+| `163_Anahtar.webp` | Yuvarlak baş, uzun mil ve dişler seçilen klasik anahtar silueti çok net. |
+| `164_Kilit.webp` | Kemer biçimli halka, gövde ve anahtar deliği olan asma kilit görünümü çok net. |
+| `165_Yuzuk.webp` | Fincan dibindeki açık alanın ortasında ayrı, kırmızı taş benzeri bir nesne görülüyor; telveyle oluşmuş bir yüzük izi gibi değerlendirilemez. Bu görsel sahnelenmiş/eklenmiş bir nesne izlenimi veriyor; kaynağı ve üretim biçimi yalnız görüntüden doğrulanamaz. |
+
+Bu grupta helikopter, gemi, tekne, bisiklet, motosiklet, balon, anahtar ve kilit şekilleri belirgin. Roket yorumu daha belirsiz; yüzük görseli ise fincandaki telve şekli yerine ayrı bir taş/nesne içerdiğinden doğal telve sembolü olarak kullanılmaya uygun görünmüyor.
+
+Bu arşiv görsellerinin hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı; kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
+
+
+### Güncel benzersiz dosya sayımı
+
+Dosya adları tekilleştirilerek raporda **123 benzersiz görsel** sayıldı: **111 fincan ve 12 tabak**.
