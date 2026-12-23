@@ -921,3 +921,31 @@ test("rejects missing, coerced, and out-of-range annotation coordinates",()=>{
  assert.equal(readings.length,1,"only the annotation with valid numeric permille coordinates should be interpreted");
  assert.equal(readings[0].key,"kus");
 });
+
+
+test("matches filename-keyed visual review decisions to extracted samples",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"..","dataset-approved-samples.html"),"utf8");
+ const start=html.indexOf("function normalizeDecisions(");
+ const end=html.indexOf("\\nfunction validate()",start);
+ assert.ok(start>=0&&end>start,"approval page decision normalizer must exist");
+ const sandbox={};
+ vm.runInNewContext(html.slice(start,end)+"\\nglobalThis.normalizeDecisions=normalizeDecisions;",sandbox);
+ const samples=[
+  {sourceFilename:"cup-a.webp",symbolKey:"kalp",surface:"cup"},
+  {sourceFilename:"plate-b.webp",symbolKey:"yildiz",surface:"plate"},
+  {sourceFilename:"cup-c.webp",symbolKey:"kus",surface:"cup"}
+ ];
+ const result=sandbox.normalizeDecisions({
+  schema:"yapaycin-dataset-review-v1",
+  reviews:{
+   "cup-a.webp":{status:"candidate"},
+   "plate-b.webp":{status:"unclear"},
+   "cup-c.webp":{status:"reject"}
+  }
+ },samples);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),[
+  {sampleIndex:0,decision:"match",sourceFilename:"cup-a.webp",symbolKey:"kalp",surface:"cup"},
+  {sampleIndex:1,decision:"unclear",sourceFilename:"plate-b.webp",symbolKey:"yildiz",surface:"plate"},
+  {sampleIndex:2,decision:"reject",sourceFilename:"cup-c.webp",symbolKey:"kus",surface:"cup"}
+ ]);
+});
