@@ -471,3 +471,28 @@ Bu turda 121, 123, 124 ve 125 yeni benzersiz dosyalar olarak incelendi. 122_Gune
 ### Güncel benzersiz dosya sayımı
 
 Dosya adları tekilleştirilerek raporda **133 benzersiz görsel** sayıldı: **121 fincan ve 12 tabak**.
+
+
+## Toplu inceleme: 176–185
+
+| Dosya | Gözlem |
+|---|---|
+| `176_Kalem.webp` | Kalem biçimi telveyle fincanın dışında duvara çizilmiş; fincan içindeki doğal telve izi değil. Sahne düzenlemesi/harici telve yerleştirmesi izlenimi veriyor. |
+| `177_Telefon.webp` | Fincan dibinde telefon silueti çok net ve düzgün kenarlı; hedef şekil özel olarak oluşturulmuş gibi. Doğal örnek olarak doğrulanamaz. |
+| `178_Bilgisayar.webp` | Ekran, klavye ve gövdesi seçilen dizüstü bilgisayar silueti son derece net; düzenlenmiş/şekillendirilmiş telve kompozisyonu izlenimi veriyor. |
+| `179_Kamera.webp` | Lens, gövde, üst çıkıntı ve düğmeler ayrıntılı bir fotoğraf makinesi simgesi oluşturuyor; çok belirgin ve düzenli. |
+| `180_Gitar.webp` | Gövde, sap, teller ve burgular açıkça seçiliyor; gitar biçimi çok net. |
+| `181_Piyano.webp` | Kuyruklu piyano, tuşlar, kapak ve ayaklar ayrıntılı biçimde çizilmiş; etiket çok güçlü. |
+| `182_Keman.webp` | Keman gövdesi, uzun sapı ve burguları net; merkezde tekil ve yüksek kontrastlı kompozisyon. |
+| `183_Davul.webp` | Dairesel davul yüzeyi ve çapraz iki baget belirgin; ancak yüzey ve bagetlerin biçimi son derece düzenli, tasarlanmış görünümde. |
+| `184_Trompet.webp` | Çan, boru kıvrımı ve valfler belirgin; trompet silueti kolay okunuyor. |
+| `185_Kilic.webp` | Uzun namlu/bladeli bölüm, kabza ve el koruması belirgin bir kılıç silueti oluşturuyor. |
+
+Bu gruptaki 177–185 görsellerinde etiketlenen nesneler çok belirgin ve merkezî biçimde oluşturulmuş. 176_Kalem.webp ise fincanın dışında duvara yerleştirilmiş telve çizimi olduğundan doğal fincan görüntüsü değildir. Bu görsellerin sahnelenmiş veya şekillendirilmiş görünmesi tek başına üretim kaynağını kanıtlamaz; ancak doğal kullanıcı fincan fotoğrafı eğitim setine alınmaları için yeterli güven sağlamaz.
+
+Bu arşiv görsellerinin hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı; kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
+
+
+### Güncel benzersiz dosya sayımı
+
+Dosya adları tekilleştirilerek raporda **97 benzersiz görsel** sayıldı: **85 fincan ve 12 tabak**.
