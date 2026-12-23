@@ -33,7 +33,10 @@ Manifestteki görselleri doğrudan `saveTrainingSample()` içine aktarmak doğru
 - Yüksek güven yoksa motor sembol uydurmak yerine eşleşmeyi reddeder.
 
 ## Şu anki durum
-- Envanter CSV'si ve bu plan GitHub'a kaydedildi.
-- Görsellerin tek tek görsel içerik doğrulaması henüz yapılmadı.
+- Envanter CSV'si 266 görsel içeriyor: 216 fincan ve 50 tabak. Numaralandırmanın 001–300 aralığında olması, 300 dosya bulunduğu anlamına gelmez; 011–044 arası eksiktir.
+- `VISUAL_AUDIT_Y184.md` raporunda 212 benzersiz görselin içerik denetimi kayıtlıdır: 170 fincan ve 42 tabak. Kalan 54 dosya için görsel denetim raporu tamamlanmamıştır.
+- Denetlenen arşiv görsellerinin kaynağı/lisansı doğrulanmış değildir; sembolü belirgin gösteren referans görseller gerçek kullanıcı telvesi örneği kabul edilmez.
+- Gerçek kullanıcı fincan/tabak fotoğraflarından doğrulanmış eğitim örneği henüz sağlanmadı. Bu nedenle otomatik sembol tanıma için hazır eğitim kümesi veya eğitilmiş model bulunduğu söylenemez.
 - Henüz ZIP arşivi veya eğitilmiş model oluşturulmadı.
-- Mevcut sembol hafızasına 266 tam fotoğraf otomatik aktarılmadı; bu bilinçli bir güvenlik kararıdır.
+- Mevcut sembol hafızasına 266 arşiv fotoğrafı otomatik aktarılmadı; bu bilinçli bir güvenlik kararıdır.
+- Sonraki aşama: kalan arşiv görsellerinin denetimini tamamlamak; ardından yalnızca kullanıcının açıkça sağladığı, kaynağı bilinen doğal telve fotoğraflarını cihaz üzerinde analiz edip bağımsız fincan gruplarıyla doğrulamak.
