@@ -927,3 +927,28 @@ Bu turda 186–195 aralığındaki 10 WEBP dosyası tek tek açılarak kontrol e
 - 194_Tabak.webp, tabak nesnesini değil fincan içinde eş merkezli telve izini gösterdiğinden otomatik eğitim için uygun kabul edilmedi.
 - Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 196–205
+
+Bu turda 196–205 aralığındaki 10 WEBP dosyasının tamamı tek tek açılarak kontrol edildi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 196_Bardak.webp | fincan / bardak | Üst ağız açıklığı, uzun gövde ve taban çizgisiyle bardak silueti belirgin; güçlü eşleşme. |
+| 197_Mum.webp | fincan / mum | Mum gövdesi, erimiş mum tabanı ve üstte alev biçimi net; etiketle uyumlu. |
+| 198_Lamba.webp | fincan / lamba | Abajur başlığı, ince gövde ve yuvarlak taban belirgin; güçlü eşleşme. |
+| 199_Ampul.webp | fincan / ampul | Ampulün yuvarlak cam gövdesi ve dişli taban çizgileri açıkça seçiliyor; güçlü eşleşme. |
+| 200_Semsiye.webp | fincan / şemsiye | Kubbe biçimli açık şemsiye, orta sap ve kıvrık tutma yeri net; güçlü eşleşme. |
+| 201_Canta.webp | fincan / çanta | Dikdörtgen çanta gövdesi ve üstte kemerli taşıma sapı belirgin; güçlü eşleşme. |
+| 202_Ayakkabi.webp | fincan / ayakkabı | Topuklu ayakkabı profili, burun ve topuk çizgisi net; etiketle uyumlu. |
+| 203_Elbise.webp | fincan / elbise | Baş/omuz bölümü ve genişleyen etek formuyla elbise silueti belirgin; güçlü eşleşme. |
+| 204_Pantolon.webp | fincan / pantolon | Bel bölümü, iki paça ve aradaki ayrım net; güçlü eşleşme. |
+| 205_Gomlek.webp | fincan / gömlek | Yaka, omuzlar, kollar ve gövde biçimi belirgin; güçlü eşleşme. |
+
+### Değerlendirme
+
+- 196–205 aralığındaki 10 dosyanın tamamı açıldı ve görsel olarak kontrol edildi.
+- 10 etiketin tamamı genel görsel biçimle uyumlu bulundu.
+- Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
