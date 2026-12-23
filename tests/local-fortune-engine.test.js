@@ -281,10 +281,10 @@ memoryStore.clear();
 const freshRestore = memory.importTrainingSamples(trainingBackup);
 assert.equal(freshRestore.ok, true);
 assert.equal(freshRestore.added, 1);
-assert.equal(memory.getTrainingStats().eligibleTotal, 1);
-assert.equal(memory.getTrainingStats().pendingReview, 0);
-assert.equal(memory.getTrainingSamples()[0].source, "real-photo");
-assert.equal(memory.getTrainingSamples()[0].labelStatus, "user_labeled");
+assert.equal(memory.getTrainingStats().eligibleTotal, 0);
+assert.equal(memory.getTrainingStats().pendingReview, 1);
+assert.equal(memory.getTrainingSamples()[0].source, "legacy-unknown");
+assert.equal(memory.getTrainingSamples()[0].labelStatus, "pending_review");
 assert.equal(memory.saveTrainingSample("kus", testFeatures, {
   surface: "cup", source: "real-photo", cupId: "test-cup-invalid",
   imageId: "not-a-fingerprint", zone: "upper",
