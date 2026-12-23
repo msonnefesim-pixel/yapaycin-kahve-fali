@@ -588,3 +588,31 @@ Manifestteki on dosyanın tamamı açılarak incelendi. Görsel gözlemler:
 ### Güncel benzersiz dosya sayımı
 
 Önceki tekilleştirilmiş toplam 147 benzersiz görsel (135 fincan, 12 tabak) idi. Bu turdaki on dosya yeni ve benzersizdir; manifestte hepsi fincan olarak etiketlendi. Güncel rapor toplamı 157 benzersiz görsel: 145 fincan ve 12 tabak oldu. 216 numaralı görselde yüzey etiketi şüpheli olarak ayrıca işaretlendi; sayım manifest sınıfını esas alır.
+
+## Yeni örneklem incelemesi: 226–235
+
+Manifestteki on dosyanın tamamı açılarak incelendi. Görsel gözlemler:
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 226_Havuc.webp | fincan / havuç | Uzun, sivrilen gövde ve üstte dallı/yeşil taç benzeri telve uzantısı görülüyor; havuç silueti güçlü. |
+| 227_Domates.webp | fincan / domates | Yuvarlak meyve gövdesi ve üstte yıldız biçimli çanak yaprak/sap düzeni çok belirgin; etiketle güçlü eşleşme. |
+| 228_Biber.webp | fincan / biber | Uzun, kıvrımlı ve uca doğru daralan tek parça biçim biberi çağrıştırıyor; üstte sap uzantısı seçiliyor. Fincan ve tabak kadrajı mevcut, telve fincan içinde. |
+| 229_Patlican.webp | fincan / patlıcan | Geniş damla/oval gövde ve üstte kıvrık sap/yeşil taç biçimi belirgin; patlıcan etiketi güçlü. |
+| 230_Kabak.webp | fincan / kabak | Dilimli, yuvarlak gövde ve belirgin kıvrık sap bir balkabağı görünümü veriyor. Genel “kabak” etiketiyle uyumlu olsa da türü özellikle balkabağına yakın. |
+| 231_Misir.webp | fincan / mısır | Uzun koçan biçimi, düzenli tane dokusu ve iki yana açılan yaprak/kabuk çizgileri çok net; güçlü eşleşme. |
+| 232_Patates.webp | fincan / patates | Tek, oval ve düzensiz kenarlı telve alanı var; patatesi ayırt ettirecek göz/filiz ayrıntısı görünmüyor. Etiket düşük güvenli, genel oval şekil olarak kalıyor. |
+| 233_Sogan.webp | fincan / soğan | Katmanlı, damla biçimli gövde ve üstte daralan boyun/sürgün çizgisi belirgin; soğan silueti güçlü. |
+| 234_Sarimsak.webp | fincan / sarımsak | Yuvarlak-alt gövde, üstte sivrilen boyun ve çevresel dilim/diş çizgileri sarımsak başını güçlü biçimde çağrıştırıyor. |
+| 235_Ekmek.webp | fincan / ekmek | Oval somun biçimi ve üst yüzeydeki birkaç paralel kesik çizgisi açıkça görülüyor; ekmek/somun yorumu çok belirgin. |
+
+### Bu turun değerlendirmesi
+
+- 226–235 aralığındaki on dosyanın tamamı açıldı; on yeni benzersiz dosya incelendi.
+- Havuç, domates, biber, patlıcan, mısır, soğan, sarımsak ve ekmek görsellerinde hedef şekil belirgin. 230 numara özellikle balkabağı görünümünde; 232 patates ise yalnızca oval kütle olduğundan güvenilir biçimde ayırt edilemiyor.
+- Görsellerde telve şekilleri oldukça düzenli ve hedef nesneye benzer biçimde yerleştirilmiş. Bu görünüm tek başına fotoğrafların kaynağını veya doğal kullanıcı fincanı olup olmadığını kanıtlamaz; kaynak ve lisans bilgisi bilinmiyor.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı ve otomatik sembol tanıma bu arşivle eğitilmedi.
+
+### Güncel benzersiz dosya sayımı
+
+Önceki tekilleştirilmiş toplam 157 benzersiz görsel (145 fincan, 12 tabak) idi. Bu turdaki on dosya yeni ve benzersizdir; manifestte hepsi fincan olarak etiketlendi. Güncel rapor toplamı 167 benzersiz görsel: 155 fincan ve 12 tabak oldu. Sayım manifest sınıfını esas alır.
