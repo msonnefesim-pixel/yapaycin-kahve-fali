@@ -1011,3 +1011,19 @@ test("standard and personal local readings reserve the daily quota and release i
  assert.ok(worker.includes('url.pathname === "/quota/reserve"'));
  assert.ok(worker.includes('url.pathname === "/quota/release"'));
 });
+
+
+test("training UI saves only user-confirmed real photos with a cup group and explicit label",()=>{
+ const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
+ const start=html.indexOf('el("trainingSave").addEventListener("click",()=>{');
+ const end=html.indexOf("\\nclearCanvas();refreshStats();",start);
+ assert.ok(start>=0&&end>start,"training save handler must exist");
+ const handler=html.slice(start,end);
+ assert.match(handler,/if\(!current\)/,"a photo analysis must exist before saving");
+ assert.match(handler,/cupId=el\("trainingCupId"\)\.value\.trim\(\)/,"a cup-group identifier must be collected");
+ assert.match(handler,/!el\("trainingConfirm"\)\.checked/,"explicit real-photo confirmation must be required");
+ assert.match(handler,/memory\.saveTrainingSample\(symbolKey,mark\.features/,"only extracted telve features may be saved");
+ assert.match(handler,/source:"real-photo"/,"saved samples must be marked as real photos");
+ assert.match(handler,/labelStatus:"user_labeled",annotator:"user"/,"the user must own the label");
+ assert.doesNotMatch(handler,/fetch\s*\(|WORKER_URL/,"training photo handling must remain local");
+});
