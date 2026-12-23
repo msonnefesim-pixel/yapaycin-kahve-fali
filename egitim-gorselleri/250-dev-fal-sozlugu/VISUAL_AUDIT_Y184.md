@@ -422,3 +422,18 @@ Bu dosyalar doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul e
 Bu beş görselde etiketlenen şekiller kolay seçiliyor; özellikle diş, palmiye ve kaktüs örnekleri tek ve yüksek kontrastlı sembol kompozisyonları. Ağaç ve çam ağacı görüntüleri de okunaklı, fakat doğal telve dağılımından çok hedef sembolü göstermek üzere düzenlenmiş olabilir. Görünüş tek başına kaynağı veya üretim yöntemini kanıtlamaz.
 
 Hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi sayılmadı; `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
+
+
+## Yeni örneklem incelemesi: 110–114
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `110_Cicek.webp` | fincan / çiçek | Merkezden dışa yayılan çok sayıda geniş taç yaprağı ve yuvarlak merkez belirgin; çiçek biçimi güçlü, ancak kompozisyon oldukça simetrik. |
+| `111_Gul.webp` | fincan / gül | İç içe kıvrılan taç yaprakları gül formunu çok net veriyor; telve çizgileri neredeyse spiral bir desen oluşturuyor. |
+| `112_Aycicegi.webp` | fincan / ayçiçeği | Yuvarlak koyu merkez ve çevresindeki düzenli yaprak/ray biçimleri ayçiçeği yorumunu güçlü biçimde destekliyor. |
+| `113_Lale.webp` | fincan / lale | Uzun sap, yaprak ve yukarıdaki kapalı çiçek başı lale siluetini belirgin kılıyor; tek figür hâlinde düzenlenmiş. |
+| `114_DortYaprakliYonca.webp` | fincan / dört yapraklı yonca | Dört ayrı koyu yaprak ve ince sap çok net; yonca biçimi yüksek kontrastlı ve simetrik. |
+
+Bu beş görselde çiçek/bitki sembolleri olağanüstü okunaklı ve çoğunlukla simetrik. Bu görünüm hedef sembolü göstermek için düzenlenmiş örnek izlenimi verebilir; yalnızca görüntüye bakarak kaynağı veya üretim yöntemini kanıtlamak mümkün değildir.
+
+Hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi sayılmadı; `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
