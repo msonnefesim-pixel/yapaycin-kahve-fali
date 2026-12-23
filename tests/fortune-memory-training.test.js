@@ -661,7 +661,7 @@ test("uses geometric evidence as a readable offline fallback without inventing o
 test("does not fabricate a geometric fallback when evidence is insufficient",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("");
- assert.match(text,/yeterince belirgin telve izi seçemedim/);
+ assert.match(text,/yetecek kadar belirgin telve izi seçemedim/);
  assert.doesNotMatch(text,/Neyse hâlin, çıksın falın/);
 });
 
