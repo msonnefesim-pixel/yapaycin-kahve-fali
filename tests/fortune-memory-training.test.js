@@ -18,6 +18,20 @@ function features(seed=0){
 }
 const metadata={surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-01",imageId:"image-01",zone:"upper",annotator:"user",positionXPermille:500,positionYPermille:200};
 
+
+test("does not trust training labels attributed to an unknown annotator",()=>{
+ const key="kus",base={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-other-annotator",imageId:"image-other-annotator",zone:"upper",features:features()};
+ const {api,store}=engineWith([{...base,annotator:"import"}]);
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{...base,annotator:"import"}]};
+ const imported=engineWith();
+ assert.equal(imported.api.importTrainingSamples(JSON.stringify(payload)).ok,true);
+ assert.equal(imported.api.getTrainingStats().eligibleTotal,0);
+ assert.equal(imported.api.getTrainingStats().pendingReview,1);
+ assert.equal(imported.api.saveTrainingSample(key,features(),{...metadata,annotator:"import"}).ok,false);
+});
+
 test("quarantines version 4 imports without explicit annotator metadata",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
  const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-no-annotator",imageId:"image-no-annotator",zone:"upper",features:features()};
