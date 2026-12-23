@@ -518,3 +518,29 @@ Bu arşiv görsellerinin hiçbiri doğrulanmış doğal kullanıcı fotoğrafı 
 ### Güncel benzersiz dosya sayımı
 
 Dosya adları tekilleştirilerek raporda **105 benzersiz görsel** sayıldı: **93 fincan ve 12 tabak**. 138_Elmas.webp ve 141_Ev.webp önceki incelemelerde bulunduğu için tekrar sayılmadı.
+
+
+## Toplu inceleme: 146–155
+
+| Dosya | Gözlem |
+|---|---|
+| `146_Kilise.webp` | Sivri çan kulesi, haç, ana gövde ve kemerli girişleri olan kilise silueti net ve yüksek kontrastlı. |
+| `147_Kopru.webp` | Kavisli köprü kemeri ve iki yana uzanan koyu hat belirgin; köprü yorumu güçlü, ancak tek kemerli bir geçit gibi de okunabilir. |
+| `148_Merdiven.webp` | Üst üste sıralanan basamak benzeri açık-koyu çizgiler merdiven izlenimi veriyor; şekil uzun ve kavisli, etiket orta-yüksek güvenli. |
+| `149_Kapi.webp` | Dikdörtgen kapı kanadı, çerçeve ve kapı kolu çok net; tek hedefli, yüksek kontrastlı bir şekil. |
+| `150_Pencere.webp` | Dört bölmeli kare pencere ve çevre çerçevesi çok belirgin; simetrik ve amblem benzeri. |
+| `151_Yol.webp` | Koyu telve alanının ortasında kıvrılarak ilerleyen açık renkli şerit yol/viraj görünümü veriyor; yol yorumu makul fakat tek anlamlı değil. |
+| `152_Araba.webp` | İki tekerlek, gövde, camlar ve far ayrıntıları olan otomobil silueti çok net. |
+| `153_Otobus.webp` | Uzun gövde, çok sayıda pencere ve tekerlekleri seçilen otobüs biçimi açık; etiket güçlü biçimde destekleniyor. |
+| `154_Tren.webp` | Lokomotif, tekerlekler ve arka arkaya vagonlar son derece belirgin. Bu görsel önceki incelemede de değerlendirilmişti; tekrar sayılmadı. |
+| `155_Ucak.webp` | Kanatları ve kuyruk bölümü seçilen uçak silueti çok net. Bu görsel önceki incelemede de değerlendirilmişti; tekrar sayılmadı. |
+
+Bu grupta kilise, kapı, pencere, araba ve otobüs biçimleri belirgin; köprü, merdiven ve yol yorumları bir miktar daha yorumsal. 154_Tren.webp ve 155_Ucak.webp önceki incelemelerde bulunduğundan yeni benzersiz dosya sayısına eklenmedi. Görsellerin düzenli ve hedef sembolü merkezleyen görünümü, kaynaklarını veya üretim yöntemlerini kanıtlamaz.
+
+Bu arşiv görsellerinin hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi. Hiçbiri `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı; kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
+
+
+
+### Güncel benzersiz dosya sayımı
+
+Dosya adları tekilleştirilerek raporda **113 benzersiz görsel** sayıldı: **101 fincan ve 12 tabak**. 154_Tren.webp ve 155_Ucak.webp önceki incelemelerde bulunduğu için tekrar sayılmadı.
