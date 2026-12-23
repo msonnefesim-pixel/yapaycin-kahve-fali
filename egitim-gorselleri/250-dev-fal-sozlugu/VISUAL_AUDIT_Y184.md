@@ -729,9 +729,9 @@ Manifestteki son 20 tabak görseli açılarak tek tek incelendi.
 
 - 281–300 aralığındaki 20 dosyanın tamamı açıldı ve incelendi.
 - 19 görselin etiketi belirgin veya yeterince uyumlu; 293 Bulut orta güvenli olarak işaretlendi.
-- Bu son grupla manifestteki 300 görselin tamamı için görsel inceleme turu tamamlandı; ancak önceki denetim raporunun ayrıntılı kayıtları yalnızca kendi raporunda açılıp incelenmiş grupları kapsar. Sohbet notlarıyla rapor kayıtlarını birbirine karıştırmamak gerekir.
+- Bu son grupla 281–300 numaralı son tabak grubu incelendi. Bu, manifestteki tüm dosyaların denetlendiği anlamına gelmez: manifestte 266 dosya vardır ve raporun dosya bazlı kayıtları envanterle ayrıca uzlaştırılmalıdır. Sohbet notlarıyla rapor kayıtları birbirine karıştırılmamalıdır.
 - Kaynak ve lisans bilgisi bilinmediğinden bu arşiv görselleri gerçek kullanıcı fincanı fotoğrafı olarak kabul edilmemelidir. Hiçbiri eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
 
-### Güncel rapor sayımı
+### Güncel rapor sayımı ve kapsam notu
 
-Önceki rapor toplamı 192 benzersiz dosyaydı (170 fincan, 22 tabak). Bu son turda 20 yeni tabak dosyası incelendi. Rapor toplamı 212 benzersiz dosyaya ulaştı: 170 fincan ve 42 tabak.
+Önceki raporun kümülatif sayımı 212 (170 fincan, 42 tabak) olarak yazılmıştı; bu sayı manifestteki dosya adlarıyla bağımsız olarak doğrulanamadı. Rapor metninde 196 benzersiz dosya adı geçiyor; bunların her birinin gerçekten açılıp incelendiği yalnızca ad geçişinden kanıtlanamaz. Manifestte 266 dosya bulunuyor. Bu nedenle 212 sayısı kesin denetim sayısı olarak kullanılmamalı ve kalan dosyalar dosya bazında uzlaştırılmalıdır. 281–300 grubundaki 20 dosya bu bölümde tek tek kaydedilmiştir.
