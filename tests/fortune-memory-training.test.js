@@ -19,6 +19,12 @@ function features(seed=0){
 const metadata={surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-01",imageId:"image-01",zone:"upper",annotator:"user",positionXPermille:500,positionYPermille:200};
 
 
+test("requires explicit user annotator metadata when saving training samples",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ assert.equal(api.saveTrainingSample(key,features(),{...metadata,annotator:undefined}).ok,false);
+ assert.equal(api.saveTrainingSample(key,features(),metadata).ok,true);
+});
+
 test("does not trust training labels attributed to an unknown annotator",()=>{
  const key="kus",base={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-other-annotator",imageId:"image-other-annotator",zone:"upper",features:features()};
  const {api,store}=engineWith([{...base,annotator:"import"}]);
