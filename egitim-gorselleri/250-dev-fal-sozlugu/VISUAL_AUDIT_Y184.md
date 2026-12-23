@@ -559,3 +559,32 @@ Bu turda manifestteki 206–215 aralığı kontrol edildi. 211_Elma.webp önceki
 ### Güncel benzersiz dosya sayımı
 
 Önceki tekilleştirilmiş toplam 138 benzersiz görsel (126 fincan, 12 tabak) idi. Bu turda dokuz yeni ve benzersiz fincan dosyası eklendi. Güncel rapor toplamı 147 benzersiz görsel: 135 fincan ve 12 tabak oldu. Daha önce incelenen 211_Elma.webp ikinci kez sayılmadı. Sayım yalnızca raporda açıkça listelenen dosyalara dayanır.
+
+## Yeni örneklem incelemesi: 216–225
+
+Manifestteki on dosyanın tamamı açılarak incelendi. Görsel gözlemler:
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 216_Karpuz.webp | fincan / karpuz | Koyu telve alanı yarım daire/kavun-karpuz dilimi gibi geniş bir yay oluşturuyor; içteki açık benekler çekirdekleri andırıyor. Ancak görüntü fincan içi yerine kulpsuz, geniş tabak/kâse benzeri bir yüzeyde çekilmiş görünüyor; yüzey etiketi ayrıca doğrulanmalı. |
+| 217_Portakal.webp | fincan / portakal | Yuvarlak meyve gövdesi ve üstte iki yaprak biçimi açıkça seçiliyor; portakal yorumu güçlü ve kompozisyon oldukça düzenli. |
+| 218_Limon.webp | fincan / limon | Alt kısımda geniş yuvarlak telve birikimi, üstte tek yaprak/uzantı var; limonun uzun oval gövdesi net değil. Etiket görselden ancak düşük-orta güvenle okunabiliyor. |
+| 219_Kiraz.webp | fincan / kiraz | İki yuvarlak meyve, ince saplar ve birleşme noktası belirgin; kiraz çifti çok net bir sembol kompozisyonu. |
+| 220_Seftali.webp | fincan / şeftali | Yan yana iki yuvarlak lob, orta çizgi ve üst yaprak/sap biçimi şeftaliyi güçlü biçimde çağrıştırıyor; tek hedefli düzenli şekil. |
+| 221_Ananas.webp | fincan / ananas | Oval gövde, çapraz dokulu kabuk ve üstte sivri yaprak tacı çok belirgin; ananas etiketiyle güçlü eşleşme. |
+| 222_Nar.webp | fincan / nar | Geniş yuvarlak meyve gövdesi ve üstte taç biçimli çanak yapraklar açıkça görülüyor; nar silueti belirgin. |
+| 223_Kavun.webp | fincan / kavun | Geniş üçgensi/dilim biçimli koyu alan var; kavun dilimi olarak yorumlanabilir ancak çekirdek veya kabuk ayrıntısı görünmüyor. Etiket kesin değil, karpuz dilimi gibi de okunabilir. |
+| 224_Incir.webp | fincan / incir | Damla/armut biçimli gövde ve üstte kısa kıvrık sap net; incir silueti güçlü ve tek sembollü. |
+| 225_Erik.webp | fincan / erik | Büyük, oval ve tek parça koyu birikim ile kısa sap görülüyor; erik yorumu mümkün ancak tek başına bu şekil başka yuvarlak meyvelerden güvenle ayrılamıyor. |
+
+### Bu turun değerlendirmesi
+
+- On dosyanın tamamı açıldı; bu turda on yeni benzersiz dosya incelendi.
+- Portakal, kiraz, şeftali, ananas, nar ve incir görsellerinde etiketlenen meyve biçimleri belirgin. Limon, kavun ve erik etiketleri görselden kesin doğrulanamıyor.
+- 216_Karpuz.webp manifestte fincan olarak kayıtlı olsa da görüntüde fincan kulpu/duvarı yerine geniş tabak veya kâse benzeri yüzey görünüyor; yüzey sınıflandırması şüpheli.
+- Fotoğrafların kaynağı, lisansı ve telvenin nasıl oluşturulduğu bilinmiyor. Belirgin/özenle seçilmiş şekiller doğal kullanıcı fotoğrafı olduklarını kanıtlamaz.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı ve otomatik sembol tanıma bu arşivle eğitilmedi.
+
+### Güncel benzersiz dosya sayımı
+
+Önceki tekilleştirilmiş toplam 147 benzersiz görsel (135 fincan, 12 tabak) idi. Bu turdaki on dosya yeni ve benzersizdir; manifestte hepsi fincan olarak etiketlendi. Güncel rapor toplamı 157 benzersiz görsel: 145 fincan ve 12 tabak oldu. 216 numaralı görselde yüzey etiketi şüpheli olarak ayrıca işaretlendi; sayım manifest sınıfını esas alır.
