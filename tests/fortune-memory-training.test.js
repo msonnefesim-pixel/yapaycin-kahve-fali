@@ -24,7 +24,7 @@ test("quarantines version 4 imports without explicit annotator metadata",()=>{
  const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
  assert.equal(result.ok,true);
  assert.equal(result.added,1);
- assert.equal(api.getTrainingSamples()[0].source,"imported-unverified");
+ assert.equal(api.getTrainingSamples()[0].source,"legacy-unknown");
  assert.equal(api.getTrainingStats().eligibleTotal,0);
  assert.equal(api.getTrainingStats().pendingReview,1);
 });
