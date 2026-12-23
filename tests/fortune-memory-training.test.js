@@ -990,7 +990,7 @@ test("standard and personal local readings reserve the daily quota and release i
  assert.ok(html.includes("async function releaseDailyQuota(deviceId)"));
  for(const marker of ["read.onclick=async()=>{","personalRead.onclick=async()=>{"]){
   const start=html.indexOf(marker);
-  const end=html.indexOf(marker.startsWith("read.")?"\\n};":"\\n\\nif('serviceWorker'",start);
+  const end=html.indexOf(marker.startsWith("read.")?"const personalFiles":"if('serviceWorker'",start);
   assert.ok(start>=0&&end>start,"both local reading handlers must exist");
   const handler=html.slice(start,end);
   assert.ok(handler.includes("reserveDailyQuota()"),"each reading must reserve one daily use");
