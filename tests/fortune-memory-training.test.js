@@ -971,7 +971,7 @@ test("standard and personal fortune actions process photos locally without posti
  const standardStart=html.indexOf("read.onclick=async()=>{");
  const standardEnd=html.indexOf("\n};",standardStart);
  const personalStart=html.indexOf("personalRead.onclick=async()=>{");
- const personalEnd=html.indexOf("\n};",personalStart);
+ const personalEnd=html.indexOf("\n\nif('serviceWorker'",personalStart);
  assert.ok(standardStart>=0&&standardEnd>standardStart,"standard reading action must exist");
  assert.ok(personalStart>=0&&personalEnd>personalStart,"personal reading action must exist");
  const standard=html.slice(standardStart,standardEnd);
