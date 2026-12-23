@@ -1042,3 +1042,29 @@ Bu turda 226–250 aralığındaki 25 fincan WEBP dosyası tek tek açılarak ko
 - Çoğu etiket görsel biçimle uyumlu. 232 patates ve 238 yumurta orta güvenli; 240 zeytin görselinde zeytin meyveleri yerine yapraklı dal bulunduğundan düşük-orta güvenli olarak işaretlendi.
 - Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 251–264 (kısmi tur)
+
+Bu turda 251–264 aralığından 251–264 arasındaki aşağıdaki 14 tabak dosyası tek tek açıldı ve görsel olarak incelendi:
+
+| Dosya | Etiket | Görsel gözlem |
+|---|---|---|
+| 251_Tabak_Kalp.webp | kalp | Simetrik kalp silueti net; güçlü eşleşme. |
+| 252_Tabak_Yildiz.webp | yıldız | Beş köşeli yıldız biçimi belirgin; güçlü eşleşme. |
+| 253_Tabak_Ay.webp | ay | Hilal biçimi net; güçlü eşleşme. |
+| 254_Tabak_Gunes.webp | güneş | Merkez disk ve çevresel ışınlar belirgin; güçlü eşleşme. |
+| 255_Tabak_Cicek.webp | çiçek | Çok yapraklı çiçek başı, sap ve yapraklar belirgin; güçlü eşleşme. |
+| 256_Tabak_Agac.webp | ağaç | Gövde, dallar ve geniş taç net; güçlü eşleşme. |
+| 257_Tabak_Kus.webp | kuş | Baş, gaga, gövde ve açılmış kanatlar belirgin; güçlü eşleşme. |
+| 258_Tabak_Balik.webp | balık | Gövde, baş, kuyruk ve yüzgeçler net; güçlü eşleşme. |
+| 259_Tabak_At.webp | at | Baş, boyun, gövde, bacaklar ve kuyruk belirgin; güçlü eşleşme. |
+| 260_Tabak_Kelebek.webp | kelebek | Dört kanat ve gövde simetrisi net; güçlü eşleşme. |
+| 261_Tabak_Ev.webp | ev | Çatılı ev, kapı ve pencere açık; güçlü eşleşme. |
+| 262_Tabak_Anahtar.webp | anahtar | Halka başı ve dişli uzun gövde belirgin; güçlü eşleşme. |
+| 263_Tabak_Yuzuk.webp | yüzük | Kapalı yuvarlak halka biçimi belirgin; kullanıcının yüzük kriteriyle uyumlu. |
+| 264_Tabak_Goz.webp | göz | İris, göz bebeği ve göz çevresi biçimi net; güçlü eşleşme. |
+
+- 251–264 aralığındaki 14 dosya açıldı ve kontrol edildi; tamamı etiketleriyle uyumlu.
+- 265–270 bu ek kaydın kapsamına dahil edilmedi; ayrıca denetlenmeden tamamlandı sayılmayacak.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
