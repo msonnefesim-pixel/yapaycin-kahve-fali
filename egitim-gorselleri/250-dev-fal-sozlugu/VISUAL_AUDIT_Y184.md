@@ -530,3 +530,32 @@ Bu turda manifestte fincan olarak kayıtlı on yeni dosya tek tek açılarak inc
 ### Güncel benzersiz dosya sayımı
 
 Önceki raporun erişilebilen tam metninde tekilleştirilmiş sayım 128 idi (116 fincan, 12 tabak). Bu turdaki on yeni ve benzersiz dosyanın tamamı manifestte fincan olarak kayıtlı olduğundan güncel toplam **138 benzersiz görsel: 126 fincan ve 12 tabak** olarak güncellendi. Sayım, raporda açıkça listelenen dosya adlarına dayanır; henüz incelenmeyen arşiv dosyaları bu sayıya dahil değildir.
+
+
+## Yeni örneklem incelemesi: 206–215
+
+Bu turda manifestteki 206–215 aralığı kontrol edildi. 211_Elma.webp önceki örneklemde incelendiği için yeniden sayılmadı; diğer dokuz dosya bu turda açıldı.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 206_Ceket.webp | fincan / ceket | Yaka, ön açıklık, iki ön parça ve kolları olan ceket silueti fincan içinde çok belirgin; hedef şekil oldukça düzenli. |
+| 207_Kravat.webp | fincan / kravat | Düğüm ve aşağı doğru daralan uzun kravat gövdesi çok net; neredeyse grafik bir tek sembol kompozisyonu. |
+| 208_Kolye.webp | fincan / kolye | Zincir biçimindeki yay ve aşağıdaki yuvarlak/oval uç birlikte kolye olarak okunuyor; şekil belirgin ve kontrollü. |
+| 209_Bilezik.webp | fincan / bilezik | Fincan duvarında geniş, koyu ve halka biçimli telve birikimi var; ancak ayrı bir bilezik silueti veya ayırt edici detay seçilemiyor. Etiket görselden güvenle doğrulanamıyor. |
+| 210_Kupe.webp | fincan / küpe | İki benzer sarkan küpe biçimi; kanca, küçük bağlantı ve alt süs bölümleri belirgin. Etiketle güçlü eşleşme. |
+| 211_Elma.webp | fincan / elma | Daha önce incelendi: gövde, sap ve yaprak ayrıntıları merkezde net bir elma silueti oluşturuyor. Tekrar sayılmadı. |
+| 212_Armut.webp | fincan / armut | Geniş alt gövde, daralan üst bölüm ve kıvrık sap net bir armut silueti oluşturuyor. |
+| 213_Muz.webp | fincan / muz | Kavisli, uzun gövde ve uç kısmındaki kısa sap belirgin; muz şekli kolayca tanınıyor. |
+| 214_Cilek.webp | fincan / çilek | Kalp/konik meyve gövdesi, üstte yapraklı taç ve yüzey benekleri açıkça seçiliyor; çok belirgin bir sembol kompozisyonu. |
+| 215_Uzum.webp | fincan / üzüm | Çok sayıda yuvarlak üzüm tanesi, salkım düzeni ve üstte kıvrımlı sap/asma izi net; etiketle güçlü eşleşme. |
+
+### Bu turun değerlendirmesi
+
+- 206–215 aralığındaki on dosyanın tamamı kontrol edildi; 211 numaralı elma daha önce incelendiğinden tekrar sayılmadı. Bu turda dokuz yeni benzersiz dosya açıldı.
+- Ceket, kravat, kolye, küpe ve meyve şekilleri belirgin; 209_Bilezik.webp etiketi ise görüntüden doğrulanamıyor.
+- Fotoğrafların kaynağı, lisansı ve telvenin nasıl oluşturulduğu bilinmiyor. Görseldeki yüksek okunabilirlik, bunların doğal kullanıcı fincanlarından geldiğini kanıtlamaz.
+- Hiçbir görsel eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı ve otomatik sembol tanıma bu arşivle eğitilmedi.
+
+### Güncel benzersiz dosya sayımı
+
+Önceki tekilleştirilmiş toplam 138 benzersiz görsel (126 fincan, 12 tabak) idi. Bu turda dokuz yeni ve benzersiz fincan dosyası eklendi. Güncel rapor toplamı 147 benzersiz görsel: 135 fincan ve 12 tabak oldu. Daha önce incelenen 211_Elma.webp ikinci kez sayılmadı. Sayım yalnızca raporda açıkça listelenen dosyalara dayanır.
