@@ -669,3 +669,31 @@ Manifestteki son beş dosyanın tamamı açılarak incelendi. Görsel gözlemler
 ### 250 görsellik sözlük denetimi – güncel sayım
 
 Önceki tekilleştirilmiş toplam 177 benzersiz görsel (165 fincan, 12 tabak) idi. Bu turdaki beş dosya yeni ve benzersizdir; manifestte hepsi fincan olarak etiketlendi. Güncel rapor toplamı 182 benzersiz görsel: 170 fincan ve 12 tabak oldu. Bu sayı rapora alınmış benzersiz dosyaları ifade eder; manifest sınıflandırmasını esas alır.
+
+## Tabak örneklem incelemesi: 271–280
+
+Bu gruptaki on görsel GitHub deposundaki özgün WebP dosyaları açılarak tek tek incelendi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 271_Tabak_Kopek.webp | tabak / köpek | Oturan köpek silueti; baş, gövde ve kıvrık kuyruk belirgin. Güçlü eşleşme. |
+| 272_Tabak_Kedi.webp | tabak / kedi | Oturan kedi silueti ve yukarı kıvrılan kuyruk açıkça seçiliyor. Güçlü eşleşme. |
+| 273_Tabak_Aslan.webp | tabak / aslan | Yele, yüz profili ve gövde bir arada; aslan başı/gövdesi belirgin. Güçlü eşleşme. |
+| 274_Tabak_Kaplan.webp | tabak / kaplan | Dört ayaklı büyük kedi gövdesi, kuyruk ve çizgili desenler seçiliyor. Kaplan etiketiyle uyumlu. |
+| 275_Tabak_Fil.webp | tabak / fil | Büyük gövde, dört bacak ve uzun hortum net. Çok güçlü eşleşme. |
+| 276_Tabak_Deve.webp | tabak / deve | Tek hörgüç, uzun boyun ve dört bacaklı siluet belirgin. Güçlü eşleşme. |
+| 277_Tabak_Tavsan.webp | tabak / tavşan | Uzun kulaklar, gövde ve arka ayaklar açıkça seçiliyor. Çok güçlü eşleşme. |
+| 278_Tabak_Baykus.webp | tabak / baykuş | İki büyük göz, kulak püskülleri ve gövde simetrik biçimde belirgin. Çok güçlü eşleşme. |
+| 279_Tabak_Kartal.webp | tabak / kartal | Açık kanatlar, kanca gagalı baş ve pençeler belirgin. Güçlü eşleşme. |
+| 280_Tabak_Guvercin.webp | tabak / güvercin | Baş, gaga, gövde ve kanat biçimi net; güvercin silueti güçlü. |
+
+### Bu turun değerlendirmesi
+
+- 271–280 aralığındaki on dosyanın tamamı açıldı; on yeni ve benzersiz görsel incelendi.
+- On görselin tamamı hedef hayvan siluetini açık biçimde gösteriyor; bu grup için etiket uyumsuzluğu saptanmadı.
+- Kullanıcı düzeltmesi: 263_Tabak_Yuzuk.webp için halka biçimi yüzüğün beklenen ana görsel özelliğidir. Basit/yuvarlak halka görünümü tek başına uyumsuzluk sayılmamalı; yüzük etiketi bu ölçüte göre değerlendirilmeli. Bu not, 263 numaralı dosyanın bu turda yeniden açılıp incelendiği anlamına gelmez.
+- Görsellerin kaynak ve lisans bilgisi bilinmediğinden gerçek kullanıcı fincanı örneği oldukları varsayılmamalıdır. Hiçbiri eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+### Güncel benzersiz dosya sayımı
+
+Raporun önceki toplamı 182 benzersiz dosyaydı (170 fincan, 12 tabak). Bu turda 10 yeni tabak dosyası incelendi. Güncel rapor toplamı 192 benzersiz dosya: 170 fincan ve 22 tabak. 251–270 aralığına ilişkin önceki sohbet notları bu raporda ayrıca görsel olarak doğrulanmış sayılmamıştır.
