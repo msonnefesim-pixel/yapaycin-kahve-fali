@@ -809,3 +809,29 @@ Bu turda aşağıdaki 12 WebP dosyası depodan tek tek açılarak kontrol edildi
 - Yağmur, şimşek, gökkuşağı, kar tanesi, kardan adam, ateş, su damlası ve dalga etiketleri görsel biçimle uyumlu.
 - Bulut, hortum ve sis etiketleri görselden güvenle doğrulanamadı; kaya etiketi ise genel kaya/tepe biçimi nedeniyle orta-düşük güvenli.
 - Bu denetim yalnızca görsel/etiket tutarlılığı içindir. Kaynak veya lisans doğrulaması değildir; hiçbir görsel eğitim hafızasına aktarılmadı.
+
+
+## Ek görsel denetimi: 139–150
+
+Manifestte bu aralıkta bulunan 11 WEBP dosyası tek tek açılarak kontrol edildi. 141 numaralı dosya manifestte bulunmuyor.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 139_Dunya.webp | fincan / dünya | Kıta şekilleri dünya haritası olarak açıkça seçiliyor; güçlü eşleşme. |
+| 140_Saturn.webp | fincan / Satürn | Küresel gezegen ve çevresindeki belirgin halka net; güçlü eşleşme. |
+| 142_Villa.webp | fincan / villa | Büyük müstakil yapı, katlar, teras ve çevre düzeni belirgin; etiketle uyumlu. |
+| 143_Apartman.webp | fincan / apartman | Çok katlı, pencereli yüksek bina belirgin; güçlü eşleşme. |
+| 144_Kale.webp | fincan / kale | Birden fazla kule, mazgal ve sur biçimleri belirgin; güçlü eşleşme. |
+| 145_Cami.webp | fincan / cami | Kubbe, hilal ve minare belirgin; güçlü eşleşme. |
+| 146_Kilise.webp | fincan / kilise | Sivri kule, haç ve kilise gövdesi belirgin; güçlü eşleşme. |
+| 147_Kopru.webp | fincan / köprü | İki tarafı birleştiren kemerli köprü biçimi açıkça görülüyor; güçlü eşleşme. |
+| 148_Merdiven.webp | fincan / merdiven | Ardışık basamaklar ve yan sınırlar belirgin; güçlü eşleşme. |
+| 149_Kapi.webp | fincan / kapı | Dikdörtgen kapı kanadı ve kapı kolu/çizgisi seçiliyor; güçlü eşleşme. |
+| 150_Pencere.webp | fincan / pencere | Çerçeve ve dört bölmeli pencere net; güçlü eşleşme. |
+
+### Değerlendirme
+
+- Bu gruptaki 11 dosyanın tamamı açıldı ve görsel olarak kontrol edildi.
+- 11 etiketin tamamı görsel biçimle uyumlu bulundu.
+- Bu kayıt yalnızca görsel/etiket tutarlılığıdır; kaynak veya lisans doğrulaması değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
