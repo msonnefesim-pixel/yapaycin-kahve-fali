@@ -213,6 +213,11 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels,surfaceGeometry:{centerX:interior.cx,centerY:interior.cy,radiusX:interior.rx,radiusY:interior.ry}};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
+function composeGeometricFallback(localGeometryReading){
+ const geometry=typeof localGeometryReading==="string"?localGeometryReading.trim():"";
+ if(!geometry)return "Fincanına baktım; ancak fotoğraflarda güvenilir bir yorum kurmaya yetecek kadar belirgin telve izi seçemedim. Yanlış bir sembol veya olay uydurmak istemiyorum. Daha aydınlık, net ve farklı açılardan çekilmiş fotoğraflarla yeniden deneyebiliriz.";
+ return "Neyse hâlin, çıksın falın… ☕\n\n"+geometry+"\n\nBu yorum, fotoğraflardaki genel telve biçimlerine dayanıyor; belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor.";
+}
 function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNLocalFortune){
  try{
   if(!engine||typeof engine.extractEvidence!=="function"||typeof engine.compose!=="function")return "";
@@ -269,7 +274,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const localGeometryReading=buildLocalGeometryReading(metrics,photoTypes);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nTanıma yerel en yakın-örnek karşılaştırmasıdır; sinir ağı veya doğrulanmış genel model değildir. Bir sembol için aynı yüzeyde en az dört gerçek etiketli örnek ve karşılaştırma için en az iki sembol sınıfı gerekir. Yetersiz veya belirsiz eşleşmeler reddedilir.";
  const composeReading=()=>{
-  if(!symbolReadings.length)return "Fincanına ve tabağına baktım; ancak bu fotoğraflardaki şekiller, cihazda öğrenilmiş sembol örnekleriyle henüz yeterince güçlü eşleşmedi. Yanlış yönlendirmemek için kuş, kalp ya da başka bir sembol uydurmayacağım. Yeni ve doğru etiketlenmiş örneklerle YaPaYCiN'in tanıma hafızasını geliştirebiliriz.";
+  if(!symbolReadings.length)return composeGeometricFallback(localGeometryReading);
   const parts=symbolReadings.map((item,index)=>{
    const place=(item.surface==="plate"?"Tabakta":"Fincanda")+(item.zone? " "+item.zone+" bölümde":"");
    const entry=FAL_SOZLUGU[item.key];
@@ -778,5 +783,5 @@ async function analyzeTrainingPhoto(file,surface="cup"){
  try{const result=await analyzeTelve(file,0,surface);if(!result.surfaceDetected)return {ok:false,reason:"Fotoğrafta fincan/tabak iç yüzeyi güvenle bulunamadı."};return {ok:true,imageId:await fingerprint(file),surface,marks:result.marks||[],surfaceConfidence:result.surfaceConfidence};}
  catch(error){return {ok:false,reason:"Fotoğraf analiz edilemedi. Başka bir fotoğraf dene."};}
 }
-window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,updateTrainingSample,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
+window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,composeGeometricFallback,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,updateTrainingSample,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
 })();
