@@ -481,26 +481,15 @@ read.onclick=async()=>{
   const previous=YaPaYCiNFalMemory.findRepeat(fingerprints);
   if(previous){message.textContent='Bu fincanı daha önce '+YaPaYCiNFalMemory.dateLabel(previous)+' tarihinde yorumlamıştık. Aynı fincana yeni bir hikâye uydurmak istemiyorum. ☕';return;}
  }catch(error){fingerprints=[];}
- notificationPermission=await askNotificationPermission();
  read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';visualAnnotations=[];visualMarks.hidden=true;result.hidden=true;
- message.textContent='✨ Fotoğrafların güvenli şekilde aktarılıyor…';
- let responseStatus=0,submitted=false;
+ message.textContent='☕ Fotoğrafların cihazında inceleniyor; fincan görselleri sunucuya gönderilmiyor…';
  try{
-  const images=await Promise.all(files.map(makeJpeg));
-  const response=await fetch(WORKER_URL+'jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({images,language:"tr",deviceId:getDailyDeviceId()})});
-  responseStatus=response.status;const data=await response.json();
-  if(!response.ok)throw new Error(data.error||'Fal işlemi başlatılamadı.');
-  if(!data.jobId||!data.accessToken)throw new Error('Fal işi başlatılamadı.');
-  submitted=true;
-  const job={jobId:data.jobId,token:data.accessToken,fingerprints};
-  if(window.YaPaYCiNNative)window.YaPaYCiNNative.startFortuneJob(job.jobId,job.token,JSON.stringify(fingerprints));
-  message.textContent='Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin; hazır olunca bildirim gelecek. ☕';
-  pollPersistentJob(job.jobId,job.token,fingerprints);
- }catch(error){
-  if(!submitted&&fingerprints.length&&(responseStatus===0||responseStatus>=500)){
-   try{const fallback=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);displayFortuneResult(fallback,fingerprints);}
-    catch(localError){message.textContent='Falın şu anda hazırlanamadı. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
-  }else{message.textContent=error.message||'Fal servisine ulaşılamadı.';read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';}
+  const localResult=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);
+  displayFortuneResult(localResult,fingerprints);
+  message.textContent='Falın cihazında hazırlandı. Fotoğrafların bu işlem için sunucuya yüklenmedi. ☕';
+ }catch(localError){
+  message.textContent='Yerel fal hazırlığında sorun oluştu. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';
+  read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
  }
 };
 
