@@ -16,10 +16,30 @@ function features(seed=0){
  for(let i=0;i<12;i++)grid[(i*5+seed*7)%64]=.08+(seed%3)*.01;
  return {shapeGrid:grid,radialProfile:Array(12).fill(1/12),radialDistanceProfile:Array(8).fill(1/8),contourProfile:Array(12).fill(.5),aspectRatio:1.2,principalAspectRatio:1.3,eccentricity:.3,holeCount:0,holeRatio:0,meaningfulHole:false,fillRatio:.3,circularity:.5,solidity:.8,orientationDegrees:20};
 }
-const metadata={surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-01",imageId:"image-01",zone:"upper",annotator:"user",positionXPermille:500,positionYPermille:200};
+const metadata={surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-01",imageId:"image-01",zone:"upper",annotator:"user",positionXPermille:500,positionYPermille:200};
+
+test("quarantines version 4 imports without explicit annotator metadata",()=>{
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
+ const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-no-annotator",imageId:"image-no-annotator",zone:"upper",features:features()};
+ const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
+ assert.equal(result.ok,true);
+ assert.equal(result.added,1);
+ assert.equal(api.getTrainingSamples()[0].source,"imported-unverified");
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+});
+
+test("does not trust persisted samples without explicit annotator metadata",()=>{
+ const key="kus",record={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-no-annotator-stored",imageId:"image-no-annotator-stored",zone:"upper",features:features()};
+ const {api,store}=engineWith([record]);
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,1);
+ assert.equal(api.getTrainingSamples()[0].source,"legacy-unknown");
+});
+
 test("quarantines stored samples with unknown symbols or invalid surfaces",()=>{
  const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const base={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-valid",imageId:"image-valid",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
+ const base={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-valid",imageId:"image-valid",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
  const unknown={...base,symbolKey:"not-a-real-symbol",cupId:"cup-unknown",imageId:"image-unknown"};
  const badSurface={...base,surface:"bowl",cupId:"cup-surface",imageId:"image-surface"};
  store.set("yapaycin_real_telve_training_v1",JSON.stringify([base,unknown,badSurface]));
@@ -33,7 +53,7 @@ test("quarantines stored samples with unknown symbols or invalid surfaces",()=>{
 });
 
 test("quarantines malformed persisted training vectors but keeps older valid core vectors compatible",()=>{
- const key="kus",valid={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-old-valid",imageId:"image-old-valid",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
+ const key="kus",valid={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-old-valid",imageId:"image-old-valid",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
  const {api,store}=engineWith();
  store.set("yapaycin_real_telve_training_v1",JSON.stringify([valid]));
  assert.equal(api.getTrainingStats().eligibleTotal,1,"older records without optional descriptors remain usable");
@@ -72,7 +92,7 @@ test("rejects non-number values in labeled shape descriptors",()=>{
 
 test("rejects imported samples with symbol keys outside the dictionary",()=>{
  const {api}=engineWith();
- const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:"not-a-real-dictionary-symbol",surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-x",imageId:"image-x",zone:"upper",features:features()}]};
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:"not-a-real-dictionary-symbol",surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-x",imageId:"image-x",zone:"upper",features:features()}]};
  const result=api.importTrainingSamples(JSON.stringify(payload));
  assert.equal(result.ok,true);
  assert.equal(result.added,0);
@@ -83,7 +103,7 @@ test("rejects imported samples with symbol keys outside the dictionary",()=>{
 test("quarantines version 4 imports with incomplete shape descriptors",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
  const incomplete=features();delete incomplete.contourProfile;
- const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-incomplete",imageId:"image-incomplete",zone:"upper",features:incomplete}]};
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-incomplete",imageId:"image-incomplete",zone:"upper",features:incomplete}]};
  const result=api.importTrainingSamples(JSON.stringify(payload));
  assert.equal(result.ok,true);
  assert.equal(result.added,1);
@@ -94,7 +114,7 @@ test("quarantines version 4 imports with incomplete shape descriptors",()=>{
 });
 
 test("skips duplicate imported training samples without duplicating storage",()=>{
- const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-dup",imageId:"image-dup",zone:"upper",features:features()};
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,record={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-dup",imageId:"image-dup",zone:"upper",features:features()};
  const payload={format:"yapaycin-symbol-training",version:4,samples:[record,record]};
  const result=api.importTrainingSamples(JSON.stringify(payload));
  assert.equal(result.ok,true);
@@ -104,7 +124,7 @@ test("skips duplicate imported training samples without duplicating storage",()=
 });
 
 test("keeps identical imported shapes separate across cup and plate surfaces",()=>{
- const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,base={symbolKey:key,source:"real-photo",labelStatus:"user_labeled",cupId:"cup-shared",imageId:"image-shared",zone:"upper",features:features()};
+ const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,base={symbolKey:key,source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-shared",imageId:"image-shared",zone:"upper",features:features()};
  const payload={format:"yapaycin-symbol-training",version:4,samples:[{...base,surface:"cup"},{...base,surface:"plate"}]};
  const result=api.importTrainingSamples(JSON.stringify(payload));
  assert.equal(result.added,2);
@@ -114,7 +134,7 @@ test("keeps identical imported shapes separate across cup and plate surfaces",()
 
 test("rejects imported samples with unknown cup or plate surface labels",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"unknown",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-x",imageId:"image-x",zone:"upper",features:features()}]};
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"unknown",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-x",imageId:"image-x",zone:"upper",features:features()}]};
  const result=api.importTrainingSamples(JSON.stringify(payload));
  assert.equal(result.added,0);
  assert.equal(result.rejected,1);
@@ -216,7 +236,7 @@ test("quarantines legacy records instead of treating them as verified training d
 test("does not validate examples against other photos from the same cup group",()=>{
  const seed=[];
  for(const symbolKey of ["kus","kalp"])for(let i=0;i<4;i++){
-  seed.push({id:symbolKey+"-"+i,schemaVersion:2,symbolKey,vector:symbolKey+"-"+i,features:features(i+(symbolKey==="kalp"?2:0)),surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"same-cup",imageId:symbolKey+"-"+i,zone:"upper"});
+  seed.push({id:symbolKey+"-"+i,schemaVersion:2,symbolKey,vector:symbolKey+"-"+i,features:features(i+(symbolKey==="kalp"?2:0)),surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"same-cup",imageId:symbolKey+"-"+i,zone:"upper"});
  }
  const {api}=engineWith(seed),report=api.validateTrainingSet();
  assert.equal(report.cupGroups,1);assert.equal(report.tested,0);assert.equal(report.notEvaluable,8);
@@ -224,7 +244,7 @@ test("does not validate examples against other photos from the same cup group",(
 test("rejects a tied match instead of arbitrarily choosing a coffee symbol",()=>{
  const seed=[];
  for(const symbolKey of ["kus","kalp"])for(let i=0;i<4;i++)
-  seed.push({id:symbolKey+"-"+i,schemaVersion:2,symbolKey,vector:symbolKey+"-"+i,features:features(),surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:i%2?"cup-b":"cup-a",imageId:symbolKey+"-"+i,zone:"upper"});
+  seed.push({id:symbolKey+"-"+i,schemaVersion:2,symbolKey,vector:symbolKey+"-"+i,features:features(),surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:i%2?"cup-b":"cup-a",imageId:symbolKey+"-"+i,zone:"upper"});
  const {api}=engineWith(seed),result=api.classifyShape(features(),"cup");
  assert.equal(result.accepted,false,"equally similar symbols must not be presented as a recognized symbol");
  assert.equal(result.reason,"ambiguous-margin");
@@ -237,7 +257,7 @@ test("rejects a tied match instead of arbitrarily choosing a coffee symbol",()=>
 test("classifier waits for examples from at least two separate cup groups",()=>{
  const seed=[];
  for(const symbolKey of ["kus","kalp"])for(let i=0;i<4;i++)
-  seed.push({id:symbolKey+"-"+i,symbolKey,vector:symbolKey+"-"+i,features:features(i+(symbolKey==="kalp"?2:0)),surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"same-cup",imageId:symbolKey+"-"+i,zone:"upper"});
+  seed.push({id:symbolKey+"-"+i,symbolKey,vector:symbolKey+"-"+i,features:features(i+(symbolKey==="kalp"?2:0)),surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"same-cup",imageId:symbolKey+"-"+i,zone:"upper"});
  const {api}=engineWith(seed);
  assert.equal(api.classifyShape(features(0),"cup").reason,"insufficient-classes");
 });
@@ -398,7 +418,7 @@ test("rejects invalid shape grids instead of fabricating symmetry values",()=>{
 
 test("keeps identical imported shapes when their labeled zones differ",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const base={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-zones",imageId:"image-zones",features:features()};
+ const base={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-zones",imageId:"image-zones",features:features()};
  const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[{...base,zone:"upper"},{...base,zone:"middle"}]});
  const result=api.importTrainingSamples(payload);
  assert.equal(result.added,2);assert.equal(result.skipped,0);
@@ -407,7 +427,7 @@ test("keeps identical imported shapes when their labeled zones differ",()=>{
 
 test("quarantines coerced or out-of-range imported photo coordinates",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-coords",imageId:"image-coords",zone:"upper",positionXPermille:"500",positionYPermille:1001,features:features()};
+ const record={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-coords",imageId:"image-coords",zone:"upper",positionXPermille:"500",positionYPermille:1001,features:features()};
  const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
  assert.equal(result.added,1);
  const saved=api.getTrainingSamples()[0];
@@ -417,7 +437,7 @@ test("quarantines coerced or out-of-range imported photo coordinates",()=>{
 
 test("re-importing the same backup is idempotent across separate import calls",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-repeat",imageId:"image-repeat",zone:"upper",features:features()};
+ const record={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-repeat",imageId:"image-repeat",zone:"upper",features:features()};
  const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]});
  const first=api.importTrainingSamples(payload);
  const second=api.importTrainingSamples(payload);
@@ -430,7 +450,7 @@ test("re-importing the same backup is idempotent across separate import calls",(
 test("keeps different symbol labels from the same photo as separate training examples",()=>{
  const {api}=engineWith(),dictionary=api.getFortuneDictionary(),keys=[...new Set(dictionary.slice(0,2).map(item=>item.key))];
  assert.equal(keys.length,2,"test requires two distinct dictionary symbols");
- const base={surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-multi-symbol",imageId:"image-multi-symbol",zone:"upper",features:features()};
+ const base={surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-multi-symbol",imageId:"image-multi-symbol",zone:"upper",features:features()};
  const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:keys.map(symbolKey=>({...base,symbolKey}))});
  const result=api.importTrainingSamples(payload);
  assert.equal(result.added,2);
@@ -440,7 +460,7 @@ test("keeps different symbol labels from the same photo as separate training exa
 
 test("quarantines version-four imports that claim real photos but lack complete provenance",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",features:features()}]};
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",features:features()}]};
  const result=api.importTrainingSamples(JSON.stringify(payload));
  assert.equal(result.ok,true);
  assert.equal(result.added,1);
@@ -456,7 +476,7 @@ test("quarantines version-four imports that claim real photos but lack complete 
 
 test("quarantines older backup versions even when they contain real-photo provenance fields",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-old-version",imageId:"image-old-version",zone:"upper",features:features()};
+ const record={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-old-version",imageId:"image-old-version",zone:"upper",features:features()};
  const payload=JSON.stringify({format:"yapaycin-symbol-training",version:3,samples:[record]});
  const result=api.importTrainingSamples(payload);
  assert.equal(result.ok,true);
@@ -477,7 +497,7 @@ test("clamps imported geometry descriptor values to the supported zero-to-one ra
  shape.radialProfile[0]=1.3;shape.radialProfile[1]=-.2;
  shape.radialDistanceProfile=Array(8).fill(.5);shape.radialDistanceProfile[0]=2;shape.radialDistanceProfile[1]=-.1;
  shape.contourProfile=Array(12).fill(.5);shape.contourProfile[0]=1.4;shape.contourProfile[1]=-.3;
- const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-clamp",imageId:"image-clamp",zone:"upper",features:shape};
+ const record={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-clamp",imageId:"image-clamp",zone:"upper",features:shape};
  const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
  assert.equal(result.added,1);
  const saved=api.getTrainingSamples()[0].features;
@@ -491,7 +511,7 @@ test("keeps older valid feature records compatible when optional descriptors are
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
  delete shape.horizontalSymmetry;delete shape.verticalSymmetry;
  delete shape.radialDistanceProfile;delete shape.contourProfile;
- const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-legacy-feature",imageId:"image-legacy-feature",zone:"upper",features:shape};
+ const record={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-legacy-feature",imageId:"image-legacy-feature",zone:"upper",features:shape};
  const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
  assert.equal(result.added,1);
  const saved=api.getTrainingSamples()[0].features;
@@ -505,7 +525,7 @@ test("keeps older valid feature records compatible when optional descriptors are
 test("rejects imported non-finite core geometry instead of silently converting it",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
  shape.shapeGrid[0]=null;
- const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-nan",imageId:"image-nan",zone:"upper",features:shape}]});
+ const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-nan",imageId:"image-nan",zone:"upper",features:shape}]});
  const result=api.importTrainingSamples(payload);
  assert.equal(result.ok,true);
  assert.equal(result.added,0);
@@ -518,7 +538,7 @@ test("discards optional geometry descriptors with unsupported lengths during imp
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
  shape.radialDistanceProfile=[.2,.4,.6];
  shape.contourProfile=[.1,.2,.3,.4];
- const record={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-bad-lengths",imageId:"image-bad-lengths",zone:"upper",features:shape};
+ const record={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-bad-lengths",imageId:"image-bad-lengths",zone:"upper",features:shape};
  const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
  assert.equal(result.added,1,"valid core geometry should remain importable");
  const saved=api.getTrainingSamples()[0].features;
@@ -823,7 +843,7 @@ test("only accepts training zones that belong to the labeled surface",()=>{
 });
 
 test("quarantines stored training samples with unmapped or surface-mismatched zones",()=>{
- const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key,base={symbolKey:key,source:"real-photo",labelStatus:"user_labeled",cupId:"cup-zone",imageId:"image-zone",features:features()};
+ const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key,base={symbolKey:key,source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-zone",imageId:"image-zone",features:features()};
  store.set("yapaycin_real_telve_training_v1",JSON.stringify([
   {...base,surface:"cup",zone:"unmapped"},
   {...base,surface:"plate",zone:"upper",imageId:"image-wrong"},
@@ -835,7 +855,7 @@ test("quarantines stored training samples with unmapped or surface-mismatched zo
 
 test("quarantines imported real-photo samples whose zone does not match their surface",()=>{
  const {api}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"plate",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-import-zone",imageId:"image-import-zone",zone:"upper",features:features()}]};
+ const payload={format:"yapaycin-symbol-training",version:4,samples:[{symbolKey:key,surface:"plate",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-import-zone",imageId:"image-import-zone",zone:"upper",features:features()}]};
  const result=api.importTrainingSamples(JSON.stringify(payload));
  assert.equal(result.ok,true);
  assert.equal(result.added,1);
@@ -847,8 +867,8 @@ test("quarantines imported real-photo samples whose zone does not match their su
 test("quarantines stored rows even when symbol or required feature arrays are missing",()=>{
  const {api,store}=engineWith();
  store.set("yapaycin_real_telve_training_v1",JSON.stringify([
-  {id:"missing-features",symbolKey:"kus",surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-missing-features",imageId:"image-missing-features",zone:"upper"},
-  {id:"missing-symbol",surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-missing-symbol",imageId:"image-missing-symbol",zone:"upper",features:features()},
+  {id:"missing-features",symbolKey:"kus",surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-missing-features",imageId:"image-missing-features",zone:"upper"},
+  {id:"missing-symbol",surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-missing-symbol",imageId:"image-missing-symbol",zone:"upper",features:features()},
   null,
   ["not-a-training-row"]
  ]));
@@ -862,7 +882,7 @@ test("quarantines stored rows even when symbol or required feature arrays are mi
 
 test("quarantines malformed symbol-key objects without hiding valid stored samples",()=>{
  const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key;
- const valid={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-valid-after-malformed",imageId:"image-valid-after-malformed",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
+ const valid={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-valid-after-malformed",imageId:"image-valid-after-malformed",zone:"upper",features:{shapeGrid:features().shapeGrid,radialProfile:features().radialProfile}};
  const malformed={...valid,symbolKey:{toString:"not-a-string"},cupId:"cup-malformed",imageId:"image-malformed"};
  store.set("yapaycin_real_telve_training_v1",JSON.stringify([malformed,valid]));
  const rows=api.getTrainingSamples();
@@ -888,9 +908,9 @@ test("rejects imports above 5000 samples without partially changing stored data"
 
 test("does not let quarantined samples block a valid training import",()=>{
  const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
- const quarantined={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"pending_review",cupId:"cup-quarantine",imageId:"image-quarantine",zone:"upper",features:shape};
+ const quarantined={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"pending_review",cupId:"cup-quarantine",imageId:"image-quarantine",zone:"upper",features:shape};
  store.set("yapaycin_real_telve_training_v1",JSON.stringify([quarantined]));
- const trusted={symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-quarantine",imageId:"image-quarantine",zone:"upper",features:shape};
+ const trusted={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-quarantine",imageId:"image-quarantine",zone:"upper",features:shape};
  const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[trusted]}));
  assert.equal(result.ok,true);
  assert.equal(result.added,1,"a quarantined row must not suppress a valid re-import");
@@ -913,7 +933,7 @@ test("deduplicates repeated quarantined imports without blocking trusted promoti
 
 test("deduplicates trusted imports when a stored row is missing its cached vector string",()=>{
  const {api,store}=engineWith(),key=api.getFortuneDictionary()[0].key,shape=features();
- const existing={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",labelStatus:"user_labeled",cupId:"cup-vector",imageId:"image-vector",zone:"upper",features:shape};
+ const existing={schemaVersion:2,symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-vector",imageId:"image-vector",zone:"upper",features:shape};
  store.set("yapaycin_real_telve_training_v1",JSON.stringify([existing]));
  const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[existing]});
  const result=api.importTrainingSamples(payload);
