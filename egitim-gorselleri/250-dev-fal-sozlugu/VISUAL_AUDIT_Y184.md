@@ -470,3 +470,26 @@ Bu turda 121, 123, 124 ve 125 yeni benzersiz dosyalar olarak incelendi. 122_Gune
 ### Güncel benzersiz dosya sayımı
 
 Dosya adları tekilleştirilerek sayıldığında raporda 87 benzersiz görsel bulunuyor: 75 fincan ve 12 tabak. Önceki ara toplamlar yerine bu tekilleştirilmiş sayım esas alınmalıdır.
+
+
+## Toplu inceleme: 126–135
+
+| Dosya | Gözlem |
+|---|---|
+| `126_Bulut.webp` | İki ayrı yoğun telve kümesi bulut kümelerini andırıyor; dış hatlar parçalı, bulut yorumu orta güvenli. |
+| `127_Yagmur.webp` | Fincan içinde çok sayıda aşağı doğru inen ince iz ve damlacıklar var; yağmur teması anlaşılır, fakat çizgiler doğal bir yağmur perdesinden ziyade düzenlenmiş izler gibi. |
+| `128_Simsek.webp` | Keskin, zikzaklı koyu şekil yıldırım/şimşek yorumunu güçlü biçimde destekliyor. |
+| `129_Gokkusagi.webp` | Birbirini izleyen geniş kavisli bantlar gökkuşağı/kemer görünümü veriyor; renk olmadığı için gökkuşağı etiketi biçimsel ve orta güvenli. |
+| `130_KarTanesi.webp` | Merkezden yayılan dengeli, dallanmış altı kollu desen kar tanesi görünümünde; çok belirgin ve simetrik. |
+| `131_KardanAdam.webp` | İki yuvarlak gövde, baş, yüz noktaları, kollar ve düğmeler seçiliyor; kardan adam etiketi çok net. |
+| `132_Ates.webp` | Yukarı doğru yükselen birkaç sivri, alev benzeri telve izi var; ateş/alev yorumu makul ancak alev sınırları tam seçilmiyor. |
+| `133_SuDamlasi.webp` | Tek, dolu ve damla biçimli koyu alan çok net; su damlası silueti güçlü. |
+| `134_Dalga.webp` | Büyük kıvrımlı, köpük/spiral benzeri tek dalga biçimi belirgin; dalga etiketi güçlü. |
+| `135_Hortum.webp` | Merkezden dönen yoğun spiral ve çevresindeki koyu alan hortum/fırtına girdabı izlenimi veriyor; güçlü fakat tek başına kesin olmayan eşleşme. |
+
+On görselin tamamı incelendi. Görsel biçimleri etiketlerle karşılaştırıldı; kaynak, üretim yöntemi veya lisans konusunda görselden çıkarım yapılmadı. Bunlar eğitim hafızasına aktarılmadı ve otomatik sembol tanımada kullanılmadı.
+
+
+### Güncel benzersiz dosya sayımı
+
+Dosya adları tekilleştirilerek raporda 97 benzersiz görsel sayıldı: 85 fincan ve 12 tabak. Tekrarlar ikinci kez sayılmamıştır.
