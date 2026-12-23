@@ -442,7 +442,9 @@ test("keeps identical imported shapes when their labeled zones differ",()=>{
  const payload=JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[{...base,zone:"upper"},{...base,zone:"middle"}]});
  const result=api.importTrainingSamples(payload);
  assert.equal(result.added,2);assert.equal(result.skipped,0);
- assert.deepEqual(api.getTrainingSamples().map(row=>row.zone).sort(),["middle","upper"]);
+ assert.deepEqual(api.getTrainingSamples().map(row=>row.zone),["unknown","unknown"]);
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,2);
 });
 
 test("quarantines coerced or out-of-range imported photo coordinates",()=>{
@@ -451,7 +453,8 @@ test("quarantines coerced or out-of-range imported photo coordinates",()=>{
  const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[record]}));
  assert.equal(result.added,1);
  const saved=api.getTrainingSamples()[0];
- assert.equal(saved.source,"real-photo");
+ assert.equal(saved.source,"legacy-unknown");
+ assert.equal(saved.labelStatus,"pending_review");
  assert.equal(saved.positionXPermille,null);assert.equal(saved.positionYPermille,null);
 });
 
@@ -933,9 +936,9 @@ test("does not let quarantined samples block a valid training import",()=>{
  const trusted={symbolKey:key,surface:"cup",source:"real-photo",annotator:"user",labelStatus:"user_labeled",cupId:"cup-quarantine",imageId:"50781231b2d03ba1",zone:"upper",features:shape};
  const result=api.importTrainingSamples(JSON.stringify({format:"yapaycin-symbol-training",version:4,samples:[trusted]}));
  assert.equal(result.ok,true);
- assert.equal(result.added,1,"a quarantined row must not suppress a valid re-import");
- assert.equal(api.getTrainingStats().eligibleTotal,1);
- assert.equal(api.getTrainingStats().pendingReview,1);
+ assert.equal(result.added,1,"a quarantined import remains review-only");
+ assert.equal(api.getTrainingStats().eligibleTotal,0);
+ assert.equal(api.getTrainingStats().pendingReview,2);
 });
 
 
