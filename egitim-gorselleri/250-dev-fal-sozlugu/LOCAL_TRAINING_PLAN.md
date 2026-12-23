@@ -13,7 +13,7 @@ Kaynak envanter: `DATASET_MANIFEST.csv`
 ## Görsel denetim durumu
 - 186–270 aralığındaki 85 dosya bu çalışma akışında tek tek açılarak incelendi.
 - 271–300 aralığındaki 30 dosya önceki incelemelerde tek tek açılarak kontrol edildi; bulguları rapora işlendi.
-- 23 Aralık 2026 turunda 001–010 ve 045–084 aralığındaki 50 dosya tek tek açılarak incelendi; bulgular `VISUAL_AUDIT_Y184.md` dosyasına eklendi. 011–044 dosyaları envanterde yoktur. 085–185 aralığı henüz bu kapsamlı turda incelenmedi. Daha önceki örneklem notları, eksik aralıkların tamamı için inceleme kanıtı sayılmaz.
+- 23 Aralık 2026 turlarında 001–010, 045–084 ve 085–134 aralıklarındaki toplam 100 dosya tek tek açılarak incelendi; bulgular `VISUAL_AUDIT_Y184.md` dosyasına eklendi. 011–044 dosyaları envanterde yoktur. 135–185 aralığı henüz bu kapsamlı turlarda incelenmedi. Daha önceki örneklem notları, eksik aralıkların tamamı için inceleme kanıtı sayılmaz.
 - 194 numaralı fincan görseli tabak sembolü gibi etiketlenmiş; şüpheli olarak ayrıldı.
 - 218, 223, 232, 238, 240 ve 268 gibi bazı görsellerin etiketleri orta veya düşük güvenli olarak işaretlendi. Ayrıntılar `VISUAL_AUDIT_Y184.md` içindedir.
 - Arşiv görsellerinin kaynağı/lisansı doğrulanmış değildir. Bazıları sembolü özellikle belirginleştiren düzenlenmiş örnekler gibi görünmektedir; doğal kullanıcı telvesi oldukları varsayılamaz.
