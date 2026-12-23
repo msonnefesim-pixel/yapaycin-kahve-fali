@@ -862,3 +862,42 @@ Bu turda 151–162 arasındaki 12 WebP dosyasının tamamı depodan tek tek aç�
 - 12 etiketin tamamı görsel biçimle uyumlu bulundu.
 - Bu kayıt yalnızca görsel/etiket tutarlılığıdır; kaynak veya lisans doğrulaması değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 163–185
+
+Bu turda 163–185 aralığındaki 23 WebP dosyasının tamamı depodan tek tek açılarak kontrol edildi.
+
+| Dosya | Manifest etiketi | Görsel gözlem |
+|---|---|---|
+| 163_Anahtar.webp | fincan / anahtar | Yuvarlak halka başı, uzun gövde ve dişli uç açıkça seçiliyor; güçlü eşleşme. |
+| 164_Kilit.webp | fincan / kilit | Kemer biçimli halka, kilit gövdesi ve anahtar deliği net. |
+| 165_Yuzuk.webp | fincan / yüzük | Görselde tek başına kırmızı taş/gem benzeri oval bir nesne var; halka veya yüzük bandı görünmüyor. Yüzük etiketi uyumsuz/şüpheli; 263 numaralı halka görseliyle karıştırılmamalı. |
+| 166_Tac.webp | fincan / taç | Üç sivri uçlu, süslü taç biçimi belirgin. |
+| 167_Sapka.webp | fincan / şapka | Yuvarlak tepe ve geniş kenarlı şapka silueti net. |
+| 168_Gozluk.webp | fincan / gözlük | İki yuvarlak cam ve köprü bağlantısı belirgin. |
+| 169_Saat.webp | fincan / saat | Dairesel kadran, sayılar ve akrep-yelkovan açıkça görülüyor. |
+| 170_Para.webp | fincan / para | Birden fazla madeni para ve para birimi işareti seçiliyor; genel para etiketiyle uyumlu. |
+| 171_Altin.webp | fincan / altın | Üst üste dizilmiş külçe biçimleri belirgin; güçlü eşleşme. |
+| 172_Hazine.webp | fincan / hazine | Açık sandık ve içindeki mücevher/para benzeri parçalar net. |
+| 173_Mektup.webp | fincan / mektup | Katlanmış/üzerinde yazı çizgileri olan dikdörtgen kâğıt görünümü var; mektup olarak makul, zarf değil. |
+| 174_Zarf.webp | fincan / zarf | Dikdörtgen zarf ve çapraz kapanış çizgileri belirgin. |
+| 175_Kitap.webp | fincan / kitap | Açık kitap ve iki sayfa net. |
+| 176_Kalem.webp | fincan / kalem | Uzun gövde ve sivri uçlu yazı aracı görülüyor; görsel kurşun kaleme benziyor, genel kalem etiketiyle uyumlu. |
+| 177_Telefon.webp | fincan / telefon | Dikdörtgen akıllı telefon gövdesi ve üst kamera/ahize detayı belirgin. |
+| 178_Bilgisayar.webp | fincan / bilgisayar | Ekran, klavye ve tabanıyla dizüstü bilgisayar net. |
+| 179_Kamera.webp | fincan / kamera | Kamera gövdesi, büyük objektif ve üst çıkıntı belirgin. |
+| 180_Gitar.webp | fincan / gitar | Gitar gövdesi, sap ve teller belirgin. |
+| 181_Piyano.webp | fincan / piyano | Kuyruklu piyano gövdesi, klavye ve kapak biçimi net. |
+| 182_Keman.webp | fincan / keman | Keman gövdesi, uzun sap ve burgular belirgin. |
+| 183_Davul.webp | fincan / davul | Dairesel davul yüzeyi ve çapraz bagetler seçiliyor; etiketle uyumlu. |
+| 184_Trompet.webp | fincan / trompet | Ağızlık, boru kıvrımları, valfler ve geniş çan belirgin. |
+| 185_Kilic.webp | fincan / kılıç | Uzun sivri kılıç ağzı, kabza ve el koruması net. |
+
+### Değerlendirme
+
+- 163–185 aralığındaki 23 dosyanın tamamı açıldı ve görsel olarak kontrol edildi.
+- 22 etiket genel görsel biçimle uyumlu; 165_Yuzuk.webp yüzük değil, tek başına taş/gem biçiminde göründüğünden etiket uyumsuzluğu şüphesiyle ayrıldı.
+- Yüzük için halka biçimi ölçütü korunmuştur: 165 numaralı görselde halka yoktur; 263 numaralı görseldeki gibi gerçek halka biçimi aranır.
+- Bu kayıt yalnızca görsel/etiket tutarlılığıdır; kaynak veya lisans doğrulaması değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
