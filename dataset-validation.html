@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#160d12"><title>YaPaYCiN · Veri Doğrulama</title>
+<style>
+:root{color-scheme:dark;--bg:#100b10;--panel:#1b0b12;--line:#743044;--text:#fff0f2;--muted:#d8b9c0;--red:#a92d43}
+*{box-sizing:border-box}body{margin:0;padding:16px 12px 36px;background:linear-gradient(155deg,#100b10,#32101b 65%,#100b10);color:var(--text);font:15px system-ui,sans-serif}main{max-width:720px;margin:auto}h1{font-size:23px;color:#ff9aa8}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}.muted{color:var(--muted);font-size:13px;line-height:1.55}.notice{color:#b8f0c6;font-weight:700}button,.pick{display:block;width:100%;border:0;border-radius:11px;padding:13px;background:var(--red);color:white;font-weight:750;font-size:14px;margin-top:8px;text-align:center}.pick input{display:none}button:disabled{opacity:.4}.stats{line-height:1.8;font-variant-numeric:tabular-nums}.status{padding:10px;background:#100b10;border-radius:10px;min-height:42px;white-space:pre-wrap;overflow-wrap:anywhere}.good{color:#b8f0c6}.warn{color:#ffd08a}.bad{color:#ff9aa8}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px ui-monospace,monospace;line-height:1.55}.hidden{display:none}
+</style></head><body><main>
+<h1>🧞 Yerel Eğitim Verisi Kontrolü</h1>
+<section class="panel"><p class="notice">🔒 JSON dosyası yalnızca bu telefondaki tarayıcıda okunur. Sunucuya gönderilmez.</p>
+<p class="muted">Önceki sayfadan indirdiğin <b>yapaycin-sekil-egitim-adaylari.json</b> dosyasını seç. Bu araç dosya biçimini, şekil vektörlerini, etiket/yüzey dağılımını ve tekrarları kontrol eder. Hiçbir veriyi uygulamanın eğitim hafızasına aktarmıyor.</p>
+<label class="pick">JSON dosyasını seç<input id="file" type="file" accept=".json,application/json"></label>
+<div id="status" class="status">Dosya bekleniyor.</div></section>
+<section id="report" class="panel hidden"><h2>Kontrol sonucu</h2><div id="summary" class="stats"></div><div id="checks"></div><h3>Sembol ve yüzey dağılımı</h3><pre id="distribution"></pre><button id="save">Kontrol raporunu indir</button></section>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);let reportText='';
+function fmt(n){return Number(n||0).toLocaleString('tr-TR')}
+function run(data){
+ if(!data||data.format!=='yapaycin-symbol-training'||data.version!==1||!Array.isArray(data.samples))throw Error('Dosya beklenen YaPaYCiN JSON biçiminde değil.');
+ const samples=data.samples,keys=new Set(),duplicates=new Set(),sourceCounts={},groups={},surfaces={cup:0,plate:0,other:0};
+ let valid=0,invalid=0,badGrid=0,badRadial=0,nonFinite=0,gridSumBad=0,radialSumBad=0;
+ for(const s of samples){
+  const f=s&&s.features,grid=f&&f.shapeGrid,radial=f&&f.radialProfile;
+  let ok=!!(s&&typeof s.symbolKey==='string'&&s.symbolKey&&['cup','plate'].includes(s.surface)&&Array.isArray(grid)&&grid.length===64&&Array.isArray(radial)&&radial.length===12);
+  if(!['cup','plate'].includes(s&&s.surface))surfaces.other++;else surfaces[s.surface]++;
+  const finite=a=>Array.isArray(a)&&a.every(v=>typeof v==='number'&&Number.isFinite(v));
+  if(!finite(grid)||!finite(radial)){nonFinite++;ok=false;}
+  if(!Array.isArray(grid)||grid.length!==64)badGrid++;
+  if(!Array.isArray(radial)||radial.length!==12)badRadial++;
+  if(finite(grid)&&grid.length===64){const sum=grid.reduce((a,b)=>a+b,0);if(grid.some(v=>v<0||v>1)||Math.abs(sum-1)>.04)gridSumBad++;}
+  if(finite(radial)&&radial.length===12){const sum=radial.reduce((a,b)=>a+b,0);if(radial.some(v=>v<0||v>1)||Math.abs(sum-1)>.04)radialSumBad++;}
+  if(ok)valid++;else invalid++;
+  const key=(s.symbolKey||'???')+'|'+(s.surface||'???');groups[key]=(groups[key]||0)+1;
+  const src=s.sourceFilename||'(dosya adı yok)';sourceCounts[src]=(sourceCounts[src]||0)+1;
+  if(finite(grid)&&finite(radial)){const sig=(s.surface||'')+'|'+grid.map(v=>Number(v).toFixed(3)).join(',')+'|'+radial.map(v=>Number(v).toFixed(3)).join(',');if(keys.has(sig))duplicates.add(sig);else keys.add(sig);}
+ }
+ const groupRows=Object.entries(groups).sort((a,b)=>a[0].localeCompare(b[0],'tr'));
+ const ready3=groupRows.filter(x=>x[1]>=3).length,ready4=groupRows.filter(x=>x[1]>=4).length;
+ const repeatedSources=Object.entries(sourceCounts).filter(x=>x[1]>1);
+ const uniqueSources=Object.keys(sourceCounts).length;
+ const issues=[];
+ if(invalid)issues.push('Eksik veya hatalı kayıt: '+invalid);
+ if(gridSumBad)issues.push('64 hücreli şekil ızgarası toplamı/aralığı sorunlu: '+gridSumBad);
+ if(radialSumBad)issues.push('12 dilimli profil toplamı/aralığı sorunlu: '+radialSumBad);
+ if(duplicates.size)issues.push('Aynı yüzeyde birebir tekrarlanan vektör: '+duplicates.size);
+ if(repeatedSources.length)issues.push('Bir fotoğraftan birden fazla şekil kaydı çıkan dosya: '+repeatedSources.length);
+ if(surfaces.other)issues.push('Bilinmeyen yüzey etiketi: '+surfaces.other);
+ const summary='Toplam şekil kaydı: '+fmt(samples.length)+'\nTekil kaynak fotoğraf: '+fmt(uniqueSources)+'\nFincan / tabak: '+fmt(surfaces.cup)+' / '+fmt(surfaces.plate)+'\nTeknik olarak geçerli kayıt: '+fmt(valid)+'\nHatalı kayıt: '+fmt(invalid)+'\nTekrarlı vektör: '+fmt(duplicates.size)+'\nEn az 3 örneği olan etiket-yüzey grubu: '+fmt(ready3)+'\nEn az 4 örneği olan etiket-yüzey grubu: '+fmt(ready4);
+ $('summary').textContent=summary;
+ $('checks').innerHTML='<p class="'+(invalid?'bad':'good')+'">'+(invalid?'⚠️ Bazı kayıtlar teknik kontrolden geçmedi.':'✓ Kayıt yapısı kontrolü temiz.')+'</p><p class="'+((gridSumBad+radialSumBad+duplicates.size+repeatedSources.length)?'warn':'good')+'">'+(issues.length?issues.join('\n'):'✓ Vektör toplamları, yüzey tekrarı ve kaynak dosya kontrollerinde belirgin sorun yok.')+'</p><p class="warn">⚠️ Teknik olarak geçerli vektör, fotoğraftaki sembolün doğru tanındığını kanıtlamaz. Dosya adındaki etiket de otomatik doğrulanmış değildir. Bu rapor tek başına eğitim onayı değildir.</p>';
+ $('distribution').textContent=groupRows.map(([k,n])=>k.replace('|',' / ')+' : '+n).join('\n')||'Kayıt bulunamadı.';
+ reportText='YaPaYCiN yerel veri kontrol raporu\n'+new Date().toLocaleString('tr-TR')+'\n\n'+summary+'\n\nKontrol notları:\n'+(issues.join('\n')||'Belirgin teknik sorun saptanmadı.')+'\n\nEtiket dağılımı:\n'+groupRows.map(([k,n])=>k+' : '+n).join('\n')+'\n\nUYARI: Teknik biçim kontrolü sembol doğruluğunu veya model başarısını kanıtlamaz.';
+ $('report').classList.remove('hidden');return samples.length;
+}
+$('file').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;$('report').classList.add('hidden');$('status').textContent='Dosya yerel olarak kontrol ediliyor…';try{const data=JSON.parse(await f.text());const n=run(data);$('status').textContent='Kontrol tamamlandı. '+fmt(n)+' şekil kaydı incelendi.';}catch(err){$('status').textContent='Hata: '+err.message;}});
+$('save').addEventListener('click',()=>{const blob=new Blob([reportText],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='yapaycin-veri-kontrol-raporu.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);});
+})();
+</script></body></html>

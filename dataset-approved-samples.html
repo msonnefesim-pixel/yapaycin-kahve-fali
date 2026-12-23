@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#160d12"><title>YaPaYCiN · Onaylı Örnekleri Ayır</title>
+<style>
+:root{color-scheme:dark;--panel:#1b0b12;--line:#743044;--text:#fff0f2;--muted:#d8b9c0;--red:#a92d43}*{box-sizing:border-box}body{margin:0;padding:15px 12px 35px;background:linear-gradient(155deg,#100b10,#32101b 65%,#100b10);color:var(--text);font:15px system-ui,sans-serif}main{max-width:720px;margin:auto}h1{font-size:22px;color:#ff9aa8}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:14px;margin:12px 0}.muted{color:var(--muted);font-size:13px;line-height:1.55}.pick,button{display:block;width:100%;border:0;border-radius:10px;padding:12px;background:var(--red);color:white;font-weight:750;font-size:14px;margin-top:9px;text-align:center}.pick input{display:none}button.alt{background:#32101b;border:1px solid var(--red)}button:disabled{opacity:.4}.status{white-space:pre-wrap;background:#100b10;border-radius:9px;padding:10px;margin-top:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.num{font-size:24px;font-weight:850}.metric{background:#100b10;border-radius:10px;padding:10px}.list{font-size:13px;line-height:1.7;max-height:270px;overflow:auto}.good{color:#8ee0ac}.warn{color:#ffbd88}
+</style></head><body><main>
+<h1>🧞 Onaylı Şekilleri Ayır</h1>
+<section class="panel"><p class="muted">Bu araç iki dosyayı telefonda birleştirir: özellik çıkarım JSON'u ve görsel inceleme kararları JSON'u. Yalnızca “Sembol ile eşleşiyor” kararları tutulur. Aynı kaynak fotoğraftan aynı etiket/yüzey için birden fazla alan onaylandıysa en büyük alan seçilir; böylece tek fotoğraf birden fazla bağımsız örnek sayılmaz. Hiçbir dosya sunucuya yüklenmez.</p>
+<label class="pick">1 · Şekil eğitim adayları JSON'unu seç<input id="features" type="file" accept=".json,application/json"></label><div id="fstat" class="muted">Dosya seçilmedi.</div>
+<label class="pick">2 · İnceleme kararları JSON'unu seç<input id="reviews" type="file" accept=".json,application/json"></label><div id="rstat" class="muted">Dosya seçilmedi.</div>
+<button id="run" disabled>Onaylı örnekleri hesapla</button><div id="status" class="status">İki dosya bekleniyor.</div></section>
+<section id="results" class="panel" hidden><div class="grid">
+<div class="metric"><div class="num" id="matched">0</div><div class="muted">Onaylanan kayıt</div></div>
+<div class="metric"><div class="num" id="unique">0</div><div class="muted">Bağımsız kaynak fotoğraf</div></div>
+<div class="metric"><div class="num" id="g3">0</div><div class="muted">3+ örnekli etiket-yüzey grubu</div></div>
+<div class="metric"><div class="num" id="g4">0</div><div class="muted">4+ örnekli etiket-yüzey grubu</div></div>
+</div><h3>Etiket dağılımı</h3><div id="distribution" class="list"></div><p class="muted">Bu çıktı hâlâ “eğitim adayı”dır. Doğruluk testi ve örnek sayısı eşiği geçilmeden canlı fal motoruna aktarılmaz.</p><button id="download">Onaylı aday JSON'unu indir</button><button id="report" class="alt">Kontrol raporunu indir</button></section>
+</main><script>
+(()=>{'use strict';const $=id=>document.getElementById(id);let featureData=null,reviewData=null,reviewRecords=null,prepared=null,reportText='',featureName='',reviewName='';
+async function readFile(input){const f=input.files&&input.files[0];if(!f)return null;return JSON.parse(await f.text());}
+function normalizeDecisions(data,samples){
+if(Array.isArray(data))return data;
+if(!data||typeof data!=='object')return null;
+// dataset-review.html exports decisions keyed by filename, not sample index.
+if(data.schema==='yapaycin-dataset-review-v1'&&data.reviews&&typeof data.reviews==='object'&&!Array.isArray(data.reviews)){
+return samples.map((sample,sampleIndex)=>{
+const review=data.reviews[sample.sourceFilename];
+if(!review||typeof review!=='object')return null;
+const status=review.status;
+return {sampleIndex,decision:status==='candidate'?'match':status,sourceFilename:sample.sourceFilename,symbolKey:sample.symbolKey,surface:sample.surface};
+}).filter(Boolean);
+}
+let arr=data.decisions??data.reviewDecisions??data.reviews??data.items??data.results;
+if(Array.isArray(arr))return arr;
+if(arr&&typeof arr==='object')return Object.entries(arr).map(([i,v])=>typeof v==='string'?({sampleIndex:Number(i),decision:v}):({sampleIndex:Number(i),...v}));
+if(data.decisions&&typeof data.decisions==='object')return Object.entries(data.decisions).map(([i,v])=>typeof v==='string'?({sampleIndex:Number(i),decision:v}):({sampleIndex:Number(i),...v}));
+return null;
+}
+function validate(){const errors=[];
+if(featureData&& (featureData.format!=='yapaycin-symbol-training'||!Array.isArray(featureData.samples)))errors.push('1. dosya şekil eğitim adayları dosyası değil.');
+if(reviewData&&!reviewRecords)errors.push('2. dosya inceleme kararları dosyası değil. Seçilen: '+reviewName+' | JSON alanları: '+Object.keys(reviewData).join(', ')+' | Beklenen dosya: yapaycin-sekil-inceleme-kararlari.json');
+$('run').disabled=!(featureData&&Array.isArray(featureData.samples)&&reviewRecords);
+$('status').textContent=errors.length?errors.join('\n'):(featureData&&reviewRecords?'İki dosya da doğru tanındı. Hesaplamaya hazır.':'İki JSON dosyası bekleniyor.');}
+$('features').onchange=async e=>{try{featureName=e.target.files[0]?.name||'';featureData=await readFile(e.target);$('fstat').textContent=featureName+' · '+(featureData.samples?.length??'tanınmayan')+' şekil kaydı';}catch(err){featureData=null;$('fstat').textContent='JSON okunamadı: '+err.message;}validate();};
+$('reviews').onchange=async e=>{try{reviewName=e.target.files[0]?.name||'';reviewData=await readFile(e.target);reviewRecords=normalizeDecisions(reviewData,featureData?.samples||[]);$('rstat').textContent=reviewName+' · '+(reviewRecords?.length??'inceleme kararı bulunamadı')+' inceleme kararı';}catch(err){reviewData=null;reviewRecords=null;$('rstat').textContent='JSON okunamadı: '+err.message;}validate();};
+$('run').onclick=()=>{try{const samples=featureData.samples,decisions=reviewRecords,byIndex=new Map();let invalid=0,missing=0;for(const d of decisions){if(!d||!Number.isInteger(Number(d.sampleIndex))||Number(d.sampleIndex)<0||Number(d.sampleIndex)>=samples.length){invalid++;continue;}d.sampleIndex=Number(d.sampleIndex);if(!d.sourceFilename&&samples[d.sampleIndex])d.sourceFilename=samples[d.sampleIndex].sourceFilename;if(!d.symbolKey&&samples[d.sampleIndex])d.symbolKey=samples[d.sampleIndex].symbolKey;if(!d.surface&&samples[d.sampleIndex])d.surface=samples[d.sampleIndex].surface;byIndex.set(d.sampleIndex,d);}
+const matched=[];for(const [i,d] of byIndex){if(d.decision!=='match')continue;const s=samples[i];if(!s||s.sourceFilename!==d.sourceFilename||s.symbolKey!==d.symbolKey||s.surface!==d.surface){invalid++;continue;}matched.push({...s,_index:i});}
+const chosen=new Map();for(const s of matched){const key=[s.symbolKey,s.surface,s.sourceFilename].join('|'),old=chosen.get(key);if(!old||(s.features?.areaPixels||0)>(old.features?.areaPixels||0))chosen.set(key,s);}
+const accepted=[...chosen.values()],groups=new Map();for(const s of accepted){const key=s.symbolKey+'|'+s.surface;groups.set(key,(groups.get(key)||0)+1);}
+const sorted=[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],'tr'));const count3=sorted.filter(x=>x[1]>=3).length,count4=sorted.filter(x=>x[1]>=4).length;const seenFiles=new Set(accepted.map(s=>s.sourceFilename));
+prepared={format:'yapaycin-reviewed-training-candidates',version:1,createdAt:new Date().toISOString(),sourceSummary:{inputSamples:samples.length,reviewDecisions:decisions.length,matchedRecords:matched.length,acceptedUniquePhotoExamples:accepted.length,independentSourcePhotos:seenFiles.size,invalidOrMismatchedRecords:invalid,unreviewedRecords:Math.max(0,samples.length-byIndex.size),duplicateSamePhotoCandidatesRemoved:matched.length-accepted.length},groupCounts:sorted.map(([key,count])=>{const [symbolKey,surface]=key.split('|');return {symbolKey,surface,count};}),samples:accepted.map(({_index,...s})=>s)};
+$('matched').textContent=matched.length;$('unique').textContent=seenFiles.size;$('g3').textContent=count3;$('g4').textContent=count4;
+$('distribution').innerHTML=sorted.map(([k,n])=>'<div>'+k.replace('|',' · ')+' : <b>'+n+'</b></div>').join('')||'Onaylanan örnek bulunamadı.';
+reportText=['YaPaYCiN ONAYLI ÖRNEK RAPORU','Toplam özellik kaydı: '+samples.length,'İnceleme kararı: '+decisions.length,'Eşleşiyor kararı: '+matched.length,'Aynı fotoğraf/etiket/yüzey tekrarları çıkarıldı: '+(matched.length-accepted.length),'Bağımsız fotoğraf örneği: '+accepted.length,'Geçersiz veya uyuşmayan kayıt: '+invalid,'İncelenmemiş kayıt: '+Math.max(0,samples.length-byIndex.size),'3+ örnekli grup: '+count3,'4+ örnekli grup: '+count4,'','GRUPLAR',...sorted.map(([k,n])=>k+' : '+n)].join('\n');
+$('status').textContent='Hesaplama tamamlandı. '+accepted.length+' bağımsız fotoğraf örneği aday olarak ayrıldı. Canlı motora aktarılmadı.';$('results').hidden=false;}catch(err){$('status').textContent='Hesaplama hatası: '+err.message;}};
+function save(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+$('download').onclick=()=>{if(prepared)save('yapaycin-onayli-egitim-adaylari.json',JSON.stringify(prepared), 'application/json');};
+$('report').onclick=()=>save('yapaycin-onayli-ornek-raporu.txt',reportText,'text/plain;charset=utf-8');
+})();
+</script></body></html>

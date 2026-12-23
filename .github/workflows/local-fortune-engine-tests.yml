@@ -1,0 +1,55 @@
+name: Local fortune engine tests
+
+on:
+  push:
+    branches:
+      - local-fortune-engine
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-engine:
+    name: Run local engine tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run tests and save complete log
+        shell: bash
+        run: |
+          set +e
+          node --test tests/*.test.js 2>&1 | tee test-results.log
+          test_status=${PIPESTATUS[0]}
+          {
+            echo "## YaPaYCiN local engine test report"
+            echo
+            echo "- Commit: \`${GITHUB_SHA}\`"
+            echo "- Branch/ref: \`${GITHUB_REF_NAME}\`"
+            if [ "$test_status" -eq 0 ]; then
+              echo "- Result: **SUCCESS**"
+            else
+              echo "- Result: **FAILURE** (exit code $test_status)"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$test_status"
+
+      - name: Save test log for later review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-engine-test-log-${{ github.run_number }}
+          path: test-results.log
+          if-no-files-found: ignore
+          retention-days: 14
