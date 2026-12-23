@@ -437,3 +437,18 @@ Hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi sayılmad�
 Bu beş görselde çiçek/bitki sembolleri olağanüstü okunaklı ve çoğunlukla simetrik. Bu görünüm hedef sembolü göstermek için düzenlenmiş örnek izlenimi verebilir; yalnızca görüntüye bakarak kaynağı veya üretim yöntemini kanıtlamak mümkün değildir.
 
 Hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi sayılmadı; `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
+
+
+## Yeni örneklem incelemesi: 115–119
+
+| Dosya | Manifest etiketi | Gözlem |
+|---|---|---|
+| `115_SonbaharYapragi.webp` | fincan / sonbahar yaprağı | Sapı ve girintili, çok loblu yaprak kenarı belirgin; tek büyük yaprak biçimi fincan tabanında neredeyse tam bir amblem gibi duruyor. |
+| `116_YesilYaprak.webp` | fincan / yeşil yaprak | Tek, uzun oval yaprak ve ince orta damar/uzantı çok net; koyu telve neredeyse kusursuz bir yaprak silueti oluşturuyor. |
+| `117_Mantar.webp` | fincan / mantar | Şapka ve sap biçimi son derece açık; merkezde tek başına ve yüksek kontrastlı bir mantar figürü var. |
+| `118_Dag.webp` | fincan / dağ | Birden fazla sivri zirve ve aradaki vadiler belirgin; dağ sırası yorumu güçlü, ancak telve tabakası geniş ve yoğun. |
+| `119_Yanardag.webp` | fincan / yanardağ | Ortadaki koyu kütle ve yukarı doğru çıkan dallı/akışkan çizgiler volkanik patlama veya lav akışı izlenimi verebilir; yanardağ etiketi makul fakat tek anlamlı değil. |
+
+Bu grupta yaprak, mantar ve dağ biçimleri oldukça kolay okunuyor; özellikle 115–117 tek hedef sembolü merkezleyen düzenli kompozisyonlar. 119 için yanardağ yorumu daha belirsiz ve alternatif şekil okumaları mümkün. Yalnızca görsellerden kaynak veya üretim yöntemi kanıtlanamaz.
+
+Hiçbiri doğrulanmış doğal kullanıcı fotoğrafı eğitim verisi kabul edilmedi; `saveTrainingSample()` veya sembol tanıma hafızasına aktarılmadı. Kaynak/provenans doğrulanana kadar eğitimde kullanılmamalı.
