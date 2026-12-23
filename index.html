@@ -498,7 +498,8 @@ read.onclick=async()=>{
  message.textContent='☕ Fotoğrafların cihazında inceleniyor; fincan görselleri sunucuya gönderilmiyor…';
  try{
   const localResult=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);
-  displayFortuneResult(localResult,fingerprints);
+  const shown=displayFortuneResult(localResult,fingerprints);
+  if(!shown)throw new Error("Yerel fal sonucu ekranda açılamadı.");
   message.textContent='Falın cihazında hazırlandı. Fotoğrafların bu işlem için sunucuya yüklenmedi. ☕';
  }catch(localError){
   await releaseDailyQuota(reservedDeviceId);
