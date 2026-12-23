@@ -1002,3 +1002,43 @@ Bu turda 216–225 aralığındaki 10 WEBP dosyasının tamamı tek tek açılar
 - 7 görselin etiketi belirgin biçimde uyumlu; 218 ve 225 orta güvenli, 223 ise düşük-orta güvenli olarak işaretlendi.
 - Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
 - Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
+
+
+## Ek görsel denetimi: 226–250
+
+Bu turda 226–250 aralığındaki 25 fincan WEBP dosyası tek tek açılarak kontrol edildi.
+
+| Dosya | Etiket | Görsel gözlem |
+|---|---|---|
+| 226_Havuc.webp | havuç | Uzun, uca doğru daralan kök ve üstte yapraklı bölüm belirgin; güçlü eşleşme. |
+| 227_Domates.webp | domates | Yuvarlak meyve gövdesi ve üstte yeşil taç/sap biçimi net; güçlü eşleşme. |
+| 228_Biber.webp | biber | Uzun, kıvrımlı gövde ve üstte sap belirgin; güçlü eşleşme. |
+| 229_Patlican.webp | patlıcan | Damla/oval gövde ve üstte kıvrık sap belirgin; güçlü eşleşme. |
+| 230_Kabak.webp | kabak | Dilimli, yuvarlak kabak gövdesi ve sapı net; güçlü eşleşme. |
+| 231_Misir.webp | mısır | Uzun koçan, tane dokusu ve yaprak/kabuk biçimi belirgin; güçlü eşleşme. |
+| 232_Patates.webp | patates | Oval, yumru biçimli tek kütle; patates etiketiyle uyumlu ancak ayırt edici detay az. Orta güven. |
+| 233_Sogan.webp | soğan | Katmanlı, damla biçimli soğan ve üst filiz/sap net; güçlü eşleşme. |
+| 234_Sarimsak.webp | sarımsak | Baş ve dişleri çağrıştıran katmanlı oval biçim belirgin; güçlü eşleşme. |
+| 235_Ekmek.webp | ekmek | Oval somun ve üstte kesik/çizgi izleri belirgin; güçlü eşleşme. |
+| 236_Pasta.webp | pasta | Katlı pasta gövdesi, krema katları ve üç mum net; güçlü eşleşme. |
+| 237_Dondurma.webp | dondurma | Külah ve üstte dondurma topu belirgin; güçlü eşleşme. |
+| 238_Yumurta.webp | yumurta | Tek oval biçimli kütle görülüyor; kabuk/ yumurta ayrıntısı yok. Orta güven. |
+| 239_Peynir.webp | peynir | Delikli üçgen peynir dilimi net; güçlü eşleşme. |
+| 240_Zeytin.webp | zeytin | Dal ve yaprak biçimi belirgin; tek tek zeytin meyveleri seçilmiyor. Etiket kısmen uyumlu, düşük-orta güven. |
+| 241_Bal.webp | bal | Bal kavanozu ve bal çubuğu/kaşığı belirgin; güçlü eşleşme. |
+| 242_KahveFincani.webp | kahve fincanı | Kulplu fincan silueti açık; güçlü eşleşme. |
+| 243_Caydanlik.webp | çaydanlık | Gövde, emzik, kulp ve kapak belirgin; güçlü eşleşme. |
+| 244_Tencere.webp | tencere | Kapaklı gövde ve iki yan kulp net; güçlü eşleşme. |
+| 245_Sandalye.webp | sandalye | Oturak, sırtlık ve ayaklar belirgin; güçlü eşleşme. |
+| 246_Masa.webp | masa | Masa tablası ve iki sandalye birlikte görülüyor; masa/sofra düzeniyle uyumlu. |
+| 247_Yatak.webp | yatak | Uzun yatak gövdesi ve başlık/yastık bölümü seçiliyor; güçlü eşleşme. |
+| 248_Koltuk.webp | koltuk | Sırtlık, oturak ve iki kolçak belirgin; güçlü eşleşme. |
+| 249_Televizyon.webp | televizyon | Ekran çerçevesi, antenler ve alt ayak net; güçlü eşleşme. |
+| 250_Buzdolabi.webp | buzdolabı | Dikey dikdörtgen gövde ve iki kapı bölümü belirgin; güçlü eşleşme. |
+
+### Değerlendirme
+
+- 226–250 aralığındaki 25 dosyanın tamamı açıldı ve görsel olarak kontrol edildi.
+- Çoğu etiket görsel biçimle uyumlu. 232 patates ve 238 yumurta orta güvenli; 240 zeytin görselinde zeytin meyveleri yerine yapraklı dal bulunduğundan düşük-orta güvenli olarak işaretlendi.
+- Bu kayıt yalnızca görsel/etiket tutarlılığı denetimidir; kaynak veya lisans doğrulaması değildir.
+- Hiçbir arşiv görseli eğitim hafızasına aktarılmadı; saveTrainingSample() çağrılmadı.
