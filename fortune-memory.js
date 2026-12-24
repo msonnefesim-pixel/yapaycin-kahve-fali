@@ -138,6 +138,62 @@ function detectInteriorEllipse(gray,size){
  }
  return {detected:true,confidence:ellipseBoundaryConfidence(best.median,best.support,best.minimumQuadrantSupport),cx:best.cx,cy:best.cy,rx:best.rx,ry:best.ry,mask,edgeMedian:best.median,edgeSupport:best.support,edgeMinimumQuadrantSupport:best.minimumQuadrantSupport};
 }
+
+function detectInteriorRectangle(gray,size){
+ const rejected={detected:false,confidence:0,mask:null};
+ if(!Number.isInteger(size)||size<48||size>512||!gray||!Number.isInteger(gray.length)||gray.length!==size*size)return rejected;
+ for(let i=0;i<gray.length;i++)if(!Number.isFinite(gray[i])||gray[i]<0||gray[i]>255)return rejected;
+ let best=null;
+ for(let cy=32;cy<=64;cy+=4)for(let cx=32;cx<=64;cx+=4){
+  for(let hy=20;hy<=44;hy+=2)for(let hx=24;hx<=46;hx+=2){
+   const ratios=[hx/hy,hy/hx];if(Math.max(...ratios)>1.8)continue;
+   const contrasts=[],counts=[0,0,0,0],totals=[0,0,0,0];
+   for(let n=0;n<12;n++){
+    const t=.10+n*.072;
+    const samples=[
+     [cx-hx+2,c y-hy,cx-hx-2,cy-hy],
+     [cx+hx-2,cy-hy,cx+hx+2,cy-hy],
+     [cx-hx,cy-hy+2,cx-hx,cy-hy-2],
+     [cx-hx,cy+hy-2,cx-hx,cy+hy+2]
+    ];
+    const positions=[
+     [cx-hx+2*hx*t,cy-hy+1,cx-hx+2*hx*t,cy-hy-1],
+     [cx-hx+2*hx*t,cy+hy-1,cx-hx+2*hx*t,cy+hy+1],
+     [cx-hx+1,cy-hy+2*hy*t,cx-hx-1,cy-hy+2*hy*t],
+     [cx+hx-1,cy-hy+2*hy*t,cx+hx+1,cy-hy+2*hy*t]
+    ];
+    for(let side=0;side<4;side++){
+     const [ix,iy,ox,oy]=positions[side],x1=Math.round(ix),y1=Math.round(iy),x2=Math.round(ox),y2=Math.round(oy);
+     if(x1<1||y1<1||x2<1||y2<1||x1>=size-1||y1>=size-1||x2>=size-1||y2>=size-1)continue;
+     totals[side]++;
+     const contrast=Math.abs(gray[y1*size+x1]-gray[y2*size+x2]);contrasts.push(contrast);
+     if(contrast>=10)counts[side]++;
+    }
+   }
+   if(contrasts.length<36||totals.some(v=>v<8))continue;
+   contrasts.sort((a,b)=>a-b);const mid=contrasts.length>>1;
+   const median=contrasts.length%2?contrasts[mid]:(contrasts[mid-1]+contrasts[mid])/2;
+   const support=contrasts.filter(v=>v>=10).length/contrasts.length;
+   const minimumSideSupport=Math.min(...counts.map((v,i)=>v/totals[i]));
+   const score=median*support*minimumSideSupport;
+   if(!best||score>best.score)best={cx,cy,hx,hy,score,median,support,minimumSideSupport};
+  }
+ }
+ if(!best||best.median<8||best.support<.5||best.minimumSideSupport<.25)return rejected;
+ const mask=new Uint8Array(size*size);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  if(Math.abs(x-best.cx)<=best.hx*.94&&Math.abs(y-best.cy)<=best.hy*.94)mask[y*size+x]=1;
+ }
+ return {detected:true,kind:"rectangle",confidence:ellipseBoundaryConfidence(best.median,best.support,best.minimumSideSupport),cx:best.cx,cy:best.cy,rx:best.hx,ry:best.hy,mask,edgeMedian:best.median,edgeSupport:best.support,edgeMinimumQuadrantSupport:best.minimumSideSupport,edgeScore:best.score};
+}
+function detectInteriorSurface(gray,size){
+ const ellipse=detectInteriorEllipse(gray,size);
+ const rectangle=detectInteriorRectangle(gray,size);
+ if(rectangle.detected&&(!ellipse.detected||rectangle.edgeScore>(ellipse.edgeMedian*ellipse.edgeSupport*ellipse.edgeMinimumQuadrantSupport)*1.12))return rectangle;
+ if(ellipse.detected)return {...ellipse,kind:"ellipse",edgeScore:ellipse.edgeMedian*ellipse.edgeSupport*ellipse.edgeMinimumQuadrantSupport};
+ return rectangle.detected?rectangle:{detected:false,confidence:0,mask:null};
+}
+
 async function analyzeTelve(file,imageIndex,surfaceType="cup"){
  const surfaceName=surfaceType==="plate"?"Tabak":"Fincan";
  let bitmap;
@@ -149,7 +205,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   let sum=0,sum2=0;
   for(let p=0;p<size*size;p++){const k=p*4,l=.299*pixels[k]+.587*pixels[k+1]+.114*pixels[k+2];gray[p]=l;hist[Math.max(0,Math.min(255,Math.round(l)))]++;sum+=l;sum2+=l*l;}
   const mean=sum/(size*size),std=Math.sqrt(Math.max(0,sum2/(size*size)-mean*mean));
-  const interior=detectInteriorEllipse(gray,size);if(!interior.detected)return {dark:null,contrast:null,marks:[],components:0,surfaceDetected:false,surfaceConfidence:0,surfacePixels:0,surfaceGeometry:null};const surfaceMask=interior.mask;
+  const interior=detectInteriorSurface(gray,size);if(!interior.detected)return {dark:null,contrast:null,marks:[],components:0,surfaceDetected:false,surfaceConfidence:0,surfacePixels:0,surfaceGeometry:null};const surfaceMask=interior.mask;
   let surfaceSum=0,surfaceSum2=0,surfacePixels=0,surfaceDark=0;
   for(let p=0;p<surfaceMask.length;p++)if(surfaceMask[p]){const value=gray[p];surfaceSum+=value;surfaceSum2+=value*value;surfacePixels++;if(value<105)surfaceDark++;}
   const surfaceMean=surfaceSum/Math.max(1,surfacePixels),surfaceContrast=Math.sqrt(Math.max(0,surfaceSum2/Math.max(1,surfacePixels)-surfaceMean*surfaceMean));
@@ -214,7 +270,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
    return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,symbolKey,features:shapeFeatures,description:surfaceName+' görüntüsünde, '+zoneY+' '+zoneX+' geometrik bir telve alanı. '+(symbolKey?learned.name+' sembolü için öğrenilmiş örneklerle eşleşti. Eşleşme skoru: '+Math.round(learned.score*100)+'%.':'Henüz güvenilir sembol eşleşmesi yok; sembol uydurulmadı.')};
   });
-  return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels,surfaceGeometry:{centerX:interior.cx,centerY:interior.cy,radiusX:interior.rx,radiusY:interior.ry}};
+  return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels,surfaceGeometry:{centerX:interior.cx,centerY:interior.cy,radiusX:interior.rx,radiusY:interior.ry,kind:interior.kind||"ellipse"}};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
 function composeGeometricFallback(localGeometryReading,fingerprints=[]){
@@ -806,5 +862,5 @@ async function analyzeTrainingPhoto(file,surface="cup"){
  try{const result=await analyzeTelve(file,0,surface);if(!result.surfaceDetected)return {ok:false,reason:"Fotoğrafta fincan/tabak iç yüzeyi güvenle bulunamadı."};return {ok:true,imageId:await fingerprint(file),surface,marks:result.marks||[],surfaceConfidence:result.surfaceConfidence};}
  catch(error){return {ok:false,reason:"Fotoğraf analiz edilemedi. Başka bir fotoğraf dene."};}
 }
-window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,composeGeometricFallback,detectInteriorEllipse,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,updateTrainingSample,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
+window.YaPaYCiNFalMemory={buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,composeGeometricFallback,detectInteriorEllipse,detectInteriorRectangle,detectInteriorSurface,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,updateTrainingSample,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
 })();
