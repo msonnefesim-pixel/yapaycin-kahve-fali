@@ -327,7 +327,16 @@ const repeatFingerprints = ["0123456789abcdef", "1123456789abcdef", "2123456789a
 const repeatReading = { reading: "Tek parça deneme falı." };
 assert.equal(memory.save(repeatFingerprints, repeatReading, "standard"), true);
 assert.equal(memory.save(repeatFingerprints, repeatReading, "standard"), true);
+
 assert.equal(memory.getHistory("standard").length, 1);
+
+// Small image-compression changes should still identify the same saved cup set,
+// while unrelated fingerprints must not be treated as a repeat.
+const nearRepeatFingerprints = ["0123456789abcdee", "1123456789abcdee", "2123456789abcdee"];
+assert.ok(memory.findRepeat(nearRepeatFingerprints));
+const unrelatedFingerprints = ["ffffffffffffffff", "eeeeeeeeeeeeeeee", "dddddddddddddddd"];
+assert.equal(memory.findRepeat(unrelatedFingerprints), null);
+
 memoryStore.clear();
 assert.equal(typeof memory.analyzeTrainingPhoto, "function");
 assert.equal(typeof memory.saveTrainingSample, "function");
