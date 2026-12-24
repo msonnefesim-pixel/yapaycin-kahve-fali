@@ -151,10 +151,10 @@ function detectInteriorRectangle(gray,size){
    for(let n=0;n<12;n++){
     const t=.10+n*.072;
     const positions=[
-     [cx-hx+2*hx*t,cy-hy+1,cx-hx+2*hx*t,cy-hy-1],
-     [cx-hx+2*hx*t,cy+hy-1,cx-hx+2*hx*t,cy+hy+1],
-     [cx-hx+1,cy-hy+2*hy*t,cx-hx-1,cy-hy+2*hy*t],
-     [cx+hx-1,cy-hy+2*hy*t,cx+hx+1,cy-hy+2*hy*t]
+     [cx-hx+2*hx*t,cy-hy,cx-hx+2*hx*t,cy-hy-2],
+     [cx-hx+2*hx*t,cy+hy,cx-hx+2*hx*t,cy+hy+2],
+     [cx-hx,cy-hy+2*hy*t,cx-hx-2,cy-hy+2*hy*t],
+     [cx+hx,cy-hy+2*hy*t,cx+hx+2,cy-hy+2*hy*t]
     ];
     for(let side=0;side<4;side++){
      const [ix,iy,ox,oy]=positions[side],x1=Math.round(ix),y1=Math.round(iy),x2=Math.round(ox),y2=Math.round(oy);
