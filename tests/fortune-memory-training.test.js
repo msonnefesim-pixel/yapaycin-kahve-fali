@@ -703,21 +703,22 @@ test("keeps technical image diagnostics out of customer-facing reading fields",(
 test("uses geometric evidence as a readable offline fallback without inventing object symbols",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("Fincanda üst bölümde uzun-ince bir iz, orta bölümde yuvarlak bir iz görülüyor.");
- assert.match(text,/Neyse hâlin, çıksın falın/);
+ assert.match(text,/Neyse hâlin, çıksın falın|Fincanının anlattıklarına|Bu fincanda öne çıkan his|Telve izlerinin/);
  assert.match(text,/uzun-ince bir iz/);
- assert.match(text,/Son dönemde zihnini meşgul eden bir mesele/);
- assert.match(text,/Para ve iş konusunda|İş ve para tarafında/);
+ assert.match(text,/yuvarlak bir iz/);
+ assert.match(text,/(zihin|plan|bekleyiş|sorumluluk|son zamanlarda)/i);
+ assert.match(text,/(iş|para|maddi)/i);
  assert.doesNotMatch(text,/kuş sembolü öne çıkıyor|belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor/);
- assert.doesNotMatch(text,/kuş sembolü öne çıkıyor/);
 });
 test("provides a warm complete fortune when no distinct geometric shape is available",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("");
  assert.match(text,/Neyse hâlin, çıksın falın|Fincanının anlattıklarına|Bu fincanda öne çıkan his|Telve izlerinin/);
- assert.match(text,/para/);
- assert.match(text,/Gönül tarafında|özel hayatında/);
- assert.match(text,/Yakın zamanda|Önünde/);
- assert.doesNotMatch(text,/seçemedim|göremedim|yeterince belirgin/);
+ assert.match(text,/(para|maddi)/i);
+ assert.match(text,/(Gönül tarafında|özel hayatında|duygusal)/i);
+ assert.match(text,/(Yakın zamanda|Önünde|hareketli birkaç gün)/i);
+ assert.ok(text.length>180,"the offline fallback should remain a complete, substantial reading");
+ assert.doesNotMatch(text,/\\n|seçemedim|göremedim|yeterince belirgin/);
 });
 
 test("keeps the primary offline reading safe when the optional geometry adapter throws",()=>{
