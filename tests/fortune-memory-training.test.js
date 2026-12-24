@@ -780,7 +780,7 @@ test("ignores malformed history rows without losing valid saved readings",()=>{
  store.set(key,JSON.stringify([null,"broken",[],valid]));
  assert.deepEqual(api.getHistory().map(item=>item.id),["valid-reading"]);
  assert.equal(api.findRepeat(["0123456789abcdef","1123456789abcdef","2123456789abcdef"]).id,"valid-reading");
- assert.equal(api.save(["3123456789abcdef","4123456789abcdef","5123456789abcdef"],{reading:"Yeni fal"}),true);
+ assert.equal(api.save(["ffffffffffffffff","eeeeeeeeeeeeeeee","dddddddddddddddd"],{reading:"Yeni fal"}),true);
  assert.equal(api.getHistory().length,2);
  assert.equal(api.getHistory().some(item=>item===null),false);
 });
