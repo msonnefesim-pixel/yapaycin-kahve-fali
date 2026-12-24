@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 require("../local-fortune-engine.js");
 const engine = globalThis.YaPaYCiNLocalFortune;
 
-assert.equal(engine.version, "1.2.0");
+assert.equal(engine.version, "1.3.0");
 assert.equal(engine.compose([
   { surface: "cup", shape: "elongated", zone: "upper", confidence: 0.91, sourceIndex: 0 }
 ]).reason, "insufficient-visual-evidence");
@@ -106,7 +106,7 @@ assert.match(memorySource, /engine\.compose\(extracted\.evidence\)/);
 assert.match(memorySource, /const localGeometryReading=buildLocalGeometryReading\(metrics,photoTypes\)/);
 assert.match(memorySource, /if\(!symbolReadings\.length\)return composeGeometricFallback\(localGeometryReading\)/);
 assert.match(memorySource, /catch\(error\)\{\s*\/\/ Optional geometry commentary must never break the primary offline reading\.\s*return "";/);
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y181"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.ok(worker.includes("./games.js?v=5"));
 
 // Every local JavaScript entry point loaded by the page must be precached.
@@ -120,10 +120,10 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 }
 
 assert.match(html, /local-fortune-engine\.js\?v=Y181/);
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y181"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.match(html, /fortune-memory\.js\?v=Y181/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y181"));
-assert.ok(worker.includes("yapaycin-web-v115"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y182"));
+assert.ok(worker.includes("yapaycin-web-v116"));
 
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
@@ -157,7 +157,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v115"));
+assert.ok(worker.includes("yapaycin-web-v116"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -216,9 +216,9 @@ assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y181"));
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y181"));
-assert.ok(worker.includes("yapaycin-web-v115"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y182"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
+assert.ok(worker.includes("yapaycin-web-v116"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
@@ -417,3 +417,13 @@ assert.equal(plateCannotCompleteCupReading.ok, false);
 assert.equal(plateCannotCompleteCupReading.reason, "insufficient-visual-evidence");
 assert.equal(plateCannotCompleteCupReading.evidenceCount, 3);
 assert.equal(plateCannotCompleteCupReading.distinctCupZones, 1);
+
+// Y190: local readings are rendered as one continuous paragraph, never section blocks.
+const oneParagraph = engine.compose([
+  { surface: "cup", shape: "looped", zone: "lower", confidence: 0.92, sourceIndex: 30 },
+  { surface: "cup", shape: "branched", zone: "middle", confidence: 0.88, sourceIndex: 31 },
+  { surface: "cup", shape: "elongated", zone: "upper", confidence: 0.91, sourceIndex: 32 }
+]);
+assert.equal(oneParagraph.ok, true);
+assert.equal(oneParagraph.reading.includes("\\n"), false);
+assert.equal(oneParagraph.reading.includes("\\n\\n"), false);
