@@ -95,13 +95,18 @@
     let skippedCup = 0;
     (Array.isArray(metrics) ? metrics : []).forEach((result, imageIndex) => {
       const surfaceType = (Array.isArray(photoTypes) ? photoTypes[imageIndex] : "cup") || "cup";
-      if (!result || result.surfaceDetected !== true || !Number.isFinite(result.surfaceConfidence)) return;
+      if (!result || result.surfaceDetected !== true ||
+          !Number.isFinite(result.surfaceConfidence) ||
+          result.surfaceConfidence < 0 || result.surfaceConfidence > 1) return;
       const isSaucer = surfaceType === "plate" || surfaceType === "saucer";
       const geometry = result.surfaceGeometry;
+      // The analyzer works on a centered 96×96 canvas. Reject impossible
+      // ellipse measurements before using them to assign cup/saucer zones.
       const validGeometry = geometry &&
-        Number.isFinite(geometry.centerX) && Number.isFinite(geometry.centerY) &&
-        Number.isFinite(geometry.radiusX) && Number.isFinite(geometry.radiusY) &&
-        geometry.radiusX > 0 && geometry.radiusY > 0;
+        Number.isFinite(geometry.centerX) && geometry.centerX >= 0 && geometry.centerX <= 95 &&
+        Number.isFinite(geometry.centerY) && geometry.centerY >= 0 && geometry.centerY <= 95 &&
+        Number.isFinite(geometry.radiusX) && geometry.radiusX > 0 && geometry.radiusX <= 96 &&
+        Number.isFinite(geometry.radiusY) && geometry.radiusY > 0 && geometry.radiusY <= 96;
       if (!validGeometry) {
         const skipped = Array.isArray(result.marks) ? result.marks.length : 0;
         if (isSaucer) skippedSaucer += skipped;
