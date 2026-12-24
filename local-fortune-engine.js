@@ -126,7 +126,9 @@
         if (isSaucer) {
           const dx = (x / 1000 * 95 - geometry.centerX) / geometry.radiusX;
           const dy = (y / 1000 * 95 - geometry.centerY) / geometry.radiusY;
-          const radial = Math.hypot(dx, dy);
+          const radial = geometry.kind === "rectangle"
+            ? Math.max(Math.abs(dx), Math.abs(dy))
+            : Math.hypot(dx, dy);
           if (radial > 1.08) return;
           zone = radial <= 0.48 ? "center" : radial >= 0.76 ? "edge" : null;
           if (!zone) return;
