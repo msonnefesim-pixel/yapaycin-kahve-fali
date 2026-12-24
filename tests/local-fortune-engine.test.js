@@ -257,7 +257,23 @@ globalThis.localStorage = {
   removeItem(key) { memoryStore.delete(key); }
 };
 require("../fortune-memory.js");
+
 const memory = globalThis.YaPaYCiNFalMemory;
+
+// A synthetic, clearly bounded ellipse must remain detectable after edge
+// support is normalized by the samples that actually fit on the canvas.
+const ellipseGray = new Float32Array(96 * 96).fill(220);
+for (let y = 0; y < 96; y++) {
+  for (let x = 0; x < 96; x++) {
+    const radial = Math.hypot((x - 48) / 32, (y - 48) / 28);
+    if (radial >= 0.91 && radial <= 0.99) ellipseGray[y * 96 + x] = 50;
+  }
+}
+const syntheticEllipse = memory.detectInteriorEllipse(ellipseGray, 96);
+assert.equal(syntheticEllipse.detected, true);
+assert.ok(syntheticEllipse.confidence >= 0.55);
+assert.ok(syntheticEllipse.mask instanceof Uint8Array);
+
 
 // Saving the same completed result twice (for example, after a repeated
 // native-ready callback) must not create duplicate history entries.
