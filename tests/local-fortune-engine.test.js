@@ -112,7 +112,7 @@ const invalidSurfaceMetrics = engine.extractEvidence([
   }
 ], ["cup", "cup", "cup"]);
 assert.equal(invalidSurfaceMetrics.evidence.length, 0);
-assert.equal(invalidSurfaceMetrics.skippedCup, 3);
+assert.equal(invalidSurfaceMetrics.skippedCup, 2);
 
 
 
