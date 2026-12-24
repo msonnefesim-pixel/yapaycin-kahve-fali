@@ -334,6 +334,9 @@ assert.equal(memory.getHistory("standard").length, 1);
 // while unrelated fingerprints must not be treated as a repeat.
 const nearRepeatFingerprints = ["0123456789abcdee", "1123456789abcdee", "2123456789abcdee"];
 assert.ok(memory.findRepeat(nearRepeatFingerprints));
+// Photo selection order must not affect matching of the same saved cup set.
+const reorderedNearRepeatFingerprints = [nearRepeatFingerprints[2], nearRepeatFingerprints[0], nearRepeatFingerprints[1]];
+assert.ok(memory.findRepeat(reorderedNearRepeatFingerprints));
 const unrelatedFingerprints = ["ffffffffffffffff", "eeeeeeeeeeeeeeee", "dddddddddddddddd"];
 assert.equal(memory.findRepeat(unrelatedFingerprints), null);
 
