@@ -207,7 +207,7 @@
       engine: "yapaycin-local-rules-v1",
       evidenceCount: evidence.length,
       sections: { past, present, future, money, love, nearFuture: near },
-      reading: [past, present, future, money, love, near].join("\n\n"),
+      reading: [past, present, future, money, love, near].join(" ").replace(/\\s+/g, " ").trim(),
       evidence: evidence.map(item => ({
         surface: item.surface, shape: item.shape, zone: item.zone,
         confidence: item.confidence, sourceIndex: item.sourceIndex
@@ -219,6 +219,6 @@
     compose: composeLocalFortune,
     normalizeEvidence: normalizeEvidence,
     extractEvidence: extractEvidence,
-    version: "1.2.0"
+    version: "1.3.0"
   });
 })(typeof window !== "undefined" ? window : globalThis);
