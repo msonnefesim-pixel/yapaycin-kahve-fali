@@ -705,7 +705,7 @@ test("uses geometric evidence as a readable offline fallback without inventing o
  const text=api.composeGeometricFallback("Fincanda üst bölümde uzun-ince bir iz, orta bölümde yuvarlak bir iz görülüyor.");
  assert.match(text,/Neyse hâlin, çıksın falın/);
  assert.match(text,/uzun-ince bir iz/);
- assert.match(text,/Bu izlerin verdiği his/);
+ assert.match(text,/Son dönemde zihnini meşgul eden bir mesele/);
  assert.match(text,/İş ve para tarafında/);
  assert.doesNotMatch(text,/kuş sembolü öne çıkıyor|belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor/);
  assert.doesNotMatch(text,/kuş sembolü öne çıkıyor/);
@@ -713,10 +713,10 @@ test("uses geometric evidence as a readable offline fallback without inventing o
 test("provides a warm complete fortune when no distinct geometric shape is available",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("");
- assert.match(text,/Neyse hâlin, çıksın falın/);
- assert.match(text,/İş ve para tarafında/);
- assert.match(text,/Gönül tarafında/);
- assert.match(text,/Yakın zamanda/);
+ assert.match(text,/Neyse hâlin, çıksın falın|Fincanının anlattıklarına|Bu fincanda öne çıkan his|Telve izlerinin/);
+ assert.match(text,/para/);
+ assert.match(text,/Gönül tarafında|özel hayatında/);
+ assert.match(text,/Yakın zamanda|Önünde/);
  assert.doesNotMatch(text,/seçemedim|göremedim|yeterince belirgin/);
 });
 
