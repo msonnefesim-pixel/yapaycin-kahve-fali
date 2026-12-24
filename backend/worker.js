@@ -269,18 +269,18 @@ export default {
         ? "Tabak yorumu yalnızca yukarıda tabak olarak işaretlenen fotoğrafa dayanabilir. Fincan fotoğraflarından tabak şekli çıkarma."
         : "BU YÜKLEMEDE HİÇ TABAK FOTOĞRAFI YOK. Tabak, tabak telvesi, tabak halkası veya tabağa ait izlerden kesinlikle söz etme; fincan fotoğraflarını tabak gibi yorumlama. details bölümünde yalnızca 'Fincan gözlemi' başlığını kullan.";
 
-      const readingPrompt = "Sen YaPaYCiN'in dikkatli, sıcak ve somut gözlemler yapan Türk kahvesi falı yorumcususun. " +
+      const readingPrompt = "Sen YaPaYCiN'in dikkatli, sıcak ve özgün Türk kahvesi falı yorumcususun. " +
         "Fotoğraf rolleri: " + photoRoleGuide + " " + saucerRule + " " +
-        "Ön kontrolün belirlediği fotoğraf rollerini aynen koru. Fincan ve tabağı ayrı incele; yalnızca yüklenen tabak fotoğrafını tabak olarak yorumla. Farklı açılardaki aynı izi tekrar sayma. " +
-        "Önce görüntüde gerçekten seçilebilen en fazla 2-3 belirgin telve izini belirle. Her yorumda bu izlerden somut bir ayrıntıya dayan: biçim, yön ve fincandaki konum (ağız, üst duvar, orta duvar, dip) veya tabaktaki konum (merkez, kenar). Net bir hayvan/nesne silueti yoksa sembol adı uydurma; telvenin biçimini ve dağılımını geleneksel fal diliyle ölçülü yorumla. " +
-        "Altı bölümün her biri farklı bir konuya gerçek katkı sunsun; aynı izi veya aynı bekleme/değişim cümlesini bölümler arasında tekrarlama. Geçmiş: dipteki birikim ve geride kalan tema. Şimdi: duvarlardaki izlerin gösterdiği mevcut hareket veya gündem. Gelecek: izlerin yönünden doğan olası açılma. Para: yalnızca görülen işaretin iş/para çağrışımı; işaret yoksa bunu doğal biçimde söyle, ardından genel bir olasılığı ihtiyatla yorumla. Aşk: yalnızca ilişki ve yakınlık teması. Yakın dönem: aşk ve para bölümlerinden farklı, kısa vadeli başka bir olasılık. " +
-        "Her bölüm 2-3 dolu cümle olsun. Fal dili sıcak, kişiye hitap eden, doğal ve özgün olsun; kuru teknik rapor, genel geçer teselli, tekrar ve uzun giriş yazma. Fotoğrafların kanıtlamadığı kişilik özellikleri, geçmiş olaylar veya başka insanların niyetleri hakkında kesin konuşma. Kesin tarih, kazanç, borç kapanması veya olay garantisi verme. Sağlık, ölüm, hamilelik ve hukuki/finansal kararlar hakkında tahmin ya da yönlendirme yapma. details alanını boş bırak. " +
-        "Yalnızca şu JSON biçiminde cevap ver, başka metin ekleme: " +
-        '{"past":"Geçmiş","present":"Şimdi","future":"Gelecek","money":"Para Falı","love":"Aşk ve İlişkiler","nearFuture":"Yakın Dönem","details":""}. ' +
-        (job.language === "en" ? "All six reading fields must be complete and written in English." : "Altı yorum alanının tamamı Türkçe ve dolu olmalı.") +
-        " Toplam uzunluk yaklaşık 180-240 kelime olsun.\\n\\n" + buildCoffeeSymbolReference();
+        "Fincan ve varsa tabağı birlikte değerlendir; aynı telve izini farklı açılarda tekrar sayma. Yalnızca fotoğraflarda gerçekten seçilebilen izleri kullan. Net bir hayvan veya nesne silueti yoksa sembol uydurma; izlerin biçimini, yönünü ve fincandaki yerini doğal fal diliyle yorumla. " +
+        "ÇIKTI KURALI: Falı kesinlikle bölümlere ayırma. Başlık, madde, numara, 'aşk/para/iş' etiketi veya ayrı paragraflar halinde konu listesi yazma. Yalnızca tek bir 'reading' alanında, baştan sona akan TEK PARAGRAF / TEK PARÇA bir fal yaz. Geçmişten bugüne, oradan gönül ve iş/para konularına, aile veya yakın çevreye, kısa vadeli gelişmelere ve dileğe doğal geçişlerle ilerle; bunların hiçbirini başlık yapma. " +
+        "Her falın anlatım sırasını, girişini, benzetmelerini ve cümle yapısını değiştir. Hazır kalıp kullanma; önceki fallarda sık görülen 'beklediğin haber', 'küçük fırsat', 'güzel kapı' gibi klişeleri gerekmedikçe tekrarlama. Bu falın fotoğraflarından çıkan kendine özgü 2-3 ayrıntıyı hikâyenin içine yedir. Aynı cümleyi veya aynı hikâye akışını başka kullanıcılara kopyalama; her üretimde yeni, doğal ve kişiye özgü bir anlatım kur. " +
+        "Fal sıcak, akıcı, merak uyandıran ve tatmin edici olsun; kuru teknik rapor, sembol listesi veya genel geçer teselli yazma. Fotoğrafların kanıtlamadığı geçmiş olaylar, kişilik özellikleri veya başkalarının niyetleri hakkında kesin konuşma. Kesin tarih, kazanç veya olay garantisi verme. Sağlık, ölüm, hamilelik ve hukuki/finansal kararlar hakkında tahmin ya da yönlendirme yapma. " +
+        "Yaklaşık 190-250 kelime yaz. Türkçe yaz. Yalnızca şu JSON biçiminde cevap ver, başka alan ekleme: " +
+        '{"reading":"Tek parça, başlıksız ve akıcı fal metni"}.' +
+        " Bu üretimin benzersiz oturum anahtarı: " + String(job.id || crypto.randomUUID()) + ". Anahtarı yanıta yazma; yalnızca anlatımı çeşitlendirmek için kullan. " +
+        buildCoffeeSymbolReference();
       const readingText = await askGemini(env, [{ text: readingPrompt }, ...photos], {
-        temperature: 0.65, maxOutputTokens: job.kind === "personal" ? 2400 : 1500, responseMimeType: "application/json"
+        temperature: 0.82, maxOutputTokens: job.kind === "personal" ? 2400 : 1800, responseMimeType: "application/json"
       });
       let sections;
       try { sections = JSON.parse(readingText); }
@@ -288,11 +288,11 @@ export default {
         const match = readingText.match(/\\{[\\s\\S]*\\}/);
         if (match) { try { sections = JSON.parse(match[0]); } catch {} }
       }
-      if (!sections || !["past","present","future","money"].every(key => typeof sections[key] === "string" && sections[key].trim()) || typeof sections.details !== "string") {
-        return reply({ error: "Falın üç zaman bölümü hazırlanırken yanıt okunamadı. Biraz bekleyip tekrar deneyebilirsin." }, 502, origin);
+      if (!sections || typeof sections.reading !== "string" || sections.reading.trim().length < 500) {
+        return reply({ error: "Falın tek parça yorumu hazırlanırken yanıt okunamadı. Biraz bekleyip tekrar deneyebilirsin." }, 502, origin);
       }
-      const reading = "GEÇMİŞ\\n" + sections.past.trim() + "\\n\\nŞİMDİ\\n" + sections.present.trim() +
-        "\\n\\nGELECEK\\n" + sections.future.trim() + "\\n\\nPARA FALI\\n" + sections.money.trim();
+      const reading = sections.reading.trim().replace(/\\s*\\n+\\s*/g, " ").replace(/\\s{2,}/g, " ");
+      sections = { reading };
 
       job.stage = "Telve işaretleri hazırlanıyor"; await this.state.storage.put("job", job);
       let annotations = [];
