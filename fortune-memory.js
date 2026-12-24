@@ -150,12 +150,6 @@ function detectInteriorRectangle(gray,size){
    const contrasts=[],counts=[0,0,0,0],totals=[0,0,0,0];
    for(let n=0;n<12;n++){
     const t=.10+n*.072;
-    const samples=[
-     [cx-hx+2,c y-hy,cx-hx-2,cy-hy],
-     [cx+hx-2,cy-hy,cx+hx+2,cy-hy],
-     [cx-hx,cy-hy+2,cx-hx,cy-hy-2],
-     [cx-hx,cy+hy-2,cx-hx,cy+hy+2]
-    ];
     const positions=[
      [cx-hx+2*hx*t,cy-hy+1,cx-hx+2*hx*t,cy-hy-1],
      [cx-hx+2*hx*t,cy+hy-1,cx-hx+2*hx*t,cy+hy+1],
