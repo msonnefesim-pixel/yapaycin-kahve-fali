@@ -339,6 +339,9 @@ const reorderedNearRepeatFingerprints = [nearRepeatFingerprints[2], nearRepeatFi
 assert.ok(memory.findRepeat(reorderedNearRepeatFingerprints));
 const unrelatedFingerprints = ["ffffffffffffffff", "eeeeeeeeeeeeeeee", "dddddddddddddddd"];
 assert.equal(memory.findRepeat(unrelatedFingerprints), null);
+// Two photos or malformed hashes are insufficient to identify a saved cup set.
+assert.equal(memory.findRepeat(nearRepeatFingerprints.slice(0, 2)), null);
+assert.equal(memory.findRepeat(["not-a-hash", "also-invalid", "still-invalid"]), null);
 
 memoryStore.clear();
 assert.equal(typeof memory.analyzeTrainingPhoto, "function");
