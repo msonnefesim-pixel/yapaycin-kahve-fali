@@ -347,6 +347,8 @@ assert.equal(memory.getTrainingStats().eligibleTotal, 0);
 assert.equal(memory.getTrainingStats().pendingReview, 1);
 
 // Legacy backup formats are restored for review, never silently trusted for recognition.
+// Isolate this scenario from the distinct forged-identity import above.
+memoryStore.clear();
 const legacyBackup = JSON.stringify({ ...parsedTrainingBackup, version: 3 });
 const legacyRestore = memory.importTrainingSamples(legacyBackup);
 assert.equal(legacyRestore.ok, true);
