@@ -86,7 +86,34 @@ const cappedConfidence = engine.extractEvidence([
   }
 ], ["cup"]);
 assert.equal(cappedConfidence.evidence.length, 1);
+
 assert.equal(cappedConfidence.evidence[0].confidence, 0.73);
+
+// Impossible surface confidence and ellipse coordinates must never create
+// fortune evidence, even when the mark itself looks plausible.
+const invalidSurfaceMetrics = engine.extractEvidence([
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 1.01,
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+    marks: [{ label: "Uzun-ince telve alanı", confidence: 0.99, x: 500, y: 180 }]
+  },
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.95,
+    surfaceGeometry: { centerX: 120, centerY: 48, radiusX: 30, radiusY: 30 },
+    marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.94, x: 500, y: 500 }]
+  },
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.95,
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 120 },
+    marks: [{ label: "Düzensiz telve alanı", confidence: 0.94, x: 500, y: 800 }]
+  }
+], ["cup", "cup", "cup"]);
+assert.equal(invalidSurfaceMetrics.evidence.length, 0);
+assert.equal(invalidSurfaceMetrics.skippedCup, 3);
+
 
 
 // Y134: the installed app must precache the local engine with the same
