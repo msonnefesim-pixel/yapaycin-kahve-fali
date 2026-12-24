@@ -303,6 +303,35 @@ assert.equal(memory.getTrainingStats().pendingReview, 1);
 assert.equal(memory.getTrainingSamples()[0].source, "legacy-unknown");
 assert.equal(memory.getTrainingSamples()[0].labelStatus, "pending_review");
 
+// A fully forged but syntactically valid backup identity must still stay quarantined.
+// Backup metadata alone can never establish that a photo was captured and labeled here.
+memoryStore.clear();
+const forgedValidMetadataBackup = JSON.parse(trainingBackup);
+Object.assign(forgedValidMetadataBackup.samples[0], {
+  source: "real-photo",
+  labelStatus: "user_labeled",
+  cupId: "forged-cup-group",
+  imageId: "abcdef0123456789",
+  zone: "upper",
+  annotator: "user"
+});
+const forgedValidMetadataRestore = memory.importTrainingSamples(JSON.stringify(forgedValidMetadataBackup));
+assert.equal(forgedValidMetadataRestore.ok, true);
+assert.equal(forgedValidMetadataRestore.added, 1);
+assert.equal(memory.getTrainingStats().eligibleTotal, 0);
+assert.equal(memory.getTrainingStats().pendingReview, 1);
+assert.equal(memory.getTrainingSamples()[0].source, "legacy-unknown");
+assert.equal(memory.getTrainingSamples()[0].labelStatus, "pending_review");
+assert.equal(memory.updateTrainingSample(memory.getTrainingSamples()[0].id, "kus", "middle").ok, false);
+// Reading the quarantined record must not erase its import fingerprint or make
+// a second restore create another copy.
+memory.getTrainingSamples();
+const forgedRepeatRestore = memory.importTrainingSamples(JSON.stringify(forgedValidMetadataBackup));
+assert.equal(forgedRepeatRestore.ok, true);
+assert.equal(forgedRepeatRestore.added, 0);
+assert.equal(forgedRepeatRestore.skipped, 1);
+assert.equal(memory.getTrainingStats().pendingReview, 1);
+
 // Legacy backup formats are restored for review, never silently trusted for recognition.
 const legacyBackup = JSON.stringify({ ...parsedTrainingBackup, version: 3 });
 const legacyRestore = memory.importTrainingSamples(legacyBackup);
