@@ -106,21 +106,25 @@ function detectInteriorEllipse(gray,size){
  for(let cy=32;cy<=64;cy+=4)for(let cx=32;cx<=64;cx+=4){
   for(let ry=20;ry<=44;ry+=2)for(let rx=24;rx<=46;rx+=2){
    const ratio=rx/ry;if(ratio<.62||ratio>1.35)continue;
-   const contrasts=[];let supported=0;const quadrantCounts=[0,0,0,0];
+   const contrasts=[];let supported=0;const quadrantCounts=[0,0,0,0],quadrantTotals=[0,0,0,0];
    for(let n=0;n<48;n++){
-    const angle=n*Math.PI/24,ux=Math.cos(angle),uy=Math.sin(angle);
+    const angle=n*Math.PI/24,ux=Math.cos(angle),uy=Math.sin(angle),quadrant=Math.floor(n/12);
     const innerX=Math.round(cx+ux*rx*.94),innerY=Math.round(cy+uy*ry*.94);
     const outerX=Math.round(cx+ux*rx*1.06),outerY=Math.round(cy+uy*ry*1.06);
     if(innerX<1||innerY<1||outerX>=size-1||outerY>=size-1)continue;
+    quadrantTotals[quadrant]++;
     const contrast=Math.abs(gray[innerY*size+innerX]-gray[outerY*size+outerX]);
     contrasts.push(contrast);
-    if(contrast>=10){supported++;quadrantCounts[Math.floor(n/12)]++;}
+    if(contrast>=10){supported++;quadrantCounts[quadrant]++;}
    }
-   if(contrasts.length<40)continue;
+   if(contrasts.length<40||quadrantTotals.some(total=>total===0))continue;
    contrasts.sort((a,b)=>a-b);
    const middle=contrasts.length>>1;
    const median=contrasts.length%2?contrasts[middle]:(contrasts[middle-1]+contrasts[middle])/2;
-   const support=supported/48,minimumQuadrantSupport=Math.min(...quadrantCounts)/12;
+   // Normalize by valid samples, not the theoretical 48 points. Ellipses
+   // near the analysis edge should not be penalized for off-canvas samples.
+   const support=supported/contrasts.length;
+   const minimumQuadrantSupport=Math.min(...quadrantCounts.map((count,index)=>count/quadrantTotals[index]));
    const score=median*support*minimumQuadrantSupport;
    if(!candidates.length||score>candidates[0].score)candidates[0]={cx,cy,rx,ry,score,median,support,minimumQuadrantSupport};
   }
