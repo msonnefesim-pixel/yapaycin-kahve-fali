@@ -73,6 +73,37 @@ assert.equal(adapted.evidence.some(item => item.surface === "saucer" && item.zon
 assert.equal(adapted.source, "geometric-analysis-only-with-surface-geometry");
 assert.equal(engine.compose(adapted.evidence).ok, true);
 
+// Reordering photos must preserve their assigned surface types and zone evidence.
+const reorderedMetrics = engine.extractEvidence([
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.95,
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+    marks: [{ label: "Uzun-ince telve alanı", confidence: 0.91, x: 500, y: 180 }]
+  },
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.95,
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+    marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.91, x: 500, y: 820 }]
+  }
+], ["cup", "cup"]);
+const reorderedMetricsResult = engine.extractEvidence([
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.95,
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+    marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.91, x: 500, y: 820 }]
+  },
+  {
+    surfaceDetected: true,
+    surfaceConfidence: 0.95,
+    surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+    marks: [{ label: "Uzun-ince telve alanı", confidence: 0.91, x: 500, y: 180 }]
+  }
+], ["cup", "cup"]);
+assert.deepEqual(reorderedMetrics.evidence.map(item => [item.shape, item.zone]).sort(), reorderedMetricsResult.evidence.map(item => [item.shape, item.zone]).sort());
+
 console.log("local-fortune-engine: all tests passed");
 
 
