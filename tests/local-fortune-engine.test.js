@@ -33,6 +33,17 @@ assert.equal(engine.normalizeEvidence({
   surface: "cup", shape: "elongated", zone: "upper", confidence: 0.4
 }), null);
 
+// Evidence confidence boundaries are inclusive at 0.70 and reject values above 1.
+assert.equal(engine.normalizeEvidence({ surface: "cup", shape: "elongated", zone: "upper", confidence: 0.70 }).confidence, 0.70);
+assert.equal(engine.normalizeEvidence({ surface: "cup", shape: "elongated", zone: "upper", confidence: 1.01 }), null);
+// The local engine must not turn an unrecognized animal/object label into a shape.
+assert.equal(engine.extractEvidence([{
+  surfaceDetected: true,
+  surfaceConfidence: 0.95,
+  surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+  marks: [{ label: "Kuş sembolü", confidence: 0.99, x: 500, y: 500 }]
+}], ["cup"]).evidence.length, 0);
+
 const adapted = engine.extractEvidence([
   {
     surfaceDetected: true,
