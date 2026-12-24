@@ -296,7 +296,27 @@ for (let y = 0; y < 96; y++) {
 }
 const clippedEllipse = memory.detectInteriorEllipse(clippedEllipseGray, 96);
 assert.equal(clippedEllipse.detected, true);
+
 assert.ok(clippedEllipse.confidence >= 0.55);
+
+// Surface detection must remain stable across several valid ellipse sizes.
+for (const [cx, cy, rx, ry] of [
+  [44, 44, 28, 24],
+  [52, 48, 34, 30],
+  [48, 52, 30, 26]
+]) {
+  const gray = new Float32Array(96 * 96).fill(220);
+  for (let y = 0; y < 96; y++) {
+    for (let x = 0; x < 96; x++) {
+      const radial = Math.hypot((x - cx) / rx, (y - cy) / ry);
+      if (radial >= 0.91 && radial <= 0.99) gray[y * 96 + x] = 50;
+    }
+  }
+  const detected = memory.detectInteriorEllipse(gray, 96);
+  assert.equal(detected.detected, true);
+  assert.ok(detected.confidence >= 0.55);
+}
+
 
 
 
