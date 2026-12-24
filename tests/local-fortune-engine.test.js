@@ -332,6 +332,20 @@ assert.equal(forgedRepeatRestore.added, 0);
 assert.equal(forgedRepeatRestore.skipped, 1);
 assert.equal(memory.getTrainingStats().pendingReview, 1);
 
+// Directly edited local storage must not promote a malformed photo fingerprint.
+memoryStore.clear();
+localStorage.setItem("yapaycin_real_telve_training_v1", JSON.stringify([{
+  id: "tampered-local-row", schemaVersion: 2, symbolKey: "kus", surface: "cup",
+  source: "real-photo", labelStatus: "user_labeled", cupId: "forged-local-cup",
+  imageId: "not-a-fingerprint", zone: "upper", annotator: "user", features: testFeatures
+}]));
+const tamperedLocalRows = memory.getTrainingSamples();
+assert.equal(tamperedLocalRows.length, 1);
+assert.equal(tamperedLocalRows[0].source, "legacy-unknown");
+assert.equal(tamperedLocalRows[0].labelStatus, "pending_review");
+assert.equal(memory.getTrainingStats().eligibleTotal, 0);
+assert.equal(memory.getTrainingStats().pendingReview, 1);
+
 // Legacy backup formats are restored for review, never silently trusted for recognition.
 const legacyBackup = JSON.stringify({ ...parsedTrainingBackup, version: 3 });
 const legacyRestore = memory.importTrainingSamples(legacyBackup);
