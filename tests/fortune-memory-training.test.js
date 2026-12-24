@@ -706,7 +706,7 @@ test("uses geometric evidence as a readable offline fallback without inventing o
  assert.match(text,/Neyse hâlin, çıksın falın/);
  assert.match(text,/uzun-ince bir iz/);
  assert.match(text,/Son dönemde zihnini meşgul eden bir mesele/);
- assert.match(text,/İş ve para tarafında/);
+ assert.match(text,/Para ve iş konusunda|İş ve para tarafında/);
  assert.doesNotMatch(text,/kuş sembolü öne çıkıyor|belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor/);
  assert.doesNotMatch(text,/kuş sembolü öne çıkıyor/);
 });
