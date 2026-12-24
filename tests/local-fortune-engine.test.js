@@ -406,3 +406,14 @@ assert.equal(independentValidation.minimumTrainingCupGroupsPerClass, 3);
 assert.equal(independentValidation.accuracy, 0);
 assert.equal(independentValidation.coverage, 0);
 
+// Y189: saucer marks must never satisfy the minimum two-zone cup evidence.
+// A detailed plate cannot turn a single cup mark into a full cup reading.
+const plateCannotCompleteCupReading = engine.compose([
+  { surface: "cup", shape: "elongated", zone: "upper", confidence: 0.91, sourceIndex: 20 },
+  { surface: "saucer", shape: "rounded", zone: "center", confidence: 0.98, sourceIndex: 21 },
+  { surface: "saucer", shape: "looped", zone: "edge", confidence: 0.97, sourceIndex: 22 }
+]);
+assert.equal(plateCannotCompleteCupReading.ok, false);
+assert.equal(plateCannotCompleteCupReading.reason, "insufficient-visual-evidence");
+assert.equal(plateCannotCompleteCupReading.evidenceCount, 3);
+assert.equal(plateCannotCompleteCupReading.distinctCupZones, 1);
