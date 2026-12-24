@@ -99,7 +99,7 @@ const memorySource = fs.readFileSync(path.join(__dirname, "..", "fortune-memory.
 
 // Y185: verify the local composer is loaded by the app and actually participates
 // in offline readings; the integration audit must not regress to a script-only check.
-assert.match(html, /<script src="\.\/local-fortune-engine\.js\?v=Y181"><\/script>/);
+assert.match(html, /<script src="\.\/local-fortune-engine\.js\?v=Y182"><\/script>/);
 assert.match(memorySource, /function buildLocalGeometryReading\(metrics,photoTypes=\[\],engine=window\.YaPaYCiNLocalFortune\)/);
 assert.match(memorySource, /engine\.extractEvidence\(metrics,photoTypes\)/);
 assert.match(memorySource, /engine\.compose\(extracted\.evidence\)/);
@@ -119,9 +119,9 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
   }
 }
 
-assert.match(html, /local-fortune-engine\.js\?v=Y181/);
+assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.match(html, /fortune-memory\.js\?v=Y181/);
+assert.match(html, /fortune-memory\.js\?v=Y182/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y182"));
 assert.ok(worker.includes("yapaycin-web-v116"));
 
