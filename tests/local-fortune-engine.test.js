@@ -231,6 +231,15 @@ globalThis.localStorage = {
 };
 require("../fortune-memory.js");
 const memory = globalThis.YaPaYCiNFalMemory;
+
+// Saving the same completed result twice (for example, after a repeated
+// native-ready callback) must not create duplicate history entries.
+const repeatFingerprints = ["0123456789abcdef", "1123456789abcdef", "2123456789abcdef"];
+const repeatReading = { reading: "Tek parça deneme falı." };
+assert.equal(memory.save(repeatFingerprints, repeatReading, "standard"), true);
+assert.equal(memory.save(repeatFingerprints, repeatReading, "standard"), true);
+assert.equal(memory.getHistory("standard").length, 1);
+memoryStore.clear();
 assert.equal(typeof memory.analyzeTrainingPhoto, "function");
 assert.equal(typeof memory.saveTrainingSample, "function");
 assert.equal(typeof memory.updateTrainingSample, "function");
