@@ -315,6 +315,21 @@ const syntheticEllipse = memory.detectInteriorEllipse(ellipseGray, 96);
 assert.equal(syntheticEllipse.detected, true);
 assert.ok(syntheticEllipse.confidence >= 0.55);
 
+// A square/rectangular cup or saucer rim must be detected independently of an ellipse.
+const syntheticRectangleGray = new Float32Array(96 * 96).fill(220);
+for (let y = 22; y <= 74; y++) {
+  for (let x = 18; x <= 78; x++) {
+    if (x === 18 || x === 78 || y === 22 || y === 74) syntheticRectangleGray[y * 96 + x] = 50;
+  }
+}
+const syntheticRectangle = memory.detectInteriorRectangle(syntheticRectangleGray, 96);
+assert.equal(syntheticRectangle.detected, true);
+assert.equal(syntheticRectangle.kind, "rectangle");
+assert.ok(syntheticRectangle.confidence >= 0.55);
+const genericRectangle = memory.detectInteriorSurface(syntheticRectangleGray, 96);
+assert.equal(genericRectangle.detected, true);
+assert.equal(genericRectangle.kind, "rectangle");
+
 assert.ok(syntheticEllipse.mask instanceof Uint8Array);
 
 // Reject malformed, out-of-range and featureless images instead of
