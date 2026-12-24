@@ -368,7 +368,7 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
   const paragraph=document.createElement('p');paragraph.className='personal-reading-text';paragraph.textContent=String(data.sections?.reading||data.reading);targetReading.append(paragraph);
   const share=document.createElement('button');share.type='button';share.className='card-action';share.textContent=(window.YaPaYCinLanguage?.get()||"tr")==="en"?"🌙 Share my complete reading as one image":"🌙 Tüm falımı tek görsel kart yap ve paylaş";share.onclick=()=>shareFortuneCard((window.YaPaYCinLanguage?.get()||"tr")==="en"?"My complete reading":"Falımın tamamı",paragraph.textContent);targetReading.append(share);
   warmShareCards([['Falımın tamamı',paragraph.textContent]]);
- }else if(data.sections&&typeof data.sections==='object'&&typeof data.sections.reading!=='string'){
+ }else if(data.offline!==true&&data.sections&&typeof data.sections==='object'&&typeof data.sections.reading!=='string'){
   const lang=window.YaPaYCinLanguage?.get()||"tr",labels=historySectionLabels(lang);
   const warm=[];
   ["past","present","future","money","love","nearFuture"].forEach(key=>{
