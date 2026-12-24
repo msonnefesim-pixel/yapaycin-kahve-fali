@@ -361,6 +361,7 @@ async function scheduleFortuneNotification(){if(notificationPermission!==true||!
 function displayFortuneResult(data,fingerprints,kind="standard"){
  const isPersonal=kind==="personal",targetReading=isPersonal?document.querySelector("#personalReading"):reading,targetResult=isPersonal?document.querySelector("#personalResult"):result,targetMessage=isPersonal?personalMessage:message;
  if(!data||!data.reading){targetMessage.textContent='Fal sonucu okunamadı.';return false;}
+ if(Array.isArray(fingerprints)&&fingerprints.length>=3)YaPaYCiNFalMemory.save(fingerprints,data,isPersonal?"personal":"standard");
  targetResult.hidden=false;
  if(!data.__translated){currentFortuneOriginal={...data};currentFortuneSourceLanguage="tr";currentFortuneCacheKey="current-"+Date.now();}
  targetReading.replaceChildren();
@@ -529,6 +530,8 @@ personalRead.onclick=async()=>{
  personalMessage.textContent="☕ Fotoğrafların cihazında inceleniyor; fincan görselleri sunucuya gönderilmiyor…";
  try{
   personalFingerprints=await YaPaYCiNFalMemory.fingerprintFiles(personalFiles);
+  const previous=YaPaYCiNFalMemory.findRepeat(personalFingerprints);
+  if(previous)throw new Error("Bu fincanı daha önce "+YaPaYCiNFalMemory.dateLabel(previous)+" tarihinde yorumlamıştık. Aynı fincana yeni bir hikâye uydurmak istemiyorum. ☕");
   const localResult=await YaPaYCiNFalMemory.makeOfflineReading(personalFiles,personalFingerprints);
   const shown=displayFortuneResult(localResult,personalFingerprints,"personal");
   if(!shown)throw new Error("Yerel fal sonucu ekranda açılamadı.");
