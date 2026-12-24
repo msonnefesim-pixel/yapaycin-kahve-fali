@@ -283,7 +283,21 @@ assert.equal(memory.detectInteriorEllipse(new Float32Array(96 * 96).fill(300), 9
 const nonFiniteGray = new Float32Array(96 * 96).fill(220);
 nonFiniteGray[123] = Number.NaN;
 assert.equal(memory.detectInteriorEllipse(nonFiniteGray, 96).detected, false);
+
 assert.equal(memory.detectInteriorEllipse(new Float32Array(96 * 96).fill(220), 96).detected, false);
+
+// A partially clipped cup rim should still be judged from visible edge samples.
+const clippedEllipseGray = new Float32Array(96 * 96).fill(220);
+for (let y = 0; y < 96; y++) {
+  for (let x = 0; x < 96; x++) {
+    const radial = Math.hypot((x - 32) / 46, (y - 48) / 34);
+    if (radial >= 0.91 && radial <= 0.99) clippedEllipseGray[y * 96 + x] = 50;
+  }
+}
+const clippedEllipse = memory.detectInteriorEllipse(clippedEllipseGray, 96);
+assert.equal(clippedEllipse.detected, true);
+assert.ok(clippedEllipse.confidence >= 0.55);
+
 
 
 
