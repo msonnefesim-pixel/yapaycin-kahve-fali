@@ -342,6 +342,12 @@ assert.equal(memory.findRepeat(unrelatedFingerprints), null);
 // Two photos or malformed hashes are insufficient to identify a saved cup set.
 assert.equal(memory.findRepeat(nearRepeatFingerprints.slice(0, 2)), null);
 assert.equal(memory.findRepeat(["not-a-hash", "also-invalid", "still-invalid"]), null);
+// A saved set must match all three distinct photos, not reuse one old photo twice.
+const onePhotoRepeated = ["0123456789abcdee", "0123456789abcdee", "ffffffffffffffff"];
+assert.equal(memory.findRepeat(onePhotoRepeated), null);
+// A two-bit compression difference remains inside the documented Hamming threshold.
+const twoBitNearRepeat = ["0123456789abcdcc", "1123456789abcdcc", "2123456789abcdcc"];
+assert.ok(memory.findRepeat(twoBitNearRepeat));
 
 memoryStore.clear();
 assert.equal(typeof memory.analyzeTrainingPhoto, "function");
