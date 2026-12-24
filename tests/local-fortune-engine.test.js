@@ -272,7 +272,19 @@ for (let y = 0; y < 96; y++) {
 const syntheticEllipse = memory.detectInteriorEllipse(ellipseGray, 96);
 assert.equal(syntheticEllipse.detected, true);
 assert.ok(syntheticEllipse.confidence >= 0.55);
+
 assert.ok(syntheticEllipse.mask instanceof Uint8Array);
+
+// Reject malformed, out-of-range and featureless images instead of
+// inventing a cup boundary from invalid pixel data.
+assert.equal(memory.detectInteriorEllipse(null, 96).detected, false);
+assert.equal(memory.detectInteriorEllipse(new Float32Array(95 * 96), 96).detected, false);
+assert.equal(memory.detectInteriorEllipse(new Float32Array(96 * 96).fill(300), 96).detected, false);
+const nonFiniteGray = new Float32Array(96 * 96).fill(220);
+nonFiniteGray[123] = Number.NaN;
+assert.equal(memory.detectInteriorEllipse(nonFiniteGray, 96).detected, false);
+assert.equal(memory.detectInteriorEllipse(new Float32Array(96 * 96).fill(220), 96).detected, false);
+
 
 
 // Saving the same completed result twice (for example, after a repeated
