@@ -111,7 +111,7 @@ assert.ok(worker.includes("./games.js?v=5"));
 
 // Every local JavaScript entry point loaded by the page must be precached.
 // This catches offline regressions when a new script is added to index.html.
-for (const match of html.matchAll(/<script\\b[^>]*\\bsrc=["']([^"']+)["'][^>]*>/gi)) {
+for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi)) {
   const scriptUrl = match[1];
   if (scriptUrl.startsWith("./")) {
     assert.ok(worker.includes("'"+scriptUrl+"'") || worker.includes('"'+scriptUrl+'"'),
