@@ -213,11 +213,27 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels,surfaceGeometry:{centerX:interior.cx,centerY:interior.cy,radiusX:interior.rx,radiusY:interior.ry}};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
-function composeGeometricFallback(localGeometryReading){
+function composeGeometricFallback(localGeometryReading,fingerprints=[]){
  const geometry=typeof localGeometryReading==="string"?localGeometryReading.trim():"";
- const general="Neyse hâlin, çıksın falın… ☕\n\nSon zamanlarda aklını meşgul eden bir konu var; bir yanın artık netleşmesini isterken diğer yanın doğru zamanı kolluyor. Önündeki günlerde beklediğin bir konuşma ya da haberle birlikte bu belirsizlik yavaş yavaş dağılacak.\n\nİş ve para tarafında küçük ama sevindiren bir gelişme görünüyor. Gecikmiş bir ödeme, eline geçecek bir fırsat ya da bütçeni rahatlatacak bir çözüm gündeme gelebilir. Büyük bir karar vermeden önce ayrıntıları sakince değerlendirmen, bu fırsatı daha iyi kullanmanı sağlayacak.\n\nGönül tarafında ise içine attığın bir söz var. Açık ve kırmadan yapılacak bir konuşma, aradaki soğukluğu azaltabilir. Yalnızsan yeni bir tanışma ihtimali de var; bu kez acele etmeden, karşındaki kişinin davranışlarına bakarak ilerle.\n\nYakın zamanda kısa bir hareketlilik, plan değişikliği veya gidip gelmeli bir iş çıkabilir. İlk anda uğraştırıcı görünse de sonunda sana iyi gelecek bir kapı açabilir. Dileğini hemen olsun diye zorlamak yerine adım adım ilerle; önün düşündüğünden daha aydınlık. ✨";
- if(!geometry)return general;
- return "Neyse hâlin, çıksın falın… ☕\n\n"+geometry+"\n\nBu izlerin verdiği his, bekleyen bir konunun hareketlenmesi ve içini ferahlatacak bir haberin yaklaşması. İş ve para tarafında küçük bir fırsat belirirken gönül tarafında da açık bir konuşma sana iyi gelebilir. Önümüzdeki günlerde kısa bir yol veya plan değişikliği gündeme gelebilir; acele etmeden ilerlersen güzel bir kapı aralanacak. ✨";
+ const seed=Array.from(fingerprints||[]).join("|")+"|"+geometry;
+ let hash=2166136261;
+ for(let i=0;i<seed.length;i++){hash^=seed.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ const variant=(hash>>>0)%4;
+ const openings=["Neyse hâlin, çıksın falın… ☕","Fincanının anlattıklarına birlikte bakalım… ☕","Bu fincanda öne çıkan his, bekleyişten sonra gelen hareket… ☕","Telve izlerinin çağrıştırdığı hikâye şöyle… ☕"];
+ const endings=[
+  "Önündeki günlerde acele karar vermeden, gelen haberleri ve küçük fırsatları dikkatle değerlendir; içini rahatlatacak bir netleşme yaşayabilirsin. ✨",
+  "Gönül ve iş tarafında açık iletişim sana yol gösterecek; adımlarını sağlam attığında beklediğin konu da yavaş yavaş şekillenebilir. ✨",
+  "Kısa bir görüşme ya da plan değişikliği gündeme gelebilir; ilk anda karışık görünse de sakin kaldığında seçenekleri daha net göreceksin. ✨",
+  "Dileğini tek hamlede oldurmaya çalışma; sabırlı ve kararlı ilerlemek, önüne çıkan imkânı daha iyi değerlendirmeni sağlayacak. ✨"
+ ];
+ const middle=[
+  "Son dönemde zihnini meşgul eden bir meselede iki seçenek arasında kalmış gibisin. Yakın zamanda gelecek bir mesaj, görüşme ya da beklenen yanıt düşüncelerini toparlamana yardım edebilir. Para ve iş konusunda küçük ama işe yarar bir gelişme ihtimali var; ayrıntıları kontrol etmeden söz verme. Gönül tarafında ise içine attığın bir konuyu yumuşak ama açık biçimde dile getirmen aradaki mesafeyi azaltabilir.",
+  "Bir süredir emek verdiğin konuda sonuçların gecikmesi sabrını zorluyor olabilir. Önce ufak bir haber veya konuşma, ardından daha belirgin bir fırsat gündeme gelebilir. Harcamalarda ölçülü davranmak ve yeni bir teklifin şartlarını incelemek rahatlatıcı olacak. Yakın çevrenden biriyle yapılacak samimi bir konuşma da kafandaki soru işaretlerinden birini giderebilir.",
+  "Aklında tuttuğun bir planı ertelemek zorunda kalmışsın; ancak bu vazgeçiş değil, koşulların olgunlaşmasını beklemek gibi duruyor. İş ve para tarafında bağlantı kuracağın biri ya da yeniden gündeme gelecek bir seçenek dikkat çekiyor. Duygusal tarafta karşılıklı anlayış öne çıkıyor; seni yoran belirsizliği tahminlerle değil, doğrudan konuşarak çözmen daha iyi olabilir.",
+  "Son zamanlarda hem kendi sorumluluklarını hem de başkalarının beklentilerini taşımışsın. Önünde işleri sıraya koymanı gerektiren hareketli birkaç gün var. Maddi konuda küçük bir rahatlama veya yeni bir çözüm arayışı belirirken, özel hayatında daha net sınırlar koymak sana iyi gelebilir. Her şeyi aynı anda çözmek zorunda değilsin."
+ ];
+ const story=geometry?geometry+" "+middle[variant]+" "+endings[variant]:middle[variant]+" "+endings[variant];
+ return openings[variant]+" "+story;
 }
 function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNLocalFortune){
  try{
@@ -275,7 +291,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  const localGeometryReading=buildLocalGeometryReading(metrics,photoTypes);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nTanıma yerel en yakın-örnek karşılaştırmasıdır; sinir ağı veya doğrulanmış genel model değildir. Bir sembol için aynı yüzeyde en az dört gerçek etiketli örnek ve karşılaştırma için en az iki sembol sınıfı gerekir. Yetersiz veya belirsiz eşleşmeler reddedilir.";
  const composeReading=()=>{
-  if(!symbolReadings.length)return composeGeometricFallback(localGeometryReading);
+  if(!symbolReadings.length)return composeGeometricFallback(localGeometryReading,fingerprints);
   const parts=symbolReadings.map((item,index)=>{
    const place=(item.surface==="plate"?"Tabakta":"Fincanda")+(item.zone? " "+item.zone+" bölümde":"");
    const entry=FAL_SOZLUGU[item.key];
