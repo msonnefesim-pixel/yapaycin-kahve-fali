@@ -24,7 +24,8 @@ const result = { sections: { localGeometry } };
 const first = expand(result, "photo-set-alpha");
 const second = expand(result, "photo-set-beta");
 
-assert.ok(first.includes("Fincanın dibinde") || first.includes("Dibin koyu") || first.includes("Fincanın en alt"));
+assert.ok(!first.startsWith("Fincanın dibinde biriken telve"), "The personal reading must not reuse the same fixed opening");
+assert.ok(first.length > 500, "The personal reading should remain a connected, detailed narrative");
 assert.ok(first.includes("Gönül tarafında"));
 assert.ok(first.includes("İş hayatında") || first.includes("Günlük sorumluluklarında") || first.includes("İş ve düzen tarafında"));
 assert.ok(!first.includes("hareketi beliriyor"));
