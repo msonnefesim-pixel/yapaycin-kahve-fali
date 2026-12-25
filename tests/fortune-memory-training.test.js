@@ -1217,6 +1217,22 @@ test("human and personal symbols have distinct traditional meanings and topic do
  assert.equal(new Set(narratives).size,keys.length,"each human symbol must have its own narrative");
 });
 
+
+test("canonical symbol names take precedence over overlapping aliases",()=>{
+ const {api}=engineWith();
+ const expected={serce:"serce",gul:"gul",yuva:"yuva",kule:"kule"};
+ for(const [alias,key] of Object.entries(expected)){
+  assert.equal(api.interpretSymbol(alias)?.key,key,alias+" must resolve to its own canonical symbol");
+ }
+});
+test("human symbol narratives add interpretation rather than repeat the dictionary reading",()=>{
+ const {api}=engineWith();
+ const keys=["kalp","insan","goz","tac","bebek","el","yuz","yurek"];
+ const selected=keys.map(key=>api.getFortuneDictionary().find(item=>item.key===key));
+ assert.ok(selected.every(Boolean));
+ for(const item of selected) assert.notEqual(item.reading,item.narrative,item.key+" narrative should add a natural interpretation");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
