@@ -203,8 +203,8 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.match(html, /fortune-memory\.js\?v=Y192/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y192"));
-assert.ok(worker.includes("yapaycin-web-v128"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y193"));
+assert.ok(worker.includes("yapaycin-web-v129"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
 // It must reject a previously used cup before analysis and must not create or
@@ -217,7 +217,7 @@ const personalHandler = html.slice(personalHandlerStart, personalHandlerEnd);
 assert.match(personalHandler, /YaPaYCiNFalMemory\.fingerprintFiles\(personalFiles\)/);
 assert.match(personalHandler, /YaPaYCiNFalMemory\.findRepeat\(personalFingerprints\)/);
 assert.match(personalHandler, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints,personalPhotoTypes\)/);
-assert.match(personalHandler, /displayFortuneResult\(localResult,personalFingerprints,"personal"\)/);
+assert.match(personalHandler, /native\.schedulePersonalFortune\(JSON\.stringify\(\{reading:localResult,fingerprints:personalFingerprints\}\)\)/);\nassert.doesNotMatch(personalHandler, /displayFortuneResult\(localResult,personalFingerprints,"personal"\)/);
 assert.doesNotMatch(personalHandler, /fetch\s*\(|pollPersonalJob\s*\(|startPersonalFortuneJob\s*\(/);
 
 
@@ -252,7 +252,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v128"));
+assert.ok(worker.includes("yapaycin-web-v129"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -341,9 +341,9 @@ assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y192"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y193"));
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.ok(worker.includes("yapaycin-web-v128"));
+assert.ok(worker.includes("yapaycin-web-v129"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
