@@ -2,14 +2,14 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#160d2d"><meta name="description" content="YaPaYCiN yapay zekâ destekli Türk kahvesi falı">
+<meta name="theme-color" content="#160d2d"><meta name="description" content="YaPaYCiN Tarot ve Numeroloji — çevrimdışı tarot açılımları ve numeroloji">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>YaPaYCiN • Kahve Falı</title>
+<title>YaPaYCiN • Tarot & Numeroloji</title>
 <style>
 :root{color-scheme:dark;--gold:#ffd36a;--purple:#28164a;--muted:#d8c9f0}
 *{box-sizing:border-box}button,input,textarea,select{font-family:inherit}body{margin:0;min-height:100vh;font-family:"Nunito",system-ui,-apple-system,sans-serif;color:#fff;background:linear-gradient(155deg,#100820,#32145a 55%,#160d2d);padding:24px 16px 40px}
@@ -66,7 +66,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 </style>
 </head>
 <body><main><span class="version" aria-label="Uygulama sürümü Y172">Y172</span>
-<div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>KAHVE FALI</h2>
+<div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>TAROT &amp; NUMEROLOJİ</h2>
 <p class="tagline">Fincanını göster, hikâyeni YaPaYCiN anlatsın!</p>
 <nav class="main-tabs" aria-label="Ana menü">
  <button type="button" class="main-tab active" id="tarotTab" aria-pressed="true">🃏 Tarot & Numeroloji</button>
@@ -123,6 +123,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 </section>
 <section class="tarot-view" id="tarotView">
  <header class="tarot-hero"><div class="tarot-orbit">✦ ☾ ✧</div><p class="tarot-kicker">YA P A Y C I N · YENİ DÖNEM</p><h3>Tarot & Numeroloji</h3><p>78 kartın sembolleri ve doğum tarihinin sayılarıyla kendini keşfet.</p></header>
+ <section class="tarot-panel daily-tarot-panel"><div class="tarot-section-title">🌙 Günün Kartı</div><p class="tarot-help">Türkiye saatine göre her gün bir kez ücretsiz kart çekebilirsin.</p><button type="button" class="tarot-primary" id="drawDailyTarot">Bugünün kartını çek</button><div id="dailyTarotResult" class="tarot-reading" hidden aria-live="polite"></div></section>
  <section class="tarot-panel"><div class="tarot-section-title">🃏 Tarot açılımı</div><p class="tarot-help">Kartlar cihazında karıştırılır. Her açılımda aynı kart ikinci kez gelmez.</p>
  <label class="tarot-label" for="tarotTopic">Neye odaklanalım?</label><select id="tarotTopic" class="tarot-select"><option value="genel yaşam">Genel yaşam</option><option value="aşk ve ilişkiler">Aşk ve ilişkiler</option><option value="maddi konular">Maddi konular</option><option value="iş ve kariyer">İş ve kariyer</option></select>
  <div class="tarot-spread-picker"><button type="button" class="tarot-spread active" data-count="3">3 Kart · Ücretsiz</button><button type="button" class="tarot-spread" data-count="5">5 Kart · Deneme</button><button type="button" class="tarot-spread" data-count="7">7 Kart · Deneme</button></div>
@@ -775,7 +776,7 @@ status.textContent=result.ok?(result.duplicate?"Bu örnek zaten kayıtlı.":"Ör
 clearCanvas();refreshStats();
 })();</script><script>
 // Safety fallback: keep the Settings tab usable even if another view handler fails.
-(()=>{const tab=document.getElementById("settingsTab");if(!tab)return;tab.addEventListener("click",()=>{const ids=["homeView","personalView","exploreView","historyView","gamesView","settingsView"];ids.forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=id!=="settingsView";});document.querySelectorAll(".main-tab").forEach(node=>{const active=node.id==="settingsTab";node.classList.toggle("active",active);node.setAttribute("aria-pressed",String(active));});if(location.hash!=="#ayarlar")history.replaceState({yapaycinView:"settings"},"",location.pathname+"#ayarlar");window.scrollTo({top:0,behavior:"smooth"});},{capture:true});})();
+(()=>{const tab=document.getElementById("settingsTab");if(!tab)return;tab.addEventListener("click",()=>{const ids=["tarotView","homeView","personalView","exploreView","historyView","gamesView","settingsView"];ids.forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=id!=="settingsView";});document.querySelectorAll(".main-tab").forEach(node=>{const active=node.id==="settingsTab";node.classList.toggle("active",active);node.setAttribute("aria-pressed",String(active));});if(location.hash!=="#ayarlar")history.replaceState({yapaycinView:"settings"},"",location.pathname+"#ayarlar");window.scrollTo({top:0,behavior:"smooth"});},{capture:true});})();
 
 // Local Tarot and numerology interface — no remote AI/API calls.
 (()=>{"use strict";
@@ -790,13 +791,13 @@ document.querySelector("#drawTarot").addEventListener("click",()=>{
  lastSpread.forEach((item,i)=>{const c=item.card,reverse=item.orientation==="reversed";const node=document.createElement("article");node.className="tarot-card";const sym=document.createElement("div");sym.className="tarot-symbol";sym.textContent=tarotSymbols[c.name]||"✧";const title=document.createElement("strong");title.textContent=c.name;const pos=document.createElement("small");pos.textContent=(reverse?"Ters":"Düz")+" · "+(YaPaYCiNTarot.positions[selectedSpread][i]);node.append(sym,title,pos);cards.append(node);});
  const result=document.querySelector("#tarotReading");result.textContent=YaPaYCiNTarot.reading(lastSpread,topic);result.hidden=false;
 });
-document.querySelector("#calculateNumerology").addEventListener("click",()=>{
+document.querySelector("#drawDailyTarot").addEventListener("click",()=>{\n const key="yapaycinDailyTarotDate",day=turkeyDay(),out=document.querySelector("#dailyTarotResult");\n if(localStorage.getItem(key)===day){out.textContent="Bugünkü kartını zaten çektin. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";out.hidden=false;return;}\n const item=YaPaYCiNTarot.draw(1)[0],c=item.card,meaning=item.orientation==="reversed"?c.reversed:c.upright;\n out.textContent=c.name+" · "+(item.orientation==="reversed"?"Ters":"Düz")+"\\n\\n"+meaning+"\\n\\nBugünün mesajı: Bu sembolü gün içindeki seçimlerini düşünmek için bir hatırlatma olarak kullan.";out.hidden=false;localStorage.setItem(key,day);document.querySelector("#drawDailyTarot").disabled=true;document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";\n});\ndocument.querySelector("#calculateNumerology").addEventListener("click",()=>{
  const date=document.querySelector("#birthDate").value,year=Number(document.querySelector("#numerologyYear").value),out=document.querySelector("#numerologyResult");
  try{const p=YaPaYCiNNumerology.profile(date,year);out.textContent="Yaşam yolu sayın: "+p.lifePath+". "+p.meaning+"\n\nKişisel yıl sayın ("+year+"): "+p.personalYear+". Bu yılın teması: "+p.yearMeaning+".\n\nBu sayılar sembolik numeroloji yorumlarıdır; seçimlerini ve hayatının gerçek koşullarını sen belirlersin.";out.hidden=false;}
  catch(e){out.textContent=e.message;out.hidden=false;}
 });
 const savedDay=localStorage.getItem("yapaycinDailyTarotDate");
-if(savedDay!==turkeyDay())localStorage.removeItem("yapaycinDailyTarotDate");
+if(savedDay!==turkeyDay())localStorage.removeItem("yapaycinDailyTarotDate");else{document.querySelector("#drawDailyTarot").disabled=true;document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";document.querySelector("#dailyTarotResult").textContent="Bugünkü ücretsiz kart hakkını kullandın. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";document.querySelector("#dailyTarotResult").hidden=false;}
 const startHash=location.hash;
 showAppView(startHash==="#ayarlar"?"settings":startHash==="#oyunlar"?"games":startHash==="#kesfet"?"explore":"tarot");
 })();
