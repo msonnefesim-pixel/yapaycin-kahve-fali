@@ -1201,6 +1201,22 @@ test("architectural symbols have distinct traditional meanings and topic domains
  assert.equal(new Set(narratives).size,keys.length,"each architectural symbol must have its own narrative");
 });
 
+
+test("human and personal symbols have distinct traditional meanings and topic domains",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["insan","goz","tac","el","yuz","kalp","yurek","bebek"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean),"all reviewed human and personal symbols must exist");
+ const readings=selected.map(item=>item.reading);
+ assert.equal(new Set(readings).size,keys.length,"each human symbol must have its own traditional meaning");
+ assert.ok(readings.every(value=>value.length>65),"each human meaning should be developed");
+ const domainSets=selected.map(item=>item.domains);
+ assert.equal(new Set(domainSets.map(values=>values.join("|"))).size,keys.length,"each human symbol must have its own topic domains");
+ const narratives=selected.map(item=>item.narrative);
+ assert.equal(new Set(narratives).size,keys.length,"each human symbol must have its own narrative");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
