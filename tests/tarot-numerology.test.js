@@ -14,11 +14,11 @@ assert.equal(new Set(hand.map(x=>x.card.id)).size,7,"Aynı açılımda tekrar ka
 assert.ok(hand.every(x=>["upright","reversed"].includes(x.orientation)));
 assert.match(tarot.reading(hand,"genel yaşam"),/Kartlar kesin gelecek/);
 assert.throws(()=>tarot.draw(0),RangeError);
-assert.equal(num.lifePath("1990-01-01"),2);
+assert.equal(num.lifePath("1990-01-01"),3);
 assert.equal(num.personalYear("1990-01-01",2026),3);
 assert.throws(()=>num.lifePath("2023-02-29"),RangeError);
 const p=num.profile("1990-01-01",2026);
-assert.equal(p.lifePath,2);assert.equal(p.personalYear,3);assert.ok(p.meaning.length>30);
+assert.equal(p.lifePath,3);assert.equal(p.personalYear,3);assert.ok(p.meaning.length>30);
 const pair=num.compatibility("1990-01-01","1992-06-15");
 assert.ok(pair.score>=1&&pair.score<=5);
 console.log("Tarot + numeroloji testleri başarılı: 78 kart, düz/ters, benzersiz açılım ve hesaplamalar.");
