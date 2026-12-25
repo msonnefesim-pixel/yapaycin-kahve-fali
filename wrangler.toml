@@ -2,6 +2,10 @@ name = "soft-salad-1050"
 main = "backend/worker.js"
 compatibility_date = "2026-12-11"
 
+[ai]
+binding = "AI"
+remote = true
+
 [[durable_objects.bindings]]
 name = "FORTUNE_JOBS"
 class_name = "FortuneJob"
