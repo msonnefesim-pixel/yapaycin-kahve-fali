@@ -436,18 +436,18 @@ function composePersonalSymbolNarrative(symbols,seed=""){
 }
 function expandPersonalGeometryReading(result){
  const s=result&&result.sections||{};
- const clean=v=>String(v||"").replace(/\\s+/g," ").trim();
+ const clean=v=>String(v||"").replace(/\s+/g," ").trim();
  const themes=new Set();
  const read=(key,zone)=>{
   let value=clean(s[key]);
   if(!value)return "";
-  const match=value.match(/(?:ana teması|öne çıkan konu|geleneksel yorum),?\\s*([^.]*)\\./i);
+  const match=value.match(/(?:ana teması|öne çıkan konu|geleneksel yorum),?\s*([^.]*)\\./i);
   const theme=match?match[1].replace(/ yönünde$/i,"").trim():"";
-  const meaningMatch=value.match(/,\\s*([^.!?]+?)\\s+temasını çağrıştırıyor\\./i);
+  const meaningMatch=value.match(/,\s*([^.!?]+?)\s+temasını çağrıştırıyor\\./i);
   const meaning=meaningMatch?meaningMatch[1].trim():"";
   const identity=theme||meaning;
-  if(identity&&themes.has(identity))return "";
-  if(identity)themes.add(identity);
+  if(identity&&themes.has(identity)&&["past","present","future","near"].includes(zone))return "";
+  if(identity&&["past","present","future","near"].includes(zone))themes.add(identity);
   const shape=meaning||theme||"fincandaki şeklin";
   if(zone==="past")return "Fincanın dibindeki iz, geçmişten bugüne taşınan "+shape+" temasını öne çıkarıyor. Bir süredir içinde tuttuğun bir konu ya da yarım kalmış bir konuşma yeniden önem kazanabilir.";
   if(zone==="present")return "Orta bölümdeki şekil, bugün gündeminde olan "+shape+" konusunu anlatıyor. Bu meselede acele etmektense karşı tarafın tavrını ve gelişmelerin nasıl ilerlediğini görmek sana daha iyi gelebilir.";
@@ -464,7 +464,7 @@ function expandPersonalGeometryReading(result){
  }
  if(!paragraphs.length)return "";
  paragraphs.push("İş ve günlük sorumluluklarında emeğinin karşılığını görünür kılacağın küçük bir adım öne çıkıyor. Bir görüşme, başvuru ya da uzun süredir ertelediğin plan varsa ne istediğini açıkça dile getirmen kapı açabilir.");
- return paragraphs.join("\\n\\n")+" ☕";
+ return paragraphs.join("\n\n")+" ☕";
 }
 async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes,6);
@@ -473,7 +473,7 @@ async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const geometry=String(result.sections&&result.sections.localGeometry||"").trim();
  const expanded=geometry?expandPersonalGeometryReading(result):"";
  const combined=detailed?[geometry,detailed].filter(Boolean).join(" "):(expanded||String(result.reading||"").trim());
- const reading=combined.replace(/\\s+/g," ").trim();
+ const reading=combined.replace(/[ \t]+/g," ").trim();
  return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:6};
 }
 
