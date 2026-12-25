@@ -203,8 +203,8 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.match(html, /fortune-memory\.js\?v=Y188/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y188"));
-assert.ok(worker.includes("yapaycin-web-v124"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y189"));
+assert.ok(worker.includes("yapaycin-web-v125"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
 // It must reject a previously used cup before analysis and must not create or
@@ -252,7 +252,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v124"));
+assert.ok(worker.includes("yapaycin-web-v125"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -341,9 +341,9 @@ assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y188"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y189"));
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.ok(worker.includes("yapaycin-web-v124"));
+assert.ok(worker.includes("yapaycin-web-v125"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
@@ -357,6 +357,19 @@ globalThis.localStorage = {
 require("../fortune-memory.js");
 
 const memory = globalThis.YaPaYCiNFalMemory;
+
+const personalNarrative = memory.expandPersonalGeometryReading({ sections: { localGeometry:
+  "Geride kalan dönemin ana teması, bağ ve devamlılık. Fincanda fincanın dip bölümünde seçilen iz, süren bir bağın güçlenmesi ya da verilen bir sözün yeniden gündeme gelmesi temasını çağrıştırıyor. " +
+  "Şu sıralar öne çıkan konu, bağ ve devamlılık. Fincanda fincanın orta bölümünde seçilen iz, süren bir bağın güçlenmesi ya da verilen bir sözün yeniden gündeme gelmesi temasını çağrıştırıyor. " +
+  "Yakın vadeye dair geleneksel yorum, ilerleme ve iletişim yönünde. Fincanda fincanın üst bölümünde seçilen iz, bir konunun adım adım ilerlemesi ve haberleşmenin yeniden hareketlenmesi temasını çağrıştırıyor. Bu, kesin bir olay değil, fincandaki izin sembolik çağrışımıdır. " +
+  "Maddi konularda ilerleme ve iletişim teması öne çıkıyor. Fincanda fincanın orta bölümünde seçilen iz, bir konunun adım adım ilerlemesi ve haberleşmenin yeniden hareketlenmesi temasını çağrıştırıyor. Bunu belirli bir ödeme veya kazanç garantisi olarak okumamak gerekir. " +
+  "Aşk konusunda belirgin ve ayrı bir görsel dayanak bulunmadığından belirli bir kişi veya ilişki hakkında varsayım yapmıyorum."
+} });
+assert.ok(personalNarrative.includes("Fincanın dibindeki iz"));
+assert.ok(personalNarrative.includes("Gönül tarafında"));
+assert.doesNotMatch(personalNarrative, /kesin bir olay değil|kazanç garantisi|belirgin ve ayrı bir görsel dayanak|Fincanda fincanın/i);
+assert.equal((personalNarrative.match(/süren bir bağın güçlenmesi/gi) || []).length, 1);
+
 
 // Y196: each plant/tree symbol must have its own anatomical visual cues.
 // Generic shared plant descriptions are not acceptable for symbol separation.
