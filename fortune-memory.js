@@ -677,10 +677,14 @@ const FAL_SOZLUGU={
 function normalizeSymbolKey(value){
  if(typeof value!=="string")return null;
  const raw=value.toLocaleLowerCase("tr-TR").trim();
- const folded=raw.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i");
+ const folded=raw.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ı/g,"i");
+ // Resolve canonical dictionary keys before aliases so a symbol's own name wins.
+ for(const key of Object.keys(FAL_SOZLUGU)){
+  const normalized=key.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ı/g,"i");
+  if(key===raw||normalized===folded)return key;
+ }
  for(const [key,item] of Object.entries(FAL_SOZLUGU)){
-  if(key===raw||key===folded)return key;
-  if([item.name,...(item.aliases||[])].some(alias=>String(alias).toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i")===folded))return key;
+  if([item.name,...(item.aliases||[])].some(alias=>String(alias).toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ı/g,"i")===folded))return key;
  }
  return null;
 }
