@@ -1085,3 +1085,21 @@ test("training UI saves only user-confirmed real photos with a cup group and exp
  assert.match(handler,/labelStatus:"user_labeled",annotator:"user"/,"the user must own the label");
  assert.doesNotMatch(handler,/fetch\s*\(|WORKER_URL/,"training photo handling must remain local");
 });
+
+test("personal narration follows only detected symbol narratives and their cup or plate locations",()=>{
+ const {api}=engineWith();
+ const first=api.composePersonalSymbolNarrative([
+  {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Fincanda üst bölümde kuş izi haberleşmeyi anlatıyor."},
+  {key:"kalp",name:"Kalp",surface:"plate",zone:"kenar",narrative:"Tabakta kenardaki kalp izi duygusal yakınlığı anlatıyor."}
+ ]);
+ assert.match(first,/Fincanda üst bölümde kuş izi haberleşmeyi anlatıyor/);
+ assert.match(first,/Tabaktaki işaret de yoruma başka bir ayrıntı katıyor/);
+ assert.match(first,/Tabakta kenardaki kalp izi duygusal yakınlığı anlatıyor/);
+ assert.doesNotMatch(first,/para|iş fırsatı|kesin/);
+ const second=api.composePersonalSymbolNarrative([
+  {key:"kus",name:"Kuş",surface:"cup",zone:"alt",narrative:"Fincanda alt bölümde kuş izi haberleşmeyi anlatıyor."}
+ ]);
+ assert.notEqual(first,second,"different detected symbols and positions should produce different narration");
+ assert.match(second,/alt bölümde/);
+});
+
