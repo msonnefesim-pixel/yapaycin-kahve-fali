@@ -202,9 +202,9 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 
 assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.match(html, /fortune-memory\.js\?v=Y184/);
+assert.match(html, /fortune-memory\.js\?v=Y185/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y184"));
-assert.ok(worker.includes("yapaycin-web-v120"));
+assert.ok(worker.includes("yapaycin-web-v121"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
 // It must reject a previously used cup before analysis and must not create or
@@ -252,7 +252,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v120"));
+assert.ok(worker.includes("yapaycin-web-v121"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -343,7 +343,7 @@ assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y184"));
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.ok(worker.includes("yapaycin-web-v120"));
+assert.ok(worker.includes("yapaycin-web-v121"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
