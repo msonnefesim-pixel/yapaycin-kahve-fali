@@ -96,7 +96,7 @@ class MainActivity : ComponentActivity() {
         webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
-        webView.settings.allowFileAccess = false
+        webView.settings.allowFileAccess = true
         webView.addJavascriptInterface(FortuneBridge(this), "YaPaYCiNNative")
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
@@ -132,7 +132,7 @@ class MainActivity : ComponentActivity() {
         }
         createFortuneNotificationChannel()
         setContentView(webView)
-        webView.loadUrl("https://msonnefesim-pixel.github.io/yapaycin-kahve-fali/")
+        webView.loadUrl("file:///android_asset/index.html")
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else finish()
