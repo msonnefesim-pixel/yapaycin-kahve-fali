@@ -35,6 +35,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+      - name: Checkout Tarot preview into separate folder
+        uses: actions/checkout@v5
+        with:
+          ref: feature/tarot-numerology-conversion
+          path: preview
       - name: Generate Android PWA PNG icons
         run: |
           python -m pip install --quiet cairosvg pillow
