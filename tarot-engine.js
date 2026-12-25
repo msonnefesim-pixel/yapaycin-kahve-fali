@@ -164,17 +164,35 @@ function reading(spread,topic){
  if(!Array.isArray(spread)||!spread.length)throw new TypeError("Açılım kartları gerekli.");
  const focus=topic||"genel yaşam";
  const labels=positions[spread.length]||spread.map((_,n)=>"Kart "+(n+1));
- const parts=spread.map((x,i)=>{const c=x.card||x;const reversed=x.orientation==="reversed";return labels[i]+": "+c.name+" "+(reversed?"ters":"düz")+" konumda. "+(reversed?c.reversed:c.upright)+". "+(i===0?"Bu kart açılımın ana tonunu belirliyor.":i===spread.length-1?"Bu konum, sürecin mevcut tercihlerle alabileceği yönü gösteriyor.":"Bu tema diğer kartlarla birlikte değerlendirilmelidir.");});
- const majors=spread.filter(x=>(x.card||x).arcana==="Büyük Arkana").length;
+ const roleText={
+ "Temel enerji":"Açılımın merkezindeki mesele bu; diğer kartları da bu ana duygunun çevresinde okumak gerekiyor.",
+ "Geçmiş":"Geride kalan deneyim bugünkü tavrını etkiliyor; burada görünen ders, şimdi vereceğin karara taşınıyor.",
+ "Bilinçaltı etki":"Farkında olmadan taşıdığın beklenti veya korku, olaylara verdiğin tepkiyi şekillendiriyor olabilir.",
+ "Engel":"İlerlemeyi zorlaştıran düğüm burada; onu yok saymak yerine adını koymak çözümün ilk adımı.",
+ "Dış etki":"Çevrendeki insanların tutumu ve koşullar bu sürece eşlik ediyor; yine de kendi karar alanını korumalısın.",
+ "Öneri":"Kartın işaret ettiği en yapıcı tutum, önceki kartlarda görünen gerilime karşı denge kurmak.",
+ "Olası sonuç":"Bu, değişmez bir hüküm değil; öneriyi dikkate alıp seçimlerini buna göre yaptığında gelişebilecek yön.",
+ "Kök neden":"Bugünkü konunun altında yatan ihtiyaç veya eski alışkanlık burada görünür hâle geliyor.",
+ "Geçmiş etkisi":"Geride kalan olayların bugünkü kararlarına nasıl yansıdığını gösteriyor.",
+ "Şimdiki durum":"Şu anki tablo, geçmişten gelen etkinin ve bugünkü seçimin kesiştiği noktayı anlatıyor.",
+ "Yakın olasılık":"Önümüzdeki adım, şu anki yaklaşımını sürdürmen hâlinde belirginleşebilecek ihtimali gösteriyor.",
+ "Olası yön":"Sürecin yönü, görünen koşullarla birlikte senin atacağın adımlara bağlı."
+ };
+ const entries=spread.map((x,i)=>{const c=x.card||x;const reversed=x.orientation==="reversed";return {label:labels[i],card:c,orientation:reversed?"ters":"düz",meaning:reversed?c.reversed:c.upright,role:roleText[labels[i]]||"Bu kart, açılımın genel akışına kendi yönünden katkı sağlıyor."};});
+ const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
  const counts={Kupalar:0,Tılsımlar:0,Kılıçlar:0,Değnekler:0};
- spread.forEach(x=>{const c=x.card||x;if(counts[c.suit]!==undefined)counts[c.suit]++;});
+ entries.forEach(e=>{if(counts[e.card.suit]!==undefined)counts[e.card.suit]++;});
  let pattern;
- if(majors>=Math.ceil(spread.length/2))pattern="Büyük Arkana kartları açılımda çoğunlukta; bu, gündelik ayrıntılardan çok önemli bir içsel süreç veya yaşam yönü üzerinde durulduğunu düşündürüyor.";
- else if(majors===0)pattern="Açılımda Büyük Arkana yok; vurgu, günlük seçimlere, ilişkilere ve uygulanabilir adımlara kayıyor.";
- else pattern="Büyük Arkana ile Küçük Arkana birlikte; büyük resim kadar günlük tutum ve seçimler de belirleyici.";
+ if(majors>=Math.ceil(spread.length/2))pattern="Büyük Arkana kartları çoğunlukta; bu açılımın yalnızca günlük olayları değil, daha köklü bir bakış veya yaşam yönü değişimini de düşündürdüğünü gösteriyor.";
+ else if(majors===0)pattern="Büyük Arkana kartı çıkmadığı için vurgu, günlük seçimlere ve atılabilecek somut adımlara dönüyor.";
+ else pattern="Büyük ve Küçük Arkana birlikte yer alıyor; büyük resim kadar gündelik tutumların ve küçük kararların da etkisi var.";
  const dominant=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
- if(dominant[1]>=2){const descriptions={Kupalar:"Duygusal ihtiyaçlar, yakınlık ve karşılıklı anlayış belirginleşiyor.",Tılsımlar:"Maddi güven, emek ve sürdürülebilir düzen öne çıkıyor.",Kılıçlar:"Karar, iletişim ve zihinsel netlik özellikle önem taşıyor.",Değnekler:"Girişim, cesaret ve harekete geçme isteği güçleniyor."};pattern+=" "+descriptions[dominant[0]];}
- return "Bu açılım "+focus+" odağında sembolik bir değerlendirme sunuyor. "+parts.join(" ")+" "+pattern+" Kartlar kesin gelecek veya garanti bildirmez; mevcut eğilimleri düşünmek ve kendi kararlarını daha bilinçli vermek için bir rehber olarak okunmalıdır.";
+ const descriptions={Kupalar:"Duygusal ihtiyaçlar ve yakın ilişkiler bu hikâyede ağırlık taşıyor.",Tılsımlar:"Maddi güven, emek ve sürdürülebilir düzen bu hikâyenin önemli parçası.",Kılıçlar:"Kararların, iletişimin ve zihinsel netliğin belirleyici olduğu görülüyor.",Değnekler:"Girişim, cesaret ve harekete geçme isteği öne çıkıyor."};
+ if(dominant[1]>=2)pattern+=" "+descriptions[dominant[0]];
+ const paragraphs=entries.map((e,i)=>{const opening=i===0?"Önce ":i===entries.length-1?"Bütün bu akışın vardığı yerde ":"Ardından ";return opening+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role;});
+ const first=entries[0],last=entries[entries.length-1];
+ const synthesis=" Açılımın ana çizgisinde "+first.card.name+" kartının anlattığı tema ile "+last.card.name+" kartının işaret ettiği olasılık arasında bir bağ var: başlangıçtaki mesele, süreç boyunca göstereceğin tutumla farklı bir yöne evrilebilir.";
+ return "Bu açılım "+focus+" odağında, kartların birbirini tamamladığı sembolik bir hikâye sunuyor. "+paragraphs.join(" ")+ " "+pattern+synthesis+" Kartlar kesin gelecek veya garanti bildirmez; bu yorum, mevcut eğilimleri düşünmek ve kendi kararlarını daha bilinçli vermek için bir rehberdir.";
 }
 root.YaPaYCiNTarot=Object.freeze({cards:Object.freeze(cards),draw,reading,positions:Object.freeze(positions)});
 })(typeof globalThis!=="undefined"?globalThis:window);
