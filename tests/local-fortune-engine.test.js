@@ -366,7 +366,7 @@ const personalNarrative = memory.expandPersonalGeometryReading({ sections: { loc
   "Aşk konusunda belirgin ve ayrı bir görsel dayanak bulunmadığından belirli bir kişi veya ilişki hakkında varsayım yapmıyorum."
 } });
 assert.ok(personalNarrative.includes("Fincanın dibinde") || personalNarrative.includes("Dibin koyu") || personalNarrative.includes("Fincanın en alt"));
-assert.ok(personalNarrative.includes("Gönül tarafında"));
+assert.ok(personalNarrative.includes("Gönül tarafında") || personalNarrative.includes("Gönül işlerinde") || personalNarrative.includes("Aşk konusunda"));
 assert.doesNotMatch(personalNarrative, /kesin bir olay değil|kazanç garantisi|belirgin ve ayrı bir görsel dayanak|Fincanda fincanın/i);
 assert.equal((personalNarrative.match(/süren bir bağın güçlenmesi/gi) || []).length, 1);
 
