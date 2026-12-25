@@ -176,7 +176,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 const memorySource = fs.readFileSync(path.join(__dirname, "..", "fortune-memory.js"), "utf8");
 
-// Y185: verify the local composer is loaded by the app and actually participates
+// Y186: verify the local composer is loaded by the app and actually participates
 // in offline readings; the integration audit must not regress to a script-only check.
 assert.match(html, /<script src="\.\/local-fortune-engine\.js\?v=Y182"><\/script>/);
 assert.match(memorySource, /function buildLocalGeometryReading\(metrics,photoTypes=\[\],engine=window\.YaPaYCiNLocalFortune\)/);
@@ -202,8 +202,8 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 
 assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.match(html, /fortune-memory\.js\?v=Y185/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y185"));
+assert.match(html, /fortune-memory\.js\?v=Y186/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y186"));
 assert.ok(worker.includes("yapaycin-web-v121"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
@@ -341,7 +341,7 @@ assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y185"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y186"));
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.ok(worker.includes("yapaycin-web-v121"));
 
