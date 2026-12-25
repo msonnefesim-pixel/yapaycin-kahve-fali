@@ -1099,6 +1099,17 @@ test("animal symbols have distinct natural readings instead of one repeated temp
  assert.ok(narratives.every(value=>value.length>65),"each animal reading should be developed, not a short label");
 });
 
+test("bird symbols have distinct natural readings",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["kartal","sahin","dogan","baykus","leylek","turna","marti","karga","serce","kanarya","papagan","flamingo","kugu","ordek","kaz","horoz","tavus_kusu","penguen","pelikan","akbaba","sahin_kanadi","kus_tuyu","yuva","yumurta","kanat","gaga"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean),"all reviewed bird symbols must exist");
+ const narratives=selected.map(item=>item.narrative);
+ assert.equal(new Set(narratives).size,keys.length,"each reviewed bird symbol must have its own reading");
+ assert.ok(narratives.every(value=>value.length>65),"each bird reading should be developed");
+});
+
 test("personal narration removes duplicate marks and stays within four distinct detected readings",()=>{
  const {api}=engineWith();
  const items=[
