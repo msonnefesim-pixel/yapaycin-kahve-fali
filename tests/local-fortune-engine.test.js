@@ -330,6 +330,26 @@ const genericRectangle = memory.detectInteriorSurface(syntheticRectangleGray, 96
 assert.equal(genericRectangle.detected, true);
 assert.equal(genericRectangle.kind, "rectangle");
 
+function makeRectangleSurface(cx, cy, halfWidth, halfHeight) {
+  const gray = new Float32Array(96 * 96).fill(220);
+  const left = Math.round(cx - halfWidth);
+  const right = Math.round(cx + halfWidth);
+  const top = Math.round(cy - halfHeight);
+  const bottom = Math.round(cy + halfHeight);
+  for (let y = Math.max(0, top); y <= Math.min(95, bottom); y++) {
+    for (let x = Math.max(0, left); x <= Math.min(95, right); x++) {
+      if (x === left || x === right || y === top || y === bottom) gray[y * 96 + x] = 50;
+    }
+  }
+  return gray;
+}
+for (const [cx, cy, halfWidth, halfHeight] of [[44, 48, 30, 24], [52, 44, 34, 26], [40, 52, 26, 22]]) {
+  const detectedRectangle = memory.detectInteriorRectangle(makeRectangleSurface(cx, cy, halfWidth, halfHeight), 96);
+  assert.equal(detectedRectangle.detected, true, `rectangle at ${cx},${cy} should be detected`);
+  assert.equal(detectedRectangle.kind, "rectangle");
+}
+assert.equal(memory.detectInteriorRectangle(new Float32Array(96 * 96).fill(220), 96).detected, false);
+
 assert.ok(syntheticEllipse.mask instanceof Uint8Array);
 
 // Reject malformed, out-of-range and featureless images instead of
