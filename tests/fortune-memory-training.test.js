@@ -1047,7 +1047,7 @@ test("standard and personal fortune actions process photos locally without posti
  const standard=html.slice(standardStart,standardEnd);
  const personal=html.slice(personalStart,personalEnd);
  for(const [name,handler] of [["standard",standard],["personal",personal]]){
-  assert.match(handler,/makeOfflineReading\(/,name+" reading must use the local engine");
+  assert.match(handler,name==="personal"?/makePersonalOfflineReading\(/:/makeOfflineReading\(/,name+" reading must use the local engine");
   assert.doesNotMatch(handler,/WORKER_URL|fetch\s*\(/,name+" reading must not upload photos or create remote jobs");
  }
 });
