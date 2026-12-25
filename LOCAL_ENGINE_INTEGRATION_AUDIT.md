@@ -49,3 +49,31 @@ Denetim yalnızca `local-fortune-engine` dalında yapılmıştır. Ana dal ve ca
 - Üretim sınıflandırma eşiği değiştirilmedi: sembol başına en az 4 onaylı örnek, en az 2 farklı fincan grubu, iki aday sınıf, benzerlik en az 0.88 ve ikinci sınıfa fark en az 0.10.
 - Doğrulama henüz gerçek kullanıcı fotoğrafları üzerinde ölçülmedi. Bu değişiklik değerlendirme yöntemini sıkılaştırır; model doğruluğunu kanıtlamaz.
 - Run #309 (`607f8c3`) ve Run #310 (`868ebd1`) başarılıdır. Ana dal ve canlı uygulama değiştirilmemiştir.
+
+
+## Y189 — Gemini bağımlılığı geçiş denetimi (25 Aralık 2026)
+
+Denetim yalnızca `local-fortune-engine` dalında yapılmıştır. Bu kayıt kod akışını değiştirmez; ana dal ve canlı uygulama etkilenmez.
+
+### Doğrulanan mevcut bağımlılık
+
+- `backend/worker.js` içinde Gemini model tanımı, `askGemini()` ve Google Generative Language API çağrısı bulunuyor.
+- Worker, `GEMINI_API_KEY` yoksa fal isteğini 503 ile durduruyor.
+- Standart ve kişiye özel fal işlerinin Worker akışında birden fazla Gemini çağrısı bulunuyor.
+- `index.html` standart fal için yerel `makeOfflineReading()` yedeğine sahip; ancak kişiye özel falın normal akışı `jobs` Worker uç noktası üzerinden başlatılıyor ve sonuç bekliyor.
+- Android `FortuneJobWorker.kt` da job kimliği/token ile Worker sonucunu alıyor. Dolayısıyla yalnızca anahtarı silmek veya Worker'dan Gemini çağrısını kaldırmak, kişiye özel falı çalışır halde bırakmaz.
+- Yerel motor şu an görüntüden ölçülen telve geometrisi ve kullanıcı tarafından etiketlenmiş örneklerle sınırlı. Denetim kaydında da belirtildiği gibi, genel sembol tanıma doğruluğu kanıtlanmış değil.
+
+### Güvenli geçiş sırası
+
+1. Önce kişiye özel fal için yerel üretim akışını tasarla: mevcut fotoğraf sınırları, kişisel falın ayrı sunumu, geçmiş kaydı, fotoğraf tekrar kontrolü ve Android bildirim/sonuç köprüsü korunmalı.
+2. Yerel motorun kişiye özel falda gerçekten yeterli ve tutarlı içerik ürettiğini otomatik testlerle doğrula. Semboller yalnızca kabul edilmiş kanıt varsa yazılmalı; para/aşk/iş temaları zorla eklenmemeli.
+3. Standart ve kişiye özel akışların Worker/Gemini olmadan çalıştığını test et. Günlük ücretsiz hak ve ücretli satın alma doğrulaması ayrı güvenlik sınırları olarak korunmalı; cihazdan gelen bir parametre tek başına satın alma kanıtı sayılmamalı.
+4. Ancak iki fal akışı ve Android köprüsü doğrulandıktan sonra Gemini çağrılarını, anahtar gereksinimini ve artık kullanılmayan Worker dağıtım bağımlılıklarını kaldır.
+5. Google Play Billing, gizlilik/veri güvenliği ve yayın kontrollerini ayrıca test et. Bu denetim bunların tamamlandığı anlamına gelmez.
+
+### Bu turda yapılmayanlar
+
+- Çalışan uygulama akışları değiştirilmedi.
+- Gemini anahtarı veya Worker kapatılmadı; mevcut ücretli fal akışını bozma riski nedeniyle erken kaldırma yapılmadı.
+- Ana dala merge/deploy yapılmadı.
