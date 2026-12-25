@@ -388,25 +388,28 @@ function composePersonalSymbolNarrative(symbols,seed=""){
   "Şekillerin birbirine göre duruşunda ",
   "Falın akışını ilk izden başlayarak okuyayım: "
  ];
- const transitions=[
-  ["Biraz ileride ","Aynı görüntünün devamında ","Sonraki izde "],
-  ["Bunun yanında ","Bir başka ayrıntıda ","Buradan sonra "],
-  ["Tabaktaki izlere geçtiğimde ","Fincanın başka bir bölümünde ","Görüntünün diğer tarafında "]
+ const sameSurface=[
+  ["Biraz ileride ","Aynı bölümde başka bir iz daha var: ","Bunun hemen yanında "],
+  ["Bir başka ayrıntı da ","Gözümden kaçmayan diğer iz ","Aynı yüzeyde devam eden şekil ise "]
+ ];
+ const changedSurface=[
+  ["Tabaktaki izlere geçtiğimde ","Fincandan tabağa doğru baktığımda ","Tabağın üzerinde ayrıca "],
+  ["Fincandaki izlere döndüğümde ","Tabaktan fincana geçince ","Fincanın başka bir bölümünde "]
  ];
  const offset=personalSeedIndex(seed,openings.length);
  const parts=items.map((item,index)=>{
-  const surface=item.surface==="plate"?"tabakta":"fincanda";
-  const zone=item.zone?item.zone+" bölümünde":"görünen alanda";
-  const name=String(item.name||"bir iz").toLocaleLowerCase("tr-TR");
   const sentence=String(item.narrative||item.reading||"").trim();
-  if(index===0)return openings[offset]+(sentence||surface+" "+zone+" "+name+" öne çıkıyor.");
-  const previous=items[index-1];
-  const location=previous.surface===item.surface
-   ?surface+" "+zone+" görünen "+name
-   :(item.surface==="plate"?"Tabakta ":"Fincanda ")+zone+" görünen "+name;
-  const group=Math.min(index-1,transitions.length-1);
-  const choices=transitions[group],lead=choices[personalSeedIndex(seed+":"+index,choices.length)];
-  return lead+location+" de dikkatimi çekiyor. "+(sentence||name+" seçiliyor.");
+  if(index===0)return openings[offset]+(sentence||"ilk iz kendini belli ediyor.");
+  const previous=items[index-1],changed=previous.surface!==item.surface;
+  const choices=changed?changedSurface[ item.surface==="plate"?0:1 ]:sameSurface[Math.min(index-1,1)];
+  const lead=choices[personalSeedIndex(seed+":"+index,choices.length)];
+  const surface=item.surface==="plate"?"tabakta":"fincanda";
+  const zone=item.zone||"orta";
+  const location=item.surface==="plate"
+   ?surface+" "+(zone==="merkez"?"merkezindeki":zone==="kenar"?"kenarındaki":zone+" bölümündeki")
+   :surface+" "+(zone==="üst"?"üst bölümündeki":zone==="alt"?"alt bölümündeki":zone+" bölümündeki");
+  const name=String(item.name||"iz").toLocaleLowerCase("tr-TR");
+  return lead+location+" "+name+" izi de dikkatimi çekiyor. "+(sentence||"Bu ayrıntı da falın akışına eşlik ediyor.");
  });
  return parts.join(" ");
 }
