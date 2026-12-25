@@ -814,3 +814,20 @@ for (const key of completedCoreVisualKeys) {
   assert.ok(!completedCoreFingerprints.has(fingerprint), `${key} duplicates another core visual description`);
   completedCoreFingerprints.add(fingerprint);
 }
+
+
+// Y197: fourteen common symbols use three detailed, object-specific visual cues.
+const refinedCoreVisualKeys = ["yol","anahtar","yuzuk","ev","dag","cicek","gemi","saat","ay","yildirim","kopru","kapi","makas","kelebek"];
+const refinedCoreDictionary = new Map(memory.getFortuneDictionary().map(item => [item.key, item]));
+const refinedCoreFingerprints = new Set();
+assert.equal(refinedCoreVisualKeys.length, 14);
+for (const key of refinedCoreVisualKeys) {
+  const symbol = refinedCoreDictionary.get(key);
+  assert.ok(symbol, `Missing refined core symbol: ${key}`);
+  assert.equal(symbol.shapeHints.length, 3, `${key} must have three visual cues`);
+  assert.ok(symbol.shapeHints.every(hint => typeof hint === "string" && hint.length >= 55),
+    `${key} has an incomplete visual cue`);
+  const fingerprint = symbol.shapeHints.join("|");
+  assert.ok(!refinedCoreFingerprints.has(fingerprint), `${key} duplicates another refined core description`);
+  refinedCoreFingerprints.add(fingerprint);
+}
