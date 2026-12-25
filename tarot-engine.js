@@ -190,17 +190,17 @@ function reading(spread,topic){
  const labels=positions[spread.length]||spread.map((_,n)=>"Kart "+(n+1));
  const roleText={
  "Temel enerji":"Açılımın merkezindeki mesele bu; diğer kartları da bu ana duygunun çevresinde okumak gerekiyor.",
- "Geçmiş":"Geride kalan deneyim bugünkü tavrını etkiliyor; burada görünen ders, şimdi vereceğin karara taşınıyor.",
- "Bilinçaltı etki":"Farkında olmadan taşıdığın beklenti veya korku, olaylara verdiğin tepkiyi şekillendiriyor olabilir.",
- "Engel":"İlerlemeyi zorlaştıran düğüm burada; onu yok saymak yerine adını koymak çözümün ilk adımı.",
- "Dış etki":"Çevrendeki insanların tutumu ve koşullar bu sürece eşlik ediyor; yine de kendi karar alanını korumalısın.",
- "Öneri":"Kartın işaret ettiği en yapıcı tutum, önceki kartlarda görünen gerilime karşı denge kurmak.",
- "Olası sonuç":"Bu, değişmez bir hüküm değil; öneriyi dikkate alıp seçimlerini buna göre yaptığında gelişebilecek yön.",
- "Kök neden":"Bugünkü konunun altında yatan ihtiyaç veya eski alışkanlık burada görünür hâle geliyor.",
- "Geçmiş etkisi":"Geride kalan olayların bugünkü kararlarına nasıl yansıdığını gösteriyor.",
- "Şimdiki durum":"Şu anki tablo, geçmişten gelen etkinin ve bugünkü seçimin kesiştiği noktayı anlatıyor.",
- "Yakın olasılık":"Önümüzdeki adım, şu anki yaklaşımını sürdürmen hâlinde belirginleşebilecek ihtimali gösteriyor.",
- "Olası yön":"Sürecin yönü, görünen koşullarla birlikte senin atacağın adımlara bağlı."
+ "Geçmiş":"Bu iz, bugünkü tutumunun nereden beslendiğini anlatıyor; yaşananı değiştiremezsin ama ondan aldığın dersi yanında taşıyabilirsin.",
+ "Bilinçaltı etki":"Henüz tam adını koymadığın bir beklenti veya çekince, kararlarını sessizce etkiliyor olabilir.",
+ "Engel":"Tam da burada yavaşlatan noktayı görüyorsun; onu kabul etmek, çözüm için elini güçlendirebilir.",
+ "Dış etki":"Çevrendeki koşullar bu hikâyeyi etkiliyor; yine de kendi sınırlarını ve seçim hakkını unutma.",
+ "Öneri":"Önceki kartların gösterdiği gerilimi yumuşatacak en yararlı adım, acele etmeden bu yönde ilerlemek.",
+ "Olası sonuç":"Bu ihtimal, bugünkü seçimlerinle şekillenebilir; küçük bir değişiklik bile yönü etkileyebilir.",
+ "Kök neden":"Bugünkü meselenin altında duran ihtiyaç veya eski alışkanlık burada kendini belli ediyor.",
+ "Geçmiş etkisi":"Geride kalanların bugünkü kararlarına hangi duyguyla taşındığını anlamana yardım ediyor.",
+ "Şimdiki durum":"Geçmişten gelen etkiyle bugün vereceğin karar tam bu noktada buluşuyor.",
+ "Yakın olasılık":"Şimdi seçtiğin tutum devam ederse önünde belirebilecek yönü gösteriyor.",
+ "Olası yön":"Bundan sonrası tek bir sonuca bağlı değil; koşullar kadar senin atacağın adımlar da belirleyici."
  };
  const entries=spread.map((x,i)=>{const c=x.card||x;const reversed=x.orientation==="reversed";return {label:labels[i],card:c,orientation:reversed?"ters":"düz",meaning:reversed?c.reversed:c.upright,role:roleText[labels[i]]||"Bu kart, açılımın genel akışına kendi yönünden katkı sağlıyor."};});
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
@@ -213,10 +213,13 @@ function reading(spread,topic){
  const dominant=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
  const descriptions={Kupalar:"Duygusal ihtiyaçlar ve yakın ilişkiler bu hikâyede ağırlık taşıyor.",Tılsımlar:"Maddi güven, emek ve sürdürülebilir düzen bu hikâyenin önemli parçası.",Kılıçlar:"Kararların, iletişimin ve zihinsel netliğin belirleyici olduğu görülüyor.",Değnekler:"Girişim, cesaret ve harekete geçme isteği öne çıkıyor."};
  if(dominant[1]>=2)pattern+=" "+descriptions[dominant[0]];
- const paragraphs=entries.map((e,i)=>{const opening=i===0?"Önce ":i===entries.length-1?"Bütün bu akışın vardığı yerde ":"Ardından ";return opening+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role;});
+ const transitions=spread.length===3?["Hikâyenin başlangıcında ","Bu deneyimin bugüne taşıdığı yerde ","Buradan doğabilecek yakın ihtimal ise "]:["Açılımın ilk katmanında ","Bu çizgide ","Bir sonraki halkada ","Dikkat çeken başka bir etki de ","Kartların önerdiği tutum ","Bütün bunların ışığında ","Olası yön ise "];
+ const paragraphs=entries.map((e,i)=>transitions[i%transitions.length]+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role);
  const first=entries[0],last=entries[entries.length-1];
- const synthesis=" Açılımın ana çizgisinde "+first.card.name+" kartının anlattığı tema ile "+last.card.name+" kartının işaret ettiği olasılık arasında bir bağ var: başlangıçtaki mesele, süreç boyunca göstereceğin tutumla farklı bir yöne evrilebilir.";
- return "Bu açılım "+focus+" odağında, kartların birbirini tamamladığı sembolik bir hikâye sunuyor. "+paragraphs.join(" ")+ " "+pattern+synthesis+" Kartlar kesin gelecek veya garanti bildirmez; bu yorum, mevcut eğilimleri düşünmek ve kendi kararlarını daha bilinçli vermek için bir rehberdir.";
+ const synthesis=spread.length===3
+ ?" Bu üç kart birlikte okunduğunda, "+first.card.name+" ile açılan konu "+last.card.name+" kartının gösterdiği ihtimale doğru ilerliyor; aradaki Ermiş gibi bugünkü kartın mesajı da bu geçişte nasıl davranabileceğini hatırlatıyor.".replace("Ermiş gibi bugünkü kartın mesajı da","şimdiki kartın mesajı da")
+ :" Kartların ortak mesajı, başlangıçtaki temanın süreç içinde dönüşebileceği; özellikle "+last.card.name+" kartının gösterdiği yönün bugünkü seçimlerinden etkileneceği.";
+ return "Bu açılım "+focus+" odağında, kartların birbirine cevap verdiği tek bir hikâye anlatıyor. "+paragraphs.join(" ")+ " "+pattern+synthesis+" Kartlar kesin gelecek veya garanti bildirmez; bu yorum, mevcut eğilimleri düşünmek ve kendi kararlarını daha bilinçli vermek için bir rehberdir.";
 }
 root.YaPaYCiNTarot=Object.freeze({cards:Object.freeze(cards),draw,reading,positions:Object.freeze(positions)});
 })(typeof globalThis!=="undefined"?globalThis:window);
