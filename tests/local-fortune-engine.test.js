@@ -203,8 +203,8 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.match(html, /fortune-memory\.js\?v=Y183/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y183"));
-assert.ok(worker.includes("yapaycin-web-v118"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y184"));
+assert.ok(worker.includes("yapaycin-web-v119"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
 // It must reject a previously used cup before analysis and must not create or
@@ -252,7 +252,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v118"));
+assert.ok(worker.includes("yapaycin-web-v119"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -341,9 +341,9 @@ assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y183"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y184"));
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.ok(worker.includes("yapaycin-web-v118"));
+assert.ok(worker.includes("yapaycin-web-v119"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
@@ -875,3 +875,13 @@ for (const key of refinedCoreVisualKeys) {
  assert.equal(defaultAndSaucerTypes.evidence[0].zone, "center");
  assert.equal(defaultAndSaucerTypes.evidence[1].surface, "cup");
  assert.equal(defaultAndSaucerTypes.evidence[1].zone, "upper");
+
+
+// Y198: fallback readings should feel like a continuous, personal story rather
+// than a short generic list of fortune-symbol labels.
+const sampleLongReading = memory.composeGeometricFallback("", ["sample-cup-fingerprint"]);
+assert.ok(sampleLongReading.split(/\\s+/).length >= 230,
+  "Standard fallback reading should be meaningfully longer and more detailed.");
+assert.match(sampleLongReading, /Gönül tarafında|Maddi konularda|İş ve günlük sorumluluklar tarafında|Yakın çevrende/);
+assert.match(sampleLongReading, /haber|konuşma|gelişme/i);
+assert.doesNotMatch(sampleLongReading, /kuş sembolü|ev sembolü/i);
