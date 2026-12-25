@@ -379,14 +379,14 @@ function composePersonalSymbolNarrative(symbols){
  if(!items.length)return "";
  const parts=items.map((item,index)=>{
   const surface=item.surface==="plate"?"tabakta":"fincanda";
-  const zone=item.zone?item.zone+" bölümünde": "görünen alanda";
+  const zone=item.zone?item.zone+" bölümünde":"görünen alanda";
+  const name=String(item.name||"bir iz").toLocaleLowerCase("tr-TR");
   const sentence=String(item.narrative||item.reading||"").trim();
-  if(index===0)return sentence||surface+" "+zone+" "+String(item.name||"bir iz").toLocaleLowerCase("tr-TR")+" öne çıkıyor.";
-  const previous=items[index-1];
-  const relation=previous.surface===item.surface
-   ?" Aynı yüzeydeki diğer iz de bu görüntüye eşlik ediyor: "
-   :" "+(item.surface==="plate"?"Tabaktaki":"Fincandaki")+" işaret de yoruma başka bir ayrıntı katıyor: ";
-  return relation+(sentence||surface+" "+zone+" "+String(item.name||"bir iz").toLocaleLowerCase("tr-TR")+" görülüyor.");
+  if(index===0)return sentence||surface+" "+zone+" "+name+" öne çıkıyor.";
+  const relation=items[index-1].surface===item.surface
+   ?" Bir de "+surface+" "+zone+" görünen "+name+" dikkatimi çekiyor. "
+   :" "+(item.surface==="plate"?"Tabakta":"Fincanda")+" "+zone+" görünen "+name+" de dikkatimi çekti. ";
+  return relation+(sentence||name+" seçiliyor.");
  });
  return parts.join(" ");
 }
@@ -394,14 +394,9 @@ async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes);
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
  const body=String(result.reading||"").trim();
- const opening="Şimdi fincanındaki ve tabağındaki izleri, fotoğraflarda seçilebilen ayrıntılara bağlı kalarak birlikte yorumlayalım. ";
  const detailed=composePersonalSymbolNarrative(symbols);
- const bridge=detailed
-  ?" İşaretlerin yerleri de önemli; aynı yüzeyde yan yana görünen izleri ve fincanla tabak arasında tekrar eden şekilleri birlikte değerlendirdim."
-  :" Güvenilir bir sembol eşleşmesi bulunmadığından belirli bir şekil ya da olay uydurmuyorum. Yorum, fotoğraflardan ölçülebilen genel izlerle sınırlı kalıyor.";
- const closing=" Görünen işaretlerin dışında kesin bir gelişme vaat etmiyorum; fincanın anlattığını olduğu gibi, abartmadan aktarıyorum. ☕";
- const reading=[opening,detailed||body,bridge,closing].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
- return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:3};
+ const reading=(detailed||body).replace(/\\s+/g," ").trim();
+ return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:4};
 }
 
 const FAL_SOZLUGU={
