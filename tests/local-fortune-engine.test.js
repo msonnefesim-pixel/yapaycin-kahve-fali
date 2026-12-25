@@ -778,3 +778,20 @@ for (const key of humanVisualKeys) {
 // Keep the human/personal visual audit anchored to the latest source revision.
 
 // Y193 audit remains part of the same tested engine revision.
+
+
+// Y194: residual animal, bird and citrus-tree symbols retain distinctive visual details.
+const residualVisualKeys = ["kus","yilan","kopek","at","leopar","limon_agaci"];
+const residualDictionary = new Map(memory.getFortuneDictionary().map(item => [item.key, item]));
+const residualFingerprints = new Set();
+assert.equal(residualVisualKeys.length, 6);
+for (const key of residualVisualKeys) {
+  const symbol = residualDictionary.get(key);
+  assert.ok(symbol, `Missing residual visual symbol: ${key}`);
+  assert.equal(symbol.shapeHints.length, 3, `${key} must have three visual cues`);
+  assert.ok(symbol.shapeHints.every(hint => typeof hint === "string" && hint.length >= 28),
+    `${key} has an incomplete visual cue`);
+  const fingerprint = symbol.shapeHints.join("|");
+  assert.ok(!residualFingerprints.has(fingerprint), `${key} duplicates another residual visual description`);
+  residualFingerprints.add(fingerprint);
+}
