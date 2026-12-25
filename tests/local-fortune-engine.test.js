@@ -712,3 +712,25 @@ const oneParagraph = engine.compose([
 assert.equal(oneParagraph.ok, true);
 assert.equal(oneParagraph.reading.includes("\\n"), false);
 assert.equal(oneParagraph.reading.includes("\\n\\n"), false);
+
+
+// Y191: all 54 household-object symbols must have object-specific visual cues.
+// The first 40 are audited here; the 14 previously completed appliances remain included
+// as regression guards and are not rewritten by this change.
+const householdVisualKeys = ["koltuk","sandalye","masa","sehpa","dolap","cekmece","raf","kitaplik","ayna","cerceve","vazo","abajur","avize","perde","pencere","kapi_kolu","kilit","anahtarlik","tabak","kase","fincan","caydanlik","demlik","kasik","catal","bicak","tepsi","sise","kavanoz","bardak","surahi","samdan","mum","hali","kilim","yastik","yatak","besik","merdiven_korkulugu","duvar_saati","telefon","radyo","televizyon","hoparlor","fotograf_makinesi","valiz","canta","semsiye","sepet","camasir_makinesi","buzdolabi","firin","utu","vantilator"];
+const householdDictionary = new Map(memory.getFortuneDictionary().map(item => [item.key, item]));
+const householdFingerprints = new Set();
+assert.equal(householdVisualKeys.length, 54);
+for (const key of householdVisualKeys) {
+  const symbol = householdDictionary.get(key);
+  assert.ok(symbol, `Missing household symbol: ${key}`);
+  assert.equal(symbol.shapeHints.length, 3, `${key} must have three visual cues`);
+  assert.ok(symbol.shapeHints.every(hint => typeof hint === "string" && hint.length >= 18),
+    `${key} has an incomplete visual cue`);
+  assert.ok(!symbol.shapeHints.some(hint =>
+    /dörtgen gövde, tutamak, ayak veya belirgin dış kontur|dış konturunda .* biçimini ayırt ettiren|siluetinin farklı açıdan görünen ana parçaları/i.test(hint)),
+    `${key} still uses a generic household-object description`);
+  const fingerprint = symbol.shapeHints.join("|");
+  assert.ok(!householdFingerprints.has(fingerprint), `${key} duplicates another household visual description`);
+  householdFingerprints.add(fingerprint);
+}
