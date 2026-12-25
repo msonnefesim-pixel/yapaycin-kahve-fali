@@ -1233,6 +1233,21 @@ test("human symbol narratives add interpretation rather than repeat the dictiona
  for(const item of selected) assert.notEqual(item.reading,item.narrative,item.key+" narrative should add a natural interpretation");
 });
 
+
+test("everyday communication and travel objects have specific visual shape hints",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["telefon","radyo","televizyon","hoparlor","fotograf_makinesi","valiz","canta","semsiye","sepet","camasir_makinesi","buzdolabi","firin","utu","vantilator"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean));
+ for(const item of selected){
+  assert.ok(item.shapeHints.length>=3,item.key+" needs at least three shape cues");
+  assert.ok(item.shapeHints.every(hint=>hint.length>=12),item.key+" shape cues must be descriptive");
+ }
+ const fingerprints=selected.map(item=>item.shapeHints.join("|"));
+ assert.equal(new Set(fingerprints).size,keys.length,"each everyday object needs its own visual cues");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
