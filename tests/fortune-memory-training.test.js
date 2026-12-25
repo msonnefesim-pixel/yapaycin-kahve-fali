@@ -1086,6 +1086,26 @@ test("training UI saves only user-confirmed real photos with a cup group and exp
  assert.doesNotMatch(handler,/fetch\s*\(|WORKER_URL/,"training photo handling must remain local");
 });
 
+
+test("personal narration removes duplicate marks and stays within four distinct detected readings",()=>{
+ const {api}=engineWith();
+ const items=[
+  {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Üstte kuş izi."},
+  {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Aynı iz tekrar."},
+  {key:"kalp",name:"Kalp",surface:"cup",zone:"orta",narrative:"Ortada kalp izi."},
+  {key:"yol",name:"Yol",surface:"cup",zone:"alt",narrative:"Altta yol izi."},
+  {key:"anahtar",name:"Anahtar",surface:"plate",zone:"kenar",narrative:"Tabakta anahtar izi."},
+  {key:"balik",name:"Balık",surface:"plate",zone:"merkez",narrative:"Tabakta balık izi."}
+ ];
+ const selected=api.composePersonalSymbolNarrative(items);
+ assert.match(selected,/Üstte kuş izi/);
+ assert.doesNotMatch(selected,/Aynı iz tekrar/);
+ assert.match(selected,/Ortada kalp izi/);
+ assert.match(selected,/Altta yol izi/);
+ assert.match(selected,/Tabakta anahtar izi/);
+ assert.doesNotMatch(selected,/Tabakta balık izi/,"the personal narration must not exceed four distinct detected readings");
+});
+
 test("personal narration follows only detected symbol narratives and their cup or plate locations",()=>{
  const {api}=engineWith();
  const first=api.composePersonalSymbolNarrative([
