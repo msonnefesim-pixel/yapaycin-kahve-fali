@@ -773,8 +773,15 @@ function compareShapeFeatures(a,b){
  return hasContour?grid*.27+radial*.13+distanceProfile*.12+contour*.18+geometryScore*.30:hasDistance?grid*.34+radial*.17+distanceProfile*.14+geometryScore*.35:grid*.43+radial*.22+geometryScore*.35;
 }
 function scoreNearestSamples(features,items,k=3){
- const scores=items.map(row=>compareShapeFeatures(features,row.features)).sort((a,b)=>b-a);
- const selected=scores.slice(0,Math.min(k,scores.length));
+ // A cup may contribute several annotated regions or views. Keep only its
+ // strongest match so one physical cup cannot dominate the class score.
+ const bestByCup=new Map();
+ for(const row of items){
+  const score=compareShapeFeatures(features,row.features);
+  const group=String(row.cupId||row.imageId||row.id||"unknown");
+  if(!bestByCup.has(group)||score>bestByCup.get(group))bestByCup.set(group,score);
+ }
+ const selected=Array.from(bestByCup.values()).sort((a,b)=>b-a).slice(0,Math.min(k,bestByCup.size));
  if(!selected.length)return 0;
  const mean=selected.reduce((sum,score)=>sum+score,0)/selected.length;
  const variance=selected.reduce((sum,score)=>sum+(score-mean)*(score-mean),0)/selected.length;
