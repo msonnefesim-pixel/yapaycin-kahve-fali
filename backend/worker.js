@@ -1,4 +1,5 @@
 import { handleGemmaExperiment } from "./gemma-experiment.js";
+import { gemmaTestPage } from "./gemma-test-page.js";
 
 const ALLOWED_ORIGIN = "https://msonnefesim-pixel.github.io";
 
@@ -59,6 +60,10 @@ export default {
     }
     if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
 
+    if (url.pathname === "/experiment" && request.method === "GET") {
+      return new Response(gemmaTestPage, { status: 200, headers: { ...cors(origin), "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
+    }
+
     if (url.pathname === "/experiment/gemma" && request.method === "POST") {
       return handleGemmaExperiment(request, env, origin, reply, turkeyDayKey);
     }
@@ -92,7 +97,7 @@ export default {
   }
 };
 
-export class FortuneJob {
+export class GemmaExperimentCounter {
   constructor(state, env) { this.state = state; this.env = env; }
 
   async fetch(request) {
