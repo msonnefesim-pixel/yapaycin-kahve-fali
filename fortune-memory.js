@@ -434,7 +434,7 @@ function composePersonalSymbolNarrative(symbols,seed=""){
  });
  return parts.join(" ");
 }
-function expandPersonalGeometryReading(result){
+function expandPersonalGeometryReading(result,seed=""){
  const raw=String(result&&result.sections&&result.sections.localGeometry||"").replace(/\s+/g," ").trim();
  if(!raw)return "";
  const extract=(pattern)=>{const match=raw.match(pattern);return match?match[1].trim():"";};
@@ -450,6 +450,9 @@ function expandPersonalGeometryReading(result){
   zone==="money"?/Maddi konularda[^.]*[.]\s*[^.]*seçilen iz,\s*([^.]*)\s+temasını çağrıştırıyor[.]/i:
   /Yakın dönemin kapanış teması[^.]*[.]\s*[^.]*seçilen iz,\s*([^.]*)\s+temasını çağrıştırıyor[.]/i;
   const match=raw.match(pattern);return match?match[1].trim():"";};
+ let hash=2166136261;
+ for(const ch of String(seed||raw)){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619);}
+ const pick=(items,salt)=>items[(Math.abs(hash+salt*2654435761)>>>0)%items.length];
  const lowerFirst=(value)=>{const text=String(value||"").trim();return text?text.charAt(0).toLocaleLowerCase("tr-TR")+text.slice(1):"";};
  const paragraphs=[];
  const seen=new Set();
@@ -459,24 +462,59 @@ function expandPersonalGeometryReading(result){
   const identity=String(theme||meaning||"").toLocaleLowerCase("tr-TR").replace(/[^\p{L}\p{N}]+/gu," ").trim();
   if(identity&&seen.has(identity))return false;
   if(identity)seen.add(identity);
-  if(zone==="past")paragraphs.push("Fincanın dibindeki telve, geçmişten bugüne taşınan "+detail+" temasını anlatıyor. Bir süredir kapanmasını beklediğin bir konuşma ya da verdiğin bir söz yeniden aklına düşebilir; bu kez meseleye daha sakin ve net bakma fırsatın var.");
-  if(zone==="present")paragraphs.push("Fincanın orta bölümündeki izler, bugün bu konunun senin için neden önemli olduğunu daha iyi fark ettiğini gösteriyor. İçinden geçenleri netleştirdikçe karşındaki kişinin tavrını da daha doğru okuyacaksın.");
-  if(zone==="future")paragraphs.push("Fincanın ağız kısmına doğru yükselen izler, "+detail+" temasını güçlendiriyor. Beklediğin bir haber ya da yapılacak bir görüşme, uzun süredir ağır ilerleyen konuyu yeniden hareketlendirebilir.");
-  if(zone==="money")paragraphs.push("Maddi konularda "+detail+" teması öne çıkıyor. Özellikle bekleyen bir ödeme, alışveriş ya da işle ilgili görüşmede ayrıntıların netleşmesi içini rahatlatabilir; acele karar vermeden şartları gözden geçir.");
-  if(zone==="near")paragraphs.push("Tabakta kalan iz, fincandaki hikâyenin günlük hayatına yansıyan son halkası gibi. Yakın çevrenden gelecek bir haber veya yapacağın kısa bir konuşma, kafanı meşgul eden konuyu daha anlaşılır hâle getirebilir.");
-  if(zone==="love")paragraphs.push("Gönül tarafında "+detail+" teması beliriyor. İçinde tuttuğun bir duyguyu konuşmak için uygun bir zemin oluşabilir; söylenenlerden çok, karşı tarafın bunu davranışlarıyla nasıl desteklediğine bak.");
+  if(zone==="past")paragraphs.push(pick([
+   "Fincanın dibinde biriken telve, geçmişten bugüne taşınan "+detail+" izini veriyor. Bir zaman önce yarım kalan konuşma ya da tamamlanmayı bekleyen bir söz yeniden gündemine gelebilir; bu defa ne hissettiğini daha iyi biliyorsun.",
+   "Dibin koyu kalan kısmı, geride bıraktığını düşündüğün bir meselenin izini hâlâ taşıyor: "+detail+". Bu konu yeniden açılırsa eski kırgınlıkla değil, bugün geldiğin yerden bakman işleri değiştirebilir.",
+   "Fincanın en altındaki iz, geçmişte atılmış ama etkisi sürmüş bir adıma işaret ediyor. "+detail+" teması, kapanmamış bir konuşmanın veya akılda kalan bir sözün yeniden hatırlanmasını anlatıyor."
+  ],1));
+  if(zone==="present")paragraphs.push(pick([
+   "Orta bölümdeki telve daha hareketli; bugün önceliğini belirlemen gereken konu burada toplanmış. Bir süredir iki düşünce arasında gidip geliyorsan, hangisinin sana gerçekten iyi geldiği yavaş yavaş netleşiyor.",
+   "Fincanın orta kısmı, şu anki gündeminin tek bir noktada yoğunlaştığını gösteriyor. Dışarıdan küçük görünen bir ayrıntı, vereceğin kararın yönünü değiştirebilir.",
+   "Bugünü anlatan orta bölümde izler birbirine yaklaşmış. Bu, dağınık duran düşüncelerin toparlanması ve bir konuda kendi kararını daha rahat verebilmen şeklinde okunur."
+  ],2));
+  if(zone==="future")paragraphs.push(pick([
+   "Ağız kısmına doğru uzanan telve, "+detail+" yönünde bir hareket gösteriyor. Beklediğin yanıt ya da yüz yüze yapılacak bir görüşme, ağır ilerleyen konuyu yeniden önüne getirebilir.",
+   "Fincanın üst çizgisine yaklaşan iz, önünde açılacak küçük bir kapıyı anlatıyor: "+detail+". İlk haber büyük görünmeyebilir ama devamında yeni bir konuşmanın yolunu açabilir.",
+   "Üst bölümdeki izler, yakın zamanda gündemine düşecek bir gelişmenin işaretini taşıyor. "+detail+" teması burada belirgin; bekleyişin ardından bir haber veya karar zamanı gelebilir."
+  ],3));
+  if(zone==="money")paragraphs.push(pick([
+   "Maddi tarafta "+detail+" öne çıkıyor. Bekleyen bir ödeme, alışveriş ya da işle ilgili bir görüşme varsa, ayrıntıların konuşulması ve şartların netleşmesi elini rahatlatabilir.",
+   "Para ve işlerin hesabı konusunda fincan "+detail+" temasını gösteriyor. Küçük bir fırsatın değerini anlamak için acele etmeden maliyetini ve getirisini birlikte düşünmen iyi olur.",
+   "Maddi konularda bir süredir askıda duran başlık yeniden hareket kazanabilir. "+detail+" çağrışımı, özellikle haberleşme veya bir görüşme üzerinden gelecek netliğe işaret ediyor."
+  ],4));
+  if(zone==="near")paragraphs.push(pick([
+   "Tabakta kalan iz, fincandaki hikâyenin dış dünyaya taşınan son halkası gibi. Yakın çevrenden gelecek bir söz veya kısa bir görüşme, kafanda büyüyen meseleyi daha sade hâle getirebilir.",
+   "Tabağın üzerindeki izler, fincanda başlayan konunun gündelik hayatına nasıl yansıyacağını tamamlıyor. Bir telefon, ziyaret ya da küçük bir buluşma beklediğinden fazla şeyi açıklığa kavuşturabilir.",
+   "Tabaktaki şekil, bu dönemin kapanışını anlatıyor: mesele yalnızca içinde kalmayacak, çevrenden biriyle yapacağın konuşma sayesinde daha görünür hâle gelecek."
+  ],5));
+  if(zone==="love")paragraphs.push(pick([
+   "Gönül tarafında "+detail+" teması var. İçinde tuttuğun bir duygu konuşulmak isteyebilir; bu kez sözlerin yanında karşı tarafın davranışlarının da aynı sıcaklığı taşıyıp taşımadığına bak.",
+   "Kalp meselelerinde "+detail+" çağrışımı beliriyor. Bir yakınlaşma varsa daha açık bir konuşma gündeme gelebilir; yalnızsan da yeni tanışacağın kişiyi aceleyle tanımlamadan tanımaya fırsat ver.",
+   "Duygusal tarafta "+detail+" öne çıkıyor. Arada mesafe varsa bunu azaltacak küçük bir adım gelebilir; önemli olan, yakınlığın karşılıklı emekle kurulması."
+  ],6));
   return true;
  };
  add(pastTheme,meaningFor("past"),"past");
  if(presentTheme&&presentTheme.toLocaleLowerCase("tr-TR")!==String(pastTheme).toLocaleLowerCase("tr-TR"))add(presentTheme,meaningFor("present"),"present");
- else if(pastTheme)paragraphs.push("Bugün geçmişte yarım kalan bir konuyu farklı gözle değerlendirebilir, artık neye ihtiyaç duyduğunu daha iyi anlayabilirsin.");
+ else if(pastTheme)paragraphs.push(pick([
+  "Bugün aynı konunun başka bir yüzünü fark ediyorsun; geçmişte önem verdiğin şeyle şimdi ihtiyaç duyduğun şeyin aynı olmadığını görebilirsin.",
+  "Şimdiki bölümde yeni bir şekil seçilmediği için fincan, geçmişten gelen meselenin bugünkü kararını etkilediğini söylüyor. Artık neyi sürdürmek istemediğin daha belirgin.",
+  "Bugün için fincanın verdiği mesaj, eski bir meseleyi aynı şekilde taşımamak. Kendi sınırını çizdiğinde önündeki seçenekler de sadeleşecek."
+  ],7));
  add(futureTheme,meaningFor("future"),"future");
  if(moneyTheme)add(moneyTheme,meaningFor("money"),"money");
  if(loveTheme)add(loveTheme,"","love");
- else paragraphs.push("Gönül tarafında kalbini yormadan, karşılıklı güven ve açıklıkla ilerleyebileceğin bir dönem öne çıkıyor. Yeni bir yakınlığa da süregelen bir ilişkiye de acele etmeden, davranışların verdiği güvene bakarak yön verebilirsin.");
+ else paragraphs.push(pick([
+  "Gönül tarafında aceleye gelmeyen, güvenle büyüyen bir yakınlık görünüyor. Hayatında biri varsa aranızdaki açıklık güçlenebilir; yalnızsan yeni bir tanışmaya kapıyı kapatmadan kendi ritmini koru.",
+  "Aşk konusunda fincanda ayrı ve net bir şekil seçilmediği için belirli bir kişiyi işaret etmiyorum. Yine de duygusal hayatında sana iyi gelen insanlara daha çok yer açacağın bir dönemdesin.",
+  "Gönül işlerinde en belirgin mesaj, karşılıklı emek. Bir ilişkin varsa küçük bir konuşma aranızdaki havayı yumuşatabilir; yeni bir başlangıçta ise sözden çok tutarlılığı önemse."
+  ],8));
  if(plateTheme)add(plateTheme,meaningFor("near"),"near");
- if(!paragraphs.length)return "";
- paragraphs.push("İş hayatında ise beklediğin gelişme tek seferde değil, peş peşe atılacak küçük adımlarla şekilleniyor. Emeğinin karşılığını almak için bir görüşmeyi başlatman ya da ertelediğin işi tamamlaman önünü açabilir.");
+ paragraphs.push(pick([
+  "İş hayatında ise önündeki konu, birikmiş emeğini görünür kılmakla ilgili. Beklettiğin bir başvuruyu, görüşmeyi ya da küçük bir işi tamamlamak yeni bir hareket başlatabilir.",
+  "Günlük sorumluluklarında aynı anda her şeyi çözmeye çalışma. Önce tek bir işi bitirmen, ardından gelecek görüşme veya haber için sana daha sağlam bir zemin hazırlayacak.",
+  "İş ve düzen tarafında küçük ama somut bir fırsat beliriyor. Birinden destek istemek, şartları açıkça konuşmak veya yarım kalan işi tamamlamak beklediğin ilerlemeyi hızlandırabilir."
+  ],9));
  return paragraphs.join(" ")+" ☕";
 }
 async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
@@ -484,10 +522,10 @@ async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
  const detailed=composePersonalSymbolNarrative(symbols,Array.from(fingerprints||[]).join("|"));
  const geometry=String(result.sections&&result.sections.localGeometry||"").trim();
- const expanded=geometry?expandPersonalGeometryReading(result):"";
+ const expanded=geometry?expandPersonalGeometryReading(result,Array.from(fingerprints||[]).join("|")):"";
  const combined=expanded?[expanded,detailed].filter(Boolean).join(" "):(detailed||String(result.reading||"").trim());
  const reading=combined.replace(/[ \t]+/g," ").trim();
- return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:7};
+ return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:8};
 }
 
 const FAL_SOZLUGU={
