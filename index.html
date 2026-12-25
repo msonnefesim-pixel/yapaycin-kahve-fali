@@ -749,4 +749,8 @@ el("trainingSave").addEventListener("click",()=>{if(!current){status.textContent
 const result=memory.saveTrainingSample(symbolKey,mark.features,{surface:surface.value,source:"real-photo",cupId,imageId:current.imageId,zone:zone.value,labelStatus:"user_labeled",annotator:"user",positionXPermille:mark.x,positionYPermille:mark.y});
 status.textContent=result.ok?(result.duplicate?"Bu örnek zaten kayıtlı.":"Örnek kaydedildi. Teşekkürler!"):result.reason||"Kayıt yapılamadı.";refreshStats();});
 clearCanvas();refreshStats();
-})();</script></body></html>
+})();</script><script>
+// Safety fallback: keep the Settings tab usable even if another view handler fails.
+(()=>{const tab=document.getElementById("settingsTab");if(!tab)return;tab.addEventListener("click",()=>{const ids=["homeView","personalView","exploreView","historyView","gamesView","settingsView"];ids.forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=id!=="settingsView";});document.querySelectorAll(".main-tab").forEach(node=>{const active=node.id==="settingsTab";node.classList.toggle("active",active);node.setAttribute("aria-pressed",String(active));});if(location.hash!=="#ayarlar")history.replaceState({yapaycinView:"settings"},"",location.pathname+"#ayarlar");window.scrollTo({top:0,behavior:"smooth"});},{capture:true});})();
+</script>
+</body></html>
