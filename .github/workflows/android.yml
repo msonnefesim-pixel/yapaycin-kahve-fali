@@ -1,7 +1,7 @@
 name: Android APK Build
 on:
   push:
-    branches: [ "main", "local-fortune-engine", "release/local-engine-20261225" ]
+    branches: [ "main", "local-fortune-engine", "release/local-engine-20261225", "experiment/gemma4-first-test" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
@@ -14,7 +14,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Run local fortune regression tests
-        run: node tests/local-fortune-engine.test.js && node tests/personal-fortune-narrative.test.js
+        run: node tests/local-fortune-engine.test.js && node tests/personal-fortune-narrative.test.js && node tests/gemma-experiment.test.js
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
