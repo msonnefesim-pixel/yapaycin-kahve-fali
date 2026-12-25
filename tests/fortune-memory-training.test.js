@@ -711,7 +711,7 @@ test("keeps technical image diagnostics out of customer-facing reading fields",(
 test("uses geometric evidence as a readable offline fallback without inventing object symbols",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("Fincanda üst bölümde uzun-ince bir iz, orta bölümde yuvarlak bir iz görülüyor.");
- assert.match(text,/Fincanının anlattığı hikâyede|Bu fincanda göze çarpan şey|Telve izlerini bir arada düşündüğümde|Fincanın enerjisi/);
+ assert.match(text,/Fincanının anlattığı hikâyede|Telve izlerini|Bu fincanın hikâyesi|Fincanında öne çıkan genel hava/);
  assert.match(text,/uzun-ince bir iz/);
  assert.match(text,/yuvarlak bir iz/);
  assert.match(text,/(zihin|plan|bekleyiş|sorumluluk|son zamanlarda)/i);
@@ -729,7 +729,7 @@ test("varies offline fortune sections independently for different photo sets",()
 test("provides a warm complete fortune when no distinct geometric shape is available",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("");
- assert.match(text,/Fincanının anlattığı hikâyede|Bu fincanda göze çarpan şey|Telve izlerini bir arada düşündüğümde|Fincanın enerjisi/);
+ assert.match(text,/Fincanının anlattığı hikâyede|Telve izlerini|Bu fincanın hikâyesi|Fincanında öne çıkan genel hava/);
  assert.match(text,/(Yakın zamanda|Önünde|hareketli birkaç gün)/i);
  assert.ok(text.length>180,"the offline fallback should remain a complete, substantial reading");
  assert.doesNotMatch(text,/\\n|seçemedim|göremedim|yeterince belirgin/);
