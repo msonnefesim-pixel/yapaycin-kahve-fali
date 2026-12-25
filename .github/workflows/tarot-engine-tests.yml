@@ -6,6 +6,9 @@ on:
       - "tarot-engine.js"
       - "numerology-engine.js"
       - "tests/tarot-numerology.test.js"
+      - "tests/app-shell.test.js"
+      - "index.html"
+      - "manifest.webmanifest"
       - ".github/workflows/tarot-engine-tests.yml"
   workflow_dispatch:
 jobs:
@@ -17,4 +20,4 @@ jobs:
         with:
           node-version: 22
       - name: Run offline tarot and numerology tests
-        run: node tests/tarot-numerology.test.js
+        run: node tests/tarot-numerology.test.js && node tests/app-shell.test.js
