@@ -88,7 +88,7 @@ export default {
 
 // Preserve the existing class name and namespace so stored daily quota records survive.
 export class FortuneJob {
-  constructor(state) { this.state = state; }
+  constructor(state, env) { this.state = state; this.env = env; }
 
   async fetch(request) {
     const url = new URL(request.url);
@@ -113,5 +113,33 @@ export class FortuneJob {
     }
     if (await this.state.storage.get(key) === data.day) await this.state.storage.delete(key);
     return Response.json({ released: true });
+  
+  // Retire jobs queued by older versions without making any remote AI calls.
+  // Drop stored photo payloads and release a reserved free-fortune quota.
+  async alarm() {
+    const job = await this.state.storage.get("job");
+    if (!job || job.status === "done" || job.status === "error") return;
+
+    if (job.deviceHash && this.env.FORTUNE_JOBS) {
+      const quotaStub = this.env.FORTUNE_JOBS.get(this.env.FORTUNE_JOBS.idFromName("daily-free-fal-limit-v1"));
+      try {
+        await quotaStub.fetch("https://fortune-job/quota/release", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ deviceHash: job.deviceHash, day: job.quotaDay || turkeyDayKey() })
+        });
+      } catch (error) {
+        console.error("Legacy job quota release failed:", String(error));
+      }
+    }
+
+    job.status = "error";
+    job.error = "Uzaktan fal üretimi kapatıldı. Yeni falını cihazında hazırlayabilirsin.";
+    job.failedAt = Date.now();
+    delete job.images;
+    delete job.deviceHash;
+    delete job.quotaDay;
+    await this.state.storage.put("job", job);
+  }
   }
 }

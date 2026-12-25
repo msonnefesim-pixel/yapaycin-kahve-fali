@@ -37,6 +37,8 @@ test("quota Durable Object keeps its existing class name and namespace migration
   const worker = read("backend/worker.js");
   const wrangler = read("wrangler.toml");
   assert.match(worker, /export class FortuneJob/);
+  assert.match(worker, /async alarm\(\)/);
+  assert.match(worker, /delete job\.images/);
   assert.match(worker, /used:" \+ data\.deviceHash/);
   assert.match(wrangler, /name = "FORTUNE_JOBS"/);
   assert.match(wrangler, /class_name = "FortuneJob"/);
