@@ -462,6 +462,7 @@ read.onclick=async()=>{
   if(!shown)throw new Error("Yerel fal sonucu ekranda açılamadı.");
   message.textContent='Falın cihazında hazırlandı. Fotoğrafların bu işlem için sunucuya yüklenmedi. ☕';
  }catch(localError){
+  await releaseDailyQuota(reservedDeviceId);
   message.textContent='Yerel fal hazırlığında sorun oluştu. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';
   read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
  }
