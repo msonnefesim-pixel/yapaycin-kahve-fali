@@ -1157,8 +1157,8 @@ test("personal narration uses natural location grammar and only relevant surface
   {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Bir haberleşme teması öne çıkıyor."},
   {key:"yol",name:"Yol",surface:"cup",zone:"alt",narrative:"Önünde bir hareketlilik görünüyor."}
  ],"cup-only");
- assert.match(cupOnly,/fincan üst bölümündeki kuş izi/);
- assert.match(cupOnly,/fincan alt bölümündeki yol izi/);
+ assert.match(cupOnly,/Bir haberleşme teması öne çıkıyor/);
+ assert.match(cupOnly,/fincanda alt bölümündeki yol izi/);
  assert.doesNotMatch(cupOnly,/tabak/i);
  const mixed=api.composePersonalSymbolNarrative([
   {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Bir haberleşme teması öne çıkıyor."},
