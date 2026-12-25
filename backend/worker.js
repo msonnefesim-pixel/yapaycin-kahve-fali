@@ -113,7 +113,8 @@ export class FortuneJob {
     }
     if (await this.state.storage.get(key) === data.day) await this.state.storage.delete(key);
     return Response.json({ released: true });
-  
+  }
+
   // Retire jobs queued by older versions without making any remote AI calls.
   // Drop stored photo payloads and release a reserved free-fortune quota.
   async alarm() {
@@ -140,6 +141,5 @@ export class FortuneJob {
     delete job.deviceHash;
     delete job.quotaDay;
     await this.state.storage.put("job", job);
-  }
   }
 }
