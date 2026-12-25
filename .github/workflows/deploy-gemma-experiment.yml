@@ -1,0 +1,29 @@
+name: Deploy isolated Gemma experiment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy-gemma:
+    if: github.ref == 'refs/heads/experiment/gemma4-first-test'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required secrets before deployment
+        env:
+          GEMMA_EXPERIMENT_TOKEN: ${{ secrets.GEMMA_EXPERIMENT_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test -n "$GEMMA_EXPERIMENT_TOKEN" || { echo "GEMMA_EXPERIMENT_TOKEN repository secret is missing"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "CLOUDFLARE_API_TOKEN repository secret is missing"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "CLOUDFLARE_ACCOUNT_ID repository secret is missing"; exit 1; }
+      - uses: actions/checkout@v4
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+      - name: Set private Gemma test token
+        env:
+          GEMMA_EXPERIMENT_TOKEN: ${{ secrets.GEMMA_EXPERIMENT_TOKEN }}
+        run: printf '%s' "$GEMMA_EXPERIMENT_TOKEN" | npx wrangler secret put GEMMA_EXPERIMENT_TOKEN --name yapaycin-gemma-deneme
