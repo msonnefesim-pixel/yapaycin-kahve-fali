@@ -1087,6 +1087,18 @@ test("training UI saves only user-confirmed real photos with a cup group and exp
 });
 
 
+test("animal symbols have distinct natural readings instead of one repeated template",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["tilki","geyik","aslan","kaplan","fil","zurafa","maymun","ayi","kurt","tavsan","kirpi","sincap","fare","kedi","keci","koyun","inek","boga","manda","domuz"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean),"all reviewed animal symbols must exist");
+ const narratives=selected.map(item=>item.narrative);
+ assert.equal(new Set(narratives).size,keys.length,"each reviewed animal must have its own reading");
+ assert.ok(narratives.every(value=>!/(?:ZÜRafa|AyI|TavŞAn|KeÇİ|BoĞA|EŞEk)/.test(value)),"animal names must not contain broken mixed capitalization");
+ assert.ok(narratives.every(value=>value.length>65),"each animal reading should be developed, not a short label");
+});
+
 test("personal narration removes duplicate marks and stays within four distinct detected readings",()=>{
  const {api}=engineWith();
  const items=[
