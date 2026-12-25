@@ -374,21 +374,38 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
 }
 
 
-function composePersonalSymbolNarrative(symbols){
+function personalSeedIndex(seed,length){
+ let hash=2166136261;
+ for(const char of String(seed||"")){hash^=char.charCodeAt(0);hash=Math.imul(hash,16777619);}
+ return length?((hash>>>0)%length):0;
+}
+function composePersonalSymbolNarrative(symbols,seed=""){
  const items=distinctSymbolReadings(symbols,6);
  if(!items.length)return "";
- const transitions=["Biraz ileride ","Aynı görüntünün yanında ","Bununla birlikte ","Bir başka ayrıntı da ","Son olarak "];
+ const openings=[
+  "Fincandaki izleri birlikte okuyunca ",
+  "Bu kez göze ilk çarpan ayrıntı şu: ",
+  "Şekillerin birbirine göre duruşunda ",
+  "Falın akışını ilk izden başlayarak okuyayım: "
+ ];
+ const transitions=[
+  ["Biraz ileride ","Aynı görüntünün devamında ","Sonraki izde "],
+  ["Bunun yanında ","Bir başka ayrıntıda ","Buradan sonra "],
+  ["Tabaktaki izlere geçtiğimde ","Fincanın başka bir bölümünde ","Görüntünün diğer tarafında "]
+ ];
+ const offset=personalSeedIndex(seed,openings.length);
  const parts=items.map((item,index)=>{
   const surface=item.surface==="plate"?"tabakta":"fincanda";
   const zone=item.zone?item.zone+" bölümünde":"görünen alanda";
   const name=String(item.name||"bir iz").toLocaleLowerCase("tr-TR");
   const sentence=String(item.narrative||item.reading||"").trim();
-  if(index===0)return sentence||surface+" "+zone+" "+name+" öne çıkıyor.";
+  if(index===0)return openings[offset]+(sentence||surface+" "+zone+" "+name+" öne çıkıyor.");
   const previous=items[index-1];
   const location=previous.surface===item.surface
    ?surface+" "+zone+" görünen "+name
    :(item.surface==="plate"?"Tabakta ":"Fincanda ")+zone+" görünen "+name;
-  const lead=transitions[Math.min(index-1,transitions.length-1)];
+  const group=Math.min(index-1,transitions.length-1);
+  const choices=transitions[group],lead=choices[personalSeedIndex(seed+":"+index,choices.length)];
   return lead+location+" de dikkatimi çekiyor. "+(sentence||name+" seçiliyor.");
  });
  return parts.join(" ");
@@ -397,9 +414,9 @@ async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes);
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
  const body=String(result.reading||"").trim();
- const detailed=composePersonalSymbolNarrative(symbols);
+ const detailed=composePersonalSymbolNarrative(symbols,Array.from(fingerprints||[]).join("|"));
  const reading=(detailed||body).replace(/\\s+/g," ").trim();
- return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:4};
+ return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:5};
 }
 
 const FAL_SOZLUGU={
