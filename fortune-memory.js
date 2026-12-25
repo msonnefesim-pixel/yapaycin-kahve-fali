@@ -441,9 +441,9 @@ function expandPersonalGeometryReading(result){
  const read=(key,zone)=>{
   let value=clean(s[key]);
   if(!value)return "";
-  const match=value.match(/(?:ana teması|öne çıkan konu|geleneksel yorum),?\s*([^.]*)\\./i);
+  const match=value.match(/(?:ana teması|öne çıkan konu|geleneksel yorum),?\s*([^.]*)[.]/i);
   const theme=match?match[1].replace(/ yönünde$/i,"").trim():"";
-  const meaningMatch=value.match(/,\s*([^.!?]+?)\s+temasını çağrıştırıyor\\./i);
+  const meaningMatch=value.match(/,\s*([^.!?]+?)\s+temasını çağrıştırıyor[.]/i);
   const meaning=meaningMatch?meaningMatch[1].trim():"";
   const identity=theme||meaning;
   if(identity&&themes.has(identity)&&["past","present","future","near"].includes(zone))return "";
