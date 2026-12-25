@@ -1053,21 +1053,20 @@ test("standard and personal fortune actions process photos locally without posti
 });
 
 
-test("standard and personal local readings reserve the daily quota and release it on failure",()=>{
+test("only the standard free reading reserves and releases the daily quota",()=>{
  const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
- const worker=fs.readFileSync(path.join(__dirname,"..","backend","worker.js"),"utf8");
- assert.ok(html.includes("async function reserveDailyQuota()"));
- assert.ok(html.includes("async function releaseDailyQuota(deviceId)"));
- for(const marker of ["read.onclick=async()=>{","personalRead.onclick=async()=>{"]){
-  const start=html.indexOf(marker);
-  const end=html.indexOf(marker.startsWith("read.")?"const personalFiles":"if('serviceWorker'",start);
-  assert.ok(start>=0&&end>start,"both local reading handlers must exist");
-  const handler=html.slice(start,end);
-  assert.ok(handler.includes("reserveDailyQuota()"),"each reading must reserve one daily use");
-  assert.ok(handler.includes("releaseDailyQuota(reservedDeviceId)"),"failed local processing must release the reservation");
- }
- assert.ok(worker.includes('url.pathname === "/quota/reserve"'));
- assert.ok(worker.includes('url.pathname === "/quota/release"'));
+ const standardStart=html.indexOf("read.onclick=async()=>{");
+ const personalStart=html.indexOf("personalRead.onclick=async()=>{");
+ const standardEnd=html.indexOf("const personalFiles",standardStart);
+ const personalEnd=html.indexOf("if('serviceWorker'",personalStart);
+ assert.ok(standardStart>=0&&standardEnd>standardStart);
+ assert.ok(personalStart>=0&&personalEnd>personalStart);
+ const standard=html.slice(standardStart,standardEnd);
+ const personal=html.slice(personalStart,personalEnd);
+ assert.ok(standard.includes("reserveDailyQuota()"));
+ assert.ok(standard.includes("releaseDailyQuota(reservedDeviceId)"));
+ assert.doesNotMatch(personal,/reserveDailyQuota|releaseDailyQuota|DAILY_QUOTA_MESSAGE/);
+ assert.ok(personal.includes("makePersonalOfflineReading"));
 });
 
 
