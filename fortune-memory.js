@@ -377,25 +377,14 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
 async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes);
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
- const allDomains=symbols.flatMap(item=>Array.isArray(item.domains)?item.domains:[]);
- const hasDomain=terms=>allDomains.some(domain=>terms.some(term=>String(domain).toLocaleLowerCase("tr-TR").includes(term)));
- const findSymbol=terms=>symbols.find(item=>(Array.isArray(item.domains)?item.domains:[]).some(domain=>terms.some(term=>String(domain).toLocaleLowerCase("tr-TR").includes(term))));
- const describe=(item)=>item?item.narrative:"";
- const money=findSymbol(["kazanç","bereket","kısmet","para","ödeme"]);
- const love=findSymbol(["aşk","sevgi","duygusal","bağlılık","barışma","gönül"]);
- const work=findSymbol(["iş","emek","başarı","ilerleme","hedef","anlaşma","fırsat"]);
- const sections=[];
- if(money)sections.push(describe(money)+" Bu işaretin maddi taraftaki karşılığı, eline geçecek bir fırsatı dikkatle değerlendirmek ve şartları netleştirmek olabilir.");
- else sections.push("Maddi konularda fincanda doğrudan kazanç ya da ödeme diye okunabilecek belirgin bir sembol seçilmedi. Bu nedenle kesin bir para haberi uydurmuyorum; yine de önündeki küçük fırsatları ve bekleyen işleri dikkatle değerlendirmen gerektiğini düşündüren genel hareketlilik var.");
- if(love)sections.push(describe(love)+" Gönül tarafında acele etmektense karşılıklı sözlere ve davranışlara bakman, bu sürecin nereye gittiğini daha iyi anlamanı sağlayabilir.");
- else sections.push("Gönül işlerinde belirgin bir kalp ya da ilişki sembolü öne çıkmadığı için hayatında biri varmış gibi varsayım yapmıyorum. Yine de fincandaki iletişim ve yakınlaşma izleri, duygularını açıkça konuşmanın önem kazanabileceğini anlatıyor.");
- if(work)sections.push(describe(work)+" İş hayatında küçük ama sağlam adımların, şartlarını iyi tarttığın bir görüşmenin veya tamamlanmayı bekleyen bir işin öne çıkması mümkün.");
- else sections.push("İş hayatında doğrudan bir meslek veya işaret seçilmedi; bu yüzden yeni iş ya da terfi sözü vermiyorum. Fincanın genelindeki ilerleme ve karar teması, mevcut bir işi adım adım toparlamaya ve fırsatları acele etmeden tartmaya işaret ediyor.");
- const opening="Şimdi fincanına biraz daha yakından, yalnızca tek bir şekle değil bütün izlerin birbirine nasıl bağlandığına bakarak yorumlayalım. ";
  const body=String(result.reading||"").trim();
- const closing=" Bütün bu işaretleri birlikte düşündüğümde, önündeki dönemde en çok işine yarayacak şeyin acele karar vermeden gelen haberleri, teklifleri ve konuşmaları kendi şartlarınla değerlendirmek olduğunu hissediyorum. Fincanın anlattığı hikâye tek bir büyük olaydan çok, birbirini tamamlayan küçük gelişmelerin zamanla netleşmesi gibi. ☕";
- const reading=[opening,body,...sections,closing].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();
- return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:1};
+ const opening="Şimdi fincanına ve tabağına birlikte, görünen izlerin birbirleriyle kurduğu bağlantıya bakarak daha ayrıntılı bakalım. ";
+ const bridge=symbols.length
+  ?" Birden fazla işaret varsa bunları birbirinden kopuk değil, aynı hikâyenin parçaları olarak değerlendirmek gerekir. Her sembolün fincandaki yeri ve diğer izlerle ilişkisi yorumun yönünü belirliyor."
+  :" Bu fotoğraflarda güvenilir bir sembol eşleşmesi çıkmadığı için belirli bir şekil, para haberi, aşk gelişmesi ya da iş fırsatı varmış gibi anlatmayacağım. Görüntüden çıkarılabilen genel izlerle yetiniyorum.";
+ const closing=" Falın anlattığı anlam, görünen işaretlerin sınırları içinde kalıyor; yeni bir sembol ortaya çıkmadan başka bir olayın olacağını kesinmiş gibi söylemiyorum. ☕";
+ const reading=[opening,body,bridge,closing].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();
+ return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:2};
 }
 
 const FAL_SOZLUGU={
