@@ -400,7 +400,7 @@ async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
   ?" İşaretlerin yerleri de önemli; aynı yüzeyde yan yana görünen izleri ve fincanla tabak arasında tekrar eden şekilleri birlikte değerlendirdim."
   :" Güvenilir bir sembol eşleşmesi bulunmadığından belirli bir şekil ya da olay uydurmuyorum. Yorum, fotoğraflardan ölçülebilen genel izlerle sınırlı kalıyor.";
  const closing=" Görünen işaretlerin dışında kesin bir gelişme vaat etmiyorum; fincanın anlattığını olduğu gibi, abartmadan aktarıyorum. ☕";
- const reading=[opening,detailed||body,bridge,closing].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();
+ const reading=[opening,detailed||body,bridge,closing].filter(Boolean).join(" ").replace(/\s+/g," ").trim();
  return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:3};
 }
 
