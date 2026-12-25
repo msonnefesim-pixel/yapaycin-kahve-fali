@@ -356,6 +356,26 @@ require("../fortune-memory.js");
 
 const memory = globalThis.YaPaYCiNFalMemory;
 
+// Y196: each plant/tree symbol must have its own anatomical visual cues.
+// Generic shared plant descriptions are not acceptable for symbol separation.
+const plantVisualKeys = ["agac","cam_agaci","palmiye","zeytin_dali","asma","uzum_salkimi","gul","pap_bag","orkide","lale","papatya","menekse","aycicegi","lavanta","kaktus","diken","yonca_yapragi","mese_yapragi","akcaagac_yapragi","dal","kurumus_dal","filiz","tohum","kozalak","mant_ar","cicek_tomurcugu","cicek_buketi","cali","orman","cimen","bugday_basagi","basak","hasat_demeti","meyve_agaci","palamut","hindistan_cevizi"];
+const plantDictionary = new Map(memory.getFortuneDictionary().map(item => [item.key, item]));
+assert.equal(plantVisualKeys.length, 36);
+const plantHintFingerprints = new Set();
+for (const key of plantVisualKeys) {
+  const symbol = plantDictionary.get(key);
+  assert.ok(symbol, `Missing plant/tree symbol: ${key}`);
+  assert.equal(symbol.shapeHints.length, 3, `${key} must have three visual cues`);
+  assert.ok(symbol.shapeHints.every(hint => typeof hint === "string" && hint.length >= 18),
+    `${key} has an incomplete visual cue`);
+  assert.ok(!symbol.shapeHints.some(hint => /kök, gövde, dal, yaprak veya taç biçimli uzantılar/i.test(hint)),
+    `${key} still uses the generic plant description`);
+  const fingerprint = symbol.shapeHints.join("|");
+  assert.ok(!plantHintFingerprints.has(fingerprint), `${key} duplicates another plant visual description`);
+  plantHintFingerprints.add(fingerprint);
+}
+
+
 // A synthetic, clearly bounded ellipse must remain detectable after edge
 // support is normalized by the samples that actually fit on the canvas.
 const ellipseGray = new Float32Array(96 * 96).fill(220);
