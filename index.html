@@ -532,7 +532,7 @@ personalRead.onclick=async()=>{
   personalFingerprints=await YaPaYCiNFalMemory.fingerprintFiles(personalFiles);
   const previous=YaPaYCiNFalMemory.findRepeat(personalFingerprints);
   if(previous)throw new Error("Bu fincanı daha önce "+YaPaYCiNFalMemory.dateLabel(previous)+" tarihinde yorumlamıştık. Aynı fincana yeni bir hikâye uydurmak istemiyorum. ☕");
-  const localResult=await YaPaYCiNFalMemory.makeOfflineReading(personalFiles,personalFingerprints);
+  const localResult=await YaPaYCiNFalMemory.makePersonalOfflineReading(personalFiles,personalFingerprints);
   const shown=displayFortuneResult(localResult,personalFingerprints,"personal");
   if(!shown)throw new Error("Yerel fal sonucu ekranda açılamadı.");
   personalMessage.textContent="Kişiye özel falın cihazında hazırlandı. Fotoğrafların sunucuya yüklenmedi. ☕";
