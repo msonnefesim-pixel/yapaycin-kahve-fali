@@ -462,7 +462,6 @@ read.onclick=async()=>{
   if(!shown)throw new Error("Yerel fal sonucu ekranda açılamadı.");
   message.textContent='Falın cihazında hazırlandı. Fotoğrafların bu işlem için sunucuya yüklenmedi. ☕';
  }catch(localError){
-  await releaseDailyQuota(reservedDeviceId);
   message.textContent='Yerel fal hazırlığında sorun oluştu. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';
   read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
  }
@@ -481,8 +480,8 @@ document.querySelector("#personalCamera").addEventListener("change",e=>{addPerso
 document.querySelector("#personalPicker").addEventListener("change",e=>{addPersonalPhotos(e.target.files);e.target.value="";});
 personalRead.onclick=async()=>{
  if(personalFiles.length<3||personalFiles.length>6){personalMessage.textContent="En az 3, en fazla 6 fotoğraf gerekli.";return;}
- let reservedDeviceId="";
- try{reservedDeviceId=await reserveDailyQuota();}catch(quotaError){personalMessage.textContent=quotaError.message||DAILY_QUOTA_MESSAGE;personalRead.disabled=personalFiles.length<3;return;}
+ // Kişiye özel fal ücretsiz günlük fal kotasından bağımsızdır.
+ // Google Play Billing etkinleştiğinde erişim ayrıca satın alma ile doğrulanacaktır.
  personalRead.disabled=true;personalRead.textContent="☕ Falın hazırlanıyor...";
  personalMessage.textContent="☕ Fotoğrafların cihazında inceleniyor; fincan görselleri sunucuya gönderilmiyor…";
  try{
