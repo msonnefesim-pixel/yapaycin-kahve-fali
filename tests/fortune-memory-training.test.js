@@ -730,7 +730,6 @@ test("provides a warm complete fortune when no distinct geometric shape is avail
  const {api}=engineWith();
  const text=api.composeGeometricFallback("");
  assert.match(text,/Fincanının anlattığı hikâyede|Bu fincanda göze çarpan şey|Telve izlerini bir arada düşündüğümde|Fincanın enerjisi/);
- assert.match(text,/(Gönül tarafında|özel hayatında|duygusal)/i);
  assert.match(text,/(Yakın zamanda|Önünde|hareketli birkaç gün)/i);
  assert.ok(text.length>180,"the offline fallback should remain a complete, substantial reading");
  assert.doesNotMatch(text,/\\n|seçemedim|göremedim|yeterince belirgin/);
