@@ -208,7 +208,7 @@ assert.ok(worker.includes("yapaycin-web-v118"));
 // It must reject a previously used cup before analysis and must not create or
 // poll a Gemini-backed Worker job. Daily quota reservation remains separate.
 const personalHandlerStart = html.indexOf('personalRead.onclick=async()=>{');
-const personalHandlerEnd = html.indexOf('\n }\n\n if(\'serviceWorker\'in navigator)', personalHandlerStart);
+const personalHandlerEnd = html.indexOf('\n}\n\nif(\'serviceWorker\'in navigator)', personalHandlerStart);
 assert.ok(personalHandlerStart >= 0, "Personal fortune handler must exist.");
 assert.ok(personalHandlerEnd > personalHandlerStart, "Personal fortune handler must have a bounded body.");
 const personalHandler = html.slice(personalHandlerStart, personalHandlerEnd);
