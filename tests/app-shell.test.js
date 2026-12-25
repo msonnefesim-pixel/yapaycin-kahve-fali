@@ -1,0 +1,16 @@
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const html=fs.readFileSync("index.html","utf8");
+assert.match(html,/<section class="tarot-view" id="tarotView">/);
+assert.match(html,/id="drawDailyTarot"/);
+assert.match(html,/id="calculateNumerology"/);
+assert.match(html,/id="gamesView"/);
+assert.match(html,/id="settingsView"/);
+assert.match(html,/tarot-engine\.js/);
+assert.match(html,/numerology-engine\.js/);
+assert.doesNotMatch(html,/<section[^>]*id="gemmaExperimentPanel"[^>]*>(?![\\s\\S]*?hidden)/);
+const scripts=[...html.matchAll(/<script(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+assert.ok(scripts.length>0,"inline scripts should exist");
+for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i][1],{filename:"index-inline-"+i+".js"});
+console.log("App shell checks passed: Tarot UI, daily card, numerology, preserved games/settings, inline JS syntax.");
