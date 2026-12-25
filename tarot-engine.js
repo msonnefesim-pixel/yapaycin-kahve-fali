@@ -25,6 +25,30 @@ const major=[
 ["Mahkeme","uyanış, değerlendirme ve yeni karar","kendini yargılama, geçmişe takılma ve çağrıyı erteleme"],
 ["Dünya","tamamlanma, bütünlük ve emeğin karşılığı","yarım kalan iş, son adımı geciktirme ve kapanış ihtiyacı"]
 ];
+const majorStories=[
+["Önünde yeni bir sayfa açma isteği var; bilinmeyene adım atarken merakını koru ama sonuçlarını düşünmeden söz verme.","Yeni başlangıç arzusu dağınıklığa dönüşmüş olabilir; önce neyi denemek istediğini netleştir."],
+["Elindeki becerileri doğru bir araya getirirsen düşündüğünden fazlasını yapabilirsin; niyetini somut bir plana dönüştür.","Gücünü dağıtan işler veya kendinden şüphe etme öne çıkıyor; sahip olduğun imkânları yeniden toparla."],
+["Her cevap dışarıda değil; sezgini dinle ve henüz açıklığa kavuşmamış konularda acele karar verme.","İç sesini bastırmak veya belirsizliği büyütmek seni yoruyor; duyduklarını ve hissettiklerini sakin biçimde ayır."],
+["Beslediğin bir fikir, ilişki veya emek verdiğin iş gelişme potansiyeli taşıyor; büyümesi için bakım ve sabır gerekiyor.","Başkalarına yetişirken kendi ihtiyaçlarını geri plana atmış olabilirsin; önce kendi kaynaklarını tazele."],
+["Düzen kurmak ve sorumluluk almak güven sağlayabilir; sağlam sınırlar koyarken esnekliği kaybetme.","Her şeyi kontrol etme çabası ilişkileri veya işleri sıkıştırıyor; güvenmeyi ve görev paylaşmayı dene."],
+["Deneyimden öğrenmek ve güvenilir birinden fikir almak yararlı olabilir; yine de sana uymayan kalıpları sorgula.","Sırf alışılmış olduğu için bir yolu sürdürme; kendi değerlerinle gerçekten örtüşüp örtüşmediğine bak."],
+["Bir ilişki, ortaklık veya önemli seçim gündemde; yalnızca çekime değil, paylaşılan değerlere de dikkat et.","Kararsızlık ya da uyumsuz beklentiler bağı zorluyor; açıkça konuşmadan kesin sonuca varma."],
+["İlerlemenin anahtarı yönünü belirlemek; dikkatini dağıtan şeyleri azaltıp kararlı ama ölçülü hareket et.","Aynı anda birçok yöne çekilmek ilerlemeyi zorlaştırıyor; kontrol edebileceğin tek bir hedef seç."],
+["Zor bir durumda sertleşmeden de güçlü kalabilirsin; sabır ve öz güven, baskıdan daha etkili olacak.","Kendine güvenin azalmış veya duygularını bastırıyor olabilirsin; gücünü dinlenerek ve destek alarak yenile."],
+["Bir süre geri çekilip düşünmek, kendi cevabını duymana yardım edebilir; yalnızlığı kalıcı bir duvara dönüştürme.","İçe kapanmak çözüm üretmiyor olabilir; güvendiğin biriyle konuşup yeniden bağlantı kur."],
+["Koşullar değişirken beklenmedik bir fırsat doğabilir; değişime uyum sağla ama kontrolün dışındaki şeyleri zorlamaya çalışma.","Tekrarlayan bir döngü seni aynı noktaya getiriyor olabilir; bu kez farklı yapabileceğin küçük seçimi fark et."],
+["Bir kararın sonuçlarıyla dürüstçe yüzleşme zamanı; adil olmak kadar kendi payını kabul etmek de önemli.","Eksik bilgi veya haksızlık hissi kararını etkiliyor olabilir; varsayımları kontrol edip sorumluluğu netleştir."],
+["Şimdilik beklemek boşa zaman kaybı değil; olaya başka açıdan bakınca yeni bir çözüm görebilirsin.","Sırf alışkanlık veya inat yüzünden beklemeyi sürdürme; neyin değişmesini beklediğini kendine sor."],
+["Bir dönemi kapatmak yeni bir alan açabilir; bitişi başarısızlık değil, dönüşümün parçası olarak gör.","Değişmesi gerekeni tutmak yorgunluğu uzatıyor; bırakmaya hazır olmadığın şeyi bile dürüstçe adlandır."],
+["Acele etmeden iki farklı ihtiyacı uzlaştırabilirsin; küçük ve dengeli adımlar kalıcı rahatlama getirebilir.","Aşırılıklar ritmini bozuyor; her şeyi hemen çözmek yerine ölçüyü ve sabrı yeniden kur."],
+["Seni bağlayan alışkanlıkları, korkuları veya güç mücadelelerini fark et; seçim alanın sandığından geniş olabilir.","Bir döngünün seni eskisi kadar yönetmesine izin vermemeye başlıyorsun; sınır koymak için destek al."],
+["Sağlam sandığın bir düşünce veya düzen sarsılabilir; gerçeği görmek zor olsa da daha dürüst bir temel kurmana yardım eder.","Değişimin işaretlerini ertelemek baskıyı artırabilir; küçük bir düzeltmeyi büyük bir krize dönüşmeden yap."],
+["Umut ve ilham yeniden güç kazanıyor; iyileşme yavaş ilerlese de kendine güvenmek için nedenlerin var.","Hayal kırıklığı geleceği bütünüyle karartmasın; kendine şefkat gösterip küçük bir umut kaynağı bul."],
+["Her şey göründüğü kadar açık olmayabilir; sezgini dinlerken korkularının hikâyeyi büyütmesine izin verme.","Belirsizliğin içinden bazı gerçekler seçilmeye başlıyor; duygu ile kanıtı ayırarak ilerle."],
+["Daha açık, canlı ve görünür bir dönem mümkün; sevincini paylaş ve başarıyı olduğu gibi kabul et.","Beklentilerin yüksek olduğu için güzel gelişmeleri küçümsüyor olabilirsin; küçük ilerlemeyi de kutla."],
+["Geçmiş kararları değerlendirip yeni bir sayfa açma çağrısı var; kendini suçlamak yerine öğrendiğini kullan.","Kendini sürekli yargılamak ilerlemeyi geciktiriyor; geçmişi değiştiremezsin ama bugünkü cevabını seçebilirsin."],
+["Uzun süredir emek verdiğin bir süreç tamamlanma eşiğine gelebilir; son adımı atıp kazanımını sahiplen.","Bir işin kapanışı gecikiyor olabilir; eksik parçayı belirleyip tamamlanmaya izin ver."]
+];
 const suits=[
 {name:"Değnekler",element:"ateş",domain:"tutku, girişim, yaratıcılık ve kariyer",up:[
 "Yeni bir fikir veya girişim için güçlü kıvılcım var; hevesini somut bir ilk adıma dönüştür.",
@@ -152,7 +176,7 @@ const suits=[
 ]}
 ];
 const cards=[];
-major.forEach((m,i)=>cards.push({id:"major-"+i,name:m[0],arcana:"Büyük Arkana",number:i,keywords:m[1],upright:m[1],reversed:m[2],domains:{love:m[1],money:m[1],work:m[1],life:m[1]}}));
+major.forEach((m,i)=>cards.push({id:"major-"+i,name:m[0],arcana:"Büyük Arkana",number:i,keywords:m[1],upright:majorStories[i][0],reversed:majorStories[i][1],domains:{love:m[1],money:m[1],work:m[1],life:m[1]}}));
 suits.forEach((s,si)=>s.up.forEach((up,ri)=>{
  const rank=["As","İki","Üç","Dört","Beş","Altı","Yedi","Sekiz","Dokuz","On","Uşak","Şövalye","Kraliçe","Kral"][ri];
  cards.push({id:"minor-"+si+"-"+ri,name:s.name+" "+rank,arcana:"Küçük Arkana",suit:s.name,element:s.element,number:ri+1,keywords:s.domain,upright:up,reversed:s.rev[ri],domains:{love:s.domain,money:s.domain,work:s.domain,life:s.domain}});
