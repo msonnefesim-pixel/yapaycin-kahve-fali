@@ -261,10 +261,7 @@ const rectangularSaucerEvidence = engine.extractEvidence([{
 }], ["plate"]);
 assert.deepEqual(rectangularSaucerEvidence.evidence.map(item => item.zone), ["center", "edge"]);
 
-// The rectangular mask includes its interior and excludes points outside the rim.
-assert.equal(syntheticRectangle.mask[48 * 96 + 48], 1);
-assert.equal(syntheticRectangle.mask[10 * 96 + 48], 0);
-assert.equal(memory.detectInteriorRectangle(new Float32Array(95 * 96), 96).detected, false);
+
 
 const rectangularCupEvidence = engine.extractEvidence([{
   surfaceDetected: true,
@@ -279,15 +276,9 @@ const rectangularCupEvidence = engine.extractEvidence([{
 assert.deepEqual(rectangularCupEvidence.evidence.map(item => item.zone), ["upper", "middle", "lower"]);
 assert.ok(rectangularCupEvidence.evidence.every(item => item.surface === "cup"));
 
-// The combined detector must keep the ellipse path available for round rims.
-const genericEllipse = memory.detectInteriorSurface(ellipseGray, 96);
-assert.equal(genericEllipse.detected, true);
-assert.equal(genericEllipse.kind, "ellipse");
-assert.ok(genericEllipse.mask instanceof Uint8Array);
 
-// A clipped rectangular boundary must not be accepted from only a few visible sides.
-const clippedRectangleGray = makeRectangleSurface(8, 48, 30, 24);
-assert.equal(memory.detectInteriorRectangle(clippedRectangleGray, 96).detected, false);
+
+
 
 
 // Y172: marker coordinates are normalized against a square analysis canvas.
@@ -368,6 +359,21 @@ assert.ok(syntheticRectangle.confidence >= 0.55);
 const genericRectangle = memory.detectInteriorSurface(syntheticRectangleGray, 96);
 assert.equal(genericRectangle.detected, true);
 assert.equal(genericRectangle.kind, "rectangle");
+
+// The rectangular mask includes its interior and excludes points outside the rim.
+assert.equal(syntheticRectangle.mask[48 * 96 + 48], 1);
+assert.equal(syntheticRectangle.mask[10 * 96 + 48], 0);
+assert.equal(memory.detectInteriorRectangle(new Float32Array(95 * 96), 96).detected, false);
+
+// The combined detector must keep the ellipse path available for round rims.
+const genericEllipse = memory.detectInteriorSurface(ellipseGray, 96);
+assert.equal(genericEllipse.detected, true);
+assert.equal(genericEllipse.kind, "ellipse");
+assert.ok(genericEllipse.mask instanceof Uint8Array);
+
+// A clipped rectangular boundary must not be accepted from only a few visible sides.
+const clippedRectangleGray = makeRectangleSurface(8, 48, 30, 24);
+assert.equal(memory.detectInteriorRectangle(clippedRectangleGray, 96).detected, false);
 
 function makeRectangleSurface(cx, cy, halfWidth, halfHeight) {
   const gray = new Float32Array(96 * 96).fill(220);
