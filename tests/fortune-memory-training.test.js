@@ -1293,6 +1293,20 @@ test("sea and water symbols have distinct anatomy-specific shapes and narratives
  assert.equal(new Set(selected.map(item=>item.narrative)).size,keys.length,"sea narratives must be unique");
 });
 
+
+test("sea and maritime symbols have distinct concrete visual shape cues",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["yunus","balina","kopek_baligi","denizati","deniz_yildizi","denizanasi","kaplumbaga","istiridye","midye","istakoz","yengec","karides","ahtapot","kalamar","deniz_kabugu","inci","mercan","deniz_yosunu","balik_kilcigi","balik_agi","deniz_feneri","capa","samandira","deniz_dalgasi","deniz_kopugu"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean));
+ for(const item of selected){
+  assert.equal(item.shapeHints.length,3,item.key+" needs three visual cues");
+  assert.ok(item.shapeHints.every(hint=>hint.length>=12),item.key+" cues must be descriptive");
+ }
+ assert.equal(new Set(selected.map(item=>item.shapeHints.join("|"))).size,keys.length,"sea symbol shape cues must be unique");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
