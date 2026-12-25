@@ -1140,7 +1140,7 @@ test("personal narration follows only detected symbol narratives and their cup o
   {key:"kalp",name:"Kalp",surface:"plate",zone:"kenar",narrative:"Tabakta kenardaki kalp izi duygusal yakınlığı anlatıyor."}
  ]);
  assert.match(first,/Fincanda üst bölümde kuş izi haberleşmeyi anlatıyor/);
- assert.match(first,/Tabakta kenar bölümünde görünen kalp de dikkatimi çekiyor/);
+ assert.match(first,/tabakta kenarındaki kalp izi de dikkatimi çekiyor/);
  assert.match(first,/Tabakta kenardaki kalp izi duygusal yakınlığı anlatıyor/);
  assert.doesNotMatch(first,/para|iş fırsatı|kesin/);
  const second=api.composePersonalSymbolNarrative([
@@ -1150,6 +1150,22 @@ test("personal narration follows only detected symbol narratives and their cup o
  assert.match(second,/alt bölümde/);
 });
 
+
+test("personal narration uses natural location grammar and only relevant surface transitions",()=>{
+ const {api}=engineWith();
+ const cupOnly=api.composePersonalSymbolNarrative([
+  {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Bir haberleşme teması öne çıkıyor."},
+  {key:"yol",name:"Yol",surface:"cup",zone:"alt",narrative:"Önünde bir hareketlilik görünüyor."}
+ ],"cup-only");
+ assert.match(cupOnly,/fincan üst bölümündeki kuş izi/);
+ assert.match(cupOnly,/fincan alt bölümündeki yol izi/);
+ assert.doesNotMatch(cupOnly,/tabak/i);
+ const mixed=api.composePersonalSymbolNarrative([
+  {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Bir haberleşme teması öne çıkıyor."},
+  {key:"kalp",name:"Kalp",surface:"plate",zone:"kenar",narrative:"Gönül tarafında konuşulmayı bekleyen bir duygu var."}
+ ],"mixed");
+ assert.match(mixed,/Tabaktaki izlere geçtiğimde tabakta kenarındaki kalp izi/);
+});
 
 test("personal fortune narration varies its flow by photo while preserving detected meanings",()=>{
  const {api}=engineWith();
