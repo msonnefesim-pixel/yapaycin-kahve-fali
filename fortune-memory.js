@@ -938,3 +938,5 @@ window.YaPaYCiNFalMemory={scoreNearestSamples,buildDetectedSymbolReadings,distin
 // Human and personal symbol visual cues are individually described for recognition.
 
 // Visual cue audit revision includes the complete human/personal symbol regression set.
+
+// Y197 visual cue audit: core symbol descriptions are covered by regression tests.
