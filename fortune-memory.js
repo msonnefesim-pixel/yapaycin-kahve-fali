@@ -463,6 +463,7 @@ function expandPersonalGeometryReading(result){
   if(zone==="future")paragraphs.push("Fincanın ağız kısmına doğru yükselen izlerde "+detail+" hareketi beliriyor. Beklediğin bir haber, görüşme veya küçük bir gelişme, önündeki konunun yeniden ilerlemesine yardımcı olabilir.");
   if(zone==="money")paragraphs.push("Maddi tarafta "+detail+" çağrışımı öne çıkıyor. Bekleyen bir ödeme ya da işle ilgili bir fırsat varsa ayrıntıları konuşup şartları netleştirmen rahatlatıcı olabilir.");
   if(zone==="near")paragraphs.push("Tabaktaki iz, fincanda başlayan hikâyenin yakın çevrene ve günlük düzenine yansıyan tarafını tamamlıyor. Yakınlarından biriyle yapılacak açık bir konuşma bazı taşları yerine oturtabilir.");
+  if(zone==="love")paragraphs.push("Gönül tarafında "+detail+" çağrışımı, duyguların karşılıklı ve açık biçimde konuşulacağı bir dönemi anlatıyor. Sana iyi gelen yakınlığı fark et; karşındakinin davranışlarına da zaman tanı.");
   return true;
  };
  add(pastTheme,meaningFor("past"),"past");
@@ -483,9 +484,9 @@ async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const detailed=composePersonalSymbolNarrative(symbols,Array.from(fingerprints||[]).join("|"));
  const geometry=String(result.sections&&result.sections.localGeometry||"").trim();
  const expanded=geometry?expandPersonalGeometryReading(result):"";
- const combined=detailed?[geometry,detailed].filter(Boolean).join(" "):(expanded||String(result.reading||"").trim());
+ const combined=expanded?[expanded,detailed].filter(Boolean).join(" "):(detailed||String(result.reading||"").trim());
  const reading=combined.replace(/[ \t]+/g," ").trim();
- return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:6};
+ return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:7};
 }
 
 const FAL_SOZLUGU={
