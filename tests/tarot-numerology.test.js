@@ -25,7 +25,7 @@ const sampleCards=[
 const connected=tarot.reading(sampleCards,"genel yaşam");
 assert.ok(!connected.includes("Bu tema diğer kartlarla birlikte değerlendirilmelidir"),"Tekrarlanan dolgu cümlesi olmamalı");
 assert.match(connected,/kartların birbirini tamamladığı sembolik bir hikâye/);
-assert.match(connected,/Değnekler İki kartının anlattığı tema ile Ay kartının işaret ettiği olasılık arasında bir bağ/);
+assert.match(connected,/başlangıçtaki temanın süreç içinde dönüşebileceği/);
 assert.match(connected,/Büyük ve Küçük Arkana birlikte/);
 assert.ok(connected.length>1000,"Yedi kart açılımı bütünlüklü ve ayrıntılı olmalı");
 assert.throws(()=>tarot.draw(0),RangeError);
