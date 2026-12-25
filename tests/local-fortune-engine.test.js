@@ -176,7 +176,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const worker = fs.readFileSync(path.join(__dirname, "..", "sw.js"), "utf8");
 const memorySource = fs.readFileSync(path.join(__dirname, "..", "fortune-memory.js"), "utf8");
 
-// Y185: verify the local composer is loaded by the app and actually participates
+// Y186: verify the local composer is loaded by the app and actually participates
 // in offline readings; the integration audit must not regress to a script-only check.
 assert.match(html, /<script src="\.\/local-fortune-engine\.js\?v=Y182"><\/script>/);
 assert.match(memorySource, /function buildLocalGeometryReading\(metrics,photoTypes=\[\],engine=window\.YaPaYCiNLocalFortune\)/);
@@ -185,7 +185,7 @@ assert.match(memorySource, /engine\.compose\(extracted\.evidence\)/);
 assert.match(memorySource, /const localGeometryReading=buildLocalGeometryReading\(metrics,resolvedPhotoTypes\)/);
 assert.match(memorySource, /if\(localGeometryReading\)return \[localGeometryReading,symbolNarrative\]\.filter\(Boolean\)\.join\(" "\)\+" ☕"/);
 assert.match(memorySource, /if\(!symbolReadings\.length\)return composeGeometricFallback\("",fingerprints\)/);
-assert.match(memorySource, /const combined=detailed\?\[geometry,detailed\]\.filter\(Boolean\)\.join\(" "\):body/);
+assert.ok(memorySource.includes('const expanded=geometry?expandPersonalGeometryReading(result):""'));
 assert.match(memorySource, /catch\(error\)\{\s*\/\/ Optional geometry commentary must never break the primary offline reading\.\s*return "";/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.ok(worker.includes("./games.js?v=5"));
@@ -202,9 +202,9 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 
 assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.match(html, /fortune-memory\.js\?v=Y185/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y185"));
-assert.ok(worker.includes("yapaycin-web-v121"));
+assert.match(html, /fortune-memory\.js\?v=Y186/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y186"));
+assert.ok(worker.includes("yapaycin-web-v122"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
 // It must reject a previously used cup before analysis and must not create or
@@ -252,7 +252,7 @@ assert.equal(missingCupGeometry.skippedCup, 1);
 assert.match(html, /localGeometry:"Yerel geometrik yorum"/);
 assert.match(html, /localGeometry:"Local geometric reading"/);
 assert.match(html, /\["past","present","future","money","love","nearFuture","localGeometry"\]/);
-assert.ok(worker.includes("yapaycin-web-v121"));
+assert.ok(worker.includes("yapaycin-web-v122"));
 
 
 // Y172: offline photo annotations must be carried into the visible photo markers.
@@ -341,9 +341,9 @@ assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y185"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y186"));
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.ok(worker.includes("yapaycin-web-v121"));
+assert.ok(worker.includes("yapaycin-web-v122"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
