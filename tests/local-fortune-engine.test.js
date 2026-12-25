@@ -271,6 +271,23 @@ const rectangularCupEvidence = engine.extractEvidence([{
   ]
 }], ["cup"]);
 assert.deepEqual(rectangularCupEvidence.evidence.map(item => item.zone), ["upper", "lower"]);
+assert.equal(rectangularCupEvidence.skippedCup, 0);
+
+// The rectangular mask includes its interior and excludes points outside the rim.
+assert.equal(syntheticRectangle.mask[48 * 96 + 48], 1);
+assert.equal(syntheticRectangle.mask[10 * 96 + 48], 0);
+assert.equal(memory.detectInteriorRectangle(new Float32Array(95 * 96), 96).detected, false);
+
+const rectangularCupEvidence = engine.extractEvidence([{
+  surfaceDetected: true,
+  surfaceConfidence: 0.95,
+  surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 26, kind: "rectangle" },
+  marks: [
+    { label: "Uzun-ince telve alanı", confidence: 0.9, x: 500, y: 180 },
+    { label: "Düzensiz telve alanı", confidence: 0.9, x: 500, y: 820 }
+  ]
+}], ["cup"]);
+assert.deepEqual(rectangularCupEvidence.evidence.map(item => item.zone), ["upper", "lower"]);
 assert.equal(rectangularCupEvidence.evidence.every(item => item.surface === "cup"), true);
 
 // Ellipse and rectangle selection must retain their own geometry tags.
