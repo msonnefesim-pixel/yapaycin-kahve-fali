@@ -360,13 +360,17 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[],symbolLimit=4
  const localGeometryReading=buildLocalGeometryReading(metrics,photoTypes);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nTanıma yerel en yakın-örnek karşılaştırmasıdır; sinir ağı veya doğrulanmış genel model değildir. Bir sembol için aynı yüzeyde en az dört gerçek etiketli örnek ve karşılaştırma için en az iki sembol sınıfı gerekir. Yetersiz veya belirsiz eşleşmeler reddedilir.";
  const composeReading=()=>{
-  if(!symbolReadings.length)return composeGeometricFallback(localGeometryReading,fingerprints);
-  const parts=symbolReadings.map((item,index)=>{
+  const symbolNarrative=symbolReadings.map((item,index)=>{
    const place=(item.surface==="plate"?"Tabakta":"Fincanda")+(item.zone? " "+item.zone+" bölümde":"");
    const entry=FAL_SOZLUGU[item.key];
    return (index===0?"İlk olarak ":"Bunun yanında ")+place+" "+item.name.toLocaleLowerCase("tr-TR")+" sembolü öne çıkıyor. "+(entry?entry.narrative:item.reading);
-  });
-  return parts.join(" ")+" ☕";
+  }).join(" ");
+  // The local geometry engine is the primary narrator whenever it has
+  // enough independent, high-confidence evidence. Learned symbols enrich it.
+  if(localGeometryReading)return [localGeometryReading,symbolNarrative].filter(Boolean).join(" ")+" ☕";
+  // Preserve the established fallback wording when evidence is insufficient.
+  if(!symbolReadings.length)return composeGeometricFallback("",fingerprints);
+  return symbolNarrative+" ☕";
  };
  const reading=composeReading();
  const sections={present:reading,localGeometry:localGeometryReading};
@@ -418,7 +422,9 @@ async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
  const body=String(result.reading||"").trim();
  const detailed=composePersonalSymbolNarrative(symbols,Array.from(fingerprints||[]).join("|"));
- const reading=(detailed||body).replace(/\\s+/g," ").trim();
+ const geometry=String(result.sections&&result.sections.localGeometry||"").trim();
+ const combined=detailed?[geometry,detailed].filter(Boolean).join(" "):body;
+ const reading=combined.replace(/\\s+/g," ").trim();
  return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:5};
 }
 

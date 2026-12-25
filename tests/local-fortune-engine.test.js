@@ -183,7 +183,9 @@ assert.match(memorySource, /function buildLocalGeometryReading\(metrics,photoTyp
 assert.match(memorySource, /engine\.extractEvidence\(metrics,photoTypes\)/);
 assert.match(memorySource, /engine\.compose\(extracted\.evidence\)/);
 assert.match(memorySource, /const localGeometryReading=buildLocalGeometryReading\(metrics,photoTypes\)/);
-assert.match(memorySource, /if\(!symbolReadings\.length\)return composeGeometricFallback\(localGeometryReading,fingerprints\)/);
+assert.match(memorySource, /if\(localGeometryReading\)return \[localGeometryReading,symbolNarrative\]\.filter\(Boolean\)\.join\(" "\)\+" ☕"/);
+assert.match(memorySource, /if\(!symbolReadings\.length\)return composeGeometricFallback\("",fingerprints\)/);
+assert.match(memorySource, /const combined=detailed\?\[geometry,detailed\]\.filter\(Boolean\)\.join\(" "\):body/);
 assert.match(memorySource, /catch\(error\)\{\s*\/\/ Optional geometry commentary must never break the primary offline reading\.\s*return "";/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.ok(worker.includes("./games.js?v=5"));
