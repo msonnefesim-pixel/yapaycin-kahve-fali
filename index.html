@@ -493,7 +493,6 @@ personalRead.onclick=async()=>{
   if(!shown)throw new Error("Yerel fal sonucu ekranda açılamadı.");
   personalMessage.textContent="Kişiye özel falın cihazında hazırlandı. Fotoğrafların sunucuya yüklenmedi. ☕";
  }catch(error){
-  await releaseDailyQuota(reservedDeviceId);
   personalMessage.textContent=error.message||"Yerel fal hazırlığında sorun oluştu. Fotoğraflarını kontrol edip yeniden deneyebilirsin.";
   personalRead.disabled=personalFiles.length<3;personalRead.textContent="📤 Fotoğrafları işle";
  }
