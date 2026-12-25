@@ -435,37 +435,47 @@ function composePersonalSymbolNarrative(symbols,seed=""){
  return parts.join(" ");
 }
 function expandPersonalGeometryReading(result){
- const s=result&&result.sections||{};
- const clean=v=>String(v||"").replace(/\s+/g," ").trim();
- const themes=new Set();
- const read=(key,zone)=>{
-  let value=clean(s[key]);
-  if(!value)return "";
-  const match=value.match(/(?:ana teması|öne çıkan konu|geleneksel yorum),?\s*([^.]*)[.]/i);
-  const theme=match?match[1].replace(/ yönünde$/i,"").trim():"";
-  const meaningMatch=value.match(/,\s*([^.!?]+?)\s+temasını çağrıştırıyor[.]/i);
-  const meaning=meaningMatch?meaningMatch[1].trim():"";
-  const identity=theme||meaning;
-  if(identity&&themes.has(identity)&&["past","present","future","near"].includes(zone))return "";
-  if(identity&&["past","present","future","near"].includes(zone))themes.add(identity);
-  const shape=meaning||theme||"fincandaki şeklin";
-  if(zone==="love"&&!meaning&&!theme)return "Gönül tarafında, karşılıklı ilginin sözlerden çok davranışlarla anlaşılacağı bir dönem öne çıkıyor. Geçmişten kalan bir kırgınlık varsa yumuşak bir konuşma rahatlama sağlayabilir; hayatında biri olduğunu varsaymıyorum.";
-  if(zone==="past")return "Fincanın dibindeki iz, geçmişten bugüne taşınan "+shape+" temasını öne çıkarıyor. Bir süredir içinde tuttuğun bir konu ya da yarım kalmış bir konuşma yeniden önem kazanabilir.";
-  if(zone==="present")return "Orta bölümdeki şekil, bugün gündeminde olan "+shape+" konusunu anlatıyor. Bu meselede acele etmektense karşı tarafın tavrını ve gelişmelerin nasıl ilerlediğini görmek sana daha iyi gelebilir.";
-  if(zone==="future")return "Fincanın ağız kısmına yakın iz, yakın zamanda "+shape+" yönünde bir hareketlilik olabileceğini düşündürüyor. Beklediğin bir haber veya konuşma küçük bir adımla başlayabilir.";
-  if(zone==="money")return "Maddi tarafta "+shape+" çağrışımı, elindeki imkânları daha iyi değerlendireceğin bir dönemi anlatıyor. Bekleyen bir ödeme, iş görüşmesi ya da yeni bir fırsat varsa ayrıntıları netleştirmek içini rahatlatabilir.";
-  if(zone==="love")return "Gönül tarafında "+shape+" teması, duyguların açıkça konuşulması ve karşılıklı davranışların önem kazanması şeklinde okunabilir. Hayatında biri olsun ya da olmasın, sana iyi gelen yakınlığı ve beklentilerini daha net fark edebilirsin.";
-  if(zone==="near")return "Tabaktaki iz, bu hikâyenin evine, yakın çevrene veya günlük düzenine yansıyan tarafını tamamlıyor. Yakınlarından biriyle yapılacak bir konuşma, kafandaki konuyu daha anlaşılır hâle getirebilir.";
-  return "";
- };
+ const raw=String(result&&result.sections&&result.sections.localGeometry||"").replace(/\\s+/g," ").trim();
+ if(!raw)return "";
+ const extract=(pattern)=>{const match=raw.match(pattern);return match?match[1].trim():"";};
+ const pastTheme=extract(/Geride kalan dönemin ana teması,\\s*([^.]*)[.]/i);
+ const presentTheme=extract(/Şu sıralar öne çıkan konu,\\s*([^.]*)[.]/i);
+ const futureTheme=extract(/Yakın vadeye dair geleneksel yorum,\\s*([^.]*)[.]/i).replace(/ yönünde$/i,"");
+ const moneyTheme=extract(/Maddi konularda\\s*([^.]*)\\s+teması öne çıkıyor[.]/i);
+ const loveTheme=extract(/Gönül tarafında\\s*([^.]*)\\s+çağrışımı var[.]/i);
+ const plateTheme=extract(/Yakın dönemin kapanış teması tabakta görülen\\s*([^.]*)\\s+çağrışımı[.]/i);
+ const meaningFor=(zone)=>{const pattern=zone==="past"?/Geride kalan dönemin ana teması,[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i:
+  zone==="present"?/Şu sıralar öne çıkan konu,[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i:
+  zone==="future"?/Yakın vadeye dair geleneksel yorum,[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i:
+  zone==="money"?/Maddi konularda[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i:
+  /Yakın dönemin kapanış teması[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i;
+  const match=raw.match(pattern);return match?match[1].trim():"";};
  const paragraphs=[];
- for(const [key,zone] of [["past","past"],["present","present"],["future","future"],["money","money"],["love","love"],["nearFuture","near"]]){
-  const paragraph=read(key,zone);
-  if(paragraph)paragraphs.push(paragraph);
- }
+ const seen=new Set();
+ const add=(theme,meaning,zone)=>{
+  const identity=String(theme||meaning||"").toLocaleLowerCase("tr-TR").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+  if(!theme&&!meaning)return false;
+  if(identity&&seen.has(identity))return false;
+  if(identity)seen.add(identity);
+  const detail=meaning||theme;
+  if(zone==="past")paragraphs.push("Fincanın dibindeki iz, geçmişten bugüne taşınan "+detail+" temasını anlatıyor. Bir süredir sonuçlanmasını beklediğin bir konu ya da yarım kalmış bir konuşma zihninde yer etmiş olabilir.");
+  if(zone==="present")paragraphs.push("Orta bölümdeki görüntü, bugün aynı meseleye daha yakından bakma ve ne istediğini netleştirme döneminde olduğunu gösteriyor. Karşındaki kişinin sözlerinden çok davranışlarına dikkat etmen iyi olabilir.");
+  if(zone==="future")paragraphs.push("Fincanın ağız kısmına doğru yükselen izlerde "+detail+" hareketi beliriyor. Beklediğin bir haber, görüşme veya küçük bir gelişme, önündeki konunun yeniden ilerlemesine yardımcı olabilir.");
+  if(zone==="money")paragraphs.push("Maddi tarafta "+detail+" çağrışımı öne çıkıyor. Bekleyen bir ödeme ya da işle ilgili bir fırsat varsa ayrıntıları konuşup şartları netleştirmen rahatlatıcı olabilir.");
+  if(zone==="near")paragraphs.push("Tabaktaki iz, fincanda başlayan hikâyenin yakın çevrene ve günlük düzenine yansıyan tarafını tamamlıyor. Yakınlarından biriyle yapılacak açık bir konuşma bazı taşları yerine oturtabilir.");
+  return true;
+ };
+ add(pastTheme,meaningFor("past"),"past");
+ if(presentTheme&&presentTheme.toLocaleLowerCase("tr-TR")!==String(pastTheme).toLocaleLowerCase("tr-TR"))add(presentTheme,meaningFor("present"),"present");
+ else if(pastTheme)paragraphs.push("Bugün bu konunun yeniden gündeme gelmesi, geçmişte yarım kalan bir noktayı artık daha açık görmeni sağlayabilir.");
+ add(futureTheme,meaningFor("future"),"future");
+ if(moneyTheme)add(moneyTheme,meaningFor("money"),"money");
+ if(loveTheme)add(loveTheme,"","love");
+ else paragraphs.push("Gönül tarafında, duygularını içinde tutmak yerine karşılıklı anlayışla konuşabileceğin bir dönem öne çıkıyor. Sana iyi gelen yakınlığı fark et; acele karar vermeden karşındakinin tavrını da gözlemle.");
+ if(plateTheme)add(plateTheme,meaningFor("near"),"near");
  if(!paragraphs.length)return "";
- paragraphs.push("İş ve günlük sorumluluklarında emeğinin karşılığını görünür kılacağın küçük bir adım öne çıkıyor. Bir görüşme, başvuru ya da uzun süredir ertelediğin plan varsa ne istediğini açıkça dile getirmen kapı açabilir.");
- return paragraphs.join("\n\n")+" ☕";
+ paragraphs.push("İş hayatında ve günlük sorumluluklarında, beklediğin ilerlemeyi sağlamak için küçük ama somut bir adım öne çıkıyor. Emeğini görünür kılman, bir görüşmede ne istediğini açıkça söylemen ve planını ertelememen sana yardımcı olabilir.");
+ return paragraphs.join(" ")+" ☕";
 }
 async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes,6);
