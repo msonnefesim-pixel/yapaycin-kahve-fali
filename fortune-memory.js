@@ -374,17 +374,34 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
 }
 
 
+function composePersonalSymbolNarrative(symbols){
+ const items=distinctSymbolReadings(symbols,4);
+ if(!items.length)return "";
+ const parts=items.map((item,index)=>{
+  const surface=item.surface==="plate"?"tabakta":"fincanda";
+  const zone=item.zone?item.zone+" bölümünde": "görünen alanda";
+  const sentence=String(item.narrative||item.reading||"").trim();
+  if(index===0)return sentence||surface+" "+zone+" "+String(item.name||"bir iz").toLocaleLowerCase("tr-TR")+" öne çıkıyor.";
+  const previous=items[index-1];
+  const relation=previous.surface===item.surface
+   ?" Aynı yüzeydeki diğer iz de bu görüntüye eşlik ediyor: "
+   :" "+(item.surface==="plate"?"Tabaktaki":"Fincandaki")+" işaret de yoruma başka bir ayrıntı katıyor: ";
+  return relation+(sentence||surface+" "+zone+" "+String(item.name||"bir iz").toLocaleLowerCase("tr-TR")+" görülüyor.");
+ });
+ return parts.join(" ");
+}
 async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes);
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
  const body=String(result.reading||"").trim();
- const opening="Şimdi fincanına ve tabağına birlikte, görünen izlerin birbirleriyle kurduğu bağlantıya bakarak daha ayrıntılı bakalım. ";
- const bridge=symbols.length
-  ?" Birden fazla işaret varsa bunları birbirinden kopuk değil, aynı hikâyenin parçaları olarak değerlendirmek gerekir. Her sembolün fincandaki yeri ve diğer izlerle ilişkisi yorumun yönünü belirliyor."
-  :" Bu fotoğraflarda güvenilir bir sembol eşleşmesi çıkmadığı için belirli bir şekil, para haberi, aşk gelişmesi ya da iş fırsatı varmış gibi anlatmayacağım. Görüntüden çıkarılabilen genel izlerle yetiniyorum.";
- const closing=" Falın anlattığı anlam, görünen işaretlerin sınırları içinde kalıyor; yeni bir sembol ortaya çıkmadan başka bir olayın olacağını kesinmiş gibi söylemiyorum. ☕";
- const reading=[opening,body,bridge,closing].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();
- return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:2};
+ const opening="Şimdi fincanındaki ve tabağındaki izleri, fotoğraflarda seçilebilen ayrıntılara bağlı kalarak birlikte yorumlayalım. ";
+ const detailed=composePersonalSymbolNarrative(symbols);
+ const bridge=detailed
+  ?" İşaretlerin yerleri de önemli; aynı yüzeyde yan yana görünen izleri ve fincanla tabak arasında tekrar eden şekilleri birlikte değerlendirdim."
+  :" Güvenilir bir sembol eşleşmesi bulunmadığından belirli bir şekil ya da olay uydurmuyorum. Yorum, fotoğraflardan ölçülebilen genel izlerle sınırlı kalıyor.";
+ const closing=" Görünen işaretlerin dışında kesin bir gelişme vaat etmiyorum; fincanın anlattığını olduğu gibi, abartmadan aktarıyorum. ☕";
+ const reading=[opening,detailed||body,bridge,closing].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();
+ return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:3};
 }
 
 const FAL_SOZLUGU={
@@ -892,5 +909,5 @@ async function analyzeTrainingPhoto(file,surface="cup"){
  try{const result=await analyzeTelve(file,0,surface);if(!result.surfaceDetected)return {ok:false,reason:"Fotoğrafta fincan/tabak iç yüzeyi güvenle bulunamadı."};return {ok:true,imageId:await fingerprint(file),surface,marks:result.marks||[],surfaceConfidence:result.surfaceConfidence};}
  catch(error){return {ok:false,reason:"Fotoğraf analiz edilemedi. Başka bir fotoğraf dene."};}
 }
-window.YaPaYCiNFalMemory={scoreNearestSamples,buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,composeGeometricFallback,detectInteriorEllipse,detectInteriorRectangle,detectInteriorSurface,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,makePersonalOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,updateTrainingSample,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
+window.YaPaYCiNFalMemory={scoreNearestSamples,buildDetectedSymbolReadings,distinctSymbolReadings,buildLocalGeometryReading,composeGeometricFallback,detectInteriorEllipse,detectInteriorRectangle,detectInteriorSurface,ellipseBoundaryConfidence,adaptiveTelveThreshold,connectedForegroundNeighbors,splitNarrowBridge,summarizeShapeGrid,compareShapeFeatures,fingerprintFiles,findRepeat,save,dateLabel,getHistory,removeHistory,makeOfflineReading,composePersonalSymbolNarrative,makePersonalOfflineReading,getFortuneDictionary,interpretSymbol,buildSymbolInterpretation,saveTrainingSample,getTrainingSamples,getTrainingStats,validateTrainingSet,exportTrainingSamples,importTrainingSamples,updateTrainingSample,removeTrainingSample,classifyShape,analyzeTrainingPhoto};
 })();
