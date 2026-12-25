@@ -13,6 +13,21 @@ assert.equal(hand.length,7);
 assert.equal(new Set(hand.map(x=>x.card.id)).size,7,"Aynı açılımda tekrar kart olmamalı");
 assert.ok(hand.every(x=>["upright","reversed"].includes(x.orientation)));
 assert.match(tarot.reading(hand,"genel yaşam"),/Kartlar kesin gelecek/);
+const sampleCards=[
+ {card:tarot.cards.find(c=>c.name==="Değnekler İki"),orientation:"reversed"},
+ {card:tarot.cards.find(c=>c.name==="Kılıçlar On"),orientation:"upright"},
+ {card:tarot.cards.find(c=>c.name==="Değnekler Şövalye"),orientation:"reversed"},
+ {card:tarot.cards.find(c=>c.name==="Kılıçlar Üç"),orientation:"upright"},
+ {card:tarot.cards.find(c=>c.name==="Kupalar Yedi"),orientation:"reversed"},
+ {card:tarot.cards.find(c=>c.name==="Değnekler Altı"),orientation:"upright"},
+ {card:tarot.cards.find(c=>c.name==="Ay"),orientation:"upright"}
+];
+const connected=tarot.reading(sampleCards,"genel yaşam");
+assert.ok(!connected.includes("Bu tema diğer kartlarla birlikte değerlendirilmelidir"),"Tekrarlanan dolgu cümlesi olmamalı");
+assert.match(connected,/kartların birbirini tamamladığı sembolik bir hikâye/);
+assert.match(connected,/Değnekler İki kartının anlattığı tema ile Ay kartının işaret ettiği olasılık arasında bir bağ/);
+assert.match(connected,/Büyük ve Küçük Arkana birlikte/);
+assert.ok(connected.length>1000,"Yedi kart açılımı bütünlüklü ve ayrıntılı olmalı");
 assert.throws(()=>tarot.draw(0),RangeError);
 assert.equal(num.lifePath("1990-01-01"),3);
 assert.equal(num.personalYear("1990-01-01",2026),3);
