@@ -1310,7 +1310,7 @@ test("sea and maritime symbols have distinct concrete visual shape cues",()=>{
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
- assert.match(source,/distinctSymbolReadings\(buildDetectedSymbolReadings\(annotations,photoTypes,metrics\),symbolLimit\)/);
+ assert.match(source,/distinctSymbolReadings\\(buildDetectedSymbolReadings\\(annotations,resolvedPhotoTypes,metrics\\),symbolLimit\\)/);
  assert.match(source,/makeOfflineReading\(files,fingerprints,photoTypes,6\)/);
 });
 
