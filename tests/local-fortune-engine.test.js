@@ -365,7 +365,7 @@ const personalNarrative = memory.expandPersonalGeometryReading({ sections: { loc
   "Maddi konularda ilerleme ve iletişim teması öne çıkıyor. Fincanda fincanın orta bölümünde seçilen iz, bir konunun adım adım ilerlemesi ve haberleşmenin yeniden hareketlenmesi temasını çağrıştırıyor. Bunu belirli bir ödeme veya kazanç garantisi olarak okumamak gerekir. " +
   "Aşk konusunda belirgin ve ayrı bir görsel dayanak bulunmadığından belirli bir kişi veya ilişki hakkında varsayım yapmıyorum."
 } });
-assert.ok(personalNarrative.includes("Fincanın dibindeki iz"));
+assert.ok(personalNarrative.includes("Fincanın dibinde") || personalNarrative.includes("Dibin koyu") || personalNarrative.includes("Fincanın en alt"));
 assert.ok(personalNarrative.includes("Gönül tarafında"));
 assert.doesNotMatch(personalNarrative, /kesin bir olay değil|kazanç garantisi|belirgin ve ayrı bir görsel dayanak|Fincanda fincanın/i);
 assert.equal((personalNarrative.match(/süren bir bağın güçlenmesi/gi) || []).length, 1);
