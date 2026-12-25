@@ -15,8 +15,8 @@ test("fortune generation is local-only and the Worker exposes quota endpoints on
   assert.match(worker, /url\.pathname === "\/quota\/reserve"/);
   assert.match(worker, /url\.pathname === "\/quota\/release"/);
   assert.match(worker, /Fal üretimi yalnızca uygulamanın cihaz içi motorunda yapılır/);
-  assert.match(html, /YaPaYCiNFalMemory\.makeOfflineReading\(files,fingerprints\)/);
-  assert.match(html, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints\)/);
+  assert.match(html, /YaPaYCiNFalMemory\.makeOfflineReading\(files,fingerprints,photoTypes\)/);
+  assert.match(html, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints,personalPhotoTypes\)/);
   assert.match(html, /QUOTA_URL\+["']quota\/reserve/);
   assert.match(html, /QUOTA_URL\+["']quota\/release/);
   assert.match(html, /QUOTA_URL\+["']quota\/check/);
