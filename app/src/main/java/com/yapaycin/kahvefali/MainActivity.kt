@@ -2,6 +2,11 @@ package com.yapaycin.kahvefali
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.os.Build
 import android.content.Intent
 import android.util.Base64
 import java.io.File
@@ -23,11 +28,20 @@ import android.webkit.WebResourceRequest
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingCameraUri: Uri? = null
+
+    private val notificationPermissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (::webView.isInitialized) webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('yapaycin-notification-permission-result',{detail:{granted:" + granted + "}}));", null)
+    }
 
     private val imagePicker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         val data = result.data
@@ -85,6 +99,9 @@ class MainActivity : ComponentActivity() {
         webView.settings.allowFileAccess = false
         webView.addJavascriptInterface(FortuneBridge(this), "YaPaYCiNNative")
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView, url: String) {
+                view.evaluateJavascript("window.dispatchEvent(new Event('yapaycin-personal-fortune-ready'))", null)
+            }
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val target = request.url
                 if (target.host == "msonnefesim-pixel.github.io" && (target.path ?: "").startsWith("/yapaycin-kahve-fali")) return false
@@ -113,6 +130,7 @@ class MainActivity : ComponentActivity() {
             (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
             Toast.makeText(this, "Fal kartın indiriliyor ☕", Toast.LENGTH_SHORT).show()
         }
+        createFortuneNotificationChannel()
         setContentView(webView)
         webView.loadUrl("https://msonnefesim-pixel.github.io/yapaycin-kahve-fali/")
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -122,7 +140,77 @@ class MainActivity : ComponentActivity() {
         })
     }
 
+
+    private fun createFortuneNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                PersonalFortuneNotificationWorker.CHANNEL_ID,
+                "Kişiye özel fal bildirimleri",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply { description = "Kişiye özel falın hazır olduğunda bildirim gönderir." }
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (::webView.isInitialized) webView.post {
+            webView.evaluateJavascript("window.dispatchEvent(new Event('yapaycin-personal-fortune-ready'))", null)
+        }
+    }
+
     inner class FortuneBridge(private val context: Context) {
+        @JavascriptInterface
+        fun hasNotificationPermission(): Boolean {
+            return Build.VERSION.SDK_INT < 33 ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        }
+
+        @JavascriptInterface
+        fun requestNotificationPermission() {
+            this@MainActivity.runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 33 && !hasNotificationPermission()) {
+                    notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                } else if (::webView.isInitialized) {
+                    webView.evaluateJavascript("window.dispatchEvent(new CustomEvent('yapaycin-notification-permission-result',{detail:{granted:true}}))", null)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun schedulePersonalFortune(payload: String): Boolean {
+            if (payload.isBlank() || payload.length > 1000000 || !hasNotificationPermission()) return false
+            return try {
+                context.getSharedPreferences(PersonalFortuneNotificationWorker.PREFS, Context.MODE_PRIVATE)
+                    .edit()
+                    .putString(PersonalFortuneNotificationWorker.PENDING_PAYLOAD, payload)
+                    .putBoolean(PersonalFortuneNotificationWorker.READY, false)
+                    .apply()
+                val request = OneTimeWorkRequestBuilder<PersonalFortuneNotificationWorker>()
+                    .setInitialDelay(5, TimeUnit.MINUTES)
+                    .build()
+                WorkManager.getInstance(context).enqueueUniqueWork(
+                    PersonalFortuneNotificationWorker.UNIQUE_WORK,
+                    ExistingWorkPolicy.REPLACE,
+                    request
+                )
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun takePendingPersonalFortune(): String {
+            val prefs = context.getSharedPreferences(PersonalFortuneNotificationWorker.PREFS, Context.MODE_PRIVATE)
+            if (!prefs.getBoolean(PersonalFortuneNotificationWorker.READY, false)) return ""
+            val payload = prefs.getString(PersonalFortuneNotificationWorker.PENDING_PAYLOAD, "") ?: ""
+            prefs.edit().remove(PersonalFortuneNotificationWorker.PENDING_PAYLOAD)
+                .putBoolean(PersonalFortuneNotificationWorker.READY, false).apply()
+            return payload
+        }
+
         @JavascriptInterface
         fun getDeviceId(): String = Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
 
