@@ -1137,6 +1137,22 @@ test("sea and water-related symbols have distinct traditional meanings and topic
  assert.equal(new Set(narratives).size,keys.length,"each sea symbol must have its own narrative");
 });
 
+
+test("household object symbols have distinct traditional meanings and topic domains",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["koltuk","sandalye","masa","sehpa","dolap","cekmece","raf","kitaplik","ayna","cerceve","vazo","abajur","avize","perde","pencere","kapi_kolu","kilit","anahtarlik","tabak","kase","fincan","caydanlik","demlik","kasik","catal","bicak","tepsi","sise","kavanoz","bardak","surahi","samdan","mum","hali","kilim","yastik","yatak","besik","merdiven_korkulugu","duvar_saati","telefon","radyo","televizyon","hoparlor","fotograf_makinesi","valiz","canta","semsiye","sepet","camasir_makinesi","buzdolabi","firin","utu","vantilator"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean),"all reviewed household symbols must exist");
+ const readings=selected.map(item=>item.reading);
+ assert.equal(new Set(readings).size,keys.length,"each household symbol must have its own traditional meaning");
+ assert.ok(readings.every(value=>value.length>65),"each household meaning should be developed");
+ const domainSets=selected.map(item=>item.domains);
+ assert.equal(new Set(domainSets.map(values=>values.join("|"))).size,keys.length,"each household symbol must have its own topic domains");
+ const narratives=selected.map(item=>item.narrative);
+ assert.equal(new Set(narratives).size,keys.length,"each household symbol must have its own narrative");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
