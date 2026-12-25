@@ -127,7 +127,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
  <section class="tarot-panel"><div class="tarot-section-title">🃏 Tarot açılımı</div><p class="tarot-help">Kartlar cihazında karıştırılır. Her açılımda aynı kart ikinci kez gelmez.</p>
  <label class="tarot-label" for="tarotTopic">Neye odaklanalım?</label><select id="tarotTopic" class="tarot-select"><option value="genel yaşam">Genel yaşam</option><option value="aşk ve ilişkiler">Aşk ve ilişkiler</option><option value="maddi konular">Maddi konular</option><option value="iş ve kariyer">İş ve kariyer</option></select>
  <div class="tarot-spread-picker"><button type="button" class="tarot-spread active" data-count="3">3 Kart · Ücretsiz</button><button type="button" class="tarot-spread" data-count="5">5 Kart · Deneme</button><button type="button" class="tarot-spread" data-count="7">7 Kart · Deneme</button></div>
- <button type="button" class="tarot-primary" id="drawTarot">Kartlarımı aç ✨</button><div id="tarotCards" class="tarot-cards" aria-live="polite"></div><div id="tarotReading" class="tarot-reading" hidden></div>
+ <button type="button" class="tarot-primary" id="drawTarot">Kartlarımı aç ✨</button><div id="tarotCards" class="tarot-cards" aria-live="polite"></div><div id="tarotReading" class="tarot-reading" hidden></div><button type="button" class="tarot-primary tarot-copy" id="copyTarotReading" hidden>📋 Falı kopyala</button><p id="tarotCopyStatus" class="tarot-help" role="status" aria-live="polite"></p>
  </section>
  <section class="tarot-panel"><div class="tarot-section-title">🔢 Numeroloji haritam</div><p class="tarot-help">Doğum tarihini gir; yaşam yolu ve kişisel yıl sayını yerel hesaplayalım.</p>
  <label class="tarot-label" for="birthDate">Doğum tarihi</label><input class="tarot-input" type="date" id="birthDate" max="2026-12-26">
@@ -770,6 +770,19 @@ document.querySelector("#drawTarot").addEventListener("click",()=>{
   node.append(sym,title,pos);cards.append(node);
  });
  const result=document.querySelector("#tarotReading");result.textContent=YaPaYCiNTarot.reading(lastSpread,topic);result.hidden=false;
+ const copyButton=document.querySelector("#copyTarotReading");copyButton.hidden=false;copyButton.textContent="📋 Falı kopyala";document.querySelector("#tarotCopyStatus").textContent="";
+});
+document.querySelector("#copyTarotReading").addEventListener("click",async()=>{
+ const text=document.querySelector("#tarotReading").textContent,button=document.querySelector("#copyTarotReading"),status=document.querySelector("#tarotCopyStatus");
+ if(!text.trim())return;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}
+  else{
+   const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+   const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy unavailable");
+  }
+  button.textContent="✓ Kopyalandı";status.textContent="Falın panoya kopyalandı. İstediğin yere yapıştırabilirsin.";
+ }catch(error){button.textContent="Kopyalanamadı";status.textContent="Kopyalama engellendi. Fal metnine basılı tutup seçerek kopyalayabilirsin.";}
 });
 document.querySelector("#drawDailyTarot").addEventListener("click",()=>{
  const key="yapaycinDailyTarotDate",day=turkeyDay(),out=document.querySelector("#dailyTarotResult");
