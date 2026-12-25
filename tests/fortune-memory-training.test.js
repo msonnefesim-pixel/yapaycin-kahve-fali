@@ -1263,6 +1263,20 @@ test("animal symbols use anatomy-specific visual cues",()=>{
  assert.equal(new Set(signatures).size,keys.length,"animal shape cues must be unique");
 });
 
+
+test("bird symbols use species-specific visual cues",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["kartal","sahin","dogan","baykus","leylek","turna","marti","karga","serce","kanarya","papagan","flamingo","kugu","ordek","kaz","horoz","tavus_kusu","penguen","pelikan","akbaba","sahin_kanadi","kus_tuyu","yuva","yumurta","kanat","gaga"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean),"all reviewed bird and bird-related symbols must exist");
+ for(const item of selected){
+  assert.equal(item.shapeHints.length,3,item.key+" must have three specific visual cues");
+  assert.ok(item.shapeHints.every(hint=>hint.length>=12),item.key+" cues must be descriptive");
+ }
+ assert.equal(new Set(selected.map(item=>item.shapeHints.join("|"))).size,keys.length,"bird shape cues must be unique");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
