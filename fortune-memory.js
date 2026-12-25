@@ -316,7 +316,7 @@ function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNL
   return "";
  }
 }
-async function makeOfflineReading(files,fingerprints,photoTypes=[]){
+async function makeOfflineReading(files,fingerprints,photoTypes=[],symbolLimit=4){
  const list=Array.from(files||[]),metrics=[],annotations=[];
  for(let i=0;i<list.length;i++){
   const result=await analyzeTelve(list[i],i,photoTypes[i]||"cup");
@@ -356,7 +356,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
   const f=m.features||{};
   return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, dış kontur profili "+(Array.isArray(f.contourProfile)?f.contourProfile.join("/"):"—")+", yarıçap dağılımı "+(Array.isArray(f.radialDistanceProfile)?f.radialDistanceProfile.join("/"):"—")+", kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, kutu oranı "+(f.aspectRatio??0)+", ana eksen oranı "+(f.principalAspectRatio??0)+", eksantriklik "+(f.eccentricity??0)+", kapalı boşluk sayısı "+(f.holeCount??0)+", toplam boşluk pikseli "+(f.holePixels??0)+", en büyük boşluk "+(f.largestHolePixels??0)+" px ("+(f.holeRatio??0)+"), anlamlı halka: "+(f.meaningfulHole?"evet":"hayır")+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik "+(f.solidity??0)+".";
  });
- const symbolReadings=distinctSymbolReadings(buildDetectedSymbolReadings(annotations,photoTypes,metrics),4);
+ const symbolReadings=distinctSymbolReadings(buildDetectedSymbolReadings(annotations,photoTypes,metrics),symbolLimit);
  const localGeometryReading=buildLocalGeometryReading(metrics,photoTypes);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nTanıma yerel en yakın-örnek karşılaştırmasıdır; sinir ağı veya doğrulanmış genel model değildir. Bir sembol için aynı yüzeyde en az dört gerçek etiketli örnek ve karşılaştırma için en az iki sembol sınıfı gerekir. Yetersiz veya belirsiz eşleşmeler reddedilir.";
  const composeReading=()=>{
@@ -414,7 +414,7 @@ function composePersonalSymbolNarrative(symbols,seed=""){
  return parts.join(" ");
 }
 async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
- const result=await makeOfflineReading(files,fingerprints,photoTypes);
+ const result=await makeOfflineReading(files,fingerprints,photoTypes,6);
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
  const body=String(result.reading||"").trim();
  const detailed=composePersonalSymbolNarrative(symbols,Array.from(fingerprints||[]).join("|"));
