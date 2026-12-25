@@ -1094,6 +1094,9 @@ test("animal symbols have distinct natural readings instead of one repeated temp
  const selected=keys.map(key=>dictionary.find(item=>item.key===key));
  assert.ok(selected.every(Boolean),"all reviewed animal symbols must exist");
  const readings=selected.map(item=>item.reading);
+ const domainSets=selected.map(item=>item.domains);
+ assert.equal(new Set(domainSets.map(values=>values.join("|"))).size,keys.length,"each reviewed animal must have symbol-specific topic domains");
+ assert.ok(domainSets.every(values=>values.length>=2),"each animal must retain multiple relevant topic domains");
  assert.equal(new Set(readings).size,keys.length,"each reviewed animal must have its own symbol-specific meaning");
  assert.ok(readings.every(value=>value.length>65),"each animal meaning should be developed");
  const narratives=selected.map(item=>item.narrative);
