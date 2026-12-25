@@ -98,8 +98,14 @@
     const evidence = [];
     let skippedSaucer = 0;
     let skippedCup = 0;
+    let skippedUnknownSurface = 0;
     (Array.isArray(metrics) ? metrics : []).forEach((result, imageIndex) => {
-      const surfaceType = (Array.isArray(photoTypes) ? photoTypes[imageIndex] : "cup") || "cup";
+      const hasExplicitSurfaceType = Array.isArray(photoTypes) && imageIndex < photoTypes.length;
+      const surfaceType = hasExplicitSurfaceType ? photoTypes[imageIndex] : "cup";
+      if (surfaceType !== "cup" && surfaceType !== "plate" && surfaceType !== "saucer") {
+        skippedUnknownSurface += Array.isArray(result && result.marks) ? result.marks.length : 0;
+        return;
+      }
       if (!result || result.surfaceDetected !== true ||
           !Number.isFinite(result.surfaceConfidence) ||
           result.surfaceConfidence < 0 || result.surfaceConfidence > 1) return;
@@ -156,7 +162,7 @@
         });
       });
     });
-    return { evidence, skippedSaucer, skippedCup, source: "geometric-analysis-only-with-surface-geometry" };
+    return { evidence, skippedSaucer, skippedCup, skippedUnknownSurface, source: "geometric-analysis-only-with-surface-geometry" };
   }
 
   function composeLocalFortune(input) {

@@ -831,3 +831,45 @@ for (const key of refinedCoreVisualKeys) {
   assert.ok(!refinedCoreFingerprints.has(fingerprint), `${key} duplicates another refined core description`);
   refinedCoreFingerprints.add(fingerprint);
 }
+
+
+ // Y198: unknown photo surface labels must never silently become cup evidence.
+ const unknownSurfaceType = engine.extractEvidence([
+   {
+     surfaceDetected: true,
+     surfaceConfidence: 0.96,
+     surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+     marks: [{ label: "Uzun-ince telve alanı", confidence: 0.94, x: 500, y: 180 }]
+   },
+   {
+     surfaceDetected: true,
+     surfaceConfidence: 0.96,
+     surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+     marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.94, x: 500, y: 500 }]
+   }
+ ], ["cup", "bowl"]);
+ assert.equal(unknownSurfaceType.evidence.length, 1);
+ assert.equal(unknownSurfaceType.evidence[0].surface, "cup");
+ assert.equal(unknownSurfaceType.skippedUnknownSurface, 1);
+
+ // An omitted photo type keeps the legacy cup default, while explicit saucer
+ // labels remain valid and use plate-relative center/edge zones.
+ const defaultAndSaucerTypes = engine.extractEvidence([
+   {
+     surfaceDetected: true,
+     surfaceConfidence: 0.96,
+     surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+     marks: [{ label: "Uzun-ince telve alanı", confidence: 0.94, x: 500, y: 180 }]
+   },
+   {
+     surfaceDetected: true,
+     surfaceConfidence: 0.96,
+     surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
+     marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.94, x: 500, y: 500 }]
+   }
+ ], ["saucer"]);
+ assert.equal(defaultAndSaucerTypes.evidence.length, 2);
+ assert.equal(defaultAndSaucerTypes.evidence[0].surface, "saucer");
+ assert.equal(defaultAndSaucerTypes.evidence[0].zone, "center");
+ assert.equal(defaultAndSaucerTypes.evidence[1].surface, "cup");
+ assert.equal(defaultAndSaucerTypes.evidence[1].zone, "upper");
