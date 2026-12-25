@@ -795,3 +795,22 @@ for (const key of residualVisualKeys) {
   assert.ok(!residualFingerprints.has(fingerprint), `${key} duplicates another residual visual description`);
   residualFingerprints.add(fingerprint);
 }
+
+
+// Y195: every previously incomplete core symbol now has three distinctive visual cues.
+const completedCoreVisualKeys = ["yildiz","merdiven","daginik_noktalar","gunes","bulut","nal","mercek","daginik_cizgiler","daginik_kume"];
+const completedCoreDictionary = new Map(memory.getFortuneDictionary().map(item => [item.key, item]));
+const completedCoreFingerprints = new Set();
+assert.equal(completedCoreVisualKeys.length, 9);
+for (const key of completedCoreVisualKeys) {
+  const symbol = completedCoreDictionary.get(key);
+  assert.ok(symbol, `Missing core visual symbol: ${key}`);
+  assert.equal(symbol.shapeHints.length, 3, `${key} must have three visual cues`);
+  assert.ok(symbol.shapeHints.every(hint => typeof hint === "string" && hint.length >= 35),
+    `${key} has an incomplete visual cue`);
+  assert.ok(symbol.shapeHints.every(hint => !/^(uzun devam eden iz|iki kenarı belirgin şerit|kıvrımlı dar bağlantı|merkezden yayılan sivri kollar|çok köşeli yıldız silueti|birbirine paralel iki kenar|tekrarlanan basamak çizgileri)$/i.test(hint)),
+    `${key} still uses a generic visual cue`);
+  const fingerprint = symbol.shapeHints.join("|");
+  assert.ok(!completedCoreFingerprints.has(fingerprint), `${key} duplicates another core visual description`);
+  completedCoreFingerprints.add(fingerprint);
+}
