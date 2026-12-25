@@ -147,7 +147,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 <script src="./local-fortune-engine.js?v=Y182"></script>
 <script src="./games.js?v=5"></script>
 <script>
-const WORKER_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
+const QUOTA_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
 const genieMessage=document.querySelector('#genieMessage');
 const genieLines=['Ben fincanın başındayım, sen de kahveni kap gel! ☕','Telveler bazen susar; ben biraz gevezeyimdir. 😄','Güzel bir yorum için önce fincanın içindeki izlere bakalım. ✨','Merak etme, ben sır tutarım… fincanın anlattıkları hariç! 🤭','Bugün fincanın hangi hikâyeyi anlatacak, birlikte görelim. 🌙','Bir dilek tut bakalım; fincanın hikâyesine öyle başlayalım. ✨','Kahven soğumadan sırları konuşalım mı? ☕','Ben küçük bir fincanın içinden kocaman hikâyeler çıkarırım. 🧞‍♂️','Bazen en güzel haber, hiç beklemediğin bir sohbetten gelir. 💌','Fincanına dikkatli bakıyorum; aceleye getirmek yok. 🔎','Bugün kendine de biraz güzellik ayırmayı unutma. 💜','Her telve izi bir hikâye değil; ben de olmayanı var demem. 😉','Şöyle güzel bir kahve kokusu geldi mi, ben hemen uyanırım!','Aklındaki soruyu kalbinden geçir; şimdi fincanı inceleyelim. 🌙','Yol uzun olsa da küçük bir adım her şeyi değiştirebilir.','Ben hazırım, fincanın da hazırsa başlayalım! ☕','Biraz merak, biraz kahve, bolca sohbet… İşte benim işim. 😄','Bugün yüzünü güldürecek küçük bir şey bulmanı dilerim. ✨','Sırları anlatırım ama kahvenin hatırını da bilirim. 🤫','Fincanını bana emanet et; gördüğümü dikkatle anlatayım.','Bazen beklemek de yol almanın bir parçasıdır. 🌿','Güzel şeyler için önce kendine inanmayı dene. 💫','Benim sihirli lambam yok ama fincanım var! 🤣','Hazırsan telvelerin izini birlikte sürelim. 🧞‍♂️'];let genieQueue=[];function nextGenieLine(){if(!genieQueue.length){genieQueue=genieLines.map((_,i)=>i);for(let i=genieQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[genieQueue[i],genieQueue[j]]=[genieQueue[j],genieQueue[i]];}}return genieLines[genieQueue.pop()];}
 
@@ -403,47 +403,6 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
  
  return true;
 }
-const activeFortunePolls=new Set();const personalJobIds=new Set();
-async function pollPersistentJob(jobId,token,fingerprints){
- if(activeFortunePolls.has(jobId))return;
- activeFortunePolls.add(jobId);
- try{
-  for(let attempt=0;attempt<90;attempt++){
-   try{
-    const response=await fetch(WORKER_URL+'jobs/'+encodeURIComponent(jobId)+'?token='+encodeURIComponent(token),{cache:'no-store'});
-    const data=await response.json();
-    if(response.ok&&data.status==='done'){
-     displayFortuneResult(data.result,fingerprints);
-     if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(jobId);
-     return;
-    }
-    if(data.status==='error'){
-     message.textContent='✨ YaPaYCiN senin için çalışıyor…';
-     try{
-      const fallback=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints);
-      displayFortuneResult(fallback,fingerprints);
-     }catch(localError){
-      message.textContent='Falın şu anda hazırlanamadı. Fotoğraflarını kontrol edip yeniden deneyebilirsin.';
-      read.disabled=files.length<3;read.textContent='✨ Falımı hazırla';
-     }
-     if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(jobId);
-     return;
-    }
-   }catch{}
-   await new Promise(resolve=>setTimeout(resolve,6000));
-  }
-  message.textContent='Falın sunucuda hazırlanmaya devam ediyor. Uygulamayı kapatabilirsin; hazır olduğunda bildirim gelecek.';
- }finally{activeFortunePolls.delete(jobId);}
-}
-window.onNativeFortuneReady=function(raw){
- try{const payload=typeof raw==='string'?JSON.parse(raw):raw;const isPersonal=payload.kind==='personal'||!!(payload.jobId&&personalJobIds.has(payload.jobId));const shown=displayFortuneResult(payload.result,payload.fingerprints||[],isPersonal?'personal':'standard');if(isPersonal){personalStep('entry');personalMessage.textContent='Kişiye özel falın hazır! ☕';if(document.querySelector('#personalView').hidden)setPersonalReadyBadge(true);else setPersonalReadyBadge(false);document.querySelector('#personalResult').scrollIntoView({behavior:'smooth',block:'start'});}if(shown&&window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(payload.jobId||'');return shown===true;}
- catch(error){message.textContent='Hazır fal kaydı açılırken bir sorun oluştu.';return false;}
-};
-window.onNativeJobState=function(raw){
- try{const job=typeof raw==='string'?JSON.parse(raw):raw;if(job&&job.jobId&&job.token){message.textContent='Falın sunucuda hazırlanıyor. Uygulamayı kapatabilirsin.';read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';pollPersistentJob(job.jobId,job.token,job.fingerprints||[]);return true;}}
- catch{}
- return false;
-};
 function getDailyDeviceId(){
   try{const nativeId=window.YaPaYCiNNative?.getDeviceId?.();if(typeof nativeId==="string"&&nativeId.length>=8)return "android:"+nativeId;let id=localStorage.getItem("yapaycinDailyDeviceIdV1");if(!id){id=crypto.randomUUID?crypto.randomUUID():"web-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("yapaycinDailyDeviceIdV1",id);}return "web:"+id;}catch{return "";}
  }
@@ -452,20 +411,20 @@ let quotaCheckState="checking";
 async function reserveDailyQuota(){
  const deviceId=getDailyDeviceId();
  if(!deviceId)throw new Error("Cihaz bilgisi alınamadı.");
- const response=await fetch(WORKER_URL+"quota/reserve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});
+ const response=await fetch(QUOTA_URL+"quota/reserve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});
  const data=await response.json();
  if(!response.ok||data.allowed!==true)throw new Error(data.error||DAILY_QUOTA_MESSAGE);
  return deviceId;
 }
 async function releaseDailyQuota(deviceId){
  if(!deviceId)return;
- try{await fetch(WORKER_URL+"quota/release",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});}catch{}
+ try{await fetch(QUOTA_URL+"quota/release",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});}catch{}
 }
 async function checkStandardQuota(silent=false){
  const deviceId=getDailyDeviceId();
  if(!deviceId){quotaCheckState="unavailable";if(!silent)message.textContent="Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.";return false;}
  try{
-  const response=await fetch(WORKER_URL+"quota/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});
+  const response=await fetch(QUOTA_URL+"quota/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});
   const data=await response.json();
   if(response.ok&&data.allowed===true){quotaCheckState="available";return true;}
   if(response.status===429){quotaCheckState="used";message.textContent=data.error||DAILY_QUOTA_MESSAGE;return false;}
@@ -520,8 +479,6 @@ function renderPersonalPhotos(){personalPhotos.replaceChildren();personalFiles.f
 function addPersonalPhotos(list){for(const file of Array.from(list||[])){if(!file.type.startsWith("image/"))continue;if(personalFiles.length>=6){personalMessage.textContent="En fazla 6 fotoğraf ekleyebilirsin.";break;}if(personalFiles.some(old=>old.name===file.name&&old.size===file.size&&old.lastModified===file.lastModified))continue;personalFiles.push(file);}renderPersonalPhotos();personalMessage.textContent=personalFiles.length+" / 6 fotoğraf seçildi.";}
 document.querySelector("#personalCamera").addEventListener("change",e=>{addPersonalPhotos(e.target.files);e.target.value="";});
 document.querySelector("#personalPicker").addEventListener("change",e=>{addPersonalPhotos(e.target.files);e.target.value="";});
-let personalPollActive=false;
-async function pollPersonalJob(jobId,token){if(personalPollActive)return;personalPollActive=true;try{for(let attempt=0;attempt<90;attempt++){try{const response=await fetch(WORKER_URL+"jobs/"+encodeURIComponent(jobId)+"?token="+encodeURIComponent(token),{cache:"no-store"});const data=await response.json();if(response.ok&&data.status==="done"){const savedFiles=files.slice();files.splice(0,files.length,...personalFiles);displayFortuneResult({...data.result,annotations:[]},personalFingerprints,"personal");files.splice(0,files.length,...savedFiles);read.disabled=savedFiles.length<3;personalStep("entry");document.querySelector("#personalResult").scrollIntoView({behavior:"smooth",block:"start"});personalMessage.textContent="Kişiye özel falın hazır! ☕";if(window.YaPaYCiNNative)window.YaPaYCiNNative.ackFortune(jobId);return;}if(data.status==="error"){personalMessage.textContent=data.error||"Falın hazırlanamadı. Fotoğraflarını kontrol edip tekrar deneyebilirsin.";personalRead.disabled=personalFiles.length<3;personalRead.textContent="📤 Fotoğrafları Yükle";return;}}catch{}await new Promise(resolve=>setTimeout(resolve,5000));}personalMessage.textContent="Falın hazırlanmaya devam ediyor. Biraz sonra tekrar kontrol edebilirsin.";}finally{personalPollActive=false;}}
 personalRead.onclick=async()=>{
  if(personalFiles.length<3||personalFiles.length>6){personalMessage.textContent="En az 3, en fazla 6 fotoğraf gerekli.";return;}
  let reservedDeviceId="";
