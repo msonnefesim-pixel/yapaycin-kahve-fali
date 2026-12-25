@@ -373,6 +373,31 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
  return {reading,sections,diagnostics:details,annotations:annotations.slice(0,9),symbolReadings,dictionaryStatus:{connected:true,entries:Object.keys(FAL_SOZLUGU).length,used:symbolReadings.length,trainedSamples:getTrainingSamples().length,training:getTrainingStats(),recognitionMode:"local-nearest-examples",minimumSamplesPerClass:4,minimumClassesPerSurface:2},annotationStatus:"offline",offline:true,metrics:{darkness,contrast,detectedCupSurfaces:cupMetrics.filter(m=>m.surfaceDetected).length,detectedPlateSurfaces:plateMetrics.filter(m=>m.surfaceDetected).length,detectedAreas:cupMarks.length,plateAreas:plateMarks.length,cupPhotos:cupMetrics.length,platePhotos:plateMetrics.length,dominantShape:elongated>rounded&&elongated>irregular&&elongated>looped&&elongated>curved?"uzun-ince alanlar":looped>elongated&&looped>rounded&&looped>irregular&&looped>curved?"halkalı alanlar":curved>elongated&&curved>rounded&&curved>irregular?"uzamış-kıvrımlı alanlar":rounded>irregular?"yuvarlağa yakın alanlar":irregular?"düzensiz alanlar":"belirlenemedi",elongatedAreas:elongated,roundedAreas:rounded,irregularAreas:irregular,unclassifiedAreas:unclassified,loopedAreas:looped,curvedAreas:curved}};
 }
 
+
+async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
+ const result=await makeOfflineReading(files,fingerprints,photoTypes);
+ const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
+ const allDomains=symbols.flatMap(item=>Array.isArray(item.domains)?item.domains:[]);
+ const hasDomain=terms=>allDomains.some(domain=>terms.some(term=>String(domain).toLocaleLowerCase("tr-TR").includes(term)));
+ const findSymbol=terms=>symbols.find(item=>(Array.isArray(item.domains)?item.domains:[]).some(domain=>terms.some(term=>String(domain).toLocaleLowerCase("tr-TR").includes(term))));
+ const describe=(item)=>item?item.narrative:"";
+ const money=findSymbol(["kazanç","bereket","kısmet","para","ödeme"]);
+ const love=findSymbol(["aşk","sevgi","duygusal","bağlılık","barışma","gönül"]);
+ const work=findSymbol(["iş","emek","başarı","ilerleme","hedef","anlaşma","fırsat"]);
+ const sections=[];
+ if(money)sections.push(describe(money)+" Bu işaretin maddi taraftaki karşılığı, eline geçecek bir fırsatı dikkatle değerlendirmek ve şartları netleştirmek olabilir.");
+ else sections.push("Maddi konularda fincanda doğrudan kazanç ya da ödeme diye okunabilecek belirgin bir sembol seçilmedi. Bu nedenle kesin bir para haberi uydurmuyorum; yine de önündeki küçük fırsatları ve bekleyen işleri dikkatle değerlendirmen gerektiğini düşündüren genel hareketlilik var.");
+ if(love)sections.push(describe(love)+" Gönül tarafında acele etmektense karşılıklı sözlere ve davranışlara bakman, bu sürecin nereye gittiğini daha iyi anlamanı sağlayabilir.");
+ else sections.push("Gönül işlerinde belirgin bir kalp ya da ilişki sembolü öne çıkmadığı için hayatında biri varmış gibi varsayım yapmıyorum. Yine de fincandaki iletişim ve yakınlaşma izleri, duygularını açıkça konuşmanın önem kazanabileceğini anlatıyor.");
+ if(work)sections.push(describe(work)+" İş hayatında küçük ama sağlam adımların, şartlarını iyi tarttığın bir görüşmenin veya tamamlanmayı bekleyen bir işin öne çıkması mümkün.");
+ else sections.push("İş hayatında doğrudan bir meslek veya işaret seçilmedi; bu yüzden yeni iş ya da terfi sözü vermiyorum. Fincanın genelindeki ilerleme ve karar teması, mevcut bir işi adım adım toparlamaya ve fırsatları acele etmeden tartmaya işaret ediyor.");
+ const opening="Şimdi fincanına biraz daha yakından, yalnızca tek bir şekle değil bütün izlerin birbirine nasıl bağlandığına bakarak yorumlayalım. ";
+ const body=String(result.reading||"").trim();
+ const closing=" Bütün bu işaretleri birlikte düşündüğümde, önündeki dönemde en çok işine yarayacak şeyin acele karar vermeden gelen haberleri, teklifleri ve konuşmaları kendi şartlarınla değerlendirmek olduğunu hissediyorum. Fincanın anlattığı hikâye tek bir büyük olaydan çok, birbirini tamamlayan küçük gelişmelerin zamanla netleşmesi gibi. ☕";
+ const reading=[opening,body,...sections,closing].filter(Boolean).join(" ").replace(/\\s+/g," ").trim();
+ return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:1};
+}
+
 const FAL_SOZLUGU={
  kus:{name:"Kuş",aliases:["kus","serce","guvercin"],shapeHints:["gövde ve baş","iki yana açılan kanat benzeri çıkıntılar","uçuş silueti"],zones:["üst","orta"],domains:["haber","iletişim","uzaktan gelecek haber"],reading:"Beklenen bir haberin, mesajın veya uzakta olan biriyle kurulacak iletişimin işareti sayılır.",narrative:"Burada bir haberleşme teması öne çıkıyor. Uzun zamandır sesini duymadığın birinden haber alabilir ya da beklediğin bir yanıt sonunda gelebilir."},
  kalp:{name:"Kalp",aliases:["kalp"],shapeHints:["iki yuvarlak üst çıkıntı","aşağı doğru daralan uç","simetrik kalp konturu"],zones:["üst","orta"],domains:["aşk","sevgi","duygusal yakınlık"],reading:"Duygusal yakınlaşma, sevgi alışverişi veya gönül meselesiyle ilişkilendirilir.",narrative:"Gönül tarafında konuşulmayı bekleyen bir duygu var. İçten bir yaklaşım ya da açıkça yapılacak bir konuşma aradaki mesafeyi azaltabilir."},
