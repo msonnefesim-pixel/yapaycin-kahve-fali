@@ -20,6 +20,15 @@ async function readFile(input){const f=input.files&&input.files[0];if(!f)return 
 function normalizeDecisions(data,samples){
 if(Array.isArray(data))return data;
 if(!data||typeof data!=='object')return null;
+// dataset-review.html exports decisions keyed by filename, not sample index.
+if(data.schema==='yapaycin-dataset-review-v1'&&data.reviews&&typeof data.reviews==='object'&&!Array.isArray(data.reviews)){
+return samples.map((sample,sampleIndex)=>{
+const review=data.reviews[sample.sourceFilename];
+if(!review||typeof review!=='object')return null;
+const status=review.status;
+return {sampleIndex,decision:status==='candidate'?'match':status,sourceFilename:sample.sourceFilename,symbolKey:sample.symbolKey,surface:sample.surface};
+}).filter(Boolean);
+}
 let arr=data.decisions??data.reviewDecisions??data.reviews??data.items??data.results;
 if(Array.isArray(arr))return arr;
 if(arr&&typeof arr==='object')return Object.entries(arr).map(([i,v])=>typeof v==='string'?({sampleIndex:Number(i),decision:v}):({sampleIndex:Number(i),...v}));
