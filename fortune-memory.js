@@ -289,7 +289,7 @@ function composeGeometricFallback(localGeometryReading,fingerprints=[]){
   "Gönül tarafında ise susup biriktirmek yerine, doğru zamanda açıkça konuşmak iyi gelecek. Karşındaki kişinin tavrını gördükçe neye devam etmek, neyi geride bırakmak istediğin daha anlaşılır hâle gelebilir.",
   "Maddi konularda büyük bir sıçramadan çok, küçük bir rahatlama veya yeni bir çözüm ihtimali öne çıkıyor. Harcamalarını dengede tutup ayrıntıları kontrol edersen bu fırsatı daha sağlam değerlendirebilirsin.",
   "Yakın çevrenden birinin desteği ya da vereceği fikir moralini yükseltebilir. Yine de herkesin önerisini dinlesen bile kendi sınırlarını koru; sana iyi gelen yolu seçtiğinde içindeki kararsızlık da azalacak.",
-  "Özel hayatında da netlik arayışı var. Bir mesaj, kısa bir buluşma veya yarım kalmış bir konuşma bazı soru işaretlerini giderebilir. Kendini anlatırken sakin ve açık olman, beklediğin karşılığı görmeni kolaylaştıracak."
+  "Özel hayatında da netlik arayışı var. Bir mesaj, kısa bir buluşma veya yarım kalmış bir konuşma bazı soru işaretlerini giderebilir. Maddi konularda ise küçük harcamaları gözden geçirmek ve bekleyen bir ödemeyi planlamak içini rahatlatabilir. Kendini anlatırken sakin ve açık olman, beklediğin karşılığı görmeni kolaylaştıracak."
  ];
  const endings=[
   "Özetle, önünde tek seferde aşılacak bir engelden çok, adım adım ilerleyen bir süreç var. Sabırlı ol, gelen fırsatı fark et ve kararını içine sindirerek ver. ✨",
