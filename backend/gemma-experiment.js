@@ -1,5 +1,5 @@
 const MODEL = "@cf/google/gemma-4-26b-a4b-it";
-const MAX_BODY_BYTES = 9 * 1024 * 1024;
+const MAX_BODY_BYTES = 12 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 
 const SYSTEM_PROMPT = `Sen YaPaYCiN Kahve Falı uygulamasının Türkçe kahve falı yorum motorusun.
@@ -24,19 +24,13 @@ export async function handleGemmaExperiment(request, env, origin, reply, dayKey)
     return jsonReply({ error: "Deneme anahtarı ayarlanmamış. Normal fal akışı etkilenmedi." }, 503, origin, reply);
   }
   const supplied = request.headers.get("X-Gemma-Test-Token") || "";
-  if (supplied.length !== env.GEMMA_EXPERIMENT_TOKEN.length ||
-      !crypto.subtle.timingSafeEqual) {
-    // Workers runtime does not expose timingSafeEqual; use constant-time byte comparison below.
-    if (supplied !== env.GEMMA_EXPERIMENT_TOKEN) {
-      return jsonReply({ error: "Deneme erişimi reddedildi." }, 401, origin, reply);
-    }
-  } else {
-    const a = new TextEncoder().encode(supplied);
-    const b = new TextEncoder().encode(env.GEMMA_EXPERIMENT_TOKEN);
-    let diff = 0;
-    for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
-    if (diff !== 0) return jsonReply({ error: "Deneme erişimi reddedildi." }, 401, origin, reply);
+  const a = new TextEncoder().encode(supplied);
+  const b = new TextEncoder().encode(env.GEMMA_EXPERIMENT_TOKEN);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    diff |= (a[i] || 0) ^ (b[i] || 0);
   }
+  if (diff !== 0) return jsonReply({ error: "Deneme erişimi reddedildi." }, 401, origin, reply);
 
   const declaredLength = Number(request.headers.get("Content-Length") || 0);
   if (declaredLength > MAX_BODY_BYTES) return jsonReply({ error: "Fotoğraflar çok büyük. Daha küçük görsellerle dene." }, 413, origin, reply);
@@ -66,7 +60,7 @@ export async function handleGemmaExperiment(request, env, origin, reply, dayKey)
   }
 
   const maxChars = kind === "personal" ? 4000 : 1500;
-  const maxTokens = kind === "personal" ? 1500 : 650;
+  const maxTokens = kind === "personal" ? 2200 : 900;
   const userText = kind === "personal"
     ? "Bu kişiye özel fal. Standart fala göre daha derin ve ayrıntılı yorumla. Maddiyat, gönül işleri ve iş hayatı temalarını fotoğraftaki işaretlerle doğal biçimde ilişkilendir; ayrı başlık açma. Yaklaşık 4.000 karakter üret."
     : "Bu standart günlük fal. Yaklaşık 1.500 karakter üret; fotoğraflara dayalı, özgün ve akıcı bir yorum yaz.";
