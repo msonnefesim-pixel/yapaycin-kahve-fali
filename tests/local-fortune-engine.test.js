@@ -204,6 +204,20 @@ assert.match(html, /fortune-memory\.js\?v=Y183/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y183"));
 assert.ok(worker.includes("yapaycin-web-v118"));
 
+// Y190: the paid personal-fortune button must use the on-device engine too.
+// It must reject a previously used cup before analysis and must not create or
+// poll a Gemini-backed Worker job. Daily quota reservation remains separate.
+const personalHandlerStart = html.indexOf('personalRead.onclick=async()=>{');
+const personalHandlerEnd = html.indexOf('\n }\n\n if(\'serviceWorker\'in navigator)', personalHandlerStart);
+assert.ok(personalHandlerStart >= 0, "Personal fortune handler must exist.");
+assert.ok(personalHandlerEnd > personalHandlerStart, "Personal fortune handler must have a bounded body.");
+const personalHandler = html.slice(personalHandlerStart, personalHandlerEnd);
+assert.match(personalHandler, /YaPaYCiNFalMemory\.fingerprintFiles\(personalFiles\)/);
+assert.match(personalHandler, /YaPaYCiNFalMemory\.findRepeat\(personalFingerprints\)/);
+assert.match(personalHandler, /YaPaYCiNFalMemory\.makeOfflineReading\(personalFiles,personalFingerprints\)/);
+assert.match(personalHandler, /displayFortuneResult\(localResult,personalFingerprints,"personal"\)/);
+assert.doesNotMatch(personalHandler, /fetch\s*\(|pollPersonalJob\s*\(|startPersonalFortuneJob\s*\(/);
+
 
 // Y135: cup zones follow the detected interior ellipse, not fixed canvas rows.
 const shiftedCup = engine.extractEvidence([
