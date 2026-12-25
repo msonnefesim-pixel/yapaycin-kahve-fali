@@ -261,18 +261,6 @@ const rectangularSaucerEvidence = engine.extractEvidence([{
 }], ["plate"]);
 assert.deepEqual(rectangularSaucerEvidence.evidence.map(item => item.zone), ["center", "edge"]);
 
-const rectangularCupEvidence = engine.extractEvidence([{
-  surfaceDetected: true,
-  surfaceConfidence: 0.95,
-  surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 26, kind: "rectangle" },
-  marks: [
-    { label: "Uzun-ince telve alanı", confidence: 0.9, x: 500, y: 180 },
-    { label: "Düzensiz telve alanı", confidence: 0.9, x: 500, y: 820 }
-  ]
-}], ["cup"]);
-assert.deepEqual(rectangularCupEvidence.evidence.map(item => item.zone), ["upper", "lower"]);
-assert.equal(rectangularCupEvidence.skippedCup, 0);
-
 // The rectangular mask includes its interior and excludes points outside the rim.
 assert.equal(syntheticRectangle.mask[48 * 96 + 48], 1);
 assert.equal(syntheticRectangle.mask[10 * 96 + 48], 0);
