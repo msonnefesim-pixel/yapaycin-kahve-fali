@@ -1,6 +1,8 @@
 name: Android APK Build
 on:
   push:
+    branches: [ "main", "local-fortune-engine", "release/local-engine-20261225" ]
+  pull_request:
     branches: [ "main" ]
   workflow_dispatch:
 permissions:

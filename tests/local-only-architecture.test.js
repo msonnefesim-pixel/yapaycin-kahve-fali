@@ -1,0 +1,46 @@
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const read = file => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
+
+test("fortune generation is local-only and the Worker exposes quota endpoints only", () => {
+  const worker = read("backend/worker.js");
+  const html = read("index.html");
+  assert.doesNotMatch(worker, /GEMINI_API_KEY|generativelanguage\.googleapis\.com|askGemini|generateContent|imageParts/);
+  assert.doesNotMatch(worker, /url\.pathname === "\/jobs"[^\n]*POST/);
+  assert.match(worker, /url\.pathname === "\/quota\/check"/);
+  assert.match(worker, /url\.pathname === "\/quota\/reserve"/);
+  assert.match(worker, /url\.pathname === "\/quota\/release"/);
+  assert.match(worker, /Fal üretimi yalnızca uygulamanın cihaz içi motorunda yapılır/);
+  assert.match(html, /YaPaYCiNFalMemory\.makeOfflineReading\(files,fingerprints,photoTypes\)/);
+  assert.match(html, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints,personalPhotoTypes\)/);
+  assert.match(html, /QUOTA_URL\+["']quota\/reserve/);
+  assert.match(html, /QUOTA_URL\+["']quota\/release/);
+  assert.match(html, /QUOTA_URL\+["']quota\/check/);
+  assert.doesNotMatch(html, /WORKER_URL|pollPersistentJob|pollPersonalJob|onNativeFortuneReady|onNativeJobState|startFortuneJob|startPersonalFortuneJob|\/jobs\//);
+});
+
+test("Android bridge retains device identity and sharing but cannot enqueue remote fortune jobs", () => {
+  const activity = read("app/src/main/java/com/yapaycin/kahvefali/MainActivity.kt");
+  const legacyWorker = read("app/src/main/java/com/yapaycin/kahvefali/FortuneJobWorker.kt");
+  assert.match(activity, /fun getDeviceId\(\)/);
+  assert.match(activity, /fun shareFortuneCard\(/);
+  assert.doesNotMatch(activity, /startFortuneJob|startPersonalFortuneJob|enqueueFortuneJob|deliverSavedFortune|deliverActiveJob|ackFortune|WorkManager|jobs\//);
+  assert.doesNotMatch(legacyWorker, /HttpURLConnection|generativelanguage|workers\.dev|URL\(/);
+  assert.match(legacyWorker, /return Result\.failure\(\)/);
+});
+
+test("quota Durable Object keeps its existing class name and namespace migration", () => {
+  const worker = read("backend/worker.js");
+  const wrangler = read("wrangler.toml");
+  assert.match(worker, /export class FortuneJob/);
+  assert.match(worker, /async alarm\(\)/);
+  assert.match(worker, /delete job\.images/);
+  assert.match(worker, /used:" \+ data\.deviceHash/);
+  assert.match(wrangler, /name = "FORTUNE_JOBS"/);
+  assert.match(wrangler, /class_name = "FortuneJob"/);
+  assert.match(wrangler, /tag = "v1"/);
+});
