@@ -1119,7 +1119,8 @@ test("personal narration removes duplicate marks and uses up to six distinct det
   {key:"yol",name:"Yol",surface:"cup",zone:"alt",narrative:"Altta yol izi."},
   {key:"anahtar",name:"Anahtar",surface:"plate",zone:"kenar",narrative:"Tabakta anahtar izi."},
   {key:"balik",name:"Balık",surface:"plate",zone:"merkez",narrative:"Tabakta balık izi."},
-  {key:"yildiz",name:"Yıldız",surface:"cup",zone:"üst",narrative:"Fincanda yıldız izi."}
+  {key:"yildiz",name:"Yıldız",surface:"cup",zone:"üst",narrative:"Fincanda yıldız izi."},
+  {key:"gunes",name:"Güneş",surface:"cup",zone:"orta",narrative:"Fincanda güneş izi."}
  ];
  const selected=api.composePersonalSymbolNarrative(items);
  assert.match(selected,/Üstte kuş izi/);
@@ -1128,7 +1129,8 @@ test("personal narration removes duplicate marks and uses up to six distinct det
  assert.match(selected,/Altta yol izi/);
  assert.match(selected,/Tabakta anahtar izi/);
  assert.match(selected,/Tabakta balık izi/);
- assert.doesNotMatch(selected,/Fincanda yıldız izi/,"the personal narration must not exceed six distinct detected readings");
+ assert.match(selected,/Fincanda yıldız izi/);
+ assert.doesNotMatch(selected,/Fincanda güneş izi/,"the personal narration must not exceed six distinct detected readings");
 });
 
 test("personal narration follows only detected symbol narratives and their cup or plate locations",()=>{
