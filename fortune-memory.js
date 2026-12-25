@@ -366,7 +366,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
    const entry=FAL_SOZLUGU[item.key];
    return (index===0?"İlk olarak ":"Bunun yanında ")+place+" "+item.name.toLocaleLowerCase("tr-TR")+" sembolü öne çıkıyor. "+(entry?entry.narrative:item.reading);
   });
-  return parts.join(" ")+" Bu işaretleri birlikte düşündüğümde falının ana teması, acele etmeden önündeki gelişmeleri değerlendirmen ve sana açılan iletişim ya da fırsat kapılarını fark etmen. ☕";
+  return parts.join(" ")+" ☕";
  };
  const reading=composeReading();
  const sections={present:reading,localGeometry:localGeometryReading};
