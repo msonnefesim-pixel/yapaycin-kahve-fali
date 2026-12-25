@@ -1110,7 +1110,7 @@ test("bird symbols have distinct natural readings",()=>{
  assert.ok(narratives.every(value=>value.length>65),"each bird reading should be developed");
 });
 
-test("personal narration removes duplicate marks and stays within four distinct detected readings",()=>{
+test("personal narration removes duplicate marks and uses up to six distinct detected readings",()=>{
  const {api}=engineWith();
  const items=[
   {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Üstte kuş izi."},
@@ -1118,7 +1118,8 @@ test("personal narration removes duplicate marks and stays within four distinct 
   {key:"kalp",name:"Kalp",surface:"cup",zone:"orta",narrative:"Ortada kalp izi."},
   {key:"yol",name:"Yol",surface:"cup",zone:"alt",narrative:"Altta yol izi."},
   {key:"anahtar",name:"Anahtar",surface:"plate",zone:"kenar",narrative:"Tabakta anahtar izi."},
-  {key:"balik",name:"Balık",surface:"plate",zone:"merkez",narrative:"Tabakta balık izi."}
+  {key:"balik",name:"Balık",surface:"plate",zone:"merkez",narrative:"Tabakta balık izi."},
+  {key:"yildiz",name:"Yıldız",surface:"cup",zone:"üst",narrative:"Fincanda yıldız izi."}
  ];
  const selected=api.composePersonalSymbolNarrative(items);
  assert.match(selected,/Üstte kuş izi/);
@@ -1126,7 +1127,8 @@ test("personal narration removes duplicate marks and stays within four distinct 
  assert.match(selected,/Ortada kalp izi/);
  assert.match(selected,/Altta yol izi/);
  assert.match(selected,/Tabakta anahtar izi/);
- assert.doesNotMatch(selected,/Tabakta balık izi/,"the personal narration must not exceed four distinct detected readings");
+ assert.match(selected,/Tabakta balık izi/);
+ assert.doesNotMatch(selected,/Fincanda yıldız izi/,"the personal narration must not exceed six distinct detected readings");
 });
 
 test("personal narration follows only detected symbol narratives and their cup or plate locations",()=>{
@@ -1136,7 +1138,7 @@ test("personal narration follows only detected symbol narratives and their cup o
   {key:"kalp",name:"Kalp",surface:"plate",zone:"kenar",narrative:"Tabakta kenardaki kalp izi duygusal yakınlığı anlatıyor."}
  ]);
  assert.match(first,/Fincanda üst bölümde kuş izi haberleşmeyi anlatıyor/);
- assert.match(first,/Tabakta kenar bölümünde görünen kalp de dikkatimi çekti/);
+ assert.match(first,/Tabakta kenar bölümünde görünen kalp de dikkatimi çekiyor/);
  assert.match(first,/Tabakta kenardaki kalp izi duygusal yakınlığı anlatıyor/);
  assert.doesNotMatch(first,/para|iş fırsatı|kesin/);
  const second=api.composePersonalSymbolNarrative([
