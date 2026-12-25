@@ -278,31 +278,37 @@ function composeGeometricFallback(localGeometryReading,fingerprints=[]){
  };
  const choose=(items,part)=>items[hashSeed(part)%items.length];
  const openings=[
-  "Fincanının anlattığı hikâyede önce biraz bekleyiş, ardından hareket var. ☕",
-  "Bu fincanda göze çarpan şey, yavaş yavaş açılan bir yol ve netleşen düşünceler. ☕",
-  "Telve izlerini bir arada düşündüğümde, önünde yeni bir sayfa açılmasını anlatan bir hikâye beliriyor. ☕",
-  "Fincanın enerjisi, bir süredir içinde tuttuğun konuları artık sıraya koyacağın bir dönemi çağrıştırıyor. ☕"
+  "Fincanının anlattığı hikâyede ilk dikkatimi çeken şey, bir süredir içinde taşıdığın bekleyişin yavaş yavaş hareketlenmesi. Dışarıdan sakin görünsen de zihninde aynı konuya dönüp dönüp baktığın bir dönemden geçiyor olabilirsin. ☕",
+  "Telve izlerini bir bütün olarak düşündüğümde, önünde kapanan bir sayfadan çok yön değiştiren bir yol hissi beliriyor. Bir yanın artık netlik isterken diğer yanın doğru zamanı kolluyor; bu iki duygu yakında aynı noktada buluşabilir. ☕",
+  "Bu fincanın hikâyesi biraz sabırla başlıyor ama yalnızca beklemekten ibaret değil. İçinde tuttuğun bir karar, söylemek isteyip ertelediğin bir söz ya da yeniden ele almak istediğin bir plan giderek daha fazla önem kazanıyor. ☕",
+  "Fincanında öne çıkan genel hava, dağınık duran birkaç meselenin sırayla yerini bulacağı bir dönemi çağrıştırıyor. Hepsini aynı anda çözmeye çalışmak yerine, önce içini en çok meşgul edene yöneldiğinde önün daha rahat açılacak. ☕"
  ];
  const middles=[
-  "Bir süredir aklını kurcalayan konu hemen sonuçlanmamış; sanki önce bir işaret, bir haber ya da samimi bir konuşma beklemişsin. Yakın zamanda biriyle yapacağın görüşme, kafandaki iki seçenekten hangisine yöneleceğini anlamana yardım edebilir. Bu kişi sana yeni bir bakış açısı kazandırabilir ama son kararı yine kendi iç sesinle vermen önemli.",
-  "Emek verdiğin bir konuda gecikme yaşamış olsan da bu defter kapanmış görünmüyor. Önce küçük bir haber veya beklenmedik bir telefon, ardından daha somut bir fırsat gündeme gelebilir. Özellikle iş ve para tarafında önüne gelen şartları dikkatle incele; acele etmeden attığın adımın karşılığını daha rahat alabilirsin.",
-  "Aklında tuttuğun bir planı bir süredir ertelemişsin. Şimdi o konuyu yeniden ele almak, eksik kalan parçaları tamamlamak için uygun bir dönem olabilir. Çevrenden gelecek bir öneri ya da daha önce konuştuğun birinin yeniden ortaya çıkması, önünde başka bir kapı açabilir. İlk bakışta küçük görünen bu gelişmeyi hafife alma.",
-  "Son zamanlarda herkesi düşünürken kendi isteklerini biraz geriye bırakmış olabilirsin. Önündeki günlerde peş peşe birkaç konu gündeme gelse de hepsini aynı anda çözmen gerekmiyor. Önce seni en çok yoran meseleyi ele aldığında hem zihnin hafifleyecek hem de diğer kararları daha rahat vereceksin."
+  "Geçmişten beri aklında olan bir konu henüz tam istediğin gibi sonuçlanmamış. Sanki bir cevap bekliyor, fakat aynı zamanda o cevabın gelmesiyle birlikte yeni bir sorumluluğun başlayacağını da hissediyorsun. Yakın çevrenden biriyle yapacağın konuşma bu düşünceyi değiştirebilir. İlk anda sıradan görünen bir cümle, sana başka türlü bakmadığın bir ihtimali gösterebilir. Burada önemli olan, duyduğun her sözü hemen karar kabul etmemek; kendi şartlarını da hesaba katmak.",
+  "Emek verdiğin bir meselede gecikme yaşanmış olsa da konu tamamen kapanmış gibi durmuyor. Önce küçük bir haber, ardından ayrıntıları konuşulacak daha ciddi bir gelişme gündeme gelebilir. Özellikle iş ve para tarafında sana sunulan bir seçeneğin ilk görünen kısmıyla yetinme; şartları, zamanı ve senden beklenenleri öğren. Küçük bir ayrıntıyı önceden fark etmen, sonradan yaşayacağın bir kararsızlığı önleyebilir.",
+  "Bir süredir ertelediğin plan yeniden gündemine gelebilir. Daha önce uygun zamanı bulamadığın için beklettiğin bir işi, bir başvuruyu ya da yarım kalmış bir görüşmeyi tekrar düşünmen mümkün. Bu kez tek başına yüklenmek zorunda değilsin; çevrenden gelecek bir fikir veya bağlantı işini kolaylaştırabilir. Yine de son adımı senin atman gerekecek. Kararını aceleye getirmeden verdiğinde sonuç daha sağlam olacak.",
+  "Son zamanlarda başkalarının ihtiyaçlarını kendi isteklerinin önüne koymuş olabilirsin. Bu yüzden bir konuda yorulduğunu belli etmeden idare etmeye çalışmışsın. Önündeki süreçte iki ayrı mesele peş peşe gündeme gelebilir; biri hemen ilgini isterken diğeri biraz daha sabır bekleyecek. Önceliğini doğru belirlediğinde ikisini de daha sakin yönetebilirsin. Her şeye yetişmek zorunda olmadığını kendine hatırlat."
  ];
- const turns=[
-  "Gönül tarafında ise susup biriktirmek yerine, doğru zamanda açıkça konuşmak iyi gelecek. Karşındaki kişinin tavrını gördükçe neye devam etmek, neyi geride bırakmak istediğin daha anlaşılır hâle gelebilir.",
-  "Maddi konularda büyük bir sıçramadan çok, küçük bir rahatlama veya yeni bir çözüm ihtimali öne çıkıyor. Harcamalarını dengede tutup ayrıntıları kontrol edersen bu fırsatı daha sağlam değerlendirebilirsin.",
-  "Yakın çevrenden birinin desteği ya da vereceği fikir moralini yükseltebilir. Yine de herkesin önerisini dinlesen bile kendi sınırlarını koru; sana iyi gelen yolu seçtiğinde içindeki kararsızlık da azalacak.",
-  "Özel hayatında da netlik arayışı var. Bir mesaj, kısa bir buluşma veya yarım kalmış bir konuşma bazı soru işaretlerini giderebilir. Maddi konularda ise küçük harcamaları gözden geçirmek ve bekleyen bir ödemeyi planlamak içini rahatlatabilir. Kendini anlatırken sakin ve açık olman, beklediğin karşılığı görmeni kolaylaştıracak."
+ const personalTurns=[
+  "Gönül tarafında, söylenmeyen bir sözün veya yarım kalmış bir konuşmanın ağırlığı hissediliyor. Araya mesafe girdiyse bunun nedeni yalnızca ilgisizlik olmayabilir; karşılıklı beklentiler de netleşmemiş olabilir. Yakın zamanda gelecek bir mesaj, kısa bir görüşme ya da beklenmedik bir karşılaşma sana karşı tarafın niyetini daha iyi gösterabilir. Bu kez yalnızca söylenenlere değil, davranışların devamlılığına da bak.",
+  "Maddi konularda büyük ve bir anda gelen bir değişimden ziyade, küçük bir rahatlama sağlayacak çözüm öne çıkıyor. Bekleyen bir ödeme, masraf ya da hesap işi yeniden gündeme gelebilir. Bir ayrıntıyı düzene koyman, düşündüğünden daha fazla nefes aldırabilir. Önüne çıkan fırsatı değerlendirirken kazancın yanında götüreceği zamanı ve emeği de hesaba kat.",
+  "İş ve günlük sorumluluklar tarafında, uzun zamandır verdiğin emeğin fark edilmesini istemen çok anlaşılır. Bir görüşme, yeni bir görev veya daha önce konuşulmuş bir konunun tekrar açılması gündeme gelebilir. İlk adım küçük görünse bile devamında yeni bir kapı aralayabilir. Kendini anlatırken yaptıklarını küçümseme; ne istediğini açıkça söylemen bu kez daha belirleyici olabilir.",
+  "Yakın çevrende seni gerçekten dinleyen biriyle yapacağın samimi bir konuşma, kafandaki düğümü çözmene yardım edebilir. Herkesin fikrini almak yerine, seni tanıyan ve iyi niyetinden emin olduğun bir kişiye kulak vermen daha doğru olacak. Çünkü bu dönemde asıl ihtiyacın yeni bir telaş değil, hangi yöne ilerleyeceğini içinden gelerek seçebilmek."
+ ];
+ const transitions=[
+  "Burada küçük ama önemli bir ayrıntı var: gelişmenin kendisi kadar, senin ona vereceğin karşılık da sonucu değiştirebilir.",
+  "Falın akışında dikkat çeken nokta, beklediğin şeyin doğrudan değil, araya girecek bir konuşma veya haber üzerinden şekillenmesi.",
+  "Bir başka deyişle, önüne gelecek fırsat ilk bakışta aradığın şey gibi görünmeyebilir; ayrıntısına baktığında değerini daha iyi anlayabilirsin.",
+  "Bu nedenle önümüzdeki günlerde küçük görünen işaretleri hemen geçiştirme; bazı gelişmeler önce sessizce kendini belli eder."
  ];
  const endings=[
-  "Özetle, önünde tek seferde aşılacak bir engelden çok, adım adım ilerleyen bir süreç var. Sabırlı ol, gelen fırsatı fark et ve kararını içine sindirerek ver. ✨",
-  "Dileğin için kapı tamamen kapalı değil; biraz zaman, doğru iletişim ve planlı hareket etmek gerekiyor. Güzel gelişmelerin acele etmeden şekillenmesine izin ver. ✨",
-  "Bu dönemin anahtarı, karşına çıkan yolu başkalarının beklentilerine göre değil, kendi önceliklerine göre seçmen. İçini ferah tut; küçük bir başlangıç zamanla büyüyebilir. ✨",
-  "Fincanın son sözü de bu olsun: Kendini yormadan, ama umudunu da bırakmadan ilerle. Beklediğin netlik bir anda değil, peş peşe gelecek küçük gelişmelerle oluşabilir. ✨"
+  "Önümüzdeki dönemin sana getireceği asıl netlik, bir süredir cevabını aradığın konuyla ilgili olacak. Bir haber veya konuşma sonrasında taşlar biraz daha yerine oturabilir. Şimdilik acele etme; çünkü hikâyenin henüz ortaya çıkmamış bir devamı var. ✨",
+  "Dileğin için kapı kapalı görünmüyor; fakat anahtar sabırla birlikte doğru zamanda atacağın adımda. Özellikle beklediğin bir haberin ardından vereceğin karar, önündeki sürecin yönünü belirleyebilir. Gelişmeleri takip et, kendini ikinci plana atma. ✨",
+  "Fincanın son hissi, bitişten çok yeni bir başlangıcın hazırlığı. Önce küçük bir kıpırtı, ardından daha açık bir konuşma gelebilir. Bugün önemsiz sandığın bir ayrıntı, yakın zamanda neden bu kadar dikkat çektiğini sana gösterebilir. ✨",
+  "Bu falın sende bıraktığı en güçlü mesaj şu: her şey aynı anda çözülmeyecek ama beklediğin netlik adım adım yaklaşabilir. Önüne çıkacak ilk gelişmeyi son nokta sanma; asıl anlamı, ardından gelecek ikinci haberle ortaya çıkabilir. ✨"
  ];
- const visualBridge=geometry?" Telvedeki izler de bu hikâyeye eşlik ediyor: "+geometry:"";
- return choose(openings,"opening")+" "+choose(middles,"middle")+visualBridge+" "+choose(turns,"turn")+" "+choose(endings,"ending");
+ const visualBridge=geometry?" Telvedeki izlerin anlattığı bölüm de bu hikâyeyi destekliyor: "+geometry:"";
+ return choose(openings,"opening")+" "+choose(middles,"middle")+visualBridge+" "+choose(personalTurns,"personal-turn")+" "+choose(transitions,"transition")+" "+choose(endings,"ending");
 }
 function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNLocalFortune){
  try{
