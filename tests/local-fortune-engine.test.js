@@ -754,3 +754,23 @@ for (const key of architectureVisualKeys) {
   assert.ok(!architectureFingerprints.has(fingerprint), `${key} duplicates another architectural visual description`);
   architectureFingerprints.add(fingerprint);
 }
+
+
+// Y193: all eight human and personal symbols must have anatomically distinct visual cues.
+const humanVisualKeys = ["insan","goz","tac","bebek","el","yuz","yurek","kalp"];
+const humanDictionary = new Map(memory.getFortuneDictionary().map(item => [item.key, item]));
+const humanFingerprints = new Set();
+assert.equal(humanVisualKeys.length, 8);
+for (const key of humanVisualKeys) {
+  const symbol = humanDictionary.get(key);
+  assert.ok(symbol, `Missing human/personal symbol: ${key}`);
+  assert.equal(symbol.shapeHints.length, 3, `${key} must have three visual cues`);
+  assert.ok(symbol.shapeHints.every(hint => typeof hint === "string" && hint.length >= 18),
+    `${key} has an incomplete visual cue`);
+  assert.ok(!symbol.shapeHints.some(hint =>
+    /baş ve gövde ayrımı|iki kol ve iki bacak benzeri uzantı|dik insan silueti|küçük yuvarlak baş|küçük gövde|kısa uzantılar|avuç benzeri geniş bölüm|parmak gibi ince uzantılar|yüz ovali|göz ve ağız boşlukları/i.test(hint)),
+    `${key} still uses a generic human/personal description`);
+  const fingerprint = symbol.shapeHints.join("|");
+  assert.ok(!humanFingerprints.has(fingerprint), `${key} duplicates another human/personal visual description`);
+  humanFingerprints.add(fingerprint);
+}
