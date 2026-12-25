@@ -1121,6 +1121,22 @@ test("bird symbols have distinct natural readings",()=>{
  assert.ok(narratives.every(value=>value.length>65),"each bird reading should be developed");
 });
 
+
+test("sea and water-related symbols have distinct traditional meanings and topic domains",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["yunus","balina","kopek_baligi","denizati","deniz_yildizi","denizanasi","kaplumbaga","istiridye","midye","istakoz","yengec","karides","ahtapot","kalamar","deniz_kabugu","inci","mercan","deniz_yosunu","balik_kilcigi","balik_agi","deniz_feneri","capa","samandira","deniz_dalgasi","deniz_kopugu"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean),"all reviewed sea and water-related symbols must exist");
+ const readings=selected.map(item=>item.reading);
+ assert.equal(new Set(readings).size,keys.length,"each sea symbol must have its own traditional meaning");
+ assert.ok(readings.every(value=>value.length>65),"each sea meaning should be developed");
+ const domainSets=selected.map(item=>item.domains);
+ assert.equal(new Set(domainSets.map(values=>values.join("|"))).size,keys.length,"each sea symbol must have its own topic domains");
+ const narratives=selected.map(item=>item.narrative);
+ assert.equal(new Set(narratives).size,keys.length,"each sea symbol must have its own narrative");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
