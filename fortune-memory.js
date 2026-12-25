@@ -375,18 +375,21 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[]){
 
 
 function composePersonalSymbolNarrative(symbols){
- const items=distinctSymbolReadings(symbols,4);
+ const items=distinctSymbolReadings(symbols,6);
  if(!items.length)return "";
+ const transitions=["Biraz ileride ","Aynı görüntünün yanında ","Bununla birlikte ","Bir başka ayrıntı da ","Son olarak "];
  const parts=items.map((item,index)=>{
   const surface=item.surface==="plate"?"tabakta":"fincanda";
   const zone=item.zone?item.zone+" bölümünde":"görünen alanda";
   const name=String(item.name||"bir iz").toLocaleLowerCase("tr-TR");
   const sentence=String(item.narrative||item.reading||"").trim();
   if(index===0)return sentence||surface+" "+zone+" "+name+" öne çıkıyor.";
-  const relation=items[index-1].surface===item.surface
-   ?" Bir de "+surface+" "+zone+" görünen "+name+" dikkatimi çekiyor. "
-   :" "+(item.surface==="plate"?"Tabakta":"Fincanda")+" "+zone+" görünen "+name+" de dikkatimi çekti. ";
-  return relation+(sentence||name+" seçiliyor.");
+  const previous=items[index-1];
+  const location=previous.surface===item.surface
+   ?surface+" "+zone+" görünen "+name
+   :(item.surface==="plate"?"Tabakta ":"Fincanda ")+zone+" görünen "+name;
+  const lead=transitions[Math.min(index-1,transitions.length-1)];
+  return lead+location+" de dikkatimi çekiyor. "+(sentence||name+" seçiliyor.");
  });
  return parts.join(" ");
 }
