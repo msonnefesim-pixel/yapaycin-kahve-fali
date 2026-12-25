@@ -774,3 +774,5 @@ for (const key of humanVisualKeys) {
   assert.ok(!humanFingerprints.has(fingerprint), `${key} duplicates another human/personal visual description`);
   humanFingerprints.add(fingerprint);
 }
+
+// Keep the human/personal visual audit anchored to the latest source revision.
