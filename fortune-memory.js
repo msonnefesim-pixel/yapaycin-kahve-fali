@@ -273,21 +273,32 @@ function composeGeometricFallback(localGeometryReading,fingerprints=[]){
  let hash=2166136261;
  for(let i=0;i<seed.length;i++){hash^=seed.charCodeAt(i);hash=Math.imul(hash,16777619);}
  const variant=(hash>>>0)%4;
- const openings=["Neyse hâlin, çıksın falın… ☕","Fincanının anlattıklarına birlikte bakalım… ☕","Bu fincanda öne çıkan his, bekleyişten sonra gelen hareket… ☕","Telve izlerinin çağrıştırdığı hikâye şöyle… ☕"];
+ const openings=[
+  "Fincanının anlattığı hikâyede önce biraz bekleyiş, ardından hareket var. ☕",
+  "Bu fincanda göze çarpan şey, yavaş yavaş açılan bir yol ve netleşen düşünceler. ☕",
+  "Telve izlerini bir arada düşündüğümde, önünde yeni bir sayfa açılmasını anlatan bir hikâye beliriyor. ☕",
+  "Fincanın enerjisi, bir süredir içinde tuttuğun konuları artık sıraya koyacağın bir dönemi çağrıştırıyor. ☕"
+ ];
+ const middles=[
+  "Bir süredir aklını kurcalayan konu hemen sonuçlanmamış; sanki önce bir işaret, bir haber ya da samimi bir konuşma beklemişsin. Yakın zamanda biriyle yapacağın görüşme, kafandaki iki seçenekten hangisine yöneleceğini anlamana yardım edebilir. Bu kişi sana yeni bir bakış açısı kazandırabilir ama son kararı yine kendi iç sesinle vermen önemli.",
+  "Emek verdiğin bir konuda gecikme yaşamış olsan da bu defter kapanmış görünmüyor. Önce küçük bir haber veya beklenmedik bir telefon, ardından daha somut bir fırsat gündeme gelebilir. Özellikle iş ve para tarafında önüne gelen şartları dikkatle incele; acele etmeden attığın adımın karşılığını daha rahat alabilirsin.",
+  "Aklında tuttuğun bir planı bir süredir ertelemişsin. Şimdi o konuyu yeniden ele almak, eksik kalan parçaları tamamlamak için uygun bir dönem olabilir. Çevrenden gelecek bir öneri ya da daha önce konuştuğun birinin yeniden ortaya çıkması, önünde başka bir kapı açabilir. İlk bakışta küçük görünen bu gelişmeyi hafife alma.",
+  "Son zamanlarda herkesi düşünürken kendi isteklerini biraz geriye bırakmış olabilirsin. Önündeki günlerde peş peşe birkaç konu gündeme gelse de hepsini aynı anda çözmen gerekmiyor. Önce seni en çok yoran meseleyi ele aldığında hem zihnin hafifleyecek hem de diğer kararları daha rahat vereceksin."
+ ];
+ const turns=[
+  "Gönül tarafında ise susup biriktirmek yerine, doğru zamanda açıkça konuşmak iyi gelecek. Karşındaki kişinin tavrını gördükçe neye devam etmek, neyi geride bırakmak istediğin daha anlaşılır hâle gelebilir.",
+  "Maddi konularda büyük bir sıçramadan çok, küçük bir rahatlama veya yeni bir çözüm ihtimali öne çıkıyor. Harcamalarını dengede tutup ayrıntıları kontrol edersen bu fırsatı daha sağlam değerlendirebilirsin.",
+  "Yakın çevrenden birinin desteği ya da vereceği fikir moralini yükseltebilir. Yine de herkesin önerisini dinlesen bile kendi sınırlarını koru; sana iyi gelen yolu seçtiğinde içindeki kararsızlık da azalacak.",
+  "Özel hayatında da netlik arayışı var. Bir mesaj, kısa bir buluşma veya yarım kalmış bir konuşma bazı soru işaretlerini giderebilir. Kendini anlatırken sakin ve açık olman, beklediğin karşılığı görmeni kolaylaştıracak."
+ ];
  const endings=[
-  "Önündeki günlerde acele karar vermeden, gelen haberleri ve küçük fırsatları dikkatle değerlendir; içini rahatlatacak bir netleşme yaşayabilirsin. ✨",
-  "Gönül ve iş tarafında açık iletişim sana yol gösterecek; adımlarını sağlam attığında beklediğin konu da yavaş yavaş şekillenebilir. ✨",
-  "Kısa bir görüşme ya da plan değişikliği gündeme gelebilir; ilk anda karışık görünse de sakin kaldığında seçenekleri daha net göreceksin. ✨",
-  "Dileğini tek hamlede oldurmaya çalışma; sabırlı ve kararlı ilerlemek, önüne çıkan imkânı daha iyi değerlendirmeni sağlayacak. ✨"
+  "Özetle, önünde tek seferde aşılacak bir engelden çok, adım adım ilerleyen bir süreç var. Sabırlı ol, gelen fırsatı fark et ve kararını içine sindirerek ver. ✨",
+  "Dileğin için kapı tamamen kapalı değil; biraz zaman, doğru iletişim ve planlı hareket etmek gerekiyor. Güzel gelişmelerin acele etmeden şekillenmesine izin ver. ✨",
+  "Bu dönemin anahtarı, karşına çıkan yolu başkalarının beklentilerine göre değil, kendi önceliklerine göre seçmen. İçini ferah tut; küçük bir başlangıç zamanla büyüyebilir. ✨",
+  "Fincanın son sözü de bu olsun: Kendini yormadan, ama umudunu da bırakmadan ilerle. Beklediğin netlik bir anda değil, peş peşe gelecek küçük gelişmelerle oluşabilir. ✨"
  ];
- const middle=[
-  "Son dönemde zihnini meşgul eden bir meselede iki seçenek arasında kalmış gibisin. Yakın zamanda gelecek bir mesaj, görüşme ya da beklenen yanıt düşüncelerini toparlamana yardım edebilir. Para ve iş konusunda küçük ama işe yarar bir gelişme ihtimali var; ayrıntıları kontrol etmeden söz verme. Gönül tarafında ise içine attığın bir konuyu yumuşak ama açık biçimde dile getirmen aradaki mesafeyi azaltabilir.",
-  "Bir süredir emek verdiğin konuda sonuçların gecikmesi sabrını zorluyor olabilir. Önce ufak bir haber veya konuşma, ardından daha belirgin bir fırsat gündeme gelebilir. Harcamalarda ölçülü davranmak ve yeni bir teklifin şartlarını incelemek rahatlatıcı olacak. Yakın çevrenden biriyle yapılacak samimi bir konuşma da kafandaki soru işaretlerinden birini giderebilir.",
-  "Aklında tuttuğun bir planı ertelemek zorunda kalmışsın; ancak bu vazgeçiş değil, koşulların olgunlaşmasını beklemek gibi duruyor. İş ve para tarafında bağlantı kuracağın biri ya da yeniden gündeme gelecek bir seçenek dikkat çekiyor. Duygusal tarafta karşılıklı anlayış öne çıkıyor; seni yoran belirsizliği tahminlerle değil, doğrudan konuşarak çözmen daha iyi olabilir.",
-  "Son zamanlarda hem kendi sorumluluklarını hem de başkalarının beklentilerini taşımışsın. Önünde işleri sıraya koymanı gerektiren hareketli birkaç gün var. Maddi konuda küçük bir rahatlama veya yeni bir çözüm arayışı belirirken, özel hayatında daha net sınırlar koymak sana iyi gelebilir. Her şeyi aynı anda çözmek zorunda değilsin."
- ];
- const story=geometry?geometry+" "+middle[variant]+" "+endings[variant]:middle[variant]+" "+endings[variant];
- return openings[variant]+" "+story;
+ const visualBridge=geometry?" Telvedeki izler de bu hikâyeye eşlik ediyor: "+geometry:"";
+ return openings[variant]+" "+middles[variant]+visualBridge+" "+turns[variant]+" "+endings[variant];
 }
 function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNLocalFortune){
  try{
