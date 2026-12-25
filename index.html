@@ -748,25 +748,52 @@ clearCanvas();refreshStats();
 (()=>{const tab=document.getElementById("settingsTab");if(!tab)return;tab.addEventListener("click",()=>{const ids=["tarotView","homeView","personalView","exploreView","historyView","gamesView","settingsView"];ids.forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=id!=="settingsView";});document.querySelectorAll(".main-tab").forEach(node=>{const active=node.id==="settingsTab";node.classList.toggle("active",active);node.setAttribute("aria-pressed",String(active));});if(location.hash!=="#ayarlar")history.replaceState({yapaycinView:"settings"},"",location.pathname+"#ayarlar");window.scrollTo({top:0,behavior:"smooth"});},{capture:true});})();
 
 // Local Tarot and numerology interface — no remote AI/API calls.
-(()=>{"use strict";
+(()=>{
+"use strict";
 let selectedSpread=3,lastSpread=[];
 const tarotSymbols={"Deli":"✧","Büyücü":"✦","Başrahibe":"☾","İmparatoriçe":"♕","İmparator":"♔","Aziz":"✥","Âşıklar":"♡","Savaş Arabası":"⚔","Güç":"♌","Ermiş":"☼","Kader Çarkı":"◉","Adalet":"⚖","Asılan Adam":"♧","Ölüm":"☠","Denge":"⚗","Şeytan":"♆","Kule":"⚡","Yıldız":"☆","Ay":"☾","Güneş":"☀","Mahkeme":"✺","Dünya":"◎"};
-document.querySelectorAll(".tarot-spread").forEach(b=>b.addEventListener("click",()=>{selectedSpread=Number(b.dataset.count);document.querySelectorAll(".tarot-spread").forEach(x=>x.classList.toggle("active",x===b));}));
+document.querySelectorAll(".tarot-spread").forEach(b=>b.addEventListener("click",()=>{
+ selectedSpread=Number(b.dataset.count);
+ document.querySelectorAll(".tarot-spread").forEach(x=>x.classList.toggle("active",x===b));
+}));
 function turkeyDay(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 document.querySelector("#drawTarot").addEventListener("click",()=>{
  const topic=document.querySelector("#tarotTopic").value;
  lastSpread=YaPaYCiNTarot.draw(selectedSpread);
  const cards=document.querySelector("#tarotCards");cards.replaceChildren();
- lastSpread.forEach((item,i)=>{const c=item.card,reverse=item.orientation==="reversed";const node=document.createElement("article");node.className="tarot-card";const sym=document.createElement("div");sym.className="tarot-symbol";sym.textContent=tarotSymbols[c.name]||"✧";const title=document.createElement("strong");title.textContent=c.name;const pos=document.createElement("small");pos.textContent=(reverse?"Ters":"Düz")+" · "+(YaPaYCiNTarot.positions[selectedSpread][i]);node.append(sym,title,pos);cards.append(node);});
+ lastSpread.forEach((item,i)=>{
+  const c=item.card,reverse=item.orientation==="reversed",node=document.createElement("article");
+  node.className="tarot-card";
+  const sym=document.createElement("div");sym.className="tarot-symbol";sym.textContent=tarotSymbols[c.name]||"✧";
+  const title=document.createElement("strong");title.textContent=c.name;
+  const pos=document.createElement("small");pos.textContent=(reverse?"Ters":"Düz")+" · "+YaPaYCiNTarot.positions[selectedSpread][i];
+  node.append(sym,title,pos);cards.append(node);
+ });
  const result=document.querySelector("#tarotReading");result.textContent=YaPaYCiNTarot.reading(lastSpread,topic);result.hidden=false;
 });
-document.querySelector("#drawDailyTarot").addEventListener("click",()=>{\n const key="yapaycinDailyTarotDate",day=turkeyDay(),out=document.querySelector("#dailyTarotResult");\n if(localStorage.getItem(key)===day){out.textContent="Bugünkü kartını zaten çektin. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";out.hidden=false;return;}\n const item=YaPaYCiNTarot.draw(1)[0],c=item.card,meaning=item.orientation==="reversed"?c.reversed:c.upright;\n out.textContent=c.name+" · "+(item.orientation==="reversed"?"Ters":"Düz")+"\\n\\n"+meaning+"\\n\\nBugünün mesajı: Bu sembolü gün içindeki seçimlerini düşünmek için bir hatırlatma olarak kullan.";out.hidden=false;localStorage.setItem(key,day);document.querySelector("#drawDailyTarot").disabled=true;document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";\n});\ndocument.querySelector("#calculateNumerology").addEventListener("click",()=>{
+document.querySelector("#drawDailyTarot").addEventListener("click",()=>{
+ const key="yapaycinDailyTarotDate",day=turkeyDay(),out=document.querySelector("#dailyTarotResult");
+ if(localStorage.getItem(key)===day){out.textContent="Bugünkü kartını zaten çektin. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";out.hidden=false;return;}
+ const item=YaPaYCiNTarot.draw(1)[0],c=item.card,meaning=item.orientation==="reversed"?c.reversed:c.upright;
+ out.textContent=c.name+" · "+(item.orientation==="reversed"?"Ters":"Düz")+"\n\n"+meaning+"\n\nBugünün mesajı: Bu sembolü gün içindeki seçimlerini düşünmek için bir hatırlatma olarak kullan.";
+ out.hidden=false;localStorage.setItem(key,day);document.querySelector("#drawDailyTarot").disabled=true;document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";
+});
+document.querySelector("#calculateNumerology").addEventListener("click",()=>{
  const date=document.querySelector("#birthDate").value,year=Number(document.querySelector("#numerologyYear").value),out=document.querySelector("#numerologyResult");
- try{const p=YaPaYCiNNumerology.profile(date,year);out.textContent="Yaşam yolu sayın: "+p.lifePath+". "+p.meaning+"\n\nKişisel yıl sayın ("+year+"): "+p.personalYear+". Bu yılın teması: "+p.yearMeaning+".\n\nBu sayılar sembolik numeroloji yorumlarıdır; seçimlerini ve hayatının gerçek koşullarını sen belirlersin.";out.hidden=false;}
- catch(e){out.textContent=e.message;out.hidden=false;}
+ try{
+  const p=YaPaYCiNNumerology.profile(date,year);
+  out.textContent="Yaşam yolu sayın: "+p.lifePath+". "+p.meaning+"\n\nKişisel yıl sayın ("+year+"): "+p.personalYear+". Bu yılın teması: "+p.yearMeaning+".\n\nBu sayılar sembolik numeroloji yorumlarıdır; seçimlerini ve hayatının gerçek koşullarını sen belirlersin.";
+  out.hidden=false;
+ }catch(e){out.textContent=e.message;out.hidden=false;}
 });
 const savedDay=localStorage.getItem("yapaycinDailyTarotDate");
-if(savedDay!==turkeyDay())localStorage.removeItem("yapaycinDailyTarotDate");else{document.querySelector("#drawDailyTarot").disabled=true;document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";document.querySelector("#dailyTarotResult").textContent="Bugünkü ücretsiz kart hakkını kullandın. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";document.querySelector("#dailyTarotResult").hidden=false;}
+if(savedDay!==turkeyDay())localStorage.removeItem("yapaycinDailyTarotDate");
+else{
+ document.querySelector("#drawDailyTarot").disabled=true;
+ document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";
+ document.querySelector("#dailyTarotResult").textContent="Bugünkü ücretsiz kart hakkını kullandın. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";
+ document.querySelector("#dailyTarotResult").hidden=false;
+}
 const startHash=location.hash;
 showAppView(startHash==="#ayarlar"?"settings":startHash==="#oyunlar"?"games":startHash==="#kesfet"?"explore":"tarot");
 })();
