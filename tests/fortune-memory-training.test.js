@@ -1248,6 +1248,21 @@ test("everyday communication and travel objects have specific visual shape hints
  assert.equal(new Set(fingerprints).size,keys.length,"each everyday object needs its own visual cues");
 });
 
+
+test("animal symbols use anatomy-specific visual cues",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["tilki","geyik","aslan","kaplan","fil","zurafa","maymun","ayi","kurt","tavsan","kirpi","sincap","fare","kedi","keci","koyun","inek","boga","manda","domuz","esek","katir","deve","lama","zebra","ayi_yavrusu","koc","koc_boynuzu","geyik_boynuzu","panter","leopar","cita","su_aygiri","gergedan","kanguru","koala","panda","rakun","porsuk","gelincik","kunduz","su_samuru","kostebek","yarasa","fare_kapani"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean),"all reviewed animal symbols must exist");
+ for(const item of selected){
+  assert.equal(item.shapeHints.length,3,item.key+" must have three anatomy-specific cues");
+  assert.ok(item.shapeHints.every(hint=>hint.length>=12),item.key+" cues must be descriptive");
+ }
+ const signatures=selected.map(item=>item.shapeHints.join("|"));
+ assert.equal(new Set(signatures).size,keys.length,"animal shape cues must be unique");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
