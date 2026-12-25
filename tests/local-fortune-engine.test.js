@@ -202,7 +202,7 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 
 assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.match(html, /fortune-memory\\.js\\?v=Y192/);
+assert.match(html, /fortune-memory\.js\?v=Y192/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y192"));
 assert.ok(worker.includes("yapaycin-web-v128"));
 
