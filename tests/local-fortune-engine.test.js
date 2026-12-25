@@ -776,3 +776,5 @@ for (const key of humanVisualKeys) {
 }
 
 // Keep the human/personal visual audit anchored to the latest source revision.
+
+// Y193 audit remains part of the same tested engine revision.

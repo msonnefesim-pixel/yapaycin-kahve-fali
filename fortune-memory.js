@@ -936,3 +936,5 @@ window.YaPaYCiNFalMemory={scoreNearestSamples,buildDetectedSymbolReadings,distin
 // Plant/tree visual cue coverage is enforced by tests/local-fortune-engine.test.js.
 
 // Human and personal symbol visual cues are individually described for recognition.
+
+// Visual cue audit revision includes the complete human/personal symbol regression set.
