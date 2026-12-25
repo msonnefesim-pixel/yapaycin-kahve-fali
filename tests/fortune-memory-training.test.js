@@ -1150,3 +1150,20 @@ test("personal narration follows only detected symbol narratives and their cup o
  assert.match(second,/alt bölümde/);
 });
 
+
+test("personal fortune narration varies its flow by photo while preserving detected meanings",()=>{
+ const {api}=engineWith();
+ const symbols=[
+  {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Bir haberleşme teması öne çıkıyor."},
+  {key:"yol",name:"Yol",surface:"cup",zone:"orta",narrative:"Önünde bir hareketlilik görünüyor."},
+  {key:"kalp",name:"Kalp",surface:"plate",zone:"kenar",narrative:"Gönül tarafında konuşulmayı bekleyen bir duygu var."}
+ ];
+ const first=api.composePersonalSymbolNarrative(symbols,"photo-a");
+ const second=api.composePersonalSymbolNarrative(symbols,"photo-b");
+ assert.notEqual(first,second);
+ for(const phrase of symbols.map(item=>item.narrative)){
+  assert.ok(first.includes(phrase));
+  assert.ok(second.includes(phrase));
+ }
+ assert.equal((first.match(/Kuş|Yol|Kalp/g)||[]).length,0,"Narrative must not invent or repeat symbol labels.");
+});
