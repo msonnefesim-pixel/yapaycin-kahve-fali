@@ -423,7 +423,7 @@ function composePersonalSymbolNarrative(symbols,seed=""){
  });
  return parts.join(" ");
 }
-async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
+async async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes,6);
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
  const body=String(result.reading||"").trim();
