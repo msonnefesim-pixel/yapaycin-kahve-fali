@@ -1,7 +1,7 @@
 name: Android APK Build
 on:
   push:
-    branches: [ "main", "local-fortune-engine", "release/local-engine-20261225" ]
+    branches: [ "main", "local-fortune-engine", "release/local-engine-20261225", "feature/tarot-numerology-conversion" ]
   pull_request:
     branches: [ "main" ]
   workflow_dispatch:
