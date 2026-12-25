@@ -449,6 +449,7 @@ function expandPersonalGeometryReading(result){
   if(identity&&themes.has(identity)&&["past","present","future","near"].includes(zone))return "";
   if(identity&&["past","present","future","near"].includes(zone))themes.add(identity);
   const shape=meaning||theme||"fincandaki şeklin";
+  if(zone==="love"&&!meaning&&!theme)return "Gönül tarafında, karşılıklı ilginin sözlerden çok davranışlarla anlaşılacağı bir dönem öne çıkıyor. Geçmişten kalan bir kırgınlık varsa yumuşak bir konuşma rahatlama sağlayabilir; hayatında biri olduğunu varsaymıyorum.";
   if(zone==="past")return "Fincanın dibindeki iz, geçmişten bugüne taşınan "+shape+" temasını öne çıkarıyor. Bir süredir içinde tuttuğun bir konu ya da yarım kalmış bir konuşma yeniden önem kazanabilir.";
   if(zone==="present")return "Orta bölümdeki şekil, bugün gündeminde olan "+shape+" konusunu anlatıyor. Bu meselede acele etmektense karşı tarafın tavrını ve gelişmelerin nasıl ilerlediğini görmek sana daha iyi gelebilir.";
   if(zone==="future")return "Fincanın ağız kısmına yakın iz, yakın zamanda "+shape+" yönünde bir hareketlilik olabileceğini düşündürüyor. Beklediğin bir haber veya konuşma küçük bir adımla başlayabilir.";
