@@ -1111,6 +1111,11 @@ test("bird symbols have distinct natural readings",()=>{
  const keys=["kartal","sahin","dogan","baykus","leylek","turna","marti","karga","serce","kanarya","papagan","flamingo","kugu","ordek","kaz","horoz","tavus_kusu","penguen","pelikan","akbaba","sahin_kanadi","kus_tuyu","yuva","yumurta","kanat","gaga"];
  const selected=keys.map(key=>dictionary.find(item=>item.key===key));
  assert.ok(selected.every(Boolean),"all reviewed bird symbols must exist");
+ const readings=selected.map(item=>item.reading);
+ assert.equal(new Set(readings).size,keys.length,"each bird symbol must have its own traditional meaning");
+ assert.ok(readings.every(value=>value.length>65),"each bird meaning should be developed");
+ const domainSets=selected.map(item=>item.domains);
+ assert.equal(new Set(domainSets.map(values=>values.join("|"))).size,keys.length,"each bird must have symbol-specific topic domains");
  const narratives=selected.map(item=>item.narrative);
  assert.equal(new Set(narratives).size,keys.length,"each reviewed bird symbol must have its own reading");
  assert.ok(narratives.every(value=>value.length>65),"each bird reading should be developed");
