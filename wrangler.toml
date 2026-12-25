@@ -1,4 +1,4 @@
-name = "soft-salad-1050"
+name = "yapaycin-gemma-deneme"
 main = "backend/worker.js"
 compatibility_date = "2026-12-11"
 
@@ -8,8 +8,8 @@ remote = true
 
 [[durable_objects.bindings]]
 name = "FORTUNE_JOBS"
-class_name = "FortuneJob"
+class_name = "GemmaExperimentCounter"
 
 [[migrations]]
 tag = "v1"
-new_sqlite_classes = ["FortuneJob"]
+new_sqlite_classes = ["GemmaExperimentCounter"]
