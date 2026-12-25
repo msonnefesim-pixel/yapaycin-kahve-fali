@@ -455,7 +455,7 @@ read.onclick=async()=>{
  }catch(error){fingerprints=[];}
  try{reservedDeviceId=await reserveDailyQuota();}catch(quotaError){message.textContent=quotaError.message||DAILY_QUOTA_MESSAGE;read.disabled=files.length<3;return;}
  read.disabled=true;read.textContent='☕ Falın hazırlanıyor...';visualAnnotations=[];visualMarks.hidden=true;result.hidden=true;
- message.textContent='☕ Fotoğrafların cihazında inceleniyor; fincan görselleri sunucuya gönderilmiyor…';
+ message.textContent='☕ Fotoğrafların inceleniyor, falın hazırlanıyor…';
  try{
   const localResult=await YaPaYCiNFalMemory.makeOfflineReading(files,fingerprints,photoTypes);
   const shown=displayFortuneResult(localResult,fingerprints);
@@ -515,7 +515,7 @@ personalRead.onclick=async()=>{
  // Kişiye özel fal ücretsiz günlük fal kotasından bağımsızdır.
  // Google Play Billing etkinleştiğinde erişim ayrıca satın alma ile doğrulanacaktır.
  personalRead.disabled=true;personalRead.textContent="☕ Falın hazırlanıyor...";
- personalMessage.textContent="☕ Fotoğrafların cihazında inceleniyor; fincan görselleri sunucuya gönderilmiyor…";
+ personalMessage.textContent="☕ Fotoğrafların inceleniyor, falın hazırlanıyor…";
  try{
   const notificationAllowed=await requestPersonalNotificationPermission();
   if(!notificationAllowed)throw new Error("Falın hazır olduğunda bildirim gönderebilmem için bildirim iznini açıp tekrar denemelisin. ☕");
