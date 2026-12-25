@@ -1110,6 +1110,13 @@ test("bird symbols have distinct natural readings",()=>{
  assert.ok(narratives.every(value=>value.length>65),"each bird reading should be developed");
 });
 
+test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
+ const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
+ assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
+ assert.match(source,/distinctSymbolReadings\(buildDetectedSymbolReadings\(annotations,photoTypes,metrics\),symbolLimit\)/);
+ assert.match(source,/makeOfflineReading\(files,fingerprints,photoTypes,6\)/);
+});
+
 test("personal narration removes duplicate marks and uses up to six distinct detected readings",()=>{
  const {api}=engineWith();
  const items=[
