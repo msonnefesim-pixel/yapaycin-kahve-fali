@@ -304,10 +304,10 @@ const gemmaCompareButton=document.querySelector("#gemmaCompareButton");
 if(gemmaCompareButton){
  gemmaCompareButton.addEventListener("click",async()=>{
   const status=document.querySelector("#gemmaExperimentStatus"),output=document.querySelector("#gemmaExperimentResult");
-  const base=(document.querySelector("#gemmaWorkerUrl").value||"").trim().replace(/\\/+$/,"");
+  const base=(document.querySelector("#gemmaWorkerUrl").value||"").trim().replace(/\/+$/,"");
   const token=(document.querySelector("#gemmaTestToken").value||"").trim();
   const kind=document.querySelector("#gemmaFortuneKind").value;
-  if(!/^https:\\/\\//i.test(base)){status.textContent="Önce ayrı Gemma Worker adresi girilmeli.";return;}
+  if(!base.startsWith("https://")){status.textContent="Önce ayrı Gemma Worker adresi girilmeli.";return;}
   if(!token){status.textContent="Gizli deneme anahtarını gir.";return;}
   const gemmaFiles=Array.from(document.querySelector("#gemmaPhotoPicker").files||[]);
   if(gemmaFiles.length<1||gemmaFiles.length>4){status.textContent="Gemma için galeriden 1–4 fotoğraf seç.";return;}
