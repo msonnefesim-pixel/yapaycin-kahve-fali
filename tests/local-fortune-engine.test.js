@@ -734,3 +734,23 @@ for (const key of householdVisualKeys) {
   assert.ok(!householdFingerprints.has(fingerprint), `${key} duplicates another household visual description`);
   householdFingerprints.add(fingerprint);
 }
+
+
+// Y192: all 25 architectural and historical structures must have distinctive visual cues.
+const architectureVisualKeys = ["apartman","kosk","saray","sato","kilise","kule","minare","kopru_kemeri","kemerli_kapi","kemerli_pencere","cit","duvar","sur","hisar","burc","kapi_esigi","avlu","teras","balkon","cardak","kamelya","kulube","baraka","degirmen","su_kulesi"];
+const architectureDictionary = new Map(memory.getFortuneDictionary().map(item => [item.key, item]));
+const architectureFingerprints = new Set();
+assert.equal(architectureVisualKeys.length, 25);
+for (const key of architectureVisualKeys) {
+  const symbol = architectureDictionary.get(key);
+  assert.ok(symbol, `Missing architectural symbol: ${key}`);
+  assert.equal(symbol.shapeHints.length, 3, `${key} must have three visual cues`);
+  assert.ok(symbol.shapeHints.every(hint => typeof hint === "string" && hint.length >= 18),
+    `${key} has an incomplete visual cue`);
+  assert.ok(!symbol.shapeHints.some(hint =>
+    /çatı, kemer, sütun, kule veya cephe çizgileri|dış konturunda .* biçimini ayırt ettiren|siluetinin farklı açıdan görünen ana parçaları/i.test(hint)),
+    `${key} still uses a generic architectural description`);
+  const fingerprint = symbol.shapeHints.join("|");
+  assert.ok(!architectureFingerprints.has(fingerprint), `${key} duplicates another architectural visual description`);
+  architectureFingerprints.add(fingerprint);
+}
