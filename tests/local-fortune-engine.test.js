@@ -880,7 +880,7 @@ for (const key of refinedCoreVisualKeys) {
 // Y198: fallback readings should feel like a continuous, personal story rather
 // than a short generic list of fortune-symbol labels.
 const sampleLongReading = memory.composeGeometricFallback("", ["sample-cup-fingerprint"]);
-assert.ok(sampleLongReading.split(/\\s+/).length >= 160,
+assert.ok(sampleLongReading.split(/\s+/).length >= 160,
   "Standard fallback reading should be meaningfully longer and more detailed.");
 assert.match(sampleLongReading, /Gönül tarafında|Maddi konularda|İş ve günlük sorumluluklar tarafında|Yakın çevrende/);
 assert.match(sampleLongReading, /haber|konuşma|gelişme/i);
