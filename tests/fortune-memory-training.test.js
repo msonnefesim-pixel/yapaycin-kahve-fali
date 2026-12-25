@@ -1113,7 +1113,7 @@ test("personal narration follows only detected symbol narratives and their cup o
   {key:"kalp",name:"Kalp",surface:"plate",zone:"kenar",narrative:"Tabakta kenardaki kalp izi duygusal yakınlığı anlatıyor."}
  ]);
  assert.match(first,/Fincanda üst bölümde kuş izi haberleşmeyi anlatıyor/);
- assert.match(first,/Tabaktaki işaret de yoruma başka bir ayrıntı katıyor/);
+ assert.match(first,/Tabakta kenar bölümünde görünen kalp de dikkatimi çekti/);
  assert.match(first,/Tabakta kenardaki kalp izi duygusal yakınlığı anlatıyor/);
  assert.doesNotMatch(first,/para|iş fırsatı|kesin/);
  const second=api.composePersonalSymbolNarrative([
