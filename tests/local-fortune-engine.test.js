@@ -18,6 +18,16 @@ assert.equal(sameZone.ok, false);
 assert.equal(sameZone.reason, "insufficient-visual-evidence");
 assert.equal(sameZone.distinctCupZones, 1);
 
+// Two views of the same cup can expose the same mark in the same zone.
+// That repeated cue must not be counted as independent evidence.
+const repeatedAcrossViews = engine.compose([
+  { surface: "cup", shape: "elongated", zone: "upper", confidence: 0.94, sourceIndex: 0 },
+  { surface: "cup", shape: "elongated", zone: "upper", confidence: 0.91, sourceIndex: 1 }
+]);
+assert.equal(repeatedAcrossViews.ok, false);
+assert.equal(repeatedAcrossViews.reason, "insufficient-visual-evidence");
+assert.equal(repeatedAcrossViews.evidenceCount, 1);
+
 const result = engine.compose([
   { surface: "cup", shape: "looped", zone: "lower", confidence: 0.92, sourceIndex: 0 },
   { surface: "cup", shape: "branched", zone: "middle", confidence: 0.88, sourceIndex: 1 },
