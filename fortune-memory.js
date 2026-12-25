@@ -463,9 +463,18 @@ function expandPersonalGeometryReading(result,seed=""){
   if(identity&&seen.has(identity))return false;
   if(identity)seen.add(identity);
   if(zone==="past")paragraphs.push(pick([
-   "Fincanın dibinde biriken telve, geçmişten bugüne taşınan "+detail+" izini veriyor. Bir zaman önce yarım kalan konuşma ya da tamamlanmayı bekleyen bir söz yeniden gündemine gelebilir; bu defa ne hissettiğini daha iyi biliyorsun.",
-   "Dibin koyu kalan kısmı, geride bıraktığını düşündüğün bir meselenin izini hâlâ taşıyor: "+detail+". Bu konu yeniden açılırsa eski kırgınlıkla değil, bugün geldiğin yerden bakman işleri değiştirebilir.",
-   "Fincanın en altındaki iz, geçmişte atılmış ama etkisi sürmüş bir adıma işaret ediyor. "+detail+" teması, kapanmamış bir konuşmanın veya akılda kalan bir sözün yeniden hatırlanmasını anlatıyor."
+   "Geride kalan günlerden bugüne uzanan "+detail+" konusu, henüz bütünüyle kapanmamış görünüyor. Bir konuşma, karar ya da verdiğin söz yeniden hatırlanabilir; fakat bu kez aynı yerden bakmıyorsun.",
+   "Geçmişte yaşanan bir gelişmenin izi hâlâ bugünkü seçimlerine dokunuyor. "+detail+" teması, yarım kalmış bir meseleyi yeniden önüne getirebilir.",
+   "Bir süredir geride tuttuğun mesele yeniden aklına düşebilir. Burada öne çıkan "+detail+"; eski bir beklentiyi bugünkü ihtiyaçlarınla karşılaştırmanı istiyor.",
+   "Dibin çevresinde yoğunlaşan izler, geçmişten kalan "+detail+" konusunu hatırlatıyor. Bu defa geçmişi tekrarlamak yerine neyi farklı yapmak istediğini görebilirsin.",
+   "Bu hikâyenin geride kalan tarafında "+detail+" var. Daha önce sonuçlandı sandığın bir konu küçük bir işaretle yeniden gündeme gelebilir.",
+   "Eski bir kararın veya konuşmanın etkisi henüz tamamen dağılmamış. "+detail+" çağrışımı, o konuyla ilgili içinde kalan bir sorunun cevabını aradığını düşündürüyor.",
+   "Geçmişte önem verdiğin bir bağın bugüne uzanan tarafı dikkat çekiyor: "+detail+". Yeniden karşılaşma ya da haber alma ihtimali kadar, kendi fikrinin değişmiş olması da önemli.",
+   "Fincanın alt bölümündeki yoğunluk, bir süredir taşıdığın "+detail+" meselesini öne çıkarıyor. Artık bu konuyu eskisi gibi kabullenmek istemediğini fark edebilirsin.",
+   "Bir zamanlar verdiğin emeğin karşılığını beklediğin konu yeniden hareketlenebilir. "+detail+" izi, tamamlanmamış bir işin veya konuşmanın hâlâ etkisini koruduğunu anlatıyor.",
+   "Bugünkü hikâyenin kökünde "+detail+" bulunuyor. Geçmişten gelen bir haber ya da hatırlatma, sana neyin gerçekten geride kaldığını gösterebilir.",
+   "Uzun zamandır sessiz duran bir konu yeniden kapını çalabilir. "+detail+" teması, bu kez daha net sınırlar koyarak ilerleyebileceğini söylüyor.",
+   "Geçmiş bölümünde tek bir kişiden çok, sende iz bırakmış bir dönem öne çıkıyor. "+detail+" konusu yeniden düşünülse de kararını bugünkü aklınla vereceksin."
   ],1));
   if(zone==="present")paragraphs.push(pick([
    "Orta bölümdeki telve daha hareketli; bugün önceliğini belirlemen gereken konu burada toplanmış. Bir süredir iki düşünce arasında gidip geliyorsan, hangisinin sana gerçekten iyi geldiği yavaş yavaş netleşiyor.",
