@@ -1,10 +1,12 @@
+import { handleGemmaExperiment } from "./gemma-experiment.js";
+
 const ALLOWED_ORIGIN = "https://msonnefesim-pixel.github.io";
 
 function cors(origin) {
   return {
     "Access-Control-Allow-Origin": origin === ALLOWED_ORIGIN ? ALLOWED_ORIGIN : "null",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Gemma-Test-Token, X-Request-Id",
     "Vary": "Origin"
   };
 }
@@ -57,6 +59,10 @@ export default {
     }
     if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
 
+    if (url.pathname === "/experiment/gemma" && request.method === "POST") {
+      return handleGemmaExperiment(request, env, origin, reply, turkeyDayKey);
+    }
+
     if (url.pathname === "/quota/check" && request.method === "POST") {
       let body;
       try { body = await request.json(); }
@@ -86,20 +92,35 @@ export default {
   }
 };
 
-// Preserve the existing class name and namespace so stored daily quota records survive.
 export class FortuneJob {
   constructor(state, env) { this.state = state; this.env = env; }
 
   async fetch(request) {
     const url = new URL(request.url);
     if (request.method !== "POST") return new Response("Not found", { status: 404 });
-    if (!["/quota/check", "/quota/reserve", "/quota/release"].includes(url.pathname)) {
+    if (!["/quota/check", "/quota/reserve", "/quota/release", "/experiment/reserve", "/experiment/release"].includes(url.pathname)) {
       return new Response("Not found", { status: 404 });
     }
     let data;
     try { data = await request.json(); }
     catch { return Response.json({ error: "invalid" }, { status: 400 }); }
-    if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "") || !/^\d{4}-\d{2}-\d{2}$/.test(data.day || "")) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.day || "")) {
+      return Response.json({ error: "invalid" }, { status: 400 });
+    }
+
+    if (url.pathname.startsWith("/experiment/")) {
+      const key = "gemma-experiment:" + data.day;
+      const count = await this.state.storage.get(key) || 0;
+      if (url.pathname.endsWith("/reserve")) {
+        if (count >= 20) return Response.json({ allowed: false, count });
+        await this.state.storage.put(key, count + 1);
+        return Response.json({ allowed: true, count: count + 1 });
+      }
+      await this.state.storage.put(key, Math.max(0, count - 1));
+      return Response.json({ released: true, count: Math.max(0, count - 1) });
+    }
+
+    if (!/^[a-f0-9]{64}$/.test(data.deviceHash || "")) {
       return Response.json({ error: "invalid" }, { status: 400 });
     }
     const key = "used:" + data.deviceHash;
@@ -115,12 +136,9 @@ export class FortuneJob {
     return Response.json({ released: true });
   }
 
-  // Retire jobs queued by older versions without making any remote AI calls.
-  // Drop stored photo payloads and release a reserved free-fortune quota.
   async alarm() {
     const job = await this.state.storage.get("job");
     if (!job || job.status === "done" || job.status === "error") return;
-
     if (job.deviceHash && this.env.FORTUNE_JOBS) {
       const quotaStub = this.env.FORTUNE_JOBS.get(this.env.FORTUNE_JOBS.idFromName("daily-free-fal-limit-v1"));
       try {
@@ -133,7 +151,6 @@ export class FortuneJob {
         console.error("Legacy job quota release failed:", String(error));
       }
     }
-
     job.status = "error";
     job.error = "Uzaktan fal üretimi kapatıldı. Yeni falını cihazında hazırlayabilirsin.";
     job.failedAt = Date.now();
