@@ -185,7 +185,7 @@ assert.match(memorySource, /engine\.compose\(extracted\.evidence\)/);
 assert.match(memorySource, /const localGeometryReading=buildLocalGeometryReading\(metrics,resolvedPhotoTypes\)/);
 assert.match(memorySource, /if\(localGeometryReading\)return \[localGeometryReading,symbolNarrative\]\.filter\(Boolean\)\.join\(" "\)\+" ☕"/);
 assert.match(memorySource, /if\(!symbolReadings\.length\)return composeGeometricFallback\("",fingerprints\)/);
-assert.ok(memorySource.includes('const expanded=geometry?expandPersonalGeometryReading(result):""'));
+assert.ok(memorySource.includes('const expanded=geometry?expandPersonalGeometryReading(result,Array.from(fingerprints||[]).join("|")):""'));
 assert.match(memorySource, /catch\(error\)\{\s*\/\/ Optional geometry commentary must never break the primary offline reading\.\s*return "";/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.ok(worker.includes("./games.js?v=5"));
@@ -202,9 +202,9 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 
 assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.match(html, /fortune-memory\.js\?v=Y188/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y189"));
-assert.ok(worker.includes("yapaycin-web-v125"));
+assert.match(html, /fortune-memory\\.js\\?v=Y192/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y192"));
+assert.ok(worker.includes("yapaycin-web-v128"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
 // It must reject a previously used cup before analysis and must not create or
