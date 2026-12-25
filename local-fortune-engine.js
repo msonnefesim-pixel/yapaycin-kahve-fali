@@ -62,11 +62,18 @@
   }
 
   function distinctEvidence(items) {
-    const seen = new Set();
+    const seen = new Map();
     return items.map(normalizeEvidence).filter(Boolean).filter(item => {
-      const key = [item.surface, item.shape, item.zone, item.sourceIndex].join("|");
-      if (seen.has(key)) return false;
-      seen.add(key);
+      const groupKey = [item.surface, item.shape, item.zone].join("|");
+      const sourceIndexes = seen.get(groupKey) || new Set();
+      // The same geometric cue appearing in two photos of one submitted cup
+      // must not count as two independent pieces of evidence. Keep separate
+      // marks from the same photo, but retain only the strongest cross-photo
+      // occurrence for an identical surface/shape/zone combination.
+      if (sourceIndexes.has(item.sourceIndex)) return false;
+      if (sourceIndexes.size) return false;
+      sourceIndexes.add(item.sourceIndex);
+      seen.set(groupKey, sourceIndexes);
       return true;
     }).sort((a, b) => b.confidence - a.confidence);
   }
