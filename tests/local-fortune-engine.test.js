@@ -204,7 +204,7 @@ assert.match(html, /local-fortune-engine\.js\?v=Y182/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
 assert.match(html, /fortune-memory\.js\?v=Y184/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y184"));
-assert.ok(worker.includes("yapaycin-web-v119"));
+assert.ok(worker.includes("yapaycin-web-v120"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
 // It must reject a previously used cup before analysis and must not create or
@@ -216,7 +216,7 @@ assert.ok(personalHandlerEnd > personalHandlerStart, "Personal fortune handler m
 const personalHandler = html.slice(personalHandlerStart, personalHandlerEnd);
 assert.match(personalHandler, /YaPaYCiNFalMemory\.fingerprintFiles\(personalFiles\)/);
 assert.match(personalHandler, /YaPaYCiNFalMemory\.findRepeat\(personalFingerprints\)/);
-assert.match(personalHandler, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints\)/);
+assert.match(personalHandler, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints,personalPhotoTypes\)/);
 assert.match(personalHandler, /displayFortuneResult\(localResult,personalFingerprints,"personal"\)/);
 assert.doesNotMatch(personalHandler, /fetch\s*\(|pollPersonalJob\s*\(|startPersonalFortuneJob\s*\(/);
 
