@@ -271,7 +271,7 @@ const rectangularCupEvidence = engine.extractEvidence([{
   surfaceConfidence: 0.96,
   surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 26, kind: "rectangle" },
   marks: [
-    { label: "Uzun-ince telve alanı", confidence: 0.92, x: 500, y: 200 },
+    { label: "Uzun-ince telve alanı", confidence: 0.92, x: 500, y: 220 },
     { label: "Yuvarlağa yakın telve alanı", confidence: 0.92, x: 500, y: 500 },
     { label: "Düzensiz telve alanı", confidence: 0.92, x: 500, y: 800 }
   ]
