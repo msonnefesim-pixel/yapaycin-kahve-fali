@@ -261,6 +261,29 @@ const rectangularSaucerEvidence = engine.extractEvidence([{
 }], ["plate"]);
 assert.deepEqual(rectangularSaucerEvidence.evidence.map(item => item.zone), ["center", "edge"]);
 
+const rectangularCupEvidence = engine.extractEvidence([{
+  surfaceDetected: true,
+  surfaceConfidence: 0.96,
+  surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 26, kind: "rectangle" },
+  marks: [
+    { label: "Uzun-ince telve alanı", confidence: 0.92, x: 500, y: 200 },
+    { label: "Yuvarlağa yakın telve alanı", confidence: 0.92, x: 500, y: 500 },
+    { label: "Düzensiz telve alanı", confidence: 0.92, x: 500, y: 800 }
+  ]
+}], ["cup"]);
+assert.deepEqual(rectangularCupEvidence.evidence.map(item => item.zone), ["upper", "middle", "lower"]);
+assert.ok(rectangularCupEvidence.evidence.every(item => item.surface === "cup"));
+
+// The combined detector must keep the ellipse path available for round rims.
+const genericEllipse = memory.detectInteriorSurface(ellipseGray, 96);
+assert.equal(genericEllipse.detected, true);
+assert.equal(genericEllipse.kind, "ellipse");
+assert.ok(genericEllipse.mask instanceof Uint8Array);
+
+// A clipped rectangular boundary must not be accepted from only a few visible sides.
+const clippedRectangleGray = makeRectangleSurface(8, 48, 30, 24);
+assert.equal(memory.detectInteriorRectangle(clippedRectangleGray, 96).detected, false);
+
 
 // Y172: marker coordinates are normalized against a square analysis canvas.
 // Keep the preview square and contain the full source image so letterboxing
