@@ -1277,6 +1277,22 @@ test("bird symbols use species-specific visual cues",()=>{
  assert.equal(new Set(selected.map(item=>item.shapeHints.join("|"))).size,keys.length,"bird shape cues must be unique");
 });
 
+
+test("sea and water symbols have distinct anatomy-specific shapes and narratives",()=>{
+ const {api}=engineWith();
+ const dictionary=api.getFortuneDictionary();
+ const keys=["balik","yunus","balina","kopek_baligi","denizati","deniz_yildizi","kaplumbaga","istiridye","midye","istakoz","yengec","karides","ahtapot","kalamar","deniz_kabugu","mercan"];
+ const selected=keys.map(key=>dictionary.find(item=>item.key===key));
+ assert.ok(selected.every(Boolean),"all reviewed sea symbols must exist");
+ for(const item of selected){
+  assert.equal(item.shapeHints.length,3,item.key+" must have three specific visual cues");
+  assert.ok(item.shapeHints.every(hint=>hint.length>=12),item.key+" shape cues must be descriptive");
+  assert.ok(item.narrative.length>65,item.key+" narrative must be developed");
+ }
+ assert.equal(new Set(selected.map(item=>item.shapeHints.join("|"))).size,keys.length,"sea shape cues must be unique");
+ assert.equal(new Set(selected.map(item=>item.narrative)).size,keys.length,"sea narratives must be unique");
+});
+
 test("personal readings request six symbols while standard readings keep the four-symbol default",()=>{
  const source=fs.readFileSync(path.join(__dirname,"..","fortune-memory.js"),"utf8");
  assert.match(source,/function makeOfflineReading\(files,fingerprints,photoTypes=\[\],symbolLimit=4\)/);
