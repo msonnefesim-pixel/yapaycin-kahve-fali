@@ -62,20 +62,18 @@
   }
 
   function distinctEvidence(items) {
-    const seen = new Map();
-    return items.map(normalizeEvidence).filter(Boolean).filter(item => {
+    const strongestByCue = new Map();
+    items.map(normalizeEvidence).filter(Boolean).forEach(item => {
       const groupKey = [item.surface, item.shape, item.zone].join("|");
-      const sourceIndexes = seen.get(groupKey) || new Set();
-      // The same geometric cue appearing in two photos of one submitted cup
-      // must not count as two independent pieces of evidence. Keep separate
-      // marks from the same photo, but retain only the strongest cross-photo
-      // occurrence for an identical surface/shape/zone combination.
-      if (sourceIndexes.has(item.sourceIndex)) return false;
-      if (sourceIndexes.size) return false;
-      sourceIndexes.add(item.sourceIndex);
-      seen.set(groupKey, sourceIndexes);
-      return true;
-    }).sort((a, b) => b.confidence - a.confidence);
+      const previous = strongestByCue.get(groupKey);
+      // Multiple views can repeat the same geometric cue. Keep the strongest
+      // observation, independent of photo order, so a weaker first view does
+      // not hide a clearer later view.
+      if (!previous || item.confidence > previous.confidence) {
+        strongestByCue.set(groupKey, item);
+      }
+    });
+    return Array.from(strongestByCue.values()).sort((a, b) => b.confidence - a.confidence);
   }
 
   function sentenceFor(item) {
