@@ -718,6 +718,15 @@ test("uses geometric evidence as a readable offline fallback without inventing o
  assert.match(text,/(iş|para|maddi)/i);
  assert.doesNotMatch(text,/kuş sembolü öne çıkıyor|belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor/);
 });
+test("varies offline fortune sections independently for different photo sets",()=>{
+ const {api}=engineWith();
+ const first=api.composeGeometricFallback("Benzer telve izleri",["photo-set-alpha"]);
+ const repeated=api.composeGeometricFallback("Benzer telve izleri",["photo-set-alpha"]);
+ const second=api.composeGeometricFallback("Benzer telve izleri",["photo-set-beta"]);
+ assert.equal(first,repeated,"the same photo set must produce a stable reading");
+ assert.notEqual(first,second,"different photo sets should not all receive the same fallback story");
+});
+
 test("provides a warm complete fortune when no distinct geometric shape is available",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("");
