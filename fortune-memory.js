@@ -270,9 +270,13 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
 function composeGeometricFallback(localGeometryReading,fingerprints=[]){
  const geometry=typeof localGeometryReading==="string"?localGeometryReading.trim():"";
  const seed=Array.from(fingerprints||[]).join("|")+"|"+geometry;
- let hash=2166136261;
- for(let i=0;i<seed.length;i++){hash^=seed.charCodeAt(i);hash=Math.imul(hash,16777619);}
- const variant=(hash>>>0)%4;
+ const hashSeed=value=>{
+  let hash=2166136261;
+  const input=seed+"|"+value;
+  for(let i=0;i<input.length;i++){hash^=input.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  return hash>>>0;
+ };
+ const choose=(items,part)=>items[hashSeed(part)%items.length];
  const openings=[
   "Fincanının anlattığı hikâyede önce biraz bekleyiş, ardından hareket var. ☕",
   "Bu fincanda göze çarpan şey, yavaş yavaş açılan bir yol ve netleşen düşünceler. ☕",
@@ -298,7 +302,7 @@ function composeGeometricFallback(localGeometryReading,fingerprints=[]){
   "Fincanın son sözü de bu olsun: Kendini yormadan, ama umudunu da bırakmadan ilerle. Beklediğin netlik bir anda değil, peş peşe gelecek küçük gelişmelerle oluşabilir. ✨"
  ];
  const visualBridge=geometry?" Telvedeki izler de bu hikâyeye eşlik ediyor: "+geometry:"";
- return openings[variant]+" "+middles[variant]+visualBridge+" "+turns[variant]+" "+endings[variant];
+ return choose(openings,"opening")+" "+choose(middles,"middle")+visualBridge+" "+choose(turns,"turn")+" "+choose(endings,"ending");
 }
 function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNLocalFortune){
  try{
