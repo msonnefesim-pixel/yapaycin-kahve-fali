@@ -435,27 +435,36 @@ function composePersonalSymbolNarrative(symbols,seed=""){
  return parts.join(" ");
 }
 function expandPersonalGeometryReading(result){
- const s=result&&result.sections||{},clean=v=>String(v||"").replace(/\\s+/g," ").trim();
- const rewrite=v=>clean(v)
-  .replace(/^Geride kalan dönemin ana teması, /,"Geçmişten bugüne taşınan ana iz, ")
-  .replace(/^Şu sıralar öne çıkan konu, /,"Bugünün tarafında öne çıkan duygu, ")
-  .replace(/^Yakın vadeye dair geleneksel yorum, /,"Önündeki dönemin çağrışımı, ")
-  .replace(/^Maddi konularda /,"Maddi tarafta ")
-  .replace(/^Aşk konusunda /,"Duygusal konularda ")
-  .replace(/Fincanda fincanın dip bölümünde seçilen iz, /,"Dipteki telve izi ")
-  .replace(/Fincanda fincanın orta bölümünde seçilen iz, /,"Orta bölümdeki telve izi ")
-  .replace(/Fincanda fincanın üst bölümünde seçilen iz, /,"Üst kısımda beliren telve izi ")
-  .replace(/seçilen iz, /g,"göze çarpan şekil ");
- const p=[];
- const add=(key,tail)=>{const v=rewrite(s[key]);if(v)p.push(v+" "+tail);};
- add("past","Bu bölüm, geçmişte kalan bir konunun sende bıraktığı beklentiyi de anlatıyor. Eski şartlarla bugünkü imkânlarını birbirinden ayırdığında hangi yükü artık taşımaman gerektiği daha netleşebilir.");
- add("present","Şimdiki zamanda asıl mesele, ne istediğini daha net görmek ve enerjini tek bir noktada toplamak. Önceliğini belirlediğinde bazı karışıklıklar azalabilir; yakın çevrenden gelecek bir konuşma da konuyu başka açıdan görmeni sağlayabilir.");
- add("future","Gelişmenin bir anda tamamlanmasından ziyade parça parça belirginleşmesi dikkat çekiyor. Önce küçük bir haber ya da işaret, ardından daha açık bir konuşma gündeme gelebilir. İlk duyduğun şeyle hemen karar verme; devamındaki ayrıntıyı bekle.");
- add("money","Para ve geçim tarafında büyük vaatlerden çok, hesabı kitabı toparlama ve küçük bir rahatlama sağlayacak seçeneği fark etme teması ağır basıyor. Bir ödeme, masraf, başvuru veya bekleyen görüşme varsa şartları netleştirmek sana güç kazandırabilir; bu bir kazanç garantisi değildir.");
- p.push("İş ve günlük sorumluluklarında verdiğin emeğin karşılığını daha görünür kılma ihtiyacı öne çıkıyor. Bir görev, görüşme veya uzun süredir aklında tuttuğun plan için küçük ama somut bir adım atmak, yalnızca beklemekten daha iyi hissettirebilir. Kendini anlatırken yaptıklarını küçültme; neye ihtiyaç duyduğunu açıkça ifade et.");
- add("love","Kalp meselelerinde aceleyle sonuca varmak yerine karşılıklı davranışların tutarlılığına bakmak daha doğru. Bir iletişim yeniden başlarsa yalnızca söylenen güzel sözleri değil, sonrasında gösterilen ilgiyi de değerlendir. Hayatında biri olduğunu varsaymıyorum; bu bölüm duygusal beklentilerini ve sınırlarını anlaman için bir davet.");
- add("near","Son iz, hikâyenin tamamlanmış değil, devamı merak edilen bir yerde durduğunu hissettiriyor. Küçük görünen bir ayrıntı yeniden gündeme gelebilir; onu diğer gelişmelerle birlikte değerlendir. ☕");
- return p.join("\\n\\n");
+ const s=result&&result.sections||{};
+ const clean=v=>String(v||"").replace(/\\s+/g," ").trim();
+ const themes=new Set();
+ const read=(key,zone)=>{
+  let value=clean(s[key]);
+  if(!value)return "";
+  const match=value.match(/(?:ana teması|öne çıkan konu|geleneksel yorum),?\\s*([^.]*)\\./i);
+  const theme=match?match[1].replace(/ yönünde$/i,"").trim():"";
+  const meaningMatch=value.match(/,\\s*([^.!?]+?)\\s+temasını çağrıştırıyor\\./i);
+  const meaning=meaningMatch?meaningMatch[1].trim():"";
+  const identity=theme||meaning;
+  if(identity&&themes.has(identity))return "";
+  if(identity)themes.add(identity);
+  const shape=meaning||theme||"fincandaki şeklin";
+  if(zone==="past")return "Fincanın dibindeki iz, geçmişten bugüne taşınan "+shape+" temasını öne çıkarıyor. Bir süredir içinde tuttuğun bir konu ya da yarım kalmış bir konuşma yeniden önem kazanabilir.";
+  if(zone==="present")return "Orta bölümdeki şekil, bugün gündeminde olan "+shape+" konusunu anlatıyor. Bu meselede acele etmektense karşı tarafın tavrını ve gelişmelerin nasıl ilerlediğini görmek sana daha iyi gelebilir.";
+  if(zone==="future")return "Fincanın ağız kısmına yakın iz, yakın zamanda "+shape+" yönünde bir hareketlilik olabileceğini düşündürüyor. Beklediğin bir haber veya konuşma küçük bir adımla başlayabilir.";
+  if(zone==="money")return "Maddi tarafta "+shape+" çağrışımı, elindeki imkânları daha iyi değerlendireceğin bir dönemi anlatıyor. Bekleyen bir ödeme, iş görüşmesi ya da yeni bir fırsat varsa ayrıntıları netleştirmek içini rahatlatabilir.";
+  if(zone==="love")return "Gönül tarafında "+shape+" teması, duyguların açıkça konuşulması ve karşılıklı davranışların önem kazanması şeklinde okunabilir. Hayatında biri olsun ya da olmasın, sana iyi gelen yakınlığı ve beklentilerini daha net fark edebilirsin.";
+  if(zone==="near")return "Tabaktaki iz, bu hikâyenin evine, yakın çevrene veya günlük düzenine yansıyan tarafını tamamlıyor. Yakınlarından biriyle yapılacak bir konuşma, kafandaki konuyu daha anlaşılır hâle getirebilir.";
+  return "";
+ };
+ const paragraphs=[];
+ for(const [key,zone] of [["past","past"],["present","present"],["future","future"],["money","money"],["love","love"],["nearFuture","near"]]){
+  const paragraph=read(key,zone);
+  if(paragraph)paragraphs.push(paragraph);
+ }
+ if(!paragraphs.length)return "";
+ paragraphs.push("İş ve günlük sorumluluklarında emeğinin karşılığını görünür kılacağın küçük bir adım öne çıkıyor. Bir görüşme, başvuru ya da uzun süredir ertelediğin plan varsa ne istediğini açıkça dile getirmen kapı açabilir.");
+ return paragraphs.join("\\n\\n")+" ☕";
 }
 async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes,6);
