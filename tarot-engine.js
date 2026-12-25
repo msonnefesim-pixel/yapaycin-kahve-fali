@@ -1,4 +1,4 @@
-/* YaPaYCiN Tarot engine — offline, deterministic rules + local random draw. */
+/* YaPaYCiN Tarot engine — 78-card offline reading engine. */
 (function(root){
 "use strict";
 const major=[
@@ -25,37 +25,156 @@ const major=[
 ["Mahkeme","uyanış, değerlendirme ve yeni karar","kendini yargılama, geçmişe takılma ve çağrıyı erteleme"],
 ["Dünya","tamamlanma, bütünlük ve emeğin karşılığı","yarım kalan iş, son adımı geciktirme ve kapanış ihtiyacı"]
 ];
-const ranks=[
-["As","tohum, başlangıç ve saf potansiyel","fırsatı görememe, gecikme ve kararsızlık"],
-["İki","denge, seçim ve karşılıklı etkileşim","ikilem, dengesizlik ve uzlaşma ihtiyacı"],
-["Üç","gelişim, iş birliği ve ilk sonuçlar","dağınık plan, iletişim aksaması ve sabırsızlık"],
-["Dört","istikrar, temel ve güvenli alan","katılık, durağanlık ve değişim korkusu"],
-["Beş","sınav, değişim ve öğrenme","çatışmayı büyütme, direnç ve toparlanma zorluğu"],
-["Altı","paylaşım, destek ve ilerleme","geçmişe tutunma, dengesiz alışveriş ve gecikme"],
-["Yedi","değerlendirme, strateji ve dayanıklılık","kuşku, savunmaya çekilme ve yanlış hesap"],
-["Sekiz","emek, ustalık ve hareket","dağınıklık, acele ve verimsiz çaba"],
-["Dokuz","olgunlaşma, iç güç ve sonuç yaklaşması","yorgunluk, aşırı yük ve son düzlüğü görememe"],
-["On","tamamlanma, döngü ve sorumluluk","yük birikmesi, kapanmayan döngü ve bırakma ihtiyacı"],
-["Uşak","merak, haber ve öğrenme","dedikodu, hazırlıksızlık ve geciken haber"],
-["Şövalye","hareket, arayış ve kararlı adım","acelecilik, tutarsızlık ve yönsüz hareket"],
-["Kraliçe","olgun sezgi, anlayış ve iç denge","alınganlık, sınırların bulanması ve içe kapanma"],
-["Kral","ustalık, yönetim ve güvenilir otorite","kontrolcülük, katılık ve sorumluluğu kötü kullanma"]
-];
 const suits=[
-["Değnekler","ateş","tutku, girişim, yaratıcılık ve kariyer"],
-["Kupalar","su","duygular, aşk, bağlar ve sezgi"],
-["Kılıçlar","hava","düşünce, iletişim, karar ve mücadele"],
-["Tılsımlar","toprak","para, emek, sağlık rutini ve somut güven"]
+{name:"Değnekler",element:"ateş",domain:"tutku, girişim, yaratıcılık ve kariyer",up:[
+"Yeni bir fikir veya girişim için güçlü kıvılcım var; hevesini somut bir ilk adıma dönüştür.",
+"İki seçenek arasında enerjini bölüyorsun; önceliğini belirleyip bir yön seçmen gerekiyor.",
+"Birlikte üretilen iş görünür olmaya başlıyor; ekip desteği ve paylaşım büyümeyi hızlandırabilir.",
+"Kutlama, sağlam bir çevre ve emek verdiğin alanda güvenli bir eşik; başarıyı paylaş.",
+"Rekabet veya görüş ayrılığı seni sınayabilir; haklı çıkmaya değil çözüm üretmeye odaklan.",
+"Çabanın fark edilmesi, takdir veya küçük bir zafer gündeme gelebilir; başarıyı tevazuyla taşı.",
+"Savunduğun hedef için direnç göstermen gerekebilir; sınırlarını korurken esnek kal.",
+"Bekleyen haberler ve işler hızlanıyor; zamanlama lehine dönerken fırsatı kaçırma.",
+"Yorulmuş olsan da son bir dayanıklılık sınavındasın; enerjini koruyarak devam et.",
+"Üstlendiğin sorumluluklar ağırlaşmış; her işi tek başına taşımak zorunda değilsin.",
+"Yaratıcı bir merak, eğitim veya yeni proje haberi kapıda; denemeye açık ol.",
+"Cesur ve hızlı bir hamle geliyor; hızını planla dengele.",
+"İlham veren, sıcak ve üretken bir duruş; başkalarını cesaretlendirirken kendi ateşini de besle.",
+"Liderlik ve vizyonun sonuç verdiği dönem; hedefi netleştirip kaynakları iyi yönet."
+],rev:[
+"Başlamak istiyor ama çekiniyorsun; mükemmel anı beklemek yerine küçük ve güvenli bir deneme yap.",
+"Kararsızlık enerjini tüketiyor; seçenekleri azaltıp gerçekçi bir öncelik belirle.",
+"İş birliğinde uyumsuzluk veya geciken sonuçlar var; beklentileri açıkça konuş.",
+"Kutlama ya da ekip düzeninde aksama olabilir; temeli güçlendirmeden yeni yük alma.",
+"Gerilim ve rekabet gereğinden fazla büyümüş; her tartışmaya girmek zorunda değilsin.",
+"Onay ihtiyacın veya görünür olma çaban yorabilir; kendi ölçütlerine dön.",
+"Eleştiriler karşısında savunmaya geçmek yerine hangi noktada esneyebileceğini değerlendir.",
+"Acele, dağınık haberler ve plansız hareketler hata doğurabilir; sıraya koy.",
+"Uzun süredir tetikte olmak yıpratmış; dinlenmek geri adım değil, güç toplamaktır.",
+"Her sorumluluğu üstlenmek tükenmeye yol açıyor; görev paylaşımı yap.",
+"Fikir var ama hazırlık eksik; önce öğren, sonra söz ver.",
+"Sabırsızlık ve tutarsızlık planı bozabilir; hızını düşürüp yönünü yeniden belirle.",
+"Başkalarının ihtiyaçlarını kendi hedeflerinin önüne koyma; sınırlarını koru.",
+"Kontrolcü yönetim veya katı hedefler ekibi sıkıştırabilir; güven ve esneklik geliştir."
+]},
+{name:"Kupalar",element:"su",domain:"duygular, aşk, bağlar ve sezgi",up:[
+"Kalpten gelen yeni bir duyguya veya yakınlaşmaya alan açılıyor; hislerini dürüstçe tanı.",
+"Karşılıklı ilgi ve uyum güçlenebilir; açık bir konuşma bağı derinleştirebilir.",
+"Paylaşım, dostluk ve birlikte geçirilen güzel zamanlar öne çıkıyor; sevinci saklama.",
+"İçine kapanıp sunulan sevgiyi fark etmeyebilirsin; duygusal durgunluğun nedenini anlamaya çalış.",
+"Bir kırgınlık veya hayal kırıklığı var; kayba odaklanırken yanında kalan desteği de gör.",
+"Geçmişten gelen sıcak bir anı, tanıdık biri veya içten bir jest gündeme gelebilir.",
+"Birden fazla hayal ve ihtimal arasında kaybolma; arzuyla gerçeği birbirinden ayır.",
+"Artık beslemeyen bir bağdan veya alışkanlıktan uzaklaşma cesareti doğuyor.",
+"Bir dileğin gerçekleşmesi veya kendinle barışma hissi; neyin seni gerçekten mutlu ettiğini bil.",
+"Duygusal doyum, aile sıcaklığı ve paylaşılmış mutluluk; bağların kıymetini hatırla.",
+"Samimi bir mesaj, flört veya duygusal keşif; kalbini açarken sınırlarını da koru.",
+"Romantik bir teklif veya duyguların peşinden gitme arzusu; sözlerin davranışla desteklenmesini bekle.",
+"Şefkatli, sezgisel ve anlayışlı yaklaşım; hem kendine hem karşındakine nazik ol.",
+"Duygularını olgunlukla yöneten güvenilir bir bağ; sevgi ile sorumluluğu dengede tut."
+],rev:[
+"Yeni bir duyguyu bastırıyor veya kendini kapatıyor olabilirsin; ne hissettiğini inkâr etme.",
+"İlişkide mesafe ya da dengesiz alışveriş var; beklentileri karşılıklı netleştir.",
+"Yalnızlık hissi veya sosyal kopukluk büyüyebilir; güvendiğin insanlarla yeniden temas kur.",
+"Sunulan yakınlığı görmezden gelme veya duygusal uyuşukluğa sığınma; neye ihtiyaç duyduğunu sor.",
+"Üzüntüyü içinde büyütmek iyileşmeyi geciktiriyor; destek kabul etmekten çekinme.",
+"Geçmişe özlem bugünkü bağı gölgeliyor olabilir; eskiyi bugünün ölçüsü yapma.",
+"İdealize etme, kuruntu veya karışık beklentiler kararını bulandırıyor; somut olana bak.",
+"Gitmek ile kalmak arasında sıkışmışlık var; kaçmak yerine neden uzaklaşmak istediğini anla.",
+"Memnuniyetsizlik veya aşırı beklenti huzuru azaltabilir; mutluluğu yalnızca dış koşullara bağlama.",
+"Aile veya yakın çevrede görünmeyen bir kırgınlık olabilir; samimi bir konuşma başlat.",
+"Olgunlaşmamış duygusal yaklaşım veya çekingen mesajlar; acele sonuç çıkarma.",
+"Romantik sözler davranışla örtüşmeyebilir; tutarlılığı gözlemle ve kendini koru.",
+"Aşırı hassasiyet, alınganlık veya sınırların erimesi yorabilir; duygusal alanını koru.",
+"Duyguları kontrol etme veya mesafeli görünme ihtiyacı bağı zayıflatabilir; kırılganlığa yer aç."
+]},
+{name:"Kılıçlar",element:"hava",domain:"düşünce, iletişim, karar ve mücadele",up:[
+"Zihinsel bir başlangıç, net bir fikir veya önemli bir konuşma; gerçeği açıkça ifade et.",
+"Henüz karar vermek için yeterli bilgi olmayabilir; acele hüküm yerine sessizce gözlemle.",
+"Bir söz veya ayrılık canını yakmış olabilir; acıyı inkâr etmeden iyileşmeye zaman tanı.",
+"Dinlenme ve zihni toparlama ihtiyacı belirgin; karar vermeden önce kendine alan aç.",
+"Bir tartışmada herkes kazanamaz; haklılık savaşını bırakıp asıl ihtiyacı gör.",
+"Zor bir dönemin ardından daha sakin sulara geçiş; iyileşme adım adım geliyor.",
+"Strateji ve dikkat gerektiren bir durum; her bilgiyi herkesle paylaşma, dürüstlüğü koru.",
+"Kaygı veya kısıtlanmışlık hissi seçeneklerini daraltıyor; çıkış yolunu küçük adımlarla ara.",
+"Endişeler geceleri büyüyebilir; varsayımları gerçeklerden ayır ve destek iste.",
+"Bir düşünce biçimi veya çatışma döngüsü sonuna gelmiş; bırakmak yeniden başlama alanı açar.",
+"Meraklı ve dikkatli gözlem; haberleri doğrula, sorularını doğrudan sor.",
+"Kararlı bir yüzleşme veya hızlı karar; net ol fakat kırıcı olmamaya dikkat et.",
+"Keskin zekâ ve bağımsız bakış; duyguyu dışlamadan gerçeği değerlendir.",
+"Adil, stratejik ve açık iletişim; kararlarının sorumluluğunu üstlen."
+],rev:[
+"Fikri hayata geçirmek gecikiyor; fazla düşünmeyi bırakıp ilk uygulanabilir adımı seç.",
+"Gerçeği görmekten kaçınma veya iki arada kalma; eksik bilgiyi tamamla.",
+"Eski bir kırgınlık zihninde tekrar ediyor; iyileşmek için kendine izin ver.",
+"Dinlenmeyi ertelemek zihinsel yorgunluğu artırıyor; mola vermeden verimli olamazsın.",
+"Yıpratıcı bir çatışma veya haksız yöntemler; sınır çiz ve gerekiyorsa ortamdan uzaklaş.",
+"Geçmiş sorunların etkisi sürüyor; iyileşme için acele etme, desteği kabul et.",
+"Bir gerçeği saklama veya dolaylı davranma güveni zedeleyebilir; açık ve etik ol.",
+"Korkuların seni olduğundan daha çaresiz hissettiriyor; kontrol edebildiğin noktayı belirle.",
+"Kaygı, suçluluk veya uykusuzluk ağırlaşmış olabilir; düşüncelerini tek başına taşımamaya çalış.",
+"Bitmiş bir konuyu zihninde sürdürme; kapanış için gereken adımı at.",
+"Yanlış anlaşılmış haber veya acele yargı; duyduğunu teyit etmeden tepki verme.",
+"Öfkeyle hareket etmek veya sözünü tutmamak sorun çıkarabilir; önce sakinleş.",
+"Eleştirellik ve soğukluk iletişimi kesebilir; merhametle dinlemeyi dene.",
+"Katı düşünce, baskı veya adaletsiz karar; gücü değil hakkaniyeti gözet."
+]},
+{name:"Tılsımlar",element:"toprak",domain:"para, emek, sağlık rutini ve somut güven",up:[
+"Somut bir fırsat, gelir kapısı veya beceri yatırımı; küçük başlangıcı düzenli emekle büyüt.",
+"Gelir-gider ve zaman arasında denge kurman gerekiyor; kaynaklarını bilinçli paylaştır.",
+"Ustalık, eğitim ve ekip çalışması maddi gelişimi destekliyor; emeğinin değerini göster.",
+"Biriktirme ve güvence arayışı güçlü; güvenlik ile paylaşım arasında sağlıklı denge kur.",
+"Kaynak sıkışıklığı veya dışlanmışlık hissi; yardım ve yeni seçenekleri araştır.",
+"Verme-alma dengesi gündemde; emeğinin karşılığını alırken cömertliği de unutma.",
+"Sabırla bekleyen yatırım veya işin sonucunu değerlendirme zamanı; kısa vadeli telaşa kapılma.",
+"Disiplinli çalışma, zanaat ve beceri geliştirme karşılığını veriyor; istikrarı sürdür.",
+"Bağımsızlık, öz yeterlilik ve kendi emeğinin meyvesi; başarını küçümseme.",
+"Uzun vadeli güvence, aile desteği veya kalıcı bir yapı; sağlam temeli koru.",
+"Eğitim, iş teklifi veya maddi konularda yeni bir öğrenme fırsatı; ayrıntıları incele.",
+"Planlı ilerleme ve güvenilir çalışma; sonuç almak için istikrarlı adımlar at.",
+"Pratik zekâ, sabır ve kaynakları iyi kullanma; bereketi gerçekçi planla büyüt.",
+"Finansal olgunluk ve sağlam yönetim; bütçeyi, zamanı ve sorumlulukları dengeli idare et."
+],rev:[
+"Fırsatı ertelemek veya değersiz görmek kayba yol açabilir; koşulları inceleyip gerçekçi bir adım at.",
+"Para veya sorumluluk paylaşımında dengesizlik; hesabı açıkça konuş ve sınır koy.",
+"Emek karşılığını bulmuyor ya da ekipte uyum eksik; beklentileri ve iş bölümünü netleştir.",
+"Aşırı tutunma, cimrilik veya kaybetme korkusu hareket alanını daraltıyor; esnekliği dene.",
+"Maddi kaygı veya destekten uzak kalma; güvenilir kaynaklardan yardım istemekten utanma.",
+"Karşılıksız verme ya da adaletsiz alışveriş; emeğinin ve zamanının değerini koru.",
+"Sonuç gecikiyor diye acele karar verme; yöntemi gözden geçir ve sabrını koru.",
+"İş yükü, dağınık rutin veya özensizlik kaliteyi düşürüyor; küçük bir düzen kur.",
+"Başarıya rağmen güvensizlik veya bağımlılık hissi; kendi becerilerine yeniden güven.",
+"Güvence adına aşırı kontrol veya aile içi maddi gerilim; ortak beklentileri konuş.",
+"Plansız harcama veya öğrenmeye isteksizlik; önce temel bilgiyi edin ve bütçe yap.",
+"İş erteleme, yavaşlık veya güvenilmez plan; gerçekçi takvim ve takip sistemi oluştur.",
+"Başkalarının yükünü üstlenmek ya da kendini ihmal etmek yorabilir; kaynaklarını koru.",
+"Katı kontrol, maddi güçle baskı veya esnek olmayan yönetim; güveni ve adil paylaşımı gözet."
+]}
 ];
 const cards=[];
 major.forEach((m,i)=>cards.push({id:"major-"+i,name:m[0],arcana:"Büyük Arkana",number:i,keywords:m[1],upright:m[1],reversed:m[2],domains:{love:m[1],money:m[1],work:m[1],life:m[1]}}));
-suits.forEach((s,si)=>ranks.forEach((r,ri)=>{
- const name=s[0]+" "+r[0], base=s[2]+" alanında "+r[1];
- cards.push({id:"minor-"+si+"-"+ri,name,arcana:"Küçük Arkana",suit:s[0],element:s[1],number:ri+1,keywords:base,upright:base+"; küçük bir adımın büyüyen etkisini ve doğru zamanda atılan adımı anlatır.",reversed:s[2]+" alanında "+r[2]+"; önce dengesizliği fark edip planı sadeleştirmek gerekir.",domains:{love:s[2],money:s[2],work:s[2],life:s[2]}});
+suits.forEach((s,si)=>s.up.forEach((up,ri)=>{
+ const rank=["As","İki","Üç","Dört","Beş","Altı","Yedi","Sekiz","Dokuz","On","Uşak","Şövalye","Kraliçe","Kral"][ri];
+ cards.push({id:"minor-"+si+"-"+ri,name:s.name+" "+rank,arcana:"Küçük Arkana",suit:s.name,element:s.element,number:ri+1,keywords:s.domain,upright:up,reversed:s.rev[ri],domains:{love:s.domain,money:s.domain,work:s.domain,life:s.domain}});
 }));
 function shuffled(list,rng){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function draw(count,rng){if(!Number.isInteger(count)||count<1||count>78)throw new RangeError("Kart sayısı 1–78 arasında olmalı.");const random=typeof rng==="function"?rng:Math.random;return shuffled(cards,random).slice(0,count).map(c=>({card:c,orientation:random()<.5?"upright":"reversed"}));}
 const positions={3:["Geçmiş","Şimdi","Yakın olasılık"],5:["Kök neden","Geçmiş etkisi","Şimdiki durum","Öneri","Olası yön"],7:["Temel enerji","Geçmiş","Bilinçaltı etki","Engel","Dış etki","Öneri","Olası sonuç"]};
-function reading(spread,topic){if(!Array.isArray(spread)||!spread.length)throw new TypeError("Açılım kartları gerekli.");const focus=topic||"genel yaşam";const parts=spread.map((x,i)=>{const c=x.card||x;const reversed=x.orientation==="reversed";return (positions[spread.length]||spread.map((_,n)=>"Kart "+(n+1)))[i]+": "+c.name+" "+(reversed?"ters":"düz")+" konumda, "+(reversed?c.reversed:c.upright)+"."});const majors=spread.filter(x=>(x.card||x).arcana==="Büyük Arkana").length;const cups=spread.filter(x=>(x.card||x).suit==="Kupalar").length;const pent=spread.filter(x=>(x.card||x).suit==="Tılsımlar").length;const swords=spread.filter(x=>(x.card||x).suit==="Kılıçlar").length;const wands=spread.filter(x=>(x.card||x).suit==="Değnekler").length;let pattern=majors>=3?"Açılımda Büyük Arkana ağırlığı var; bu, tek bir günlük olaydan çok daha geniş bir karar veya yaşam döngüsüne dikkat çekiyor.":majors===0?"Gündelik seçimler ve atılacak somut adımlar ön planda; küçük kararların toplam etkisi belirleyici olabilir.":"Büyük değişim teması ile günlük koşullar birlikte ilerliyor; niyet kadar uygulama biçimi de önemli.";if(cups>=2)pattern+=" Duygusal bağlar ve karşılıklı anlayış öne çıkıyor.";if(pent>=2)pattern+=" Maddi güven, emek ve sürdürülebilir planlar ayrıca önem kazanıyor.";if(swords>=2)pattern+=" Açık iletişim ve zihinsel netlik gerektiren bir konu var.";if(wands>=2)pattern+=" Girişim, cesaret ve hareket enerjisi yükseliyor.";return "Bu açılım "+focus+" odağında sembolik bir değerlendirme sunuyor. "+parts.join(" ")+" "+pattern+" Kartlar kesin gelecek veya garanti bildirmez; mevcut eğilimleri düşünmek ve kendi kararlarını daha bilinçli vermek için bir rehber olarak okunmalıdır.";}
+function reading(spread,topic){
+ if(!Array.isArray(spread)||!spread.length)throw new TypeError("Açılım kartları gerekli.");
+ const focus=topic||"genel yaşam";
+ const labels=positions[spread.length]||spread.map((_,n)=>"Kart "+(n+1));
+ const parts=spread.map((x,i)=>{const c=x.card||x;const reversed=x.orientation==="reversed";return labels[i]+": "+c.name+" "+(reversed?"ters":"düz")+" konumda. "+(reversed?c.reversed:c.upright)+". "+(i===0?"Bu kart açılımın ana tonunu belirliyor.":i===spread.length-1?"Bu konum, sürecin mevcut tercihlerle alabileceği yönü gösteriyor.":"Bu tema diğer kartlarla birlikte değerlendirilmelidir.");});
+ const majors=spread.filter(x=>(x.card||x).arcana==="Büyük Arkana").length;
+ const counts={Kupalar:0,Tılsımlar:0,Kılıçlar:0,Değnekler:0};
+ spread.forEach(x=>{const c=x.card||x;if(counts[c.suit]!==undefined)counts[c.suit]++;});
+ let pattern;
+ if(majors>=Math.ceil(spread.length/2))pattern="Büyük Arkana kartları açılımda çoğunlukta; bu, gündelik ayrıntılardan çok önemli bir içsel süreç veya yaşam yönü üzerinde durulduğunu düşündürüyor.";
+ else if(majors===0)pattern="Açılımda Büyük Arkana yok; vurgu, günlük seçimlere, ilişkilere ve uygulanabilir adımlara kayıyor.";
+ else pattern="Büyük Arkana ile Küçük Arkana birlikte; büyük resim kadar günlük tutum ve seçimler de belirleyici.";
+ const dominant=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+ if(dominant[1]>=2){const descriptions={Kupalar:"Duygusal ihtiyaçlar, yakınlık ve karşılıklı anlayış belirginleşiyor.",Tılsımlar:"Maddi güven, emek ve sürdürülebilir düzen öne çıkıyor.",Kılıçlar:"Karar, iletişim ve zihinsel netlik özellikle önem taşıyor.",Değnekler:"Girişim, cesaret ve harekete geçme isteği güçleniyor."};pattern+=" "+descriptions[dominant[0]];}
+ return "Bu açılım "+focus+" odağında sembolik bir değerlendirme sunuyor. "+parts.join(" ")+" "+pattern+" Kartlar kesin gelecek veya garanti bildirmez; mevcut eğilimleri düşünmek ve kendi kararlarını daha bilinçli vermek için bir rehber olarak okunmalıdır.";
+}
 root.YaPaYCiNTarot=Object.freeze({cards:Object.freeze(cards),draw,reading,positions:Object.freeze(positions)});
 })(typeof globalThis!=="undefined"?globalThis:window);
