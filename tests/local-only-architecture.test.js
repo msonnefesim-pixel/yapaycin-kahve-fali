@@ -20,6 +20,11 @@ test("fortune generation is local-only and the Worker exposes quota endpoints on
   assert.match(html, /QUOTA_URL\+["']quota\/reserve/);
   assert.match(html, /QUOTA_URL\+["']quota\/release/);
   assert.match(html, /QUOTA_URL\+["']quota\/check/);
+  const personalStart = html.indexOf("personalRead.onclick=async()=>{");
+  const personalEnd = html.indexOf("if('serviceWorker'in navigator)", personalStart);
+  const personalHandler = html.slice(personalStart, personalEnd);
+  assert.doesNotMatch(personalHandler, /reserveDailyQuota|releaseDailyQuota|DAILY_QUOTA_MESSAGE/);
+  assert.match(personalHandler, /makePersonalOfflineReading/);
   assert.doesNotMatch(html, /WORKER_URL|pollPersistentJob|pollPersonalJob|onNativeFortuneReady|onNativeJobState|startFortuneJob|startPersonalFortuneJob|\/jobs\//);
 });
 
