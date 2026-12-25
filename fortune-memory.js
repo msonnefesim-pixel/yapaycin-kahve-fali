@@ -188,8 +188,8 @@ function detectInteriorSurface(gray,size){
  return rectangle.detected?rectangle:{detected:false,confidence:0,mask:null};
 }
 
-async function analyzeTelve(file,imageIndex,surfaceType="cup"){
- const surfaceName=surfaceType==="plate"?"Tabak":"Fincan";
+async function analyzeTelve(file,imageIndex,surfaceType="auto"){
+ let surfaceName=surfaceType==="plate"?"Tabak":"Fincan";
  let bitmap;
  try{
   bitmap=await createImageBitmap(file);
@@ -203,6 +203,16 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
   let surfaceSum=0,surfaceSum2=0,surfacePixels=0,surfaceDark=0;
   for(let p=0;p<surfaceMask.length;p++)if(surfaceMask[p]){const value=gray[p];surfaceSum+=value;surfaceSum2+=value*value;surfacePixels++;if(value<105)surfaceDark++;}
   const surfaceMean=surfaceSum/Math.max(1,surfacePixels),surfaceContrast=Math.sqrt(Math.max(0,surfaceSum2/Math.max(1,surfacePixels)-surfaceMean*surfaceMean));
+  const darkRatio=surfaceDark/Math.max(1,surfacePixels);
+  // Fully local visual classification: dark, coffee-filled inner surfaces are treated as cups;
+  // broad pale interiors with sparse residue are treated as saucers. Ambiguous images stay cup
+  // rather than being confidently mislabeled as a saucer.
+  const detectedSurfaceType=surfaceType==="auto"
+   ?(surfaceMean>=148&&darkRatio<=.20?"plate":surfaceMean>=132&&darkRatio<=.13?"plate":"cup")
+   :surfaceType;
+  const surfaceTypeConfidence=surfaceType!=="auto"?.99:
+   (detectedSurfaceType==="plate"?(surfaceMean>=155&&darkRatio<=.14?.78:.62):(surfaceMean<=118||darkRatio>=.30?.78:.55));
+  surfaceName=detectedSurfaceType==="plate"?"Tabak":"Fincan";
   const integral=new Float64Array((size+1)*(size+1)),integral2=new Float64Array((size+1)*(size+1));
   for(let y=1;y<=size;y++){let row=0,row2=0;for(let x=1;x<=size;x++){const value=gray[(y-1)*size+x-1];row+=value;row2+=value*value;const at=y*(size+1)+x;integral[at]=integral[at-size-1]+row;integral2[at]=integral2[at-size-1]+row2;}}
   const thresholdMap=new Uint8Array(size*size),radius=6;
@@ -240,7 +250,7 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
     for(const point of queue){const px=point%size,py=Math.floor(point/size),gx=Math.min(7,Math.floor((px-minX)/Math.max(1,w)*gridSize)),gy=Math.min(7,Math.floor((py-minY)/Math.max(1,h)*gridSize));gridCounts[gy*gridSize+gx]++;const angle=(Math.atan2(py-cy,px-cx)+Math.PI)/(2*Math.PI),radiusNorm=Math.min(.999,Math.hypot(px-cx,py-cy)/maxRadius),angleBin=Math.min(11,Math.floor(angle*12));radial[angleBin]+=1;radialDistance[Math.min(7,Math.floor(radiusNorm*8))]+=1;contourMax[angleBin]=Math.max(contourMax[angleBin],radiusNorm);}
     const shapeGrid=Array.from(gridCounts,v=>Number((v/Math.max(1,total)).toFixed(3))),radialProfile=Array.from(radial,v=>Number((v/Math.max(1,total)).toFixed(3))),radialDistanceProfile=Array.from(radialDistance,v=>Number((v/Math.max(1,total)).toFixed(3))),contourProfile=Array.from(contourMax,v=>Number(v.toFixed(3)));
     const touchesFrame=minX<=1||minY<=1||maxX>=size-2||maxY>=size-2;
-    const rimLike=surfaceType==="cup"&&w>=size*.34&&h<=size*.18&&ratio>=2.5&&cy<size*.55;
+    const rimLike=detectedSurfaceType==="cup"&&w>=size*.34&&h<=size*.18&&ratio>=2.5&&cy<size*.55;
     if(touchesFrame||rimLike)continue;
     components.push({total,minX,minY,maxX,maxY,w,h,ratio,principalRatio,eccentricity,holeCount:holeStats.count,holePixels:holeStats.totalPixels,largestHolePixels:holeStats.largestPixels,holeRatio,meaningfulHole,fill,circularity,perimeter,cx,cy,solidity,orientation,shapeGrid,radialProfile,radialDistanceProfile,contourProfile});
    }
@@ -259,12 +269,12 @@ async function analyzeTelve(file,imageIndex,surfaceType="cup"){
    else{label='Belirsiz telve alanı';meaning='ölçümler tek bir geometrik sınıfı güvenle desteklemiyor';confidence=.45;}
    const gridSymmetry=summarizeShapeGrid(c.shapeGrid);
    const shapeFeatures={horizontalSymmetry:gridSymmetry?gridSymmetry.horizontalSymmetry:null,verticalSymmetry:gridSymmetry?gridSymmetry.verticalSymmetry:null,areaPixels:c.total,boxWidth:c.w,boxHeight:c.h,aspectRatio:Number(c.ratio.toFixed(2)),principalAspectRatio:Number(c.principalRatio.toFixed(2)),eccentricity:Number(c.eccentricity.toFixed(3)),holeCount:c.holeCount,holePixels:c.holePixels,largestHolePixels:c.largestHolePixels,holeRatio:Number(c.holeRatio.toFixed(3)),meaningfulHole:c.meaningfulHole,fillRatio:Number(c.fill.toFixed(3)),circularity:Number(c.circularity.toFixed(3)),perimeter:c.perimeter,solidity:Number(c.solidity.toFixed(3)),orientationDegrees:Number(c.orientation.toFixed(1)),bounds:{minX:c.minX,minY:c.minY,maxX:c.maxX,maxY:c.maxY},shapeGrid:c.shapeGrid,radialProfile:c.radialProfile,radialDistanceProfile:c.radialDistanceProfile,contourProfile:c.contourProfile};
-   const learned=classifyShape(shapeFeatures,surfaceType);
+   const learned=classifyShape(shapeFeatures,detectedSurfaceType);
    const symbolKey=learned&&learned.accepted?learned.key:"";
    if(symbolKey){label=learned.name+" sembolü";confidence=learned.score;meaning="önceden etiketlenmiş örneklerle eşleşen sembol";}
    return {imageIndex,x:Math.round(c.cx/(size-1)*1000),y:Math.round(c.cy/(size-1)*1000),label,confidence,symbolKey,features:shapeFeatures,description:surfaceName+' görüntüsünde, '+zoneY+' '+zoneX+' geometrik bir telve alanı. '+(symbolKey?learned.name+' sembolü için öğrenilmiş örneklerle eşleşti. Eşleşme skoru: '+Math.round(learned.score*100)+'%.':'Henüz güvenilir sembol eşleşmesi yok; sembol uydurulmadı.')};
   });
-  return {dark:surfaceDark/Math.max(1,surfacePixels),contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfacePixels,surfaceGeometry:{centerX:interior.cx,centerY:interior.cy,radiusX:interior.rx,radiusY:interior.ry,kind:interior.kind||"ellipse"}};
+  return {dark:darkRatio,contrast:surfaceContrast,marks,components:components.length,surfaceDetected:true,surfaceConfidence:interior.confidence,surfaceType:detectedSurfaceType,surfaceTypeConfidence,surfaceMean,surfacePixels,surfaceGeometry:{centerX:interior.cx,centerY:interior.cy,radiusX:interior.rx,radiusY:interior.ry,kind:interior.kind||"ellipse"}};
  }finally{if(bitmap&&bitmap.close)bitmap.close();}
 }
 function composeGeometricFallback(localGeometryReading,fingerprints=[]){
@@ -325,12 +335,13 @@ function buildLocalGeometryReading(metrics,photoTypes=[],engine=window.YaPaYCiNL
 async function makeOfflineReading(files,fingerprints,photoTypes=[],symbolLimit=4){
  const list=Array.from(files||[]),metrics=[],annotations=[];
  for(let i=0;i<list.length;i++){
-  const result=await analyzeTelve(list[i],i,photoTypes[i]||"cup");
+  const result=await analyzeTelve(list[i],i,photoTypes[i]||"auto");
   metrics.push(result);annotations.push(...result.marks);
  }
- const isCup=m=>(photoTypes[m.imageIndex]||"cup")==="cup";
- const cupMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="cup");
- const plateMetrics=metrics.filter((m,i)=>(photoTypes[i]||"cup")==="plate");
+ const resolvedPhotoTypes=metrics.map((m,i)=>photoTypes[i]&&photoTypes[i]!=="auto"?photoTypes[i]:(m.surfaceType||"cup"));
+ const isCup=m=>(resolvedPhotoTypes[m.imageIndex]||"cup")==="cup";
+ const cupMetrics=metrics.filter((m,i)=>(resolvedPhotoTypes[i]||"cup")==="cup");
+ const plateMetrics=metrics.filter((m,i)=>(resolvedPhotoTypes[i]||"cup")==="plate");
  const cupMarks=annotations.filter(isCup),plateMarks=annotations.filter(m=>!isCup(m));
  const source=cupMetrics.length?cupMetrics:metrics;
  const average=key=>{const valid=source.filter(m=>m.surfaceDetected&&Number.isFinite(Number(m[key])));return valid.length?valid.reduce((sum,m)=>sum+Number(m[key]),0)/valid.length:null;};
@@ -354,7 +365,7 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[],symbolLimit=4
  });
  const present=shapeEvidence+" "+density+(observedAreas.length?" Tespit edilen alanlar: "+observedAreas.join(" "):"");
  const photoRows=metrics.map((m,i)=>{
-  const kind=(photoTypes[i]||"cup")==="plate"?"tabak":"fincan";
+  const kind=(resolvedPhotoTypes[i]||"cup")==="plate"?"tabak":"fincan";
   const areaSummary=m.marks.length?m.marks.map((mark,n)=>{const f=mark.features||{};return "alan "+(n+1)+" "+mark.label.toLocaleLowerCase("tr-TR")+" ("+(f.areaPixels||0)+" px, ana eksen "+(f.principalAspectRatio??"—")+", doluluk "+(f.fillRatio??"—")+", delik "+(f.holeCount??0)+")";}).join("; "):"ayrıştırılmış alan yok";
   return (i+1)+". fotoğraf ("+kind+"): "+(m.surfaceDetected?"iç yüzey sınırı bulundu (güven %"+Math.round((m.surfaceConfidence||0)*100)+")":"iç yüzey sınırı güvenle bulunamadı; telve eşleştirmesi yapılmadı")+"; "+m.marks.length+" geometrik alan; "+areaSummary+"; koyu piksel oranı "+(Number.isFinite(m.dark)?"%"+(m.dark*100).toFixed(1):"ölçülemedi")+", iç yüzey kontrastı "+(Number.isFinite(m.contrast)?m.contrast.toFixed(1):"ölçülemedi")+", yüzey pikseli "+(m.surfacePixels||0)+".";
  });
@@ -362,8 +373,8 @@ async function makeOfflineReading(files,fingerprints,photoTypes=[],symbolLimit=4
   const f=m.features||{};
   return (i+1)+". "+m.label+": alan "+(f.areaPixels??0)+" px, dış kontur profili "+(Array.isArray(f.contourProfile)?f.contourProfile.join("/"):"—")+", yarıçap dağılımı "+(Array.isArray(f.radialDistanceProfile)?f.radialDistanceProfile.join("/"):"—")+", kutu "+(f.boxWidth??0)+"×"+(f.boxHeight??0)+" px, kutu oranı "+(f.aspectRatio??0)+", ana eksen oranı "+(f.principalAspectRatio??0)+", eksantriklik "+(f.eccentricity??0)+", kapalı boşluk sayısı "+(f.holeCount??0)+", toplam boşluk pikseli "+(f.holePixels??0)+", en büyük boşluk "+(f.largestHolePixels??0)+" px ("+(f.holeRatio??0)+"), anlamlı halka: "+(f.meaningfulHole?"evet":"hayır")+", doluluk "+(f.fillRatio??0)+", dairesellik "+(f.circularity??0)+", dışbükeylik "+(f.solidity??0)+".";
  });
- const symbolReadings=distinctSymbolReadings(buildDetectedSymbolReadings(annotations,photoTypes,metrics),symbolLimit);
- const localGeometryReading=buildLocalGeometryReading(metrics,photoTypes);
+ const symbolReadings=distinctSymbolReadings(buildDetectedSymbolReadings(annotations,resolvedPhotoTypes,metrics),symbolLimit);
+ const localGeometryReading=buildLocalGeometryReading(metrics,resolvedPhotoTypes);
  const details="YEREL GÖRÜNTÜ ÖLÇÜMÜ\n"+shapeEvidence+"\n"+(plateMetrics.length?"Tabak fotoğrafı: "+plateMetrics.length+"; ayrıştırılan alan: "+plateMarks.length+".":"Tabak fotoğrafı seçilmedi.")+"\n\nFOTOĞRAF FOTOĞRAF\n"+photoRows.join("\n")+"\n\nGEOMETRİK ALANLAR\n"+(featureRows.length?featureRows.join("\n"):"Ölçülebilir alan bulunamadı.")+"\n\nKONUM\nÜst: "+zones.upper+", orta: "+zones.middle+", alt: "+zones.lower+", sol: "+zones.left+", sağ: "+zones.right+". Konumlar fotoğraf kadrajına göredir; fincanın iç yüzeyi henüz tam olarak otomatik maskelenmiyor.\n\nÖĞRENME DURUMU\n"+(symbolReadings.length?"Öğrenilmiş örneklerle eşleşen sembol sayısı: "+symbolReadings.length+".":"Bu fotoğraflarda güven eşiğini geçen öğrenilmiş sembol eşleşmesi bulunmadı.")+"\nTanıma yerel en yakın-örnek karşılaştırmasıdır; sinir ağı veya doğrulanmış genel model değildir. Bir sembol için aynı yüzeyde en az dört gerçek etiketli örnek ve karşılaştırma için en az iki sembol sınıfı gerekir. Yetersiz veya belirsiz eşleşmeler reddedilir.";
  const composeReading=()=>{
   const symbolNarrative=symbolReadings.map((item,index)=>{

@@ -182,7 +182,7 @@ assert.match(html, /<script src="\.\/local-fortune-engine\.js\?v=Y182"><\/script
 assert.match(memorySource, /function buildLocalGeometryReading\(metrics,photoTypes=\[\],engine=window\.YaPaYCiNLocalFortune\)/);
 assert.match(memorySource, /engine\.extractEvidence\(metrics,photoTypes\)/);
 assert.match(memorySource, /engine\.compose\(extracted\.evidence\)/);
-assert.match(memorySource, /const localGeometryReading=buildLocalGeometryReading\(metrics,photoTypes\)/);
+assert.match(memorySource, /const localGeometryReading=buildLocalGeometryReading\(metrics,resolvedPhotoTypes\)/);
 assert.match(memorySource, /if\(localGeometryReading\)return \[localGeometryReading,symbolNarrative\]\.filter\(Boolean\)\.join\(" "\)\+" ☕"/);
 assert.match(memorySource, /if\(!symbolReadings\.length\)return composeGeometricFallback\("",fingerprints\)/);
 assert.match(memorySource, /const combined=detailed\?\[geometry,detailed\]\.filter\(Boolean\)\.join\(" "\):body/);
