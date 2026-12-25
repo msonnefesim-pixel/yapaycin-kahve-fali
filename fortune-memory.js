@@ -435,25 +435,25 @@ function composePersonalSymbolNarrative(symbols,seed=""){
  return parts.join(" ");
 }
 function expandPersonalGeometryReading(result){
- const raw=String(result&&result.sections&&result.sections.localGeometry||"").replace(/\\s+/g," ").trim();
+ const raw=String(result&&result.sections&&result.sections.localGeometry||"").replace(/\s+/g," ").trim();
  if(!raw)return "";
  const extract=(pattern)=>{const match=raw.match(pattern);return match?match[1].trim():"";};
- const pastTheme=extract(/Geride kalan dönemin ana teması,\\s*([^.]*)[.]/i);
- const presentTheme=extract(/Şu sıralar öne çıkan konu,\\s*([^.]*)[.]/i);
- const futureTheme=extract(/Yakın vadeye dair geleneksel yorum,\\s*([^.]*)[.]/i).replace(/ yönünde$/i,"");
- const moneyTheme=extract(/Maddi konularda\\s*([^.]*)\\s+teması öne çıkıyor[.]/i);
- const loveTheme=extract(/Gönül tarafında\\s*([^.]*)\\s+çağrışımı var[.]/i);
- const plateTheme=extract(/Yakın dönemin kapanış teması tabakta görülen\\s*([^.]*)\\s+çağrışımı[.]/i);
- const meaningFor=(zone)=>{const pattern=zone==="past"?/Geride kalan dönemin ana teması,[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i:
-  zone==="present"?/Şu sıralar öne çıkan konu,[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i:
-  zone==="future"?/Yakın vadeye dair geleneksel yorum,[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i:
-  zone==="money"?/Maddi konularda[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i:
-  /Yakın dönemin kapanış teması[^.]*[.]\\s*[^.]*seçilen iz,\\s*([^.]*)\\s+temasını çağrıştırıyor[.]/i;
+ const pastTheme=extract(/Geride kalan dönemin ana teması,\s*([^.]*)[.]/i);
+ const presentTheme=extract(/Şu sıralar öne çıkan konu,\s*([^.]*)[.]/i);
+ const futureTheme=extract(/Yakın vadeye dair geleneksel yorum,\s*([^.]*)[.]/i).replace(/ yönünde$/i,"");
+ const moneyTheme=extract(/Maddi konularda\s*([^.]*)\s+teması öne çıkıyor[.]/i);
+ const loveTheme=extract(/Gönül tarafında\s*([^.]*)\s+çağrışımı var[.]/i);
+ const plateTheme=extract(/Yakın dönemin kapanış teması tabakta görülen\s*([^.]*)\s+çağrışımı[.]/i);
+ const meaningFor=(zone)=>{const pattern=zone==="past"?/Geride kalan dönemin ana teması,[^.]*[.]\s*[^.]*seçilen iz,\s*([^.]*)\s+temasını çağrıştırıyor[.]/i:
+  zone==="present"?/Şu sıralar öne çıkan konu,[^.]*[.]\s*[^.]*seçilen iz,\s*([^.]*)\s+temasını çağrıştırıyor[.]/i:
+  zone==="future"?/Yakın vadeye dair geleneksel yorum,[^.]*[.]\s*[^.]*seçilen iz,\s*([^.]*)\s+temasını çağrıştırıyor[.]/i:
+  zone==="money"?/Maddi konularda[^.]*[.]\s*[^.]*seçilen iz,\s*([^.]*)\s+temasını çağrıştırıyor[.]/i:
+  /Yakın dönemin kapanış teması[^.]*[.]\s*[^.]*seçilen iz,\s*([^.]*)\s+temasını çağrıştırıyor[.]/i;
   const match=raw.match(pattern);return match?match[1].trim():"";};
  const paragraphs=[];
  const seen=new Set();
  const add=(theme,meaning,zone)=>{
-  const identity=String(theme||meaning||"").toLocaleLowerCase("tr-TR").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+  const identity=String(theme||meaning||"").toLocaleLowerCase("tr-TR").replace(/[^\p{L}\p{N}]+/gu," ").trim();
   if(!theme&&!meaning)return false;
   if(identity&&seen.has(identity))return false;
   if(identity)seen.add(identity);
