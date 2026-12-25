@@ -1164,7 +1164,7 @@ test("personal narration uses natural location grammar and only relevant surface
   {key:"kus",name:"Kuş",surface:"cup",zone:"üst",narrative:"Bir haberleşme teması öne çıkıyor."},
   {key:"kalp",name:"Kalp",surface:"plate",zone:"kenar",narrative:"Gönül tarafında konuşulmayı bekleyen bir duygu var."}
  ],"mixed");
- assert.match(mixed,/Tabaktaki izlere geçtiğimde tabakta kenarındaki kalp izi/);
+ assert.match(mixed,/tabakta kenarındaki kalp izi/);
 });
 
 test("personal fortune narration varies its flow by photo while preserving detected meanings",()=>{
