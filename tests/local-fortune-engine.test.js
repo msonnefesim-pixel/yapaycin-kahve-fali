@@ -250,6 +250,17 @@ const invalidAdapterCoordinates = engine.extractEvidence([{
 assert.equal(invalidAdapterCoordinates.evidence.length, 1);
 assert.equal(invalidAdapterCoordinates.evidence[0].zone, "middle");
 
+const rectangularSaucerEvidence = engine.extractEvidence([{
+  surfaceDetected: true,
+  surfaceConfidence: 0.95,
+  surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 26, kind: "rectangle" },
+  marks: [
+    { label: "Yuvarlağa yakın telve alanı", confidence: 0.9, x: 500, y: 500 },
+    { label: "Uzun-ince telve alanı", confidence: 0.9, x: 750, y: 500 }
+  ]
+}], ["plate"]);
+assert.deepEqual(rectangularSaucerEvidence.evidence.map(item => item.zone), ["center", "edge"]);
+
 
 // Y172: marker coordinates are normalized against a square analysis canvas.
 // Keep the preview square and contain the full source image so letterboxing
