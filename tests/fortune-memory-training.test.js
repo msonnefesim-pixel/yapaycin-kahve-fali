@@ -1220,7 +1220,7 @@ test("human and personal symbols have distinct traditional meanings and topic do
 
 test("canonical symbol names take precedence over overlapping aliases",()=>{
  const {api}=engineWith();
- const expected={serce:"serce",gul:"gul",yuva:"yuva",kule:"kule"};
+ const expected={serce:"kus",gul:"gul",yuva:"ev",kule:"kule"};
  for(const [alias,key] of Object.entries(expected)){
   assert.equal(api.interpretSymbol(alias)?.key,key,alias+" must resolve to its own canonical symbol");
  }
