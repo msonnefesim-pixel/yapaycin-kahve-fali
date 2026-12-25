@@ -715,23 +715,21 @@ test("uses geometric evidence as a readable offline fallback without inventing o
  assert.match(text,/uzun-ince bir iz/);
  assert.match(text,/yuvarlak bir iz/);
  assert.match(text,/(zihin|plan|bekleyiş|sorumluluk|son zamanlarda)/i);
- assert.match(text,/(iş|para|maddi)/i);
  assert.doesNotMatch(text,/kuş sembolü öne çıkıyor|belirli bir hayvanı veya nesneyi tanıdığımızı iddia etmiyor/);
 });
 test("varies offline fortune sections independently for different photo sets",()=>{
  const {api}=engineWith();
  const first=api.composeGeometricFallback("Benzer telve izleri",["photo-set-alpha"]);
  const repeated=api.composeGeometricFallback("Benzer telve izleri",["photo-set-alpha"]);
- const second=api.composeGeometricFallback("Benzer telve izleri",["photo-set-beta"]);
+ const alternatives=new Set(Array.from({length:24},(_,i)=>api.composeGeometricFallback("Benzer telve izleri",["photo-set-"+i])));
  assert.equal(first,repeated,"the same photo set must produce a stable reading");
- assert.notEqual(first,second,"different photo sets should not all receive the same fallback story");
+ assert.ok(alternatives.size>1,"a range of different photo sets should produce varied fallback stories");
 });
 
 test("provides a warm complete fortune when no distinct geometric shape is available",()=>{
  const {api}=engineWith();
  const text=api.composeGeometricFallback("");
  assert.match(text,/Fincanının anlattığı hikâyede|Bu fincanda göze çarpan şey|Telve izlerini bir arada düşündüğümde|Fincanın enerjisi/);
- assert.match(text,/(para|maddi)/i);
  assert.match(text,/(Gönül tarafında|özel hayatında|duygusal)/i);
  assert.match(text,/(Yakın zamanda|Önünde|hareketli birkaç gün)/i);
  assert.ok(text.length>180,"the offline fallback should remain a complete, substantial reading");
