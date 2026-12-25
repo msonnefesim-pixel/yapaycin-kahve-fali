@@ -24,6 +24,11 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Generate Gradle 8.9 wrapper
         run: gradle wrapper --gradle-version 8.9
+      - name: Package Tarot and Numerology web app into Android assets
+        run: |
+          mkdir -p app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+          cp fortune-memory.js local-fortune-engine.js games.js tarot-engine.js numerology-engine.js app/src/main/assets/
       - name: Build debug APK
         run: ./gradlew assembleDebug
       - name: Upload APK
