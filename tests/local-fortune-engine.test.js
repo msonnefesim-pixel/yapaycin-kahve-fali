@@ -214,7 +214,7 @@ assert.ok(personalHandlerEnd > personalHandlerStart, "Personal fortune handler m
 const personalHandler = html.slice(personalHandlerStart, personalHandlerEnd);
 assert.match(personalHandler, /YaPaYCiNFalMemory\.fingerprintFiles\(personalFiles\)/);
 assert.match(personalHandler, /YaPaYCiNFalMemory\.findRepeat\(personalFingerprints\)/);
-assert.match(personalHandler, /YaPaYCiNFalMemory\.makeOfflineReading\(personalFiles,personalFingerprints\)/);
+assert.match(personalHandler, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints\)/);
 assert.match(personalHandler, /displayFortuneResult\(localResult,personalFingerprints,"personal"\)/);
 assert.doesNotMatch(personalHandler, /fetch\s*\(|pollPersonalJob\s*\(|startPersonalFortuneJob\s*\(/);
 
