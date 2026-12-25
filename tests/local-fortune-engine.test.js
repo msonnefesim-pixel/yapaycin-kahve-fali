@@ -341,9 +341,9 @@ assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y189"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y192"));
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
-assert.ok(worker.includes("yapaycin-web-v125"));
+assert.ok(worker.includes("yapaycin-web-v128"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
 // These are contract tests only; synthetic vectors here are never production training data.
