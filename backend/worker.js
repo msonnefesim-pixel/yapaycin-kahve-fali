@@ -55,10 +55,10 @@ export default {
     const url = new URL(request.url);
 
     if (request.method === "OPTIONS") {
-      if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
-      return new Response(null, { status: 204, headers: cors(origin) });
+      if (origin && origin !== ALLOWED_ORIGIN && origin !== url.origin) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
+      return new Response(null, { status: 204, headers: { ...cors(origin), ...(origin === url.origin ? { "Access-Control-Allow-Origin": origin } : {}) } });
     }
-    if (origin && origin !== ALLOWED_ORIGIN) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
+    if (origin && origin !== ALLOWED_ORIGIN && origin !== url.origin) return reply({ error: "Bu kaynaktan erişime izin verilmiyor." }, 403, origin);
 
     if (url.pathname === "/experiment" && request.method === "GET") {
       return new Response(gemmaTestPage, { status: 200, headers: { ...cors(origin), "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
