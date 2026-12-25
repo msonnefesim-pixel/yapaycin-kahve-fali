@@ -859,13 +859,13 @@ for (const key of refinedCoreVisualKeys) {
      surfaceDetected: true,
      surfaceConfidence: 0.96,
      surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
-     marks: [{ label: "Uzun-ince telve alanı", confidence: 0.94, x: 500, y: 180 }]
+     marks: [{ label: "Uzun-ince telve alanı", confidence: 0.94, x: 500, y: 500 }]
    },
    {
      surfaceDetected: true,
      surfaceConfidence: 0.96,
      surfaceGeometry: { centerX: 48, centerY: 48, radiusX: 30, radiusY: 30 },
-     marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.94, x: 500, y: 500 }]
+     marks: [{ label: "Yuvarlağa yakın telve alanı", confidence: 0.94, x: 500, y: 180 }]
    }
  ], ["saucer"]);
  assert.equal(defaultAndSaucerTypes.evidence.length, 2);
