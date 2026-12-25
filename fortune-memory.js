@@ -434,15 +434,38 @@ function composePersonalSymbolNarrative(symbols,seed=""){
  });
  return parts.join(" ");
 }
+function expandPersonalGeometryReading(result){
+ const s=result&&result.sections||{},clean=v=>String(v||"").replace(/\\s+/g," ").trim();
+ const rewrite=v=>clean(v)
+  .replace(/^Geride kalan dönemin ana teması, /,"Geçmişten bugüne taşınan ana iz, ")
+  .replace(/^Şu sıralar öne çıkan konu, /,"Bugünün tarafında öne çıkan duygu, ")
+  .replace(/^Yakın vadeye dair geleneksel yorum, /,"Önündeki dönemin çağrışımı, ")
+  .replace(/^Maddi konularda /,"Maddi tarafta ")
+  .replace(/^Aşk konusunda /,"Duygusal konularda ")
+  .replace(/Fincanda fincanın dip bölümünde seçilen iz, /,"Dipteki telve izi ")
+  .replace(/Fincanda fincanın orta bölümünde seçilen iz, /,"Orta bölümdeki telve izi ")
+  .replace(/Fincanda fincanın üst bölümünde seçilen iz, /,"Üst kısımda beliren telve izi ")
+  .replace(/seçilen iz, /g,"göze çarpan şekil ");
+ const p=[];
+ const add=(key,tail)=>{const v=rewrite(s[key]);if(v)p.push(v+" "+tail);};
+ add("past","Bu bölüm, geçmişte kalan bir konunun sende bıraktığı beklentiyi de anlatıyor. Eski şartlarla bugünkü imkânlarını birbirinden ayırdığında hangi yükü artık taşımaman gerektiği daha netleşebilir.");
+ add("present","Şimdiki zamanda asıl mesele, ne istediğini daha net görmek ve enerjini tek bir noktada toplamak. Önceliğini belirlediğinde bazı karışıklıklar azalabilir; yakın çevrenden gelecek bir konuşma da konuyu başka açıdan görmeni sağlayabilir.");
+ add("future","Gelişmenin bir anda tamamlanmasından ziyade parça parça belirginleşmesi dikkat çekiyor. Önce küçük bir haber ya da işaret, ardından daha açık bir konuşma gündeme gelebilir. İlk duyduğun şeyle hemen karar verme; devamındaki ayrıntıyı bekle.");
+ add("money","Para ve geçim tarafında büyük vaatlerden çok, hesabı kitabı toparlama ve küçük bir rahatlama sağlayacak seçeneği fark etme teması ağır basıyor. Bir ödeme, masraf, başvuru veya bekleyen görüşme varsa şartları netleştirmek sana güç kazandırabilir; bu bir kazanç garantisi değildir.");
+ p.push("İş ve günlük sorumluluklarında verdiğin emeğin karşılığını daha görünür kılma ihtiyacı öne çıkıyor. Bir görev, görüşme veya uzun süredir aklında tuttuğun plan için küçük ama somut bir adım atmak, yalnızca beklemekten daha iyi hissettirebilir. Kendini anlatırken yaptıklarını küçültme; neye ihtiyaç duyduğunu açıkça ifade et.");
+ add("love","Kalp meselelerinde aceleyle sonuca varmak yerine karşılıklı davranışların tutarlılığına bakmak daha doğru. Bir iletişim yeniden başlarsa yalnızca söylenen güzel sözleri değil, sonrasında gösterilen ilgiyi de değerlendir. Hayatında biri olduğunu varsaymıyorum; bu bölüm duygusal beklentilerini ve sınırlarını anlaman için bir davet.");
+ add("near","Son iz, hikâyenin tamamlanmış değil, devamı merak edilen bir yerde durduğunu hissettiriyor. Küçük görünen bir ayrıntı yeniden gündeme gelebilir; onu diğer gelişmelerle birlikte değerlendir. ☕");
+ return p.join("\\n\\n");
+}
 async function makePersonalOfflineReading(files,fingerprints,photoTypes=[]){
  const result=await makeOfflineReading(files,fingerprints,photoTypes,6);
  const symbols=Array.isArray(result.symbolReadings)?result.symbolReadings:[];
- const body=String(result.reading||"").trim();
  const detailed=composePersonalSymbolNarrative(symbols,Array.from(fingerprints||[]).join("|"));
  const geometry=String(result.sections&&result.sections.localGeometry||"").trim();
- const combined=detailed?[geometry,detailed].filter(Boolean).join(" "):body;
+ const expanded=geometry?expandPersonalGeometryReading(result):"";
+ const combined=detailed?[geometry,detailed].filter(Boolean).join(" "):(expanded||String(result.reading||"").trim());
  const reading=combined.replace(/\\s+/g," ").trim();
- return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:5};
+ return {...result,reading,sections:{...(result.sections||{}),reading},personal:true,personalNarrativeVersion:6};
 }
 
 const FAL_SOZLUGU={
