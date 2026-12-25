@@ -274,6 +274,14 @@ test("rejects a tied match instead of arbitrarily choosing a coffee symbol",()=>
  assert.equal(result.candidates.length,2,"diagnostic alternatives remain available separately");
 });
 
+test("nearest-sample scoring gives each physical cup group only one vote",()=>{
+ const {api}=engineWith();
+ const target=features(0),strong={features:features(0),cupId:"cup-a"},weak={features:features(7),cupId:"cup-a"},other={features:features(3),cupId:"cup-b"};
+ const baseline=api.scoreNearestSamples(target,[strong,other],3);
+ const repeated=api.scoreNearestSamples(target,[strong,weak,weak,weak,other],3);
+ assert.equal(repeated,baseline,"extra views from one cup must not change its class weight");
+});
+
 test("classifier waits for examples from at least two separate cup groups",()=>{
  const seed=[];
  for(const symbolKey of ["kus","kalp"])for(let i=0;i<4;i++)
