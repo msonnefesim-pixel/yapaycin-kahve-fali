@@ -106,4 +106,4 @@ jobs:
         uses: actions/deploy-pages@v5
 
 # Fresh deployment trigger after Pages was enabled.
-# Refresh preview bundle for Tarot Y177 Fal Dünyası menu initialization fix.
+# Refresh preview bundle for Tarot Y178 local angel, rune, astrology, moon and yes-no modules.
