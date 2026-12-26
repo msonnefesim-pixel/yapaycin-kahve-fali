@@ -27,6 +27,6 @@ assert.ok(scripts.length>0,"inline scripts should exist");
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:"index-inline-"+i+".js"});
 console.log("App shell checks passed: Tarot UI, daily card, numerology, preserved games/settings, inline JS syntax.");
 
-assert.doesNotMatch(html,/Bu içerik sembolik ve eğlence\/farkındalık amaçlıdır|Yorumlar sembolik ve eğlence\/kişisel farkındalık amaçlıdır/);
+assert.doesNotMatch(html,/Bu içerik sembolik ve eğlence\/farkındalık amaçlıdır|Yorumlar sembolik ve eğlence\/kişisel farkındalık amaçlıdır|Bu sayılar sembolik numeroloji yorumlarıdır/);
 
 for(const id of ["randomTarotMode","manualTarotMode","manualTarotPicker","manualTarotDeck","confirmManualTarot","resetManualTarot"])assert.match(html,new RegExp('id="'+id+'"'));
