@@ -43,7 +43,6 @@ const angelDeck=[
 ["Sorumluluk","Seçimlerinin payını üstlenme.","Yapabileceklerini netleştir ve gerçekçi bir adım at."],
 ["Umut Işığı","Zor zamanda yön bulma.","Bugün küçük de olsa iyiye dönük bir işaret ara."],
 ["Koruma","Sağlıklı sınırlar çizme.","Hayır demen gereken yerde nazikçe sınır koy."],
-["Teşekkür","Emeği ve desteği takdir etme.","Minnettarlığını sözle veya davranışla göster."],
 ["Yol Arkadaşı","Güvenilir bağlar kurma.","Sana karşılıklı emek veren insanlarla yakınlaş."],
 ["Tamamlanma","Bir dönemi kapatıp yenisine hazırlanma.","Bitirdiğin şeyi takdir et ve öğrendiklerini yanında taşı."]
 ].map((x,i)=>({id:i+1,name:x[0],message:x[1],guidance:x[2]}));
