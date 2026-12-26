@@ -20,6 +20,9 @@ assert.match(html,/fortune-extra-engine\.js/);
 assert.match(html,/id="extraFortuneRun"/);
 assert.match(html,/id="extraFortuneResult"/);
 assert.match(html,/id="extraQuestion"/);
+assert.match(html,/id="compatibilityDate"/);
+assert.match(html,/id="calculateCompatibility"/);
+assert.match(html,/id="compatibilityResult"/);
 
 assert.match(html,/<section hidden class="settings-panel" id="gemmaExperimentPanel"/);
 const scripts=html.split("<script").slice(1).filter(part=>!part.slice(0,150).includes("src=")).map(part=>part.slice(part.indexOf(">")+1,part.indexOf("</script>")));
