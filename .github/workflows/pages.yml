@@ -15,6 +15,7 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - "icons/**"
+      - "preview/**"
       - "backend/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
@@ -74,6 +75,11 @@ jobs:
               png = cairosvg.svg2png(url=svg, output_width=size, output_height=size)
               image = Image.open(BytesIO(png)).convert('RGBA')
               image.save(f'icons/icon-{size}.png', format='PNG', optimize=True)
+          preview_svg = 'preview/icons/icon.svg'
+          for size in (192, 512):
+              png = cairosvg.svg2png(url=preview_svg, output_width=size, output_height=size)
+              image = Image.open(BytesIO(png)).convert('RGBA')
+              image.save(f'preview/icons/icon-{size}.png', format='PNG', optimize=True)
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v6
