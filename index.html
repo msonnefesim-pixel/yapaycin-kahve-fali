@@ -72,11 +72,16 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 .fortune-menu-item>span{grid-row:1/3;display:grid;place-items:center;font-size:23px}.fortune-menu-item strong{color:#ffe1a0;font-size:14px;font-weight:900}.fortune-menu-item small{color:#d8c9f0;font-size:11px;line-height:1.35}.fortune-menu-item b{grid-column:3;grid-row:1/3;color:#d8b7ff;font-size:23px;font-weight:500}
 .fortune-coming-view{max-width:560px;min-height:42vh;margin:16px auto;padding:28px 20px;border:1px solid #8d70ad;border-radius:22px;background:radial-gradient(circle at 50% 0%,#54346e,#1b1032 68%);text-align:center;box-shadow:0 16px 36px #08031266}
 .fortune-coming-symbol{font-size:52px}.fortune-coming-kicker{margin:10px 0 4px;color:#d8b879;font-size:10px;font-weight:900;letter-spacing:3px}.fortune-coming-view h3{margin:6px 0 10px;color:#f6d78c;font-size:25px}.fortune-coming-view>p:not(.fortune-coming-kicker){max-width:390px;margin:0 auto;color:#e8def2;font-size:14px;line-height:1.65}.fortune-coming-status{display:block;margin:17px 0;color:#d8b7ff;font-size:11px;font-weight:900}.fortune-coming-back{width:100%;max-width:300px;padding:13px;border:1px solid #d5ad59;border-radius:12px;background:#49316b;color:#fff;font:900 14px "Nunito",sans-serif}
+.extra-fortune-controls{display:grid;gap:12px;max-width:430px;margin:22px auto 0;text-align:left}
+.extra-fortune-controls label{display:grid;gap:7px;color:#f4d79c;font-size:13px;font-weight:800}
+.extra-fortune-controls input,.extra-fortune-controls select{width:100%;min-height:46px;padding:11px 12px;border:1px solid #8a6aad;border-radius:11px;background:#160d2d;color:#fff;font:600 14px "Nunito",sans-serif}
+.extra-fortune-result{max-width:500px;margin:17px auto;padding:16px;border:1px solid #a98acb;border-radius:15px;background:#100820;color:#f5ecff;text-align:left;line-height:1.7;white-space:pre-wrap}
+.extra-fortune-result strong{color:#ffe1a0}.extra-fortune-result .extra-card{padding:10px 0;border-bottom:1px solid #ffffff20}.extra-fortune-result .extra-card:last-child{border-bottom:0}
 /* Tarot & Numeroloji dönüşüm arayüzü */
 .tarot-view{max-width:560px;margin:12px auto 24px;text-align:left}.tarot-hero{position:relative;overflow:hidden;text-align:center;padding:26px 20px 24px;border:1px solid #b99555;border-radius:24px;background:radial-gradient(circle at 50% 0%,#70448d 0,transparent 58%),linear-gradient(145deg,#28133f,#100b20 85%);box-shadow:0 18px 42px #05020b88}.tarot-orbit{font-size:30px;letter-spacing:13px;color:#f6d78c}.tarot-kicker{font-size:10px;letter-spacing:4px;color:#d8b879;font-weight:900}.tarot-hero h3{font-size:29px;color:#f6d78c;margin:8px 0}.tarot-hero p:last-child{color:#e2d5ed;font-size:14px;margin:0}.tarot-panel{margin-top:16px;padding:20px;border:1px solid #73548e;border-radius:20px;background:linear-gradient(145deg,#28183b,#171023);box-shadow:0 12px 30px #05020b66}.tarot-section-title{font-size:20px;font-weight:900;color:#f6d78c}.tarot-help{font-size:13px;color:#d4c4e3;line-height:1.5;margin:6px 0 16px}.tarot-label{display:block;margin:12px 0 6px;font-size:13px;font-weight:800;color:#f0d9a4}.tarot-select,.tarot-input{width:100%;padding:13px;border-radius:11px;border:1px solid #76558f;background:#100b20;color:#fff;font:700 14px inherit}.tarot-spread-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.tarot-spread{padding:10px 5px;border:1px solid #76558f;border-radius:11px;background:#251634;color:#e8d9f4;font-size:12px;font-weight:800}.tarot-spread.active{background:#e2bd70;color:#24152d;border-color:#f6d78c}.tarot-primary{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(100deg,#e8c778,#b58a48);color:#21142b;font-size:15px;font-weight:900;margin-top:8px}.tarot-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin-top:16px}.tarot-card{min-height:155px;padding:12px 8px;border:1px solid #c4a267;border-radius:13px;background:radial-gradient(circle at 50% 15%,#57376d,#1a1029 72%);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:9px}.tarot-card .tarot-symbol{font-size:28px;color:#f4d58b}.tarot-card strong{font-size:13px;color:#fff}.tarot-card small{font-size:11px;color:#d9c3e9}.tarot-reading{margin-top:14px;padding:15px;border:1px solid #73548e;border-radius:13px;background:#100b20;color:#f5edf9;line-height:1.7;font-size:14px;white-space:pre-line}.tarot-note{font-size:11px;color:#cdbbdc;text-align:center;line-height:1.6;padding:12px}.main-tab#homeTab,.main-tab#personalTab,.main-tab#historyTab{display:none}
 </style>
 </head>
-<body><main><span class="version" aria-label="Uygulama sürümü Y177">Y177</span>
+<body><main><span class="version" aria-label="Uygulama sürümü Y178">Y178</span>
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>TAROT &amp; NUMEROLOJİ</h2>
 <p class="tagline">Kartların ve sayıların rehberliğinde kendini keşfet.</p>
 <section class="fortune-hub" aria-label="Fal Dünyası">
@@ -181,7 +186,17 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
  </section>
  <p class="tarot-note">Yorumlar sembolik ve eğlence/kişisel farkındalık amaçlıdır; kesin gelecek veya garanti vermez. Deneme sürümünde tüm açılımlar ücretsizdir. Google Billing henüz etkin değil.</p>
  </section>
-<section class="fortune-coming-view" id="fortuneComingView" hidden aria-live="polite"><div class="fortune-coming-symbol" id="fortuneComingIcon">✨</div><p class="fortune-coming-kicker">YAPAYCIN · FAL DÜNYASI</p><h3 id="fortuneComingTitle">Yeni falın hazırlanıyor</h3><p id="fortuneComingText"></p><span class="fortune-coming-status">Bu fal türünün yerel motoru hazırlanıyor.</span><button type="button" class="fortune-coming-back" id="fortuneComingBack">← Fal Dünyası menüsüne dön</button></section>
+<section class="fortune-coming-view" id="fortuneComingView" hidden aria-live="polite">
+ <div class="fortune-coming-symbol" id="fortuneComingIcon">✨</div><p class="fortune-coming-kicker">YAPAYCIN · FAL DÜNYASI</p><h3 id="fortuneComingTitle">Yeni fal</h3><p id="fortuneComingText"></p>
+ <div class="extra-fortune-controls">
+  <label id="extraSpreadWrap">Açılım sayısı<select id="extraSpread"><option value="1">Tek kart / rün</option><option value="3" selected>3 kart / rün</option><option value="5">5 kart / rün</option></select></label>
+  <label id="extraDateWrap" hidden>Doğum tarihi / bakılacak tarih<input id="extraDate" type="date"></label>
+  <label id="extraQuestionWrap" hidden>Sorun<input id="extraQuestion" type="text" maxlength="180" placeholder="Merak ettiğin soruyu yaz..."></label>
+  <button type="button" class="fortune-coming-back" id="extraFortuneRun">✧ Açılımı yap</button>
+ </div>
+ <div class="extra-fortune-result" id="extraFortuneResult" hidden aria-live="polite"></div>
+ <button type="button" class="fortune-coming-back" id="fortuneComingBack">← Fal Dünyası menüsüne dön</button>
+</section>
 <section class="settings-view" id="settingsView" hidden><section hidden class="settings-panel" id="gemmaExperimentPanel" style="margin-top:16px;text-align:left;border-color:#a94355">
 <h3 class="settings-heading">🧪 Gemma Deneme Modu</h3>
 <p class="settings-intro">Bu bölüm yalnızca karşılaştırma içindir. Normal falın cihazındaki yerel motorla çalışmaya devam eder. Buraya eklediğin fotoğraflar deneme için Cloudflare üzerinden Gemma'ya gönderilir; kalıcı fotoğraf kaydı yapılmaz.</p>
@@ -222,6 +237,7 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 <script src="./games.js?v=5"></script>
 <script src="./tarot-engine.js?v=2"></script>
 <script src="./numerology-engine.js?v=1"></script>
+<script src="./fortune-extra-engine.js?v=1"></script>
 <script>
 const QUOTA_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
 const genieMessage=document.querySelector('#genieMessage');
