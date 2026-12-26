@@ -854,26 +854,6 @@ document.querySelector("#drawDailyTarot").addEventListener("click",()=>{
  out.textContent=c.name+" · "+(item.orientation==="reversed"?"Ters":"Düz")+"\n\n"+meaning+"\n\nBugünün mesajı: Bu sembolü gün içindeki seçimlerini düşünmek için bir hatırlatma olarak kullan.";
  out.hidden=false;localStorage.setItem(key,day);document.querySelector("#drawDailyTarot").disabled=true;document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";
 });
-const fortuneDescriptions={
- angel:{icon:"👼",title:"Melek Kartları",text:"Şefkat, umut, cesaret ve iç huzur temalı melek kartlarıyla günlük mesajlar ve çok kartlı rehberlik açılımları.",status:"Sıradaki fal modülü · Yerel motor planlandı"},
- rune:{icon:"ᚱ",title:"Rün Falı",text:"Kadim rün sembollerini tek rün, üç rün ve yol ayrımı açılımlarında bir araya getiren bir yorum deneyimi.",status:"Sıradaki fal modülü · Yerel motor planlandı"},
- astro:{icon:"♈",title:"Astroloji",text:"Doğum tarihi, saati ve yeriyle temel doğum haritası; burç, yükselen ve gezegen temalarını anlaşılır biçimde sunan bölüm.",status:"Sıradaki fal modülü · Hesaplama altyapısı planlanıyor"},
- moon:{icon:"🌙",title:"Ay Falı",text:"Ay'ın evreleri, yeni ay ve dolunay dönemleriyle niyet, yenilenme ve kişisel farkındalık rehberi.",status:"Sıradaki fal modülü · Yerel takvim planlandı"},
- yesno:{icon:"🔮",title:"Evet mi Hayır mı?",text:"Tek bir soruya odaklanan, sembolik kart seçimi ve kısa açıklamalı yanıt sunan hızlı açılım.",status:"Sıradaki fal modülü · Yerel motor planlandı"}
-};
-document.querySelectorAll("[data-fortune]").forEach(card=>card.addEventListener("click",()=>{
- const kind=card.dataset.fortune,info=document.querySelector("#fortuneHubInfo");
- document.querySelectorAll(".fortune-hub-card").forEach(item=>item.classList.toggle("is-current",item===card));
- if(kind==="tarot"){info.hidden=true;document.querySelector("#drawTarot").scrollIntoView({behavior:"smooth",block:"center"});return;}
- if(kind==="numerology"){info.hidden=true;document.querySelector("#calculateNumerology").scrollIntoView({behavior:"smooth",block:"center"});return;}
- const data=fortuneDescriptions[kind];if(!data)return;
- document.querySelector("#fortuneHubInfoIcon").textContent=data.icon;
- document.querySelector("#fortuneHubInfoTitle").textContent=data.title;
- document.querySelector("#fortuneHubInfoText").textContent=data.text;
- document.querySelector("#fortuneHubInfoStatus").textContent=data.status;
- info.hidden=false;info.scrollIntoView({behavior:"smooth",block:"nearest"});
-}));
-document.querySelector("#fortuneHubInfoClose").addEventListener("click",()=>{document.querySelector("#fortuneHubInfo").hidden=true;});
 document.querySelector("#calculateNumerology").addEventListener("click",()=>{
  const date=document.querySelector("#birthDate").value,year=Number(document.querySelector("#numerologyYear").value),out=document.querySelector("#numerologyResult");
  try{
