@@ -239,6 +239,34 @@ function reading(spread,topic){
  "Kılıçlar":"İlişkide açık iletişim, söylenmeyenler ve zihinde büyüyen sorular belirleyici olabilir.",
  "Tılsımlar":"Aşkta güven, istikrar ve güzel sözlerin günlük davranışlarla desteklenmesi önem kazanıyor."
  };
+ const suitFocus={
+  "Değnekler":{
+   money:"Maddi konularda yeni gelir fikri, girişim cesareti ve riskleri doğru ölçmek öne çıkıyor. Hızlı kazanç aramak yerine fikri uygulanabilir bir plana dönüştür.",
+   work:"İş hayatında inisiyatif almak, görünür olmak ve yeni bir projeyi başlatmak için hareketli bir dönem. Enerjini aynı anda çok fazla hedefe dağıtma.",
+   life:"Günlük yaşamında motivasyonunu yükselten şeyleri fark et; hevesini sürdürülebilir bir rutine bağla."
+  },
+  "Kupalar":{
+   money:"Para kararlarında duygusal ihtiyaçların ve başkalarını memnun etme isteğin etkili olabilir. Harcama ve yardım etme kararlarında kendi sınırlarını da gözet.",
+   work:"İş ortamında uyum, ekip ilişkileri ve yaptığın işten duygusal tatmin alma ihtiyacı öne çıkıyor. İyi iletişim kadar görevlerin netliği de önemli.",
+   life:"Duygusal ihtiyaçların ve yakın bağların gündemde. Kendine nasıl davrandığın, başkalarıyla kurduğun bağın tonunu da belirliyor."
+  },
+  "Kılıçlar":{
+   money:"Maddi konularda belge, sözleşme, hesap ve ayrıntıları dikkatle incele. Kaygıyla karar vermek yerine doğrulanmış bilgiye dayan.",
+   work:"İş hayatında iletişim, müzakere ve doğru karar verme belirleyici. Varsayımları kontrol et; zor konuşmaları ertelemek yerine hazırlıklı yap.",
+   life:"Zihnini meşgul eden konuyu parçalara ayır; gerçekleri, varsayımları ve korkularını birbirinden ayırmak rahatlatıcı olabilir."
+  },
+  "Tılsımlar":{
+   money:"Bütçe, birikim, düzenli gelir ve uzun vadeli güvence ön planda. Küçük ama istikrarlı adımların toplam etkisini küçümseme.",
+   work:"Emek, beceri geliştirme ve güvenilir sonuç üretme zamanı. Kalıcı ilerleme için ölçülebilir hedef ve düzenli çalışma önemli.",
+   life:"Bedensel ihtiyaçlar, günlük düzen ve sürdürülebilir alışkanlıklar öne çıkıyor. Kendine iyi gelen küçük rutinleri ihmal etme."
+  }
+ };
+ const majorFocus={
+  money:"Maddi konularda bu kartın ana teması olan {key} başlığını gelir, gider ve güvence kararlarına taşı. Somut bilgileri kontrol etmeden büyük bir adım atma.",
+  work:"İş ve kariyerde {key} teması; sorumluluklarını, hedefini ve çalışma biçimini yeniden değerlendirmeni istiyor. Gücünü en etkili kullanacağın noktayı seç.",
+  life:"Genel yaşamında {key} teması, hangi alışkanlığın veya bakış açısının artık sana hizmet ettiğini sorgulatıyor. Bu mesajı kendi koşullarınla birlikte değerlendir."
+ };
+
  const entries=spread.map((x,i)=>{
   const c=x.card||x,reversed=x.orientation==="reversed",orientation=reversed?"ters":"düz";
   let meaning=reversed?c.reversed:c.upright;
@@ -249,6 +277,12 @@ function reading(spread,topic){
    else if(c.arcana==="Büyük Arkana")meaning+=" Aşk hayatında bu tema, ilişkinin yönünü ve duygusal ihtiyaçlarını daha derinden değerlendirmeye çağırıyor.";
   }
   if(isLove&&c.arcana==="Büyük Arkana"){const majorOverride=loveMajorOverrides[c.name+"|"+orientation];if(majorOverride)meaning=majorOverride;else meaning+=" Aşk hayatında bu kart, duygusal ihtiyaçlarını ve ilişkinin yönünü dürüstçe gözden geçirmeni istiyor.";}
+  if(!isLove&&c.suit&&suitFocus[c.suit]&&suitFocus[c.suit][/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life"])meaning+=" "+suitFocus[c.suit][/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life"];
+  if(!isLove&&c.arcana==="Büyük Arkana"){
+   const key=(c.keywords||"").split(",")[0];
+   const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";
+   meaning+=" "+majorFocus[domain].replace("{key}",key);
+  }
   return {label:labels[i],card:c,orientation,meaning,role:isLove?(loveRoleText[labels[i]]||"Bu kart, ilişkinin önceki mesajına yeni bir ayrıntı ekliyor."):roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
  });
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
