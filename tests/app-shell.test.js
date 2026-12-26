@@ -28,3 +28,5 @@ for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:"index-inlin
 console.log("App shell checks passed: Tarot UI, daily card, numerology, preserved games/settings, inline JS syntax.");
 
 assert.doesNotMatch(html,/Bu içerik sembolik ve eğlence\/farkındalık amaçlıdır|Yorumlar sembolik ve eğlence\/kişisel farkındalık amaçlıdır/);
+
+for(const id of ["randomTarotMode","manualTarotMode","manualTarotPicker","manualTarotDeck","confirmManualTarot","resetManualTarot"])assert.match(html,new RegExp('id="'+id+'"'));
