@@ -106,3 +106,4 @@ jobs:
         uses: actions/deploy-pages@v5
 
 # Fresh deployment trigger after Pages was enabled.
+# Refresh preview bundle for Tarot Y175.
