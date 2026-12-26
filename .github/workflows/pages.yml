@@ -106,4 +106,4 @@ jobs:
         uses: actions/deploy-pages@v5
 
 # Fresh deployment trigger after Pages was enabled.
-# Refresh preview bundle for Tarot Y183 add two-person numerology compatibility calculator.
+# Refresh preview bundle for Tarot Y184 topic-aware angel card readings and offline asset fixes.
