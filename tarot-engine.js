@@ -187,37 +187,64 @@ const positions={3:["Geçmiş","Şimdi","Yakın olasılık"],5:["Kök neden","Ge
 function reading(spread,topic){
  if(!Array.isArray(spread)||!spread.length)throw new TypeError("Açılım kartları gerekli.");
  const focus=topic||"genel yaşam";
+ const isLove=/aşk|ilişki|sevgi|gönül/i.test(focus);
  const labels=positions[spread.length]||spread.map((_,n)=>"Kart "+(n+1));
  const roleText={
- "Temel enerji":"Açılımın merkezindeki mesele bu; diğer kartları da bu ana duygunun çevresinde okumak gerekiyor.",
- "Geçmiş":"Bu iz, bugünkü tutumunun nereden beslendiğini anlatıyor; yaşananı değiştiremezsin ama ondan aldığın dersi yanında taşıyabilirsin.",
+ "Temel enerji":"Bu duygu, açılımın merkezinde duruyor; diğer kartlar da onun çevresinde anlam kazanıyor.",
+ "Geçmiş":"Bu deneyim bugünkü yaklaşımının nereden geldiğini gösteriyor; yaşananı değiştiremezsin ama ondan öğrendiğini yanında taşıyabilirsin.",
  "Bilinçaltı etki":"Henüz tam adını koymadığın bir beklenti veya çekince, kararlarını sessizce etkiliyor olabilir.",
- "Engel":"Tam da burada yavaşlatan noktayı görüyorsun; onu kabul etmek, çözüm için elini güçlendirebilir.",
- "Dış etki":"Çevrendeki koşullar bu hikâyeyi etkiliyor; yine de kendi sınırlarını ve seçim hakkını unutma.",
- "Öneri":"Önceki kartların gösterdiği gerilimi yumuşatacak en yararlı adım, acele etmeden bu yönde ilerlemek.",
- "Olası sonuç":"Bu ihtimal, bugünkü seçimlerinle şekillenebilir; küçük bir değişiklik bile yönü etkileyebilir.",
+ "Engel":"İlerlemeni zorlaştıran nokta burada belirginleşiyor; onu dürüstçe görmek çözümün ilk adımı.",
+ "Dış etki":"Çevrendeki koşullar da bu hikâyenin içinde; yine de kendi sınırlarını ve seçim hakkını unutma.",
+ "Öneri":"Önceki kartların gösterdiği gerilimi azaltmak için acele etmeden, bu yönde küçük bir adım atabilirsin.",
+ "Olası sonuç":"Bu, bugünkü seçimlerin sürmesi hâlinde gelişebilecek bir ihtimal; atacağın adımlar sonucu değiştirebilir.",
  "Kök neden":"Bugünkü meselenin altında duran ihtiyaç veya eski alışkanlık burada kendini belli ediyor.",
  "Geçmiş etkisi":"Geride kalanların bugünkü kararlarına hangi duyguyla taşındığını anlamana yardım ediyor.",
  "Şimdiki durum":"Geçmişten gelen etkiyle bugün vereceğin karar tam bu noktada buluşuyor.",
  "Yakın olasılık":"Şimdi seçtiğin tutum devam ederse önünde belirebilecek yönü gösteriyor.",
  "Olası yön":"Bundan sonrası tek bir sonuca bağlı değil; koşullar kadar senin atacağın adımlar da belirleyici."
  };
- const entries=spread.map((x,i)=>{const c=x.card||x;const reversed=x.orientation==="reversed";return {label:labels[i],card:c,orientation:reversed?"ters":"düz",meaning:reversed?c.reversed:c.upright,role:roleText[labels[i]]||"Bu kart, açılımın genel akışına kendi yönünden katkı sağlıyor."};});
+ const loveOverrides={
+ "Değnekler İki|düz":"İlişkide iki ihtimal ya da iki farklı beklenti arasında kalmış olabilirsin. Ne istediğini netleştirip karşındaki kişiyle aynı yöne bakıp bakmadığını konuşman önemli.",
+ "Değnekler İki|ters":"Aşkta kararsızlık, adım atmaktan çekinme ya da iki seçenek arasında gidip gelme öne çıkıyor. Belirsizliği uzatmak yerine önce kendi duygunu, sonra karşı tarafın niyetini açıkça anlamaya çalış.",
+ "Değnekler Sekiz|düz":"Beklenen mesaj, telefon veya buluşma gündeme gelebilir; aranızdaki iletişim hızlanabilir. Heyecana kapılmadan, söylenenlerle yapılanların birbirini tutmasına dikkat et.",
+ "Değnekler Sekiz|ters":"Mesajların gecikmesi, yanlış anlaşılma veya aceleyle söylenen sözler araya mesafe koyabilir. Sonuca varmadan önce birbirinizi gerçekten dinleyin; iletişimi zorlamak yerine netleştirin.",
+ "Değnekler Dört|düz":"Birlikte huzur bulmak, ilişkiyi çevrenizle paylaşmak veya daha sağlam bir birliktelik kurmak için güzel bir zemin oluşabilir. Bu güveni karşılıklı emekle büyütün.",
+ "Değnekler Dört|ters":"İlişkide güvenli ve huzurlu bir düzen kurmakta zorlanma ya da birlikteliğin geleceği konusunda farklı beklentiler olabilir. Büyük sözler vermeden önce ikinizin de neye hazır olduğunu konuşun."
+ };
+ const loveLens={
+ "Değnekler":"Aşk tarafında çekim, cesaret ve ilişkinin hangi yöne ilerleyeceği öne çıkıyor.",
+ "Kupalar":"Bu kart duygusal yakınlık, karşılıklı ilgi ve kalbin ihtiyaçları üzerinden okunmalı.",
+ "Kılıçlar":"İlişkide açık iletişim, söylenmeyenler ve zihinde büyüyen sorular belirleyici olabilir.",
+ "Tılsımlar":"Aşkta güven, istikrar ve güzel sözlerin günlük davranışlarla desteklenmesi önem kazanıyor."
+ };
+ const entries=spread.map((x,i)=>{
+  const c=x.card||x,reversed=x.orientation==="reversed",orientation=reversed?"ters":"düz";
+  let meaning=reversed?c.reversed:c.upright;
+  if(isLove){
+   const override=loveOverrides[c.name+"|"+orientation];
+   if(override)meaning=override;
+   else if(c.suit&&loveLens[c.suit])meaning+=" "+loveLens[c.suit];
+   else if(c.arcana==="Büyük Arkana")meaning+=" Aşk hayatında bu tema, ilişkinin yönünü ve duygusal ihtiyaçlarını daha derinden değerlendirmeye çağırıyor.";
+  }
+  return {label:labels[i],card:c,orientation,meaning,role:roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
+ });
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
  const counts={Kupalar:0,Tılsımlar:0,Kılıçlar:0,Değnekler:0};
  entries.forEach(e=>{if(counts[e.card.suit]!==undefined)counts[e.card.suit]++;});
  let pattern;
- if(majors>=Math.ceil(spread.length/2))pattern="Büyük Arkana kartları çoğunlukta; bu açılımın yalnızca günlük olayları değil, daha köklü bir bakış veya yaşam yönü değişimini de düşündürdüğünü gösteriyor.";
- else if(majors===0)pattern="Büyük Arkana kartı çıkmadığı için vurgu, günlük seçimlere ve atılabilecek somut adımlara dönüyor.";
+ if(majors>=Math.ceil(spread.length/2))pattern="Büyük Arkana kartları çoğunlukta; bu açılım günlük gelişmelerin yanında daha köklü bir bakış veya yaşam yönü değişimini de düşündürüyor.";
+ else if(majors===0)pattern=isLove?"Büyük Arkana kartı çıkmadı; bu açılımda ilişkinin yönünü büyük kader işaretlerinden çok günlük iletişim, güven ve seçimler belirliyor.":"Büyük Arkana kartı çıkmadı; vurgu günlük seçimlere ve atılabilecek somut adımlara dönüyor.";
  else pattern="Büyük ve Küçük Arkana birlikte yer alıyor; büyük resim kadar gündelik tutumların ve küçük kararların da etkisi var.";
  const dominant=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
- const descriptions={Kupalar:"Duygusal ihtiyaçlar ve yakın ilişkiler bu hikâyede ağırlık taşıyor.",Tılsımlar:"Maddi güven, emek ve sürdürülebilir düzen bu hikâyenin önemli parçası.",Kılıçlar:"Kararların, iletişimin ve zihinsel netliğin belirleyici olduğu görülüyor.",Değnekler:"Girişim, cesaret ve harekete geçme isteği öne çıkıyor."};
+ const descriptions=isLove?{Kupalar:"Duygusal yakınlık ve karşılıklı anlayış bu açılımın merkezinde.",Tılsımlar:"Güven, emek ve ilişkinin sağlam bir zemine oturması öne çıkıyor.",Kılıçlar:"Açık konuşmak ve yanlış anlaşılmaları gidermek ilişkinin seyrini etkileyebilir.",Değnekler:"Çekim, heyecan ve ilişkinin ilerlemesi için atılacak adımlar öne çıkıyor."}:{Kupalar:"Duygusal ihtiyaçlar ve yakın ilişkiler bu hikâyede ağırlık taşıyor.",Tılsımlar:"Maddi güven, emek ve sürdürülebilir düzen bu hikâyenin önemli parçası.",Kılıçlar:"Kararların, iletişimin ve zihinsel netliğin belirleyici olduğu görülüyor.",Değnekler:"Girişim, cesaret ve harekete geçme isteği öne çıkıyor."};
  if(dominant[1]>=2)pattern+=" "+descriptions[dominant[0]];
- const transitions=spread.length===3?["Hikâyenin başlangıcında ","Bu deneyimin bugüne taşıdığı yerde ","Buradan doğabilecek yakın ihtimal ise "]:["Açılımın ilk katmanında ","Bu çizgide ","Bir sonraki halkada ","Dikkat çeken başka bir etki de ","Kartların önerdiği tutum ","Bütün bunların ışığında ","Olası yön ise "];
+ const transitions=spread.length===3?["Hikâyenin başlangıcında ","Bugüne gelindiğinde ","Buradan doğabilecek yakın ihtimal ise "]:["Açılımın ilk katmanında ","Bu çizgide ","Bir sonraki halkada ","Dikkat çeken başka bir etki de ","Kartların önerdiği tutum ","Bütün bunların ışığında ","Olası yön ise "];
  const paragraphs=entries.map((e,i)=>transitions[i%transitions.length]+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role);
- const first=entries[0],last=entries[entries.length-1];
- const synthesis=spread.length===3
- ?" Bu üç kart birlikte okunduğunda, "+first.card.name+" ile açılan konu "+last.card.name+" kartının gösterdiği ihtimale doğru ilerliyor; aradaki Ermiş gibi bugünkü kartın mesajı da bu geçişte nasıl davranabileceğini hatırlatıyor.".replace("Ermiş gibi bugünkü kartın mesajı da","şimdiki kartın mesajı da")
+ const first=entries[0],last=entries[entries.length-1],middle=entries[Math.floor(entries.length/2)];
+ const synthesis=isLove
+ ?" Bu açılımda "+first.card.name+" ile görünen başlangıç meselesi, "+middle.card.name+" kartının anlattığı bugünkü tutumdan geçerek "+last.card.name+" kartının gösterdiği ilişki ihtimaline bağlanıyor. Buradaki kilit nokta, duygular kadar açık iletişime ve karşılıklı emeğe de yer vermek."
+ :spread.length===3
+ ?" Bu üç kart birlikte okunduğunda, "+first.card.name+" ile açılan konu "+last.card.name+" kartının gösterdiği ihtimale doğru ilerliyor; şimdiki kartın mesajı da bu geçişte nasıl davranabileceğini hatırlatıyor."
  :" Kartların ortak mesajı, başlangıçtaki temanın süreç içinde dönüşebileceği; özellikle "+last.card.name+" kartının gösterdiği yönün bugünkü seçimlerinden etkileneceği.";
  return "Bu açılım "+focus+" odağında, kartların birbirini tamamladığı sembolik bir hikâye anlatıyor; her kart bir sonrakine anlam katıyor. "+paragraphs.join(" ")+ " "+pattern+synthesis+" Kartlar kesin gelecek veya garanti bildirmez; bu yorum, mevcut eğilimleri düşünmek ve kendi kararlarını daha bilinçli vermek için bir rehberdir.";
 }
