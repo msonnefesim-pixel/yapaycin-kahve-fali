@@ -105,5 +105,5 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-# Y192 final Tarot narrative refinement preview deployment after green QA.
-# Refresh preview bundle for card-specific, topic-aware readings and reduced repetition.
+# Y193 Tarot reading consistency preview deployment after green QA.
+# Refresh preview bundle for orientation-aware card meanings and balanced suit summaries.
