@@ -106,4 +106,4 @@ jobs:
         uses: actions/deploy-pages@v5
 
 # Fresh deployment trigger after Pages was enabled.
-# Refresh preview bundle for Tarot Y181 topic-aware Tarot readings for money, work and life.
+# Refresh preview bundle for Tarot Y182 Tarot topic readings and refined numerology compatibility text.
