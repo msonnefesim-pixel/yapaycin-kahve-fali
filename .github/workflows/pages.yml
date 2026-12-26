@@ -52,6 +52,16 @@ jobs:
               png = cairosvg.svg2png(url='icons/icon.svg', output_width=size, output_height=size)
               Image.open(BytesIO(png)).convert('RGBA').save(f'icons/icon-{size}.png', format='PNG', optimize=True)
           PY
+      - name: Add feature branch as web preview
+        uses: actions/checkout@v5
+        with:
+          ref: feature/tarot-numerology-conversion
+          path: preview-source
+      - name: Assemble isolated preview folder
+        run: |
+          mkdir -p preview
+          rsync -a --delete --exclude='.git' preview-source/ preview/
+          rm -rf preview-source
       - name: Generate Android PWA PNG icons
         run: |
           python -m pip install --quiet cairosvg pillow
