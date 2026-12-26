@@ -16,6 +16,11 @@ assert.match(html,/id="gamesView"/);
 assert.match(html,/id="settingsView"/);
 assert.match(html,/tarot-engine\.js/);
 assert.match(html,/numerology-engine\.js/);
+assert.match(html,/fortune-extra-engine\.js/);
+assert.match(html,/id="extraFortuneRun"/);
+assert.match(html,/id="extraFortuneResult"/);
+assert.match(html,/id="extraQuestion"/);
+
 assert.match(html,/<section hidden class="settings-panel" id="gemmaExperimentPanel"/);
 const scripts=html.split("<script").slice(1).filter(part=>!part.slice(0,150).includes("src=")).map(part=>part.slice(part.indexOf(">")+1,part.indexOf("</script>")));
 assert.ok(scripts.length>0,"inline scripts should exist");
