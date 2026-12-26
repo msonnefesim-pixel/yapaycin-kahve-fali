@@ -849,9 +849,8 @@ document.querySelectorAll(".tarot-spread").forEach(b=>b.addEventListener("click"
  document.querySelectorAll(".tarot-spread").forEach(x=>x.classList.toggle("active",x===b));
 }));
 function turkeyDay(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
-document.querySelector("#drawTarot").addEventListener("click",()=>{
- const topic=document.querySelector("#tarotTopic").value;
- lastSpread=YaPaYCiNTarot.draw(selectedSpread);
+let manualTarotSelected=[];
+function renderTarotSpread(topic){
  const cards=document.querySelector("#tarotCards");cards.replaceChildren();
  lastSpread.forEach((item,i)=>{
   const c=item.card,reverse=item.orientation==="reversed",node=document.createElement("article");
@@ -863,6 +862,57 @@ document.querySelector("#drawTarot").addEventListener("click",()=>{
  });
  const result=document.querySelector("#tarotReading");result.textContent=YaPaYCiNTarot.reading(lastSpread,topic);result.hidden=false;
  const copyButton=document.querySelector("#copyTarotReading");copyButton.hidden=false;copyButton.textContent="📋 Falı kopyala";document.querySelector("#tarotCopyStatus").textContent="";
+}
+function updateManualTarot(){
+ const count=manualTarotSelected.length;
+ document.querySelector("#manualTarotCount").textContent=selectedSpread;
+ document.querySelector("#manualTarotHelp").firstChild.textContent="Kapalı kartlardan "+selectedSpread+" tane seç. Seçtiğin kartlar açılım sırasına göre yerleşecek. ";
+ document.querySelector("#confirmManualTarot").disabled=count!==selectedSpread;
+ document.querySelector("#confirmManualTarot").textContent=count===selectedSpread?"Seçtiğim "+count+" kartı aç":"Kart seç ("+count+"/"+selectedSpread+")";
+ document.querySelectorAll(".manual-tarot-back").forEach((button,i)=>{
+  const selected=manualTarotSelected.includes(i);button.classList.toggle("selected",selected);
+  button.disabled=!selected&&count>=selectedSpread;
+  button.setAttribute("aria-pressed",String(selected));
+  button.querySelector("small").textContent=selected?String(manualTarotSelected.indexOf(i)+1):"";
+ });
+}
+function buildManualTarotDeck(){
+ const deck=document.querySelector("#manualTarotDeck");deck.replaceChildren();
+ YaPaYCiNTarot.cards.forEach((card,index)=>{
+  const button=document.createElement("button");button.type="button";button.className="manual-tarot-back";button.textContent="✦";button.setAttribute("aria-label","Kapalı Tarot kartı "+(index+1));
+  const order=document.createElement("small");button.append(order);
+  button.addEventListener("click",()=>{
+   const at=manualTarotSelected.indexOf(index);
+   if(at>=0)manualTarotSelected.splice(at,1);else if(manualTarotSelected.length<selectedSpread)manualTarotSelected.push(index);
+   updateManualTarot();
+  });
+  deck.append(button);
+ });
+ updateManualTarot();
+}
+function setTarotMode(manual){
+ document.querySelector("#manualTarotPicker").hidden=!manual;
+ document.querySelector("#drawTarot").hidden=manual;
+ document.querySelector("#manualTarotMode").classList.toggle("active",manual);
+ document.querySelector("#randomTarotMode").classList.toggle("active",!manual);
+ if(manual){manualTarotSelected=[];buildManualTarotDeck();}
+}
+document.querySelector("#randomTarotMode").addEventListener("click",()=>setTarotMode(false));
+document.querySelector("#manualTarotMode").addEventListener("click",()=>setTarotMode(true));
+document.querySelector("#resetManualTarot").addEventListener("click",()=>{manualTarotSelected=[];updateManualTarot();});
+document.querySelector("#confirmManualTarot").addEventListener("click",()=>{
+ if(manualTarotSelected.length!==selectedSpread)return;
+ lastSpread=manualTarotSelected.map(index=>({card:YaPaYCiNTarot.cards[index],orientation:Math.random()<.5?"upright":"reversed"}));
+ renderTarotSpread(document.querySelector("#tarotTopic").value);
+ document.querySelector("#manualTarotPicker").hidden=true;
+ document.querySelector("#manualTarotMode").classList.remove("active");
+ document.querySelector("#randomTarotMode").classList.add("active");
+ document.querySelector("#drawTarot").hidden=false;
+ document.querySelector("#manualTarotMode").textContent="Yeniden kart seç";
+});
+document.querySelector("#drawTarot").addEventListener("click",()=>{
+ lastSpread=YaPaYCiNTarot.draw(selectedSpread);
+ renderTarotSpread(document.querySelector("#tarotTopic").value);
 });
 document.querySelector("#copyTarotReading").addEventListener("click",async()=>{
  const text=document.querySelector("#tarotReading").textContent,button=document.querySelector("#copyTarotReading"),status=document.querySelector("#tarotCopyStatus");
