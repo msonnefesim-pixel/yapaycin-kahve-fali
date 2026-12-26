@@ -26,3 +26,5 @@ const scripts=html.split("<script").slice(1).filter(part=>!part.slice(0,150).inc
 assert.ok(scripts.length>0,"inline scripts should exist");
 for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:"index-inline-"+i+".js"});
 console.log("App shell checks passed: Tarot UI, daily card, numerology, preserved games/settings, inline JS syntax.");
+
+assert.doesNotMatch(html,/Bu içerik sembolik ve eğlence\/farkındalık amaçlıdır|Yorumlar sembolik ve eğlence\/kişisel farkındalık amaçlıdır/);
