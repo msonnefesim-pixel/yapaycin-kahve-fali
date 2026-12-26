@@ -6,6 +6,17 @@ assert.equal(tarot.cards.length,78,"78 kart olmalı");
 assert.equal(tarot.cards.filter(c=>c.arcana==="Büyük Arkana").length,22);
 assert.equal(tarot.cards.filter(c=>c.arcana==="Küçük Arkana").length,56);
 assert.equal(new Set(tarot.cards.map(c=>c.id)).size,78,"Kart kimlikleri benzersiz olmalı");
+const suits=["Değnekler","Kupalar","Kılıçlar","Tılsımlar"];
+const ranks=["As","İki","Üç","Dört","Beş","Altı","Yedi","Sekiz","Dokuz","On","Uşak","Şövalye","Kraliçe","Kral"];
+for(const suit of suits){
+ const suitCards=tarot.cards.filter(c=>c.suit===suit);
+ assert.equal(suitCards.length,14,suit+" serisinde 14 kart olmalı");
+ for(const rank of ranks)assert.ok(suitCards.some(c=>c.name===suit+" "+rank),suit+" "+rank+" eksik");
+}
+assert.deepEqual(tarot.positions[3],["Geçmiş","Şimdi","Yakın olasılık"]);
+assert.deepEqual(tarot.positions[5],["Kök neden","Geçmiş etkisi","Şimdiki durum","Öneri","Olası yön"]);
+assert.deepEqual(tarot.positions[7],["Temel enerji","Geçmiş","Bilinçaltı etki","Engel","Dış etki","Öneri","Olası sonuç"]);
+
 for(const c of tarot.cards){assert.ok(c.name&&c.upright&&c.reversed);assert.notEqual(c.upright,c.reversed);}
 let seq=0;const rng=()=>((seq++*37)%101)/101;
 const hand=tarot.draw(7,rng);
