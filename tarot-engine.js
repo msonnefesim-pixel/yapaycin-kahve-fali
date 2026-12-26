@@ -269,7 +269,7 @@ function reading(spread,topic){
  :spread.length===3
  ?" Bu üç kart birlikte okunduğunda, "+first.card.name+" ile açılan konu "+last.card.name+" kartının gösterdiği ihtimale doğru ilerliyor; şimdiki kartın mesajı da bu geçişte nasıl davranabileceğini hatırlatıyor."
  :" Kartların ortak mesajı, başlangıçtaki temanın süreç içinde dönüşebileceği; özellikle "+last.card.name+" kartının gösterdiği yönün bugünkü seçimlerinden etkileneceği.";
- return "Bu açılım "+focus+" odağında, kartların birbirini tamamladığı sembolik bir hikâye anlatıyor; her kart bir sonrakine anlam katıyor. "+paragraphs.join(" ")+ " "+pattern+synthesis+" Kartlar kesin gelecek veya garanti bildirmez; bu yorum, mevcut eğilimleri düşünmek ve kendi kararlarını daha bilinçli vermek için bir rehberdir.";
+ return "Bu açılım "+focus+" odağında, kartların birbirini tamamladığı sembolik bir hikâye anlatıyor; her kart bir sonrakine anlam katıyor. "+paragraphs.join(" ")+ " "+pattern+synthesis;
 }
 root.YaPaYCiNTarot=Object.freeze({cards:Object.freeze(cards),draw,reading,positions:Object.freeze(positions)});
 })(typeof globalThis!=="undefined"?globalThis:window);
