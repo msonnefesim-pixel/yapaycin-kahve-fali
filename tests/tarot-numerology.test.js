@@ -23,7 +23,7 @@ const hand=tarot.draw(7,rng);
 assert.equal(hand.length,7);
 assert.equal(new Set(hand.map(x=>x.card.id)).size,7,"Aynı açılımda tekrar kart olmamalı");
 assert.ok(hand.every(x=>["upright","reversed"].includes(x.orientation)));
-assert.match(tarot.reading(hand,"genel yaşam"),/Kartlar kesin gelecek/);
+assert.doesNotMatch(tarot.reading(hand,"genel yaşam"),/Kartlar kesin gelecek|garanti bildirmez/);
 const sampleCards=[
  {card:tarot.cards.find(c=>c.name==="Değnekler İki"),orientation:"reversed"},
  {card:tarot.cards.find(c=>c.name==="Kılıçlar On"),orientation:"upright"},
