@@ -27,6 +27,18 @@ assert.ok(!connected.includes("Bu tema diğer kartlarla birlikte değerlendirilm
 assert.match(connected,/kartların birbirini tamamladığı sembolik bir hikâye/);
 assert.match(connected,/başlangıçtaki temanın süreç içinde dönüşebileceği/);
 assert.match(connected,/Büyük ve Küçük Arkana birlikte/);
+const loveCards=[
+ {card:tarot.cards.find(c=>c.name==="Değnekler İki"),orientation:"upright"},
+ {card:tarot.cards.find(c=>c.name==="Değnekler Sekiz"),orientation:"upright"},
+ {card:tarot.cards.find(c=>c.name==="Değnekler Dört"),orientation:"reversed"}
+];
+const loveReading=tarot.reading(loveCards,"aşk ve ilişkiler");
+assert.match(loveReading,/İlişkide iki ihtimal ya da iki farklı beklenti/);
+assert.match(loveReading,/Beklenen mesaj, telefon veya buluşma/);
+assert.match(loveReading,/İlişkide güvenli ve huzurlu bir düzen kurmakta zorlanma/);
+assert.match(loveReading,/ilişkinin yönünü büyük kader işaretlerinden çok günlük iletişim/);
+assert.doesNotMatch(loveReading,/Bu kart, açılımın genel akışına kendi yönünden katkı sağlıyor/);
+assert.doesNotMatch(loveReading,/Önümüzdeki adım, şu anki yaklaşımını sürdürmen/);
 assert.ok(connected.length>1000,"Yedi kart açılımı bütünlüklü ve ayrıntılı olmalı");
 assert.throws(()=>tarot.draw(0),RangeError);
 assert.equal(num.lifePath("1990-01-01"),3);
