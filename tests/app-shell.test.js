@@ -3,6 +3,11 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8");
 assert.match(html,/<section class="tarot-view" id="tarotView">/);
+assert.match(html,/id="fortuneHubTitle">Fal Dünyası/);
+for(const kind of ["tarot","angel","rune","astro","moon","numerology","yesno"])assert.match(html,new RegExp('data-fortune="'+kind+'"'));
+assert.match(html,/id="fortuneHubInfo"/);
+assert.match(html,/id="fortuneHubInfoClose"/);
+
 assert.match(html,/id="drawDailyTarot"/);
 assert.match(html,/id="calculateNumerology"/);
 assert.match(html,/id="gamesView"/);
