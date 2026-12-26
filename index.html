@@ -892,25 +892,68 @@ const fortuneToggle=document.querySelector("#fortuneMenuToggle"),fortunePanel=do
 function closeFortuneMenu(){fortunePanel.hidden=true;fortuneToggle.setAttribute("aria-expanded","false");}
 fortuneToggle.addEventListener("click",()=>{const open=fortunePanel.hidden;fortunePanel.hidden=!open;fortuneToggle.setAttribute("aria-expanded",String(open));});
 const fortuneInfo={
- angel:{icon:"👼",title:"Melek Kartları",text:"Melek kartları; umut, şefkat, cesaret ve iç huzur temalarıyla tek kart ve çok kartlı açılımlar sunacak."},
- rune:{icon:"ᚱ",title:"Rün Falı",text:"Kadim rün sembolleri; tek rün, üç rün ve yol ayrımı açılımlarıyla yorumlanacak."},
- astro:{icon:"♈",title:"Astroloji",text:"Doğum bilgilerine dayalı temel harita, burç ve gezegen temalarını anlaşılır şekilde sunacak."},
- moon:{icon:"🌙",title:"Ay Falı",text:"Ay evreleri, yeni ay ve dolunay dönemleri; niyet ve yenilenme yorumlarıyla bir araya gelecek."},
- yesno:{icon:"🔮",title:"Evet mi Hayır mı?",text:"Tek bir soruya odaklanan sembolik kart seçimi ve kısa, açıklamalı bir yanıt sunacak."}
+ angel:{icon:"👼",title:"Melek Kartları",text:"44 sembolik melek kartıyla tek, üç veya beş kartlık rehberlik açılımı."},
+ rune:{icon:"ᚱ",title:"Rün Falı",text:"24 Elder Futhark rünüyle tek, üç veya beş rünlük sembolik açılım."},
+ astro:{icon:"♈",title:"Astroloji",text:"Doğum tarihine göre Güneş burcu ve genel sembolik yorum."},
+ moon:{icon:"🌙",title:"Ay Falı",text:"Seçtiğin tarihin yaklaşık Ay evresi ve niyet yorumu."},
+ yesno:{icon:"🔮",title:"Evet mi Hayır mı?",text:"Tek soruna yönelik sembolik, kesinlik iddiası taşımayan bir düşünme kartı."}
 };
+let activeExtraFortune="";
+const extraSpreadWrap=document.querySelector("#extraSpreadWrap"),extraDateWrap=document.querySelector("#extraDateWrap"),extraQuestionWrap=document.querySelector("#extraQuestionWrap"),extraResult=document.querySelector("#extraFortuneResult");
+function localISODate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function openExtraFortune(kind){
+ const data=fortuneInfo[kind];if(!data)return;activeExtraFortune=kind;
+ document.querySelector("#fortuneComingIcon").textContent=data.icon;
+ document.querySelector("#fortuneComingTitle").textContent=data.title;
+ document.querySelector("#fortuneComingText").textContent=data.text;
+ extraSpreadWrap.hidden=!(kind==="angel"||kind==="rune");
+ extraDateWrap.hidden=!(kind==="astro"||kind==="moon");
+ extraQuestionWrap.hidden=kind!=="yesno";
+ document.querySelector("#extraDate").value=localISODate();
+ document.querySelector("#extraQuestion").value="";
+ extraResult.hidden=true;extraResult.textContent="";
+ document.querySelector("#extraSpread").value="3";
+ showAppView("coming");
+ history.replaceState({yapaycinView:"coming"}, "","?view="+kind+"#fal-dunyasi");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function appendExtraCard(parent,title,body){
+ const node=document.createElement("div");node.className="extra-card";
+ const strong=document.createElement("strong");strong.textContent=title;
+ const p=document.createElement("div");p.textContent=body;
+ node.append(strong,p);parent.append(node);
+}
 document.querySelectorAll(".fortune-menu-item").forEach(item=>item.addEventListener("click",()=>{
  const kind=item.dataset.fortune;closeFortuneMenu();
  if(kind==="tarot"){showAppView("tarot");document.querySelector("#drawTarot").scrollIntoView({behavior:"smooth",block:"center"});return;}
  if(kind==="numerology"){showAppView("tarot");document.querySelector("#numerologyPanel").scrollIntoView({behavior:"smooth",block:"start"});return;}
- const data=fortuneInfo[kind];if(!data)return;
- document.querySelector("#fortuneComingIcon").textContent=data.icon;
- document.querySelector("#fortuneComingTitle").textContent=data.title;
- document.querySelector("#fortuneComingText").textContent=data.text;
- showAppView("coming");
- history.replaceState({yapaycinView:"coming"},"",location.pathname+"#fal-dunyasi");
- window.scrollTo({top:0,behavior:"smooth"});
+ openExtraFortune(kind);
 }));
-document.querySelector("#fortuneComingBack").addEventListener("click",()=>{showAppView("tarot");fortunePanel.hidden=false;fortuneToggle.setAttribute("aria-expanded","true");window.scrollTo({top:0,behavior:"smooth"});});
+document.querySelector("#extraFortuneRun").addEventListener("click",()=>{
+ const engine=globalThis.YaPaYCiNExtraFortunes;if(!engine)return;
+ extraResult.replaceChildren();let result;
+ try{
+  if(activeExtraFortune==="angel"){
+   result=engine.angelReading(Number(document.querySelector("#extraSpread").value));
+   result.forEach((card,i)=>appendExtraCard(extraResult,(i+1)+". "+card.name,card.message+" "+card.guidance));
+  }else if(activeExtraFortune==="rune"){
+   result=engine.runeReading(Number(document.querySelector("#extraSpread").value));
+   result.forEach((r,i)=>appendExtraCard(extraResult,(i+1)+". "+r.symbol+" "+r.name+" · "+r.position+" · "+(r.orientation==="upright"?"Düz":"Ters"),r.theme+". "+(r.orientation==="upright"?r.upright:r.reversed)));
+  }else if(activeExtraFortune==="astro"){
+   result=engine.astroReading(document.querySelector("#extraDate").value);
+   appendExtraCard(extraResult,"Güneş burcun: "+result.sign,result.text+" "+result.note);
+  }else if(activeExtraFortune==="moon"){
+   result=engine.moonReading(document.querySelector("#extraDate").value);
+   appendExtraCard(extraResult,result.name+" · Aydınlanma yaklaşık %"+result.illumination,result.message+" "+result.note);
+  }else if(activeExtraFortune==="yesno"){
+   result=engine.yesNoReading(document.querySelector("#extraQuestion").value);
+   appendExtraCard(extraResult,result.answer,result.message+"\n\nSorun: "+result.question);
+  }
+  const note=document.createElement("p");note.textContent="Bu içerik sembolik ve eğlence/farkındalık amaçlıdır; kesin gelecek tahmini veya önemli kararlar için tek dayanak değildir.";extraResult.append(note);
+  extraResult.hidden=false;
+ }catch(error){extraResult.textContent=error.message;extraResult.hidden=false;}
+});
+document.querySelector("#fortuneComingBack").addEventListener("click",()=>{showAppView("tarot");fortunePanel.hidden=false;fortuneToggle.setAttribute("aria-expanded","true");history.replaceState({yapaycinView:"tarot"},"",location.pathname+"#tarot");window.scrollTo({top:0,behavior:"smooth"});});
 document.addEventListener("click",event=>{if(!event.target.closest(".fortune-hub"))closeFortuneMenu();});
 
 })();
