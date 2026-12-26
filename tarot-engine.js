@@ -211,6 +211,28 @@ function reading(spread,topic){
  "Değnekler Dört|düz":"Birlikte huzur bulmak, ilişkiyi çevrenizle paylaşmak veya daha sağlam bir birliktelik kurmak için güzel bir zemin oluşabilir. Bu güveni karşılıklı emekle büyütün.",
  "Değnekler Dört|ters":"İlişkide güvenli ve huzurlu bir düzen kurmakta zorlanma ya da birlikteliğin geleceği konusunda farklı beklentiler olabilir. Büyük sözler vermeden önce ikinizin de neye hazır olduğunu konuşun."
  };
+ const loveMajorOverrides={
+ "Ölüm|ters":"Geçmişte bitmesi gereken bir ilişkiyi, kırgınlığı veya eski beklentiyi geride bırakmakta zorlanmış olabilirsin. Eskiyi zorla sürdürmek yerine, bu bağın bugün sana ne kattığını ve ne götürdüğünü dürüstçe değerlendir.",
+ "Ölüm|düz":"Aşkta eski bir dönemin kapanıp yeni bir anlayışın başlaması gündemde. Bu mutlaka ayrılık demek değil; ilişkinin yıpratan alışkanlıklarını geride bırakıp başka türlü devam etmek de olabilir.",
+ "Güç|ters":"Reddedilme korkusu, özgüven eksikliği veya duyguları içine atmak yakınlaşmanı zorlaştırıyor olabilir. Kendini kanıtlamak için uğraşmak yerine, ihtiyaçlarını sakin ve açık biçimde dile getir.",
+ "Güç|düz":"Sevgi burada sabır ve anlayışla güçleniyor. Kırgınlıkları bastırmadan, birbirinizi zorlamadan konuşmak aranızdaki güveni artırabilir.",
+ "Mahkeme|düz":"Geçmişte yaşananları yeniden değerlendirme ve ilişkinin geleceği hakkında dürüst bir karar verme zamanı olabilir. Eski hatalardan ders çıkar; yeniden denemek de yoluna devam etmek de bilinçli bir seçim olsun.",
+ "Mahkeme|ters":"Geçmişteki bir kararın yükü veya kapanmamış bir konuşma bugünkü ilişkinin önüne çıkıyor olabilir. Kendini ya da karşındakini sürekli yargılamak yerine, neyin hâlâ açıklığa kavuşmadığını konuş."
+ };
+ const loveRoleText={
+ "Temel enerji":"İlişkinin merkezindeki duygu ve ihtiyaç burada belirginleşiyor; diğer kartlar bu temanın nasıl gelişebileceğini anlatıyor.",
+ "Geçmiş":"Geçmişte yaşanan bu durum, bugün güven kurma veya yakınlaşma biçimini etkilemiş olabilir.",
+ "Bilinçaltı etki":"Dile getirmediğin bir beklenti ya da incinme, karşındaki kişiye yaklaşımını etkiliyor olabilir.",
+ "Engel":"Aranızdaki mesafeyi büyüten noktayı gösteriyor; suçlamak yerine ihtiyacınızı açıkça konuşmak yardımcı olabilir.",
+ "Dış etki":"Çevrenin beklentileri veya ilişkinin dışındaki koşullar etkili olabilir; kararınızı başkalarının baskısıyla vermeyin.",
+ "Öneri":"Bağı güçlendirmek için karşılıklı dinlemeye, açık konuşmaya ve küçük ama tutarlı davranışlara yer aç.",
+ "Olası sonuç":"İlişkinin alabileceği yönü gösteren bir ihtimal; bunun nasıl gelişeceği iki tarafın da seçimlerine bağlı.",
+ "Kök neden":"Bugünkü yakınlık veya uzaklığın altında yatan eski bir ihtiyaç burada görünür hâle geliyor.",
+ "Geçmiş etkisi":"Önceki deneyimlerin bugünkü beklentilerine nasıl taşındığını fark etmene yardım ediyor.",
+ "Şimdiki durum":"Şu an aranızda yaşanan duygu ve iletişim, geçmişten gelen konularla birlikte şekilleniyor.",
+ "Yakın olasılık":"Bugünkü iletişim ve tutum sürerse ilişkinizde belirebilecek yakın ihtimali anlatıyor.",
+ "Olası yön":"İlişkinin geleceği tek başına bir karta bağlı değil; karşılıklı emek ve kararlarınız belirleyici."
+ };
  const loveLens={
  "Değnekler":"Aşk tarafında çekim, cesaret ve ilişkinin hangi yöne ilerleyeceği öne çıkıyor.",
  "Kupalar":"Bu kart duygusal yakınlık, karşılıklı ilgi ve kalbin ihtiyaçları üzerinden okunmalı.",
@@ -226,7 +248,7 @@ function reading(spread,topic){
    else if(c.suit&&loveLens[c.suit])meaning+=" "+loveLens[c.suit];
    else if(c.arcana==="Büyük Arkana")meaning+=" Aşk hayatında bu tema, ilişkinin yönünü ve duygusal ihtiyaçlarını daha derinden değerlendirmeye çağırıyor.";
   }
-  return {label:labels[i],card:c,orientation,meaning,role:roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
+  if(isLove&&c.arcana==="Büyük Arkana"){const majorOverride=loveMajorOverrides[c.name+"|"+orientation];if(majorOverride)meaning=majorOverride;else meaning+=" Aşk hayatında bu kart, duygusal ihtiyaçlarını ve ilişkinin yönünü dürüstçe gözden geçirmeni istiyor.";}\n  return {label:labels[i],card:c,orientation,meaning,role:isLove?(loveRoleText[labels[i]]||"Bu kart, ilişkinin önceki mesajına yeni bir ayrıntı ekliyor."):roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
  });
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
  const counts={Kupalar:0,Tılsımlar:0,Kılıçlar:0,Değnekler:0};
