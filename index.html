@@ -949,7 +949,6 @@ document.querySelector("#extraFortuneRun").addEventListener("click",()=>{
    result=engine.yesNoReading(document.querySelector("#extraQuestion").value);
    appendExtraCard(extraResult,result.answer,result.message+"\n\nSorun: "+result.question);
   }
-  const note=document.createElement("p");note.textContent="Bu içerik sembolik ve eğlence/farkındalık amaçlıdır; kesin gelecek tahmini veya önemli kararlar için tek dayanak değildir.";extraResult.append(note);
   extraResult.hidden=false;
  }catch(error){extraResult.textContent=error.message;extraResult.hidden=false;}
 });
