@@ -106,4 +106,4 @@ jobs:
         uses: actions/deploy-pages@v5
 
 # Fresh deployment trigger after Pages was enabled.
-# Refresh preview bundle for Tarot Y178 local angel, rune, astrology, moon and yes-no modules.
+# Refresh preview bundle for Tarot Y179 remove all fortune disclaimer copy from app.
