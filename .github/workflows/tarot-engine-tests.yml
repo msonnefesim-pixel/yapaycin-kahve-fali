@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 22
       - name: Run offline tarot and numerology tests
-        run: node tests/tarot-numerology.test.js && node tests/app-shell.test.js
+        run: node tests/tarot-numerology.test.js && node tests/fortune-extra-engine.test.js && node tests/app-shell.test.js
