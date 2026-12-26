@@ -847,6 +847,7 @@ const tarotSymbols={"Deli":"✧","Büyücü":"✦","Başrahibe":"☾","İmparato
 document.querySelectorAll(".tarot-spread").forEach(b=>b.addEventListener("click",()=>{
  selectedSpread=Number(b.dataset.count);
  document.querySelectorAll(".tarot-spread").forEach(x=>x.classList.toggle("active",x===b));
+ if(!document.querySelector("#manualTarotPicker").hidden)buildManualTarotDeck();
 }));
 function turkeyDay(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
 let manualTarotSelected=[];
