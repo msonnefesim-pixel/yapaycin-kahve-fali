@@ -61,11 +61,24 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 .theme-custom input{width:52px;height:42px;padding:2px;border:1px solid #ffffff55;border-radius:9px;background:transparent}
 .theme-reset{width:100%;margin-top:12px;padding:12px;border:1px solid var(--theme-border);border-radius:11px;background:var(--theme-soft);color:#fff;font:800 13px "Nunito",sans-serif}
 
+/* Fal Dünyası menüsü */
+.fortune-hub{margin:12px auto 18px;padding:17px;border:1px solid #8d70ad;border-radius:22px;background:linear-gradient(145deg,#28164aee,#160d2dee);box-shadow:0 14px 34px #08031266;text-align:left}
+.fortune-hub-head{text-align:center;margin:0 0 15px}.fortune-hub-head>span{color:#e9c77d;font-size:10px;font-weight:900;letter-spacing:3px}.fortune-hub-head h3{margin:5px 0;color:#f6d78c;font-size:24px;font-weight:900}.fortune-hub-head p{max-width:390px;margin:0 auto;color:#d8c9f0;font-size:12px;line-height:1.5}
+.fortune-hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fortune-hub-card{display:flex;min-width:0;min-height:142px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;padding:13px 12px;border:1px solid #70548e;border-radius:15px;background:linear-gradient(145deg,#392454,#1b1032);color:#fff;text-align:left;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.fortune-hub-card:active{transform:scale(.98)}.fortune-hub-card.is-current{border-color:#e4c078;background:linear-gradient(145deg,#59402e,#28183b);box-shadow:inset 0 0 0 1px #e4c07844}
+.fortune-hub-icon{font-size:27px;line-height:1.1}.fortune-hub-card strong{color:#ffe1a0;font-size:15px;font-weight:900}.fortune-hub-card small{min-height:31px;color:#e0d4ef;font-size:11px;line-height:1.4}.fortune-hub-card em{margin-top:auto;color:#d7b7ff;font-size:10px;font-style:normal;font-weight:900;letter-spacing:.5px}
+.fortune-hub-card.is-current em{color:#ffe1a0}
+.fortune-hub-info{display:grid;grid-template-columns:38px 1fr 28px;gap:10px;align-items:start;margin-top:12px;padding:13px;border:1px solid #a98acb;border-radius:14px;background:#100820}
+.fortune-hub-info-icon{font-size:28px}.fortune-hub-info h4{margin:0 0 4px;color:#ffe1a0;font-size:15px}.fortune-hub-info p{margin:0;color:#e9def5;font-size:12px;line-height:1.55}.fortune-hub-info span{display:inline-block;margin-top:7px;color:#d8b7ff;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.6px}
+.fortune-hub-info button{border:0;background:transparent;color:#e9def5;font-size:23px;line-height:1;cursor:pointer}
+@media(max-width:360px){.fortune-hub{padding:12px}.fortune-hub-grid{gap:7px}.fortune-hub-card{padding:11px 9px;min-height:146px}}
+@media(min-width:500px){.fortune-hub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fortune-hub-card:last-child{grid-column:2}}
 /* Tarot & Numeroloji dönüşüm arayüzü */
 .tarot-view{max-width:560px;margin:12px auto 24px;text-align:left}.tarot-hero{position:relative;overflow:hidden;text-align:center;padding:26px 20px 24px;border:1px solid #b99555;border-radius:24px;background:radial-gradient(circle at 50% 0%,#70448d 0,transparent 58%),linear-gradient(145deg,#28133f,#100b20 85%);box-shadow:0 18px 42px #05020b88}.tarot-orbit{font-size:30px;letter-spacing:13px;color:#f6d78c}.tarot-kicker{font-size:10px;letter-spacing:4px;color:#d8b879;font-weight:900}.tarot-hero h3{font-size:29px;color:#f6d78c;margin:8px 0}.tarot-hero p:last-child{color:#e2d5ed;font-size:14px;margin:0}.tarot-panel{margin-top:16px;padding:20px;border:1px solid #73548e;border-radius:20px;background:linear-gradient(145deg,#28183b,#171023);box-shadow:0 12px 30px #05020b66}.tarot-section-title{font-size:20px;font-weight:900;color:#f6d78c}.tarot-help{font-size:13px;color:#d4c4e3;line-height:1.5;margin:6px 0 16px}.tarot-label{display:block;margin:12px 0 6px;font-size:13px;font-weight:800;color:#f0d9a4}.tarot-select,.tarot-input{width:100%;padding:13px;border-radius:11px;border:1px solid #76558f;background:#100b20;color:#fff;font:700 14px inherit}.tarot-spread-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.tarot-spread{padding:10px 5px;border:1px solid #76558f;border-radius:11px;background:#251634;color:#e8d9f4;font-size:12px;font-weight:800}.tarot-spread.active{background:#e2bd70;color:#24152d;border-color:#f6d78c}.tarot-primary{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(100deg,#e8c778,#b58a48);color:#21142b;font-size:15px;font-weight:900;margin-top:8px}.tarot-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin-top:16px}.tarot-card{min-height:155px;padding:12px 8px;border:1px solid #c4a267;border-radius:13px;background:radial-gradient(circle at 50% 15%,#57376d,#1a1029 72%);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:9px}.tarot-card .tarot-symbol{font-size:28px;color:#f4d58b}.tarot-card strong{font-size:13px;color:#fff}.tarot-card small{font-size:11px;color:#d9c3e9}.tarot-reading{margin-top:14px;padding:15px;border:1px solid #73548e;border-radius:13px;background:#100b20;color:#f5edf9;line-height:1.7;font-size:14px;white-space:pre-line}.tarot-note{font-size:11px;color:#cdbbdc;text-align:center;line-height:1.6;padding:12px}.main-tab#homeTab,.main-tab#personalTab,.main-tab#historyTab{display:none}
 </style>
 </head>
-<body><main><span class="version" aria-label="Uygulama sürümü Y175">Y175</span>
+<body><main><span class="version" aria-label="Uygulama sürümü Y176">Y176</span>
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>TAROT &amp; NUMEROLOJİ</h2>
 <p class="tagline">Kartların ve sayıların rehberliğinde kendini keşfet.</p>
 <nav class="main-tabs" aria-label="Ana menü">
@@ -143,6 +156,19 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
  <section id="historyDetail" class="result" hidden aria-live="polite"><h3>☕ Geçmişteki falın</h3><div id="historyReading"></div><button type="button" class="card-action" id="backToHistory">← Fal listesine dön</button></section>
 </section>
 <section class="tarot-view" id="tarotView">
+<section class="fortune-hub" aria-labelledby="fortuneHubTitle">
+ <div class="fortune-hub-head"><span>✧ YA P A Y C I N ✧</span><h3 id="fortuneHubTitle">Fal Dünyası</h3><p>Ruhuna ve merakına uygun bir yol seç. Yeni fal türleri aynı menüde seni bekliyor.</p></div>
+ <div class="fortune-hub-grid">
+  <button type="button" class="fortune-hub-card is-current" data-fortune="tarot"><span class="fortune-hub-icon">🃏</span><strong>Tarot</strong><small>78 kart · 3, 5 ve 7 kart açılımı</small><em>Şimdi keşfet</em></button>
+  <button type="button" class="fortune-hub-card" data-fortune="angel"><span class="fortune-hub-icon">👼</span><strong>Melek Kartları</strong><small>Rehberlik, umut ve iç huzur</small><em>Yakında</em></button>
+  <button type="button" class="fortune-hub-card" data-fortune="rune"><span class="fortune-hub-icon">ᚱ</span><strong>Rün Falı</strong><small>Kadim semboller ve seçimler</small><em>Yakında</em></button>
+  <button type="button" class="fortune-hub-card" data-fortune="astro"><span class="fortune-hub-icon">♈</span><strong>Astroloji</strong><small>Burçlar ve gökyüzü temaları</small><em>Yakında</em></button>
+  <button type="button" class="fortune-hub-card" data-fortune="moon"><span class="fortune-hub-icon">🌙</span><strong>Ay Falı</strong><small>Ay döngüleri ve niyetler</small><em>Yakında</em></button>
+  <button type="button" class="fortune-hub-card" data-fortune="numerology"><span class="fortune-hub-icon">🔢</span><strong>Numeroloji</strong><small>Yaşam yolu ve kişisel yıl</small><em>Şimdi keşfet</em></button>
+  <button type="button" class="fortune-hub-card" data-fortune="yesno"><span class="fortune-hub-icon">🔮</span><strong>Evet mi Hayır mı?</strong><small>Tek soruya sembolik kart yanıtı</small><em>Yakında</em></button>
+ </div>
+ <section class="fortune-hub-info" id="fortuneHubInfo" hidden aria-live="polite"><div class="fortune-hub-info-icon" id="fortuneHubInfoIcon">✨</div><div><h4 id="fortuneHubInfoTitle"></h4><p id="fortuneHubInfoText"></p><span id="fortuneHubInfoStatus"></span></div><button type="button" id="fortuneHubInfoClose" aria-label="Bilgi panelini kapat">×</button></section>
+</section>
  <header class="tarot-hero"><div class="tarot-orbit">✦ ☾ ✧</div><p class="tarot-kicker">YA P A Y C I N · YENİ DÖNEM</p><h3>Tarot & Numeroloji</h3><p>78 kartın sembolleri ve doğum tarihinin sayılarıyla kendini keşfet.</p></header>
  <section class="tarot-panel daily-tarot-panel"><div class="tarot-section-title">🌙 Günün Kartı</div><p class="tarot-help">Türkiye saatine göre her gün bir kez ücretsiz kart çekebilirsin.</p><button type="button" class="tarot-primary" id="drawDailyTarot">Bugünün kartını çek</button><div id="dailyTarotResult" class="tarot-reading" hidden aria-live="polite"></div></section>
  <section class="tarot-panel"><div class="tarot-section-title">🃏 Tarot açılımı</div><p class="tarot-help">Kartlar cihazında karıştırılır. Her açılımda aynı kart ikinci kez gelmez.</p>
