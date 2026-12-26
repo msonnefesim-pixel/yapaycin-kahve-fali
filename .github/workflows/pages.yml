@@ -105,5 +105,5 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-# Y191 preview deployment trigger: yes/no topic selector and hidden-field fix.
+# Y191 final preview deployment trigger after green local QA.
 # Refresh preview bundle for Tarot Y190 removal of legacy external AI and quota API code.
