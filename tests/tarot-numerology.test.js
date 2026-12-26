@@ -39,6 +39,16 @@ assert.match(loveReading,/İlişkide güvenli ve huzurlu bir düzen kurmakta zor
 assert.match(loveReading,/ilişkinin yönünü büyük kader işaretlerinden çok günlük iletişim/);
 assert.doesNotMatch(loveReading,/Bu kart, açılımın genel akışına kendi yönünden katkı sağlıyor/);
 assert.doesNotMatch(loveReading,/Önümüzdeki adım, şu anki yaklaşımını sürdürmen/);
+const majorLove=tarot.reading([
+ {card:tarot.cards.find(c=>c.name==="Ölüm"),orientation:"reversed"},
+ {card:tarot.cards.find(c=>c.name==="Güç"),orientation:"reversed"},
+ {card:tarot.cards.find(c=>c.name==="Mahkeme"),orientation:"upright"}
+],"aşk ve ilişkiler");
+assert.match(majorLove,/Geçmişte bitmesi gereken bir ilişkiyi/);
+assert.match(majorLove,/Reddedilme korkusu, özgüven eksikliği/);
+assert.match(majorLove,/Geçmişte yaşananları yeniden değerlendirme/);
+assert.match(majorLove,/Geçmişte yaşanan bu durum, bugün güven kurma/);
+assert.doesNotMatch(majorLove,/Geride kalan deneyim bugünkü tavrını etkiliyor/);
 assert.ok(connected.length>1000,"Yedi kart açılımı bütünlüklü ve ayrıntılı olmalı");
 assert.throws(()=>tarot.draw(0),RangeError);
 assert.equal(num.lifePath("1990-01-01"),3);
