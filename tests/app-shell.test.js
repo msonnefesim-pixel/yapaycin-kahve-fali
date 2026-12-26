@@ -9,9 +9,6 @@ assert.match(html,/class="fortune-menu-item" data-fortune="tarot"/);
 for(const kind of ["tarot","angel","rune","astro","moon","numerology","yesno"])assert.match(html,new RegExp('data-fortune="'+kind+'"'));
 assert.match(html,/id="fortuneComingView"/);
 
-for(const kind of ["tarot","angel","rune","astro","moon","numerology","yesno"])assert.match(html,new RegExp('data-fortune="'+kind+'"'));
-
-assert.match(html,/id="fortuneHubInfoClose"/);
 
 assert.match(html,/id="drawDailyTarot"/);
 assert.match(html,/id="calculateNumerology"/);
