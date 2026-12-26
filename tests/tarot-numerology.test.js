@@ -60,6 +60,23 @@ assert.match(majorLove,/Reddedilme korkusu, özgüven eksikliği/);
 assert.match(majorLove,/Geçmişte yaşananları yeniden değerlendirme/);
 assert.match(majorLove,/Geçmişte yaşanan bu durum, bugün güven kurma/);
 assert.doesNotMatch(majorLove,/Geride kalan deneyim bugünkü tavrını etkiliyor/);
+
+const topicCards=[
+ {card:tarot.cards.find(c=>c.name==="Değnekler As"),orientation:"upright"},
+ {card:tarot.cards.find(c=>c.name==="Kupalar Beş"),orientation:"reversed"},
+ {card:tarot.cards.find(c=>c.name==="Tılsımlar Sekiz"),orientation:"upright"}
+];
+const moneyReading=tarot.reading(topicCards,"maddi konular");
+const workReading=tarot.reading(topicCards,"iş ve kariyer");
+const lifeReading=tarot.reading(topicCards,"genel yaşam");
+assert.match(moneyReading,/gelir fikri|harcama|Bütçe|Maddi konularda/);
+assert.match(workReading,/İş hayatında|İş ve kariyerde/);
+assert.match(lifeReading,/Günlük yaşamında|Duygusal ihtiyaçların|Genel yaşamında/);
+assert.notEqual(moneyReading,workReading,"Para ve kariyer yorumları aynı olmamalı");
+assert.notEqual(workReading,lifeReading,"Kariyer ve genel yaşam yorumları aynı olmamalı");
+const majorMoney=tarot.reading([{card:tarot.cards.find(c=>c.name==="Kader Çarkı"),orientation:"upright"}],"maddi konular");
+assert.match(majorMoney,/Maddi konularda bu kartın ana teması/);
+
 assert.ok(connected.length>1000,"Yedi kart açılımı bütünlüklü ve ayrıntılı olmalı");
 assert.throws(()=>tarot.draw(0),RangeError);
 assert.equal(num.lifePath("1990-01-01"),3);
