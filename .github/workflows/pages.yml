@@ -106,4 +106,4 @@ jobs:
         uses: actions/deploy-pages@v5
 
 # Fresh deployment trigger after Pages was enabled.
-# Refresh preview bundle for Tarot Y189 topic-specific numerology profiles.
+# Refresh preview bundle for Tarot Y190 removal of legacy external AI and quota API code.
