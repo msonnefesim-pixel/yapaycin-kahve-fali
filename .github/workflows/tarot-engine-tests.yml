@@ -5,6 +5,8 @@ on:
     paths:
       - "tarot-engine.js"
       - "numerology-engine.js"
+      - "fortune-extra-engine.js"
+      - "tests/fortune-extra-engine.test.js"
       - "tests/tarot-numerology.test.js"
       - "tests/app-shell.test.js"
       - "index.html"
