@@ -938,7 +938,7 @@ document.querySelector("#calculateNumerology").addEventListener("click",()=>{
  const date=document.querySelector("#birthDate").value,year=Number(document.querySelector("#numerologyYear").value),out=document.querySelector("#numerologyResult");
  try{
   const p=YaPaYCiNNumerology.profile(date,year);
-  out.textContent="Yaşam yolu sayın: "+p.lifePath+". "+p.meaning+"\n\nKişisel yıl sayın ("+year+"): "+p.personalYear+". Bu yılın teması: "+p.yearMeaning+".\n\nBu sayılar sembolik numeroloji yorumlarıdır; seçimlerini ve hayatının gerçek koşullarını sen belirlersin.";
+  out.textContent="Yaşam yolu sayın: "+p.lifePath+". "+p.meaning+"\n\nKişisel yıl sayın ("+year+"): "+p.personalYear+". Bu yılın teması: "+p.yearMeaning+".";
   out.hidden=false;
  }catch(e){out.textContent=e.message;out.hidden=false;}
 });
