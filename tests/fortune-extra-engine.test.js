@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict");
 require("../fortune-extra-engine.js");
 const e=globalThis.YaPaYCiNExtraFortunes;
-assert.ok(e);
+assert.ok(e,"extra fortune engine must be exposed globally");
 assert.equal(e.angelDeck.length,44,"44 melek kartı olmalı");
 assert.equal(e.runes.length,24,"24 Elder Futhark rünü olmalı");
 assert.equal(new Set(e.angelDeck.map(x=>x.id)).size,44);
