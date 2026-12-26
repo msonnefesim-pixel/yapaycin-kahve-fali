@@ -248,7 +248,8 @@ function reading(spread,topic){
    else if(c.suit&&loveLens[c.suit])meaning+=" "+loveLens[c.suit];
    else if(c.arcana==="Büyük Arkana")meaning+=" Aşk hayatında bu tema, ilişkinin yönünü ve duygusal ihtiyaçlarını daha derinden değerlendirmeye çağırıyor.";
   }
-  if(isLove&&c.arcana==="Büyük Arkana"){const majorOverride=loveMajorOverrides[c.name+"|"+orientation];if(majorOverride)meaning=majorOverride;else meaning+=" Aşk hayatında bu kart, duygusal ihtiyaçlarını ve ilişkinin yönünü dürüstçe gözden geçirmeni istiyor.";}\n  return {label:labels[i],card:c,orientation,meaning,role:isLove?(loveRoleText[labels[i]]||"Bu kart, ilişkinin önceki mesajına yeni bir ayrıntı ekliyor."):roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
+  if(isLove&&c.arcana==="Büyük Arkana"){const majorOverride=loveMajorOverrides[c.name+"|"+orientation];if(majorOverride)meaning=majorOverride;else meaning+=" Aşk hayatında bu kart, duygusal ihtiyaçlarını ve ilişkinin yönünü dürüstçe gözden geçirmeni istiyor.";}
+  return {label:labels[i],card:c,orientation,meaning,role:isLove?(loveRoleText[labels[i]]||"Bu kart, ilişkinin önceki mesajına yeni bir ayrıntı ekliyor."):roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
  });
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
  const counts={Kupalar:0,Tılsımlar:0,Kılıçlar:0,Değnekler:0};
