@@ -1,12 +1,12 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8"),worker=fs.readFileSync("sw.js","utf8");
 const tarot=fs.readFileSync("tarot-room.html","utf8"),nature=fs.readFileSync("nature-room.html","utf8"),secret=fs.readFileSync("secret-room.html","utf8");
-assert.match(html,/Uygulama sürümü Y207/);assert.match(html,/tarot-room\.html\?v=Y213/);assert.match(tarot,/Y213/);assert.match(tarot,/nature-room\.html\?v=D004/);assert.match(nature,/D004/);assert.match(html,/\.\/secret-room\.html/);
+assert.match(html,/Uygulama sürümü Y207/);assert.doesNotMatch(html,/fonts\\.googleapis\\.com|fonts\\.gstatic\\.com|Nunito/);assert.match(html,/tarot-room\.html\?v=Y213/);assert.match(tarot,/Y213/);assert.match(tarot,/nature-room\.html\?v=D004/);assert.match(nature,/D004/);assert.match(html,/\.\/secret-room\.html/);
 for(const k of ["tarot-one","tarot-two","angel","rune","astro","moon","numerology","yesno"])assert.match(html,new RegExp('data-fortune="'+k+'"'));
 for(const id of ["dashboardView","fortuneComingView","exploreView","gamesView","settingsView","drawDailyTarot","calculateNumerology","extraFortuneRun"])assert.match(html,new RegExp('id="'+id+'"'));
 for(const id of ["personalView","historyView","symbolTrainingPanel","personalTab","historyTab","trainingPhoto","cameraPicker"])assert.doesNotMatch(html,new RegExp('id="'+id+'"'));
 assert.doesNotMatch(html,/KAHVE FALI|COFFEE FORTUNE|Fincan fotoğrafları|Kişiye Özel Fal|Sembol Öğrenme Atölyesi|local-fortune-engine\.js|fortune-memory\.js/);
-assert.match(worker,/yapaycin-web-v179/);assert.match(worker,/tarot-room\.html\?v=Y213/);assert.match(worker,/nature-room\.html\?v=D004/);
+assert.match(worker,/yapaycin-web-v180/);assert.match(worker,/tarot-room\.html\?v=Y213/);assert.match(worker,/nature-room\.html\?v=D004/);
 assert.doesNotMatch(worker,/fortune-memory\.js|local-fortune-engine\.js|icon-192\.png|icon-512\.png/);assert.match(secret,/SANA ÖZEL MÜHÜR/);
 for(const [i,m] of [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].entries())new vm.Script(m[1],{filename:"inline-"+i+".js"});
 console.log("YaPaYCiN Tarot shell Y207/Y213, preserved free sections, and coffee cleanup OK.");

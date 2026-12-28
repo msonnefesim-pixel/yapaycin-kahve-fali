@@ -1,4 +1,4 @@
-const CACHE='yapaycin-web-v179';
+const CACHE='yapaycin-web-v180';
 const FILES=['./','./index.html','./games.js?v=5','./tarot-engine.js?v=5','./numerology-engine.js?v=3','./fortune-extra-engine.js?v=8','./secret-room.html','./tarot-room.html?v=Y213','./nature-room.html?v=D004','./secret-seal-engine.js?v=12','./manifest.webmanifest','./icons/icon.svg',];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
