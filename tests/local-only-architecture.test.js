@@ -17,9 +17,10 @@ test("fortune generation is local-only and the Worker exposes quota endpoints on
   assert.match(worker, /Fal üretimi yalnızca uygulamanın cihaz içi motorunda yapılır/);
   assert.match(html, /YaPaYCiNFalMemory\.makeOfflineReading\(files,fingerprints,photoTypes\)/);
   assert.match(html, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints,personalPhotoTypes\)/);
-  assert.match(html, /QUOTA_URL\+["']quota\/reserve/);
-  assert.match(html, /QUOTA_URL\+["']quota\/release/);
-  assert.match(html, /QUOTA_URL\+["']quota\/check/);
+  // Quota endpoints are enforced by the Worker; the HTML fortune flow is local.
+  assert.ok(worker.includes('url.pathname === "/quota/check"'));
+  assert.ok(worker.includes('url.pathname === "/quota/reserve"'));
+  assert.ok(worker.includes('url.pathname === "/quota/release"'));
   const personalStart = html.indexOf("personalRead.onclick=async()=>{");
   const personalEnd = html.indexOf("if('serviceWorker'in navigator)", personalStart);
   const personalHandler = html.slice(personalStart, personalEnd);
@@ -33,7 +34,11 @@ test("Android bridge retains device identity and sharing but cannot enqueue remo
   const legacyWorker = read("app/src/main/java/com/yapaycin/kahvefali/FortuneJobWorker.kt");
   assert.match(activity, /fun getDeviceId\(\)/);
   assert.match(activity, /fun shareFortuneCard\(/);
-  assert.doesNotMatch(activity, /startFortuneJob|startPersonalFortuneJob|enqueueFortuneJob|deliverSavedFortune|deliverActiveJob|ackFortune|WorkManager|jobs\//);
+  // WorkManager schedules only a local notification for a reading already generated on-device.
+  assert.match(activity, /fun schedulePersonalFortune\(payload: String\): Boolean/);
+  assert.match(activity, /OneTimeWorkRequestBuilder<PersonalFortuneNotificationWorker>/);
+  assert.doesNotMatch(activity, /startFortuneJob|startPersonalFortuneJob|enqueueFortuneJob|deliverSavedFortune|deliverActiveJob|ackFortune|jobs\//);
+  assert.doesNotMatch(activity, /HttpURLConnection|generativelanguage|workers\.dev|URL\(/);
   assert.doesNotMatch(legacyWorker, /HttpURLConnection|generativelanguage|workers\.dev|URL\(/);
   assert.match(legacyWorker, /return Result\.failure\(\)/);
 });
