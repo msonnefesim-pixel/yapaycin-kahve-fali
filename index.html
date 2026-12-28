@@ -179,7 +179,7 @@ body{padding:12px 12px 40px}
 .profile-delete{margin-top:8px;padding:9px 11px;border:1px solid #d77c8b;border-radius:10px;background:#4b1e34;color:#ffe6ec;font-size:12px;font-weight:800}
 @media(max-width:360px){.profile-menu>summary{min-height:38px;padding:7px 10px;font-size:12px}.profile-menu-panel{padding:9px}}
 
-</style>
+\n/* Y212 — kısa ve göze batmayan alt bilgilendirme. */\n.legal-note{max-width:520px;margin:10px auto 0;padding:0 8px;color:#b9a9c9;font:9px/1.4 "Nunito",system-ui,sans-serif;text-align:center;opacity:.72}\n</style>
 </head>
 <body><main>
 <section class="profile-gate" id="profileGate" hidden aria-modal="true" role="dialog" aria-labelledby="profileGateTitle">
@@ -213,7 +213,7 @@ body{padding:12px 12px 40px}
   
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y211">Y211</span>
+  <span class="version" aria-label="Uygulama sürümü Y212">Y212</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
   <a class="premium-entry nature-premium" id="openNatureGuide" href="./nature-room.html?v=D004"><span>🌿</span><strong>DOĞA REHBERİ</strong><small>Doğa kartlarıyla özel açılım</small><b>›</b></a>
@@ -1155,4 +1155,4 @@ document.addEventListener("click",event=>{if(!event.target.closest(".fortune-hub
  document.addEventListener("focusin",event=>{if(event.target.matches?.("input,textarea,select"))disableSuggestions(event.target);},true);
 })();
 </script>
-</body></html>
+<p class="legal-note" id="legalNote">Fal, tarot ve numeroloji yorumları eğlence ve kişisel farkındalık amaçlıdır; kesin bilgi veya gelecek garantisi vermez. Bu yorumlara dayanarak alınan kararlardan kullanıcı sorumludur. YaPaYCiN, bu yorumların kullanımından doğabilecek sonuçlardan sorumlu tutulamaz.</p>\n</body></html>
