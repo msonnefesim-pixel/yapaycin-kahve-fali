@@ -160,13 +160,6 @@ body{padding:12px 12px 40px}
 </style>
 </head>
 <body><main>
-<div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>TAROT &amp; NUMEROLOJİ</h2>
-<p class="tagline">Kartların ve sayıların rehberliğinde kendini keşfet.</p>
-<section class="dashboard-view" id="dashboardView">
- <section class="home-promo"><div class="home-promo-stars">✦　☾　✧</div><span>YAPAYCIN · KENDİNE AYIRDIĞIN ZAMAN</span><h3>Bugün hangi hikâyeyi keşfedeceksin?</h3><p>Kartların, sayıların ve küçük sürprizlerin dünyasına hoş geldin.</p></section>
- <section class="tarot-panel daily-tarot-panel"><div class="tarot-section-title">🌙 Günün Kartı</div><p class="tarot-help">Türkiye saatine göre her gün bir kez ücretsiz kart çekebilirsin.</p><button type="button" class="tarot-primary" id="drawDailyTarot">Bugünün kartını çek</button><div id="dailyTarotResult" class="tarot-reading" hidden aria-live="polite"></div></section>
-</section>
-
 <div class="top-navigation" aria-label="Uygulama bölümleri">
  <nav class="free-navigation" aria-label="Ücretsiz bölümler">
   <section class="fortune-hub" aria-label="Fal Dünyası">
@@ -197,6 +190,14 @@ body{padding:12px 12px 40px}
  <button type="button" class="main-tab" id="homeTab" aria-pressed="true">Fal Bak</button>
  <button type="button" class="main-tab" id="personalTab" aria-pressed="false">Kişiye Özel Fal <span id="personalReadyBadge" class="personal-ready-badge" hidden>FALIN BURADA</span></button>
 </nav>
+
+<div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>TAROT &amp; NUMEROLOJİ</h2>
+<p class="tagline">Kartların ve sayıların rehberliğinde kendini keşfet.</p>
+<section class="dashboard-view" id="dashboardView">
+ <section class="home-promo"><div class="home-promo-stars">✦　☾　✧</div><span>YAPAYCIN · KENDİNE AYIRDIĞIN ZAMAN</span><h3>Bugün hangi hikâyeyi keşfedeceksin?</h3><p>Kartların, sayıların ve küçük sürprizlerin dünyasına hoş geldin.</p></section>
+ <section class="tarot-panel daily-tarot-panel"><div class="tarot-section-title">🌙 Günün Kartı</div><p class="tarot-help">Türkiye saatine göre her gün bir kez ücretsiz kart çekebilirsin.</p><button type="button" class="tarot-primary" id="drawDailyTarot">Bugünün kartını çek</button><div id="dailyTarotResult" class="tarot-reading" hidden aria-live="polite"></div></section>
+</section>
+
 <script>
 /* Ana menü yönlendirmesi: diğer uygulama betiklerinden bağımsız ve erken kurulur. */
 (()=>{
