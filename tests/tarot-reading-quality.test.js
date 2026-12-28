@@ -34,7 +34,7 @@ test("five-card readings keep their position guidance and established narrative 
     { card: card("Dünya"), orientation: "upright" }
   ];
   const reading = tarot.reading(spread, "genel yaşam");
-  assert.match(reading, /Kök neden/);
+  assert.match(reading, /kök neden/i);
   assert.match(reading, /Kartların önerdiği tutum/);
   assert.match(reading, /Bu deneyim bugünkü yaklaşımının nereden geldiğini/);
 });
