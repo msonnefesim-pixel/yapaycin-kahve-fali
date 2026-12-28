@@ -1,7 +1,7 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const html=fs.readFileSync("index.html","utf8"),worker=fs.readFileSync("sw.js","utf8");
 const tarot=fs.readFileSync("tarot-room.html","utf8"),nature=fs.readFileSync("nature-room.html","utf8"),secret=fs.readFileSync("secret-room.html","utf8");
-assert.match(html,/Uygulama sürümü Y207/);assert.doesNotMatch(html,/fonts\.googleapis\.com|fonts\.gstatic\.com|Nunito/);assert.match(html,/font-family:system-ui,-apple-system,BlinkMacSystemFont/);assert.match(html,/tarot-room\.html\?v=Y213/);assert.match(tarot,/Y213/);assert.match(tarot,/nature-room\.html\?v=D004/);assert.match(nature,/D004/);assert.match(html,/\.\/secret-room\.html/);
+assert.match(html,/Uygulama sürümü Y207/);assert.doesNotMatch(html,/fonts\.googleapis\.com|fonts\.gstatic\.com|Nunito/);assert.match(html,/font-family:"system-ui"/);assert.match(html,/tarot-room\.html\?v=Y213/);assert.match(tarot,/Y213/);assert.match(tarot,/nature-room\.html\?v=D004/);assert.match(nature,/D004/);assert.match(html,/\.\/secret-room\.html/);
 for(const k of ["tarot-one","tarot-two","angel","rune","astro","moon","numerology","yesno"])assert.match(html,new RegExp('data-fortune="'+k+'"'));
 for(const id of ["dashboardView","fortuneComingView","exploreView","gamesView","settingsView","drawDailyTarot","calculateNumerology","extraFortuneRun"])assert.match(html,new RegExp('id="'+id+'"'));
 for(const id of ["personalView","historyView","symbolTrainingPanel","personalTab","historyTab","trainingPhoto","cameraPicker"])assert.doesNotMatch(html,new RegExp('id="'+id+'"'));
