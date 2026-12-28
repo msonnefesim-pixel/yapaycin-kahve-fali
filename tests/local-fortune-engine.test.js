@@ -202,8 +202,8 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
 
 assert.match(html, /local-fortune-engine\.js\?v=Y183/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y183"));
-assert.match(html, /fortune-memory\.js\?v=Y194/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y194"));
+assert.match(html, /fortune-memory\.js\?v=Y202/);
+assert.ok(worker.includes("./fortune-memory.js?v=Y202"));
 assert.ok(worker.includes("yapaycin-web-v130"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
@@ -342,7 +342,7 @@ assert.match(html, /memory\.updateTrainingSample/);
 assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
-assert.ok(worker.includes("./fortune-memory.js?v=Y194"));
+assert.ok(worker.includes("./fortune-memory.js?v=Y202"));
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y183"));
 assert.ok(worker.includes("yapaycin-web-v130"));
 
