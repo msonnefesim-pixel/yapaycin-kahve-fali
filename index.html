@@ -161,6 +161,23 @@ body{padding:12px 12px 40px}
 /* Yerel kullanıcı profili */
 .profile-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:rgba(9,5,20,.96);backdrop-filter:blur(12px)}
 .profile-gate[hidden]{display:none}.profile-card{width:min(100%,440px);padding:25px 20px;border:1px solid #9b7ac0;border-radius:22px;background:linear-gradient(145deg,#39205e,#1b1032);box-shadow:0 20px 60px #000b;text-align:left}.profile-card h2{color:var(--gold);font-size:23px;letter-spacing:0;margin:0 0 8px}.profile-card p{color:var(--muted);font-size:14px;line-height:1.6}.profile-card label{display:block;margin:14px 0 6px;color:#f7d99a;font-size:13px;font-weight:800}.profile-card input{width:100%;padding:13px;border:1px solid #8a6aad;border-radius:11px;background:#100b20;color:#fff;font:16px inherit}.profile-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}.profile-choice{padding:12px;border:1px solid #8a6aad;border-radius:11px;background:#251634;color:#fff;font-weight:800}.profile-choice[aria-pressed="true"]{background:#e8c778;color:#27163e;border-color:#f6d78c}.profile-save{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#27163e;font-weight:900}.profile-menu{position:fixed;top:8px;left:12px;right:auto;z-index:1200;width:max-content;max-width:calc(100vw - 24px);text-align:left}.profile-menu>summary{display:flex;align-items:center;gap:7px;min-height:40px;padding:8px 14px;border-radius:13px;background:linear-gradient(135deg,#39205e,#211238);border:1px solid #c69b62;color:#ffdf9a;font-size:14px;font-weight:900;box-shadow:0 5px 18px #0007}.profile-menu>summary:before{content:"👤";font-size:14px}.profile-menu>summary:after{content:"⌄";margin-left:4px;color:#f7d99a}.profile-menu[open]>summary:after{content:"⌃"}.profile-menu-panel{margin-top:7px}.profile-menu>summary{list-style:none;cursor:pointer;display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:8px 14px;border:1px solid #b99bd8;border-radius:999px;background:linear-gradient(135deg,#39205e,#211238);color:var(--gold);font-size:14px;font-weight:900;box-shadow:0 5px 18px #0006}.profile-menu>summary::-webkit-details-marker{display:none}.profile-menu>summary:after{content:"⌄";margin-left:9px;color:#f7d99a}.profile-menu[open]>summary:after{content:"⌃"}.profile-menu-panel{width:min(320px,calc(100vw - 24px));margin-top:8px;padding:16px;border:1px solid #9b7ac0;border-radius:17px;background:linear-gradient(145deg,#39205e,#1b1032);box-shadow:0 16px 42px #000b;text-align:left}.profile-menu-panel p{color:var(--muted);font-size:12px;margin:0 0 10px}.profile-history{display:grid;gap:8px;margin:10px 0}.profile-history-item{padding:10px 12px;border-radius:10px;background:#160d2d;border:1px solid #63458c;color:#f7efff;font-size:13px}.profile-delete{margin-top:10px;padding:10px 13px;border:1px solid #d77c8b;border-radius:10px;background:#4b1e34;color:#ffe6ec;font-weight:800}
+
+/* Y209: profil menüsü sol gezinme sütununda akışa katılır; premium sütuna taşmaz. */
+.top-navigation{align-items:start}
+.free-navigation{min-width:0;grid-auto-flow:row}
+.profile-menu{position:relative!important;inset:auto!important;z-index:20;grid-column:1/-1;width:100%;max-width:100%;min-width:0;margin:0 0 1px;text-align:left}
+.profile-menu>summary{display:flex!important;align-items:center;justify-content:flex-start;gap:8px;width:100%;max-width:100%;min-height:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;list-style:none;cursor:pointer;padding:9px 13px;border:1px solid #c69b62;border-radius:13px;background:linear-gradient(120deg,#38234f,#21132f);color:#ffdf9a;font-size:13px;font-weight:900;box-shadow:0 4px 13px #08031255}
+.profile-menu>summary::-webkit-details-marker{display:none}
+.profile-menu>summary:before{content:"👤";font-size:14px;flex:0 0 auto}
+.profile-menu>summary:after{content:"⌄";margin-left:auto;color:#f7d99a}
+.profile-menu[open]>summary:after{content:"⌃"}
+.profile-menu-panel{display:block;width:100%;max-width:100%;min-width:0;margin:6px 0 0;padding:12px;border:1px solid #9b7ac0;border-radius:14px;background:linear-gradient(145deg,#39205e,#1b1032);box-shadow:0 8px 20px #0005;text-align:left}
+.profile-menu-panel p{margin:0 0 8px;color:var(--muted);font-size:11px;line-height:1.4}
+.profile-history{display:grid;gap:7px;margin:8px 0}
+.profile-history-item{padding:9px 10px;border-radius:10px;background:#160d2d;border:1px solid #63458c;color:#f7efff;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.profile-delete{margin-top:8px;padding:9px 11px;border:1px solid #d77c8b;border-radius:10px;background:#4b1e34;color:#ffe6ec;font-size:12px;font-weight:800}
+@media(max-width:360px){.profile-menu>summary{min-height:38px;padding:7px 10px;font-size:12px}.profile-menu-panel{padding:9px}}
+
 </style>
 </head>
 <body><main>
@@ -171,6 +188,12 @@ body{padding:12px 12px 40px}
  <button type="button" class="profile-save" id="profileSave">Devam Et</button><p id="profileError" role="alert" hidden></p></div></section>
 <div class="top-navigation" aria-label="Uygulama bölümleri">
  <nav class="free-navigation" aria-label="Ücretsiz bölümler">
+  <details class="profile-menu" id="localProfileBox" hidden>
+ <summary id="profileGreeting">Mehmet</summary>
+ <div class="profile-menu-panel"><p>Fal geçmişin bu cihazda saklanır.</p>
+ <div class="profile-history" id="profileHistoryList"><div class="profile-history-item">Henüz kayıtlı falın yok.</div></div>
+ <button type="button" class="profile-delete" id="deleteLocalProfile">Hesabımı Sil</button></div>
+ </details>
   <section class="fortune-hub" aria-label="Fal Dünyası">
  <button type="button" class="fortune-menu-toggle" id="fortuneMenuToggle" aria-expanded="false" aria-controls="fortuneMenuPanel"><span class="fortune-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span><span>Fal Dünyası</span><span class="fortune-menu-chevron" aria-hidden="true">⌄</span></button>
  <nav class="fortune-menu-panel" id="fortuneMenuPanel" aria-label="Fal türleri" hidden>
@@ -189,7 +212,7 @@ body{padding:12px 12px 40px}
   
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y208">Y208</span>
+  <span class="version" aria-label="Uygulama sürümü Y209">Y209</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
  </nav>
@@ -203,14 +226,7 @@ body{padding:12px 12px 40px}
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>TAROT &amp; NUMEROLOJİ</h2>
 <p class="tagline">Kartların ve sayıların rehberliğinde kendini keşfet.</p>
 <section class="dashboard-view" id="dashboardView">
- <details class="profile-menu" id="localProfileBox" hidden>
- <summary id="profileGreeting">Mehmet</summary>
- <div class="profile-menu-panel"><p>Fal geçmişin bu cihazda saklanır.</p>
- <div class="profile-history" id="profileHistoryList"><div class="profile-history-item">Henüz kayıtlı falın yok.</div></div>
- <button type="button" class="profile-delete" id="deleteLocalProfile">Hesabımı Sil</button></div>
- </details>
-
- <section class="home-promo"><div class="home-promo-stars">✦　☾　✧</div><span>YAPAYCIN · KENDİNE AYIRDIĞIN ZAMAN</span><h3>Bugün hangi hikâyeyi keşfedeceksin?</h3><p>Kartların, sayıların ve küçük sürprizlerin dünyasına hoş geldin.</p></section>
+  <section class="home-promo"><div class="home-promo-stars">✦　☾　✧</div><span>YAPAYCIN · KENDİNE AYIRDIĞIN ZAMAN</span><h3>Bugün hangi hikâyeyi keşfedeceksin?</h3><p>Kartların, sayıların ve küçük sürprizlerin dünyasına hoş geldin.</p></section>
  <section class="tarot-panel daily-tarot-panel"><div class="tarot-section-title">🌙 Günün Kartı</div><p class="tarot-help">Türkiye saatine göre her gün bir kez ücretsiz kart çekebilirsin.</p><button type="button" class="tarot-primary" id="drawDailyTarot">Bugünün kartını çek</button><div id="dailyTarotResult" class="tarot-reading" hidden aria-live="polite"></div></section>
 </section>
 
