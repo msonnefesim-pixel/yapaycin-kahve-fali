@@ -1,0 +1,15 @@
+name: YaPaYCiN Tarot regression tests
+on:
+  push:
+    branches: ["feature/tarot-numerology-conversion"]
+    paths: ["index.html","tarot-room.html","nature-room.html","secret-room.html","tarot-engine.js","numerology-engine.js","fortune-extra-engine.js","sw.js","tests/**",".github/workflows/tarot-engine-tests.yml"]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/*.test.js
