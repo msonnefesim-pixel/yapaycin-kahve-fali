@@ -166,7 +166,7 @@ body{padding:12px 12px 40px}
 <body><main>
 <section class="profile-gate" id="profileGate" hidden aria-modal="true" role="dialog" aria-labelledby="profileGateTitle">
  <div class="profile-card"><div style="font-size:34px">🧞‍♂️</div><h2 id="profileGateTitle">YaPaYCiN'e Hoş Geldin</h2><p>Seni tanımamız için yalnızca adını ve ilişki durumunu seçmen yeterli. Bu bilgiler ve fal geçmişin sadece bu cihazda saklanır.</p>
- <label for="profileNameInput">Adın</label><input id="profileNameInput" maxlength="40" autocomplete="given-name" placeholder="Adını yaz">
+ <label for="profileNameInput">Adın</label><input id="profileNameInput" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Adını yaz">
  <label>İlişki durumun</label><div class="profile-choices"><button type="button" class="profile-choice" data-relation="Bekâr" aria-pressed="true">Bekâr</button><button type="button" class="profile-choice" data-relation="Evli" aria-pressed="false">Evli</button></div>
  <button type="button" class="profile-save" id="profileSave">Devam Et</button><p id="profileError" role="alert" hidden></p></div></section>
 <div class="top-navigation" aria-label="Uygulama bölümleri">
@@ -283,7 +283,7 @@ body{padding:12px 12px 40px}
 <section class="tarot-view" id="tarotView" hidden>
  <header class="tarot-hero"><div class="tarot-orbit">✦ ☾ ✧</div><p class="tarot-kicker">YAPAYCIN · ÖZEL AÇILIM</p><h3>Özel Tarot Odası</h3><p>78 kart arasından kartlarını senin için uygulama karıştırıp seçecek. Sen yalnızca adını ve açılım sayını belirle.</p></header>
  <section class="tarot-panel"><div class="tarot-section-title">🃏 Açılımını seç</div><p class="tarot-help">Adını yaz, kaç kartlık yorum istediğini seç. Kartlar cihazında rastgele seçilir; elle kart seçmen gerekmez.</p>
- <label class="tarot-label" for="tarotCustomerName">Adın</label><input id="tarotCustomerName" class="tarot-input" type="text" maxlength="60" autocomplete="given-name" placeholder="Adını yaz">
+ <label class="tarot-label" for="tarotCustomerName">Adın</label><input id="tarotCustomerName" class="tarot-input" type="text" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Adını yaz">
  <div class="tarot-spread-picker"><button type="button" class="tarot-spread active" data-count="3">3 Kart<strong>29,99 TL</strong></button><button type="button" class="tarot-spread" data-count="5">5 Kart<strong>49,99 TL</strong></button><button type="button" class="tarot-spread" data-count="7">7 Kart<strong>69,99 TL</strong></button></div>
  <div class="tarot-purchase-summary" id="tarotPurchaseSummary">3 kartlık özel açılım · 29,99 TL</div><button type="button" class="tarot-primary tarot-buy" id="buyTarotSpread" disabled>Google Play ile satın al · 29,99 TL</button><p id="tarotPaymentStatus" class="tarot-help" role="status" aria-live="polite">Google Play ödeme bağlantısı henüz etkinleştirilmedi. Satın alma açıldığında kartların otomatik seçilecek.</p>
  <div id="tarotCards" class="tarot-cards" aria-live="polite"></div><div id="tarotReading" class="tarot-reading" hidden></div><button type="button" class="tarot-primary tarot-copy" id="copyTarotReading" hidden>📋 Falı kopyala</button><p id="tarotCopyStatus" class="tarot-help" role="status" aria-live="polite"></p>
@@ -1114,4 +1114,8 @@ document.addEventListener("click",event=>{if(!event.target.closest(".fortune-hub
 })();
 </script>
 
+<script>
+// Mobil metin alanlarinda kayitli kart/adres/sifre otomatik doldurma onerilerini kapat.
+document.querySelectorAll('input[type="text"], textarea').forEach(el=>{el.setAttribute("autocomplete","off");el.setAttribute("autocorrect","off");el.setAttribute("spellcheck","false");});
+</script>
 </body></html>
