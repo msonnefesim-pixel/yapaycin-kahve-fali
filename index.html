@@ -180,7 +180,7 @@ body{padding:12px 12px 40px}
   <button type="button" class="main-tab history-nav-tab" id="historyTab" aria-pressed="false">📚 Fal Geçmişim</button>
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y205">Y205</span>
+  <span class="version" aria-label="Uygulama sürümü Y206">Y206</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
  </nav>
@@ -217,7 +217,7 @@ body{padding:12px 12px 40px}
   const tab=document.getElementById(id);if(tab)tab.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();navigate(key);},true);
  }
  const tarotEntry=document.getElementById("openTarotWorld");
- if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();navigate("tarot");},true);
+ if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html";},true);
  window.addEventListener("popstate",()=>{const key=Object.keys(routes).find(k=>routes[k][1]===location.hash)||"home";navigate(key);});
 })();
 </script>
