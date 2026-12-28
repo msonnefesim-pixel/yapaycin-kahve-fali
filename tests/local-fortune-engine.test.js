@@ -204,7 +204,7 @@ assert.match(html, /local-fortune-engine\.js\?v=Y183/);
 assert.ok(worker.includes("./local-fortune-engine.js?v=Y183"));
 assert.match(html, /fortune-memory\.js\?v=Y202/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y202"));
-assert.ok(worker.includes("yapaycin-web-v189"));
+assert.ok(worker.includes("yapaycin-web-v190"));
 
 // Y190: the paid personal-fortune button must use the on-device engine too.
 // It must reject a previously used cup before analysis and must not create or
