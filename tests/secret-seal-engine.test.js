@@ -18,7 +18,8 @@ test("Sır Mührü tek cihaz içi motorla kişisel, bağlı ve akıcı bir anlat
   assert.ok(seals.includes(result.sealName));
   assert.equal(result.reading.split("\n\n").length, 7);
   assert.match(result.reading, /Mehmet/);
-  assert.match(result.reading, /18 Mayıs 1983/);
+  assert.match(result.reading, /Doğum tarihin,/);
+  assert.doesNotMatch(result.reading, /18 Mayıs 1983|1983-05-18|\\b\\d{1,2} [A-ZÇĞİÖŞÜa-zçğıöşü]+ 19\\d{2}\\b/);
   assert.match(result.reading, /9 sayısı/);
   assert.match(result.reading, /turuncu rengi/);
   assert.ok(result.reading.includes(result.sealName + " mührü:"));
