@@ -122,3 +122,4 @@ jobs:
         uses: actions/deploy-pages@v5
 
 # Y199 personalized Sır Mührü preview — isolated feature preview only.
+# Trigger a Pages-only publish of the already merged web app; no Worker deployment.
