@@ -19,7 +19,7 @@ test("three-card Tarot reading tells a concise connected story without repeated 
   assert.match(reading, /Yakın olasılıkta Kılıç Şövalyesi \(ters\)/);
   assert.equal((reading.match(/Kendi sesini duymak için yalnızlığa ihtiyaç/g) || []).length, 0);
   assert.equal((reading.match(/Günlük yaşamında motivasyonunu yükselten/g) || []).length, 1);
-  assert.doesNotMatch(reading, /Bu deneyim bugünkü yaklaşımının nereden geldiğini/);
+  assert.doesNotMatch(reading, /Bugünkü meselenin altında duran ihtiyaç/);
   assert.doesNotMatch(reading, /Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor/);
   assert.doesNotMatch(reading, /Büyük ve Küçük Arkana birlikte yer alıyor/);
   assert.match(reading, /Önce bugünkü ihtiyacını netleştir, ardından sakin ve tutarlı bir adım seç/);
