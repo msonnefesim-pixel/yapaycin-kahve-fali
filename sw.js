@@ -1,5 +1,5 @@
-const CACHE='yapaycin-web-v191';
-const FILES=['./','./index.html','./fortune-memory.js?v=Y202','./local-fortune-engine.js?v=Y183','./games.js?v=5','./tarot-engine.js?v=Y216','./numerology-engine.js?v=3','./fortune-extra-engine.js?v=8','./secret-room.html','./tarot-room.html?v=Y216','./nature-room.html?v=D005','./secret-seal-engine.js?v=12','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='yapaycin-web-v192';
+const FILES=['./','./index.html','./fortune-memory.js?v=Y202','./local-fortune-engine.js?v=Y183','./games.js?v=5','./tarot-engine.js?v=Y217','./numerology-engine.js?v=3','./fortune-extra-engine.js?v=8','./secret-room.html','./tarot-room.html?v=Y217','./nature-room.html?v=D005','./secret-seal-engine.js?v=12','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting()));
 });
