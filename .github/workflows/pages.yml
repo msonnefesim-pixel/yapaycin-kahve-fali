@@ -58,6 +58,16 @@ jobs:
         with:
           ref: feature/tarot-numerology-conversion
           path: preview-source
+      - name: Add local profile feature branch as isolated preview
+        uses: actions/checkout@v5
+        with:
+          ref: feature/local-user-profile-history
+          path: profile-preview-source
+      - name: Assemble isolated local profile preview folder
+        run: |
+          mkdir -p profile-preview
+          rsync -a --delete --exclude='.git' profile-preview-source/ profile-preview/
+          rm -rf profile-preview-source
       - name: Assemble isolated preview folder
         run: |
           mkdir -p preview
