@@ -5,6 +5,8 @@ on:
     paths:
       - "index.html"
       - "fortune-memory.js"
+      - "secret-room.html"
+      - "secret-seal-engine.js"
       - "offline-engine-test.html"
       - "dataset-review.html"
       - "dataset-feature-extractor.html"
