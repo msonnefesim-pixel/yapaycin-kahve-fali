@@ -2,17 +2,17 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#160d2d"><meta name="description" content="YaPaYCiN yapay zekâ destekli Türk kahvesi falı">
+<meta name="theme-color" content="#160d2d"><meta name="description" content="YaPaYCiN Tarot ve Numeroloji — çevrimdışı tarot açılımları ve numeroloji">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
-<title>YaPaYCiN • Kahve Falı</title>
+<title>YaPaYCiN • Tarot & Numeroloji</title>
 <style>
 :root{color-scheme:dark;--gold:#ffd36a;--purple:#28164a;--muted:#d8c9f0}
-*{box-sizing:border-box}button,input,textarea,select{font-family:inherit}body{margin:0;min-height:100vh;font-family:"Nunito",system-ui,-apple-system,sans-serif;color:#fff;background:linear-gradient(155deg,#100820,#32145a 55%,#160d2d);padding:24px 16px 40px}
+*{box-sizing:border-box}[hidden]{display:none!important}button,input,textarea,select{font-family:inherit}body{margin:0;min-height:100vh;font-family:"Nunito",system-ui,-apple-system,sans-serif;color:#fff;background:linear-gradient(155deg,#100820,#32145a 55%,#160d2d);padding:24px 16px 40px}
 main{max-width:560px;margin:auto;text-align:center}.genie{font-size:64px;margin-top:12px;filter:drop-shadow(0 0 18px #d8a9ff88);animation:genieFloat 3s ease-in-out infinite}@keyframes genieFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-7px) rotate(2deg)}}.genie-talk{display:flex;align-items:center;gap:12px;margin:10px auto 20px;padding:13px 15px;max-width:500px;text-align:left;border:1px solid #9b7ac0;border-radius:18px;background:linear-gradient(130deg,#39205e,#211238);box-shadow:0 10px 28px #08031255}.genie-talk .genie-face{font-size:43px;flex:0 0 auto}.genie-words{flex:1;color:#f7edff;font-size:14px;line-height:1.5}.genie-words strong{display:block;color:var(--gold);font-size:13px;margin-bottom:2px}.genie-talk button{border:1px solid #d5ad59;border-radius:10px;background:#513474;color:#ffe19a;padding:8px 10px;font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer}.genie-talk button:active{transform:scale(.97)}.daily-card{margin:0 auto 22px;max-width:520px;padding:18px 20px;border:1px solid #c69a58;border-radius:20px;text-align:left;background:radial-gradient(circle at 90% 0%,#76508b 0,transparent 42%),linear-gradient(140deg,#382052,#1b1032 78%);box-shadow:0 14px 34px #08031266;position:relative;overflow:hidden}.daily-card:after{content:'☾';position:absolute;right:18px;top:8px;color:#f6d99588;font-size:62px;line-height:1}.daily-kicker{position:relative;z-index:1;color:#f7d99a;font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.daily-card h3{font-family:"Nunito",system-ui,sans-serif;font-weight:900;position:relative;z-index:1;margin:5px 0 9px;color:#ffdc91;font-size:21px}.daily-date{position:relative;z-index:1;color:#d8c9f0;font-size:12px;margin-bottom:10px}.daily-reading{position:relative;z-index:1;color:#fff7ec;font-size:15px;line-height:1.65;min-height:50px}.daily-sign{position:relative;z-index:1;margin-top:12px;color:#f4d79c;font-size:12px;font-style:italic}h1{font-family:"Nunito",system-ui,sans-serif;font-weight:900;color:var(--gold);font-size:36px;margin:0;letter-spacing:1px;transform:translateY(-5px)}h2{font-family:"Nunito",system-ui,sans-serif;font-weight:800;font-size:15px;letter-spacing:3px;margin:2px 0 12px}.tagline{color:#e7ddf8;margin:0 0 25px}
 .home-view{margin-top:-18px}.panel{background:rgba(40,22,74,.94);border:1px solid #63458c;border-radius:22px;padding:22px;box-shadow:0 18px 45px #08031266}
 .panel h3{font-family:"Nunito",system-ui,sans-serif;font-weight:900;margin:0 0 5px;font-size:21px}.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
@@ -60,12 +60,96 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 .theme-custom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--theme-border);border-radius:13px;background:var(--theme-deep);color:#fff;font-size:13px;font-weight:800}
 .theme-custom input{width:52px;height:42px;padding:2px;border:1px solid #ffffff55;border-radius:9px;background:transparent}
 .theme-reset{width:100%;margin-top:12px;padding:12px;border:1px solid var(--theme-border);border-radius:11px;background:var(--theme-soft);color:#fff;font:800 13px "Nunito",sans-serif}
+
+/* Fal Dünyası hamburger menüsü */
+.fortune-hub{position:relative;z-index:20;max-width:560px;margin:12px auto 16px;text-align:left}
+.fortune-menu-toggle{display:flex;width:100%;min-height:52px;align-items:center;gap:13px;padding:11px 15px;border:1px solid #9a7ab8;border-radius:15px;background:linear-gradient(135deg,#392454,#1b1032);color:#ffe1a0;font:900 16px "Nunito",sans-serif;text-align:left;box-shadow:0 8px 22px #08031255;cursor:pointer}
+.fortune-menu-lines{display:flex;width:25px;flex:0 0 25px;flex-direction:column;gap:5px}.fortune-menu-lines i{display:block;height:2px;width:23px;border-radius:3px;background:#f6d78c}
+.fortune-menu-chevron{margin-left:auto;font-size:22px;transition:transform .18s}.fortune-menu-toggle[aria-expanded="true"] .fortune-menu-chevron{transform:rotate(180deg)}
+.fortune-menu-panel{position:absolute;top:calc(100% + 7px);left:0;right:0;max-height:min(70vh,520px);overflow:auto;padding:7px;border:1px solid #8d70ad;border-radius:17px;background:#170d29;box-shadow:0 18px 40px #05020bcc}
+.fortune-menu-item{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr) 18px;grid-template-rows:auto auto;gap:1px 9px;align-items:center;padding:10px 9px;border:0;border-bottom:1px solid #ffffff16;border-radius:10px;background:transparent;color:#fff;text-align:left;cursor:pointer}
+.fortune-menu-item:last-child{border-bottom:0}.fortune-menu-item:active{background:#49316b}
+.fortune-menu-item>span{grid-row:1/3;display:grid;place-items:center;font-size:23px}.fortune-menu-item strong{color:#ffe1a0;font-size:14px;font-weight:900}.fortune-menu-item small{color:#d8c9f0;font-size:11px;line-height:1.35}.fortune-menu-item b{grid-column:3;grid-row:1/3;color:#d8b7ff;font-size:23px;font-weight:500}
+.fortune-coming-view{max-width:560px;min-height:42vh;margin:16px auto;padding:28px 20px;border:1px solid #8d70ad;border-radius:22px;background:radial-gradient(circle at 50% 0%,#54346e,#1b1032 68%);text-align:center;box-shadow:0 16px 36px #08031266}
+.fortune-coming-symbol{font-size:52px}.fortune-coming-kicker{margin:10px 0 4px;color:#d8b879;font-size:10px;font-weight:900;letter-spacing:3px}.fortune-coming-view h3{margin:6px 0 10px;color:#f6d78c;font-size:25px}.fortune-coming-view>p:not(.fortune-coming-kicker){max-width:390px;margin:0 auto;color:#e8def2;font-size:14px;line-height:1.65}.fortune-coming-status{display:block;margin:17px 0;color:#d8b7ff;font-size:11px;font-weight:900}.fortune-coming-back{width:100%;max-width:300px;padding:13px;border:1px solid #d5ad59;border-radius:12px;background:#49316b;color:#fff;font:900 14px "Nunito",sans-serif}
+.extra-fortune-controls{display:grid;gap:12px;max-width:430px;margin:22px auto 0;text-align:left}
+.extra-fortune-controls label{display:grid;gap:7px;color:#f4d79c;font-size:13px;font-weight:800}
+.extra-fortune-controls input,.extra-fortune-controls select{width:100%;min-height:46px;padding:11px 12px;border:1px solid #8a6aad;border-radius:11px;background:#160d2d;color:#fff;font:600 14px "Nunito",sans-serif}
+.extra-fortune-result{max-width:500px;margin:17px auto;padding:16px;border:1px solid #a98acb;border-radius:15px;background:#100820;color:#f5ecff;text-align:left;line-height:1.7;white-space:pre-wrap}
+.extra-fortune-result strong{color:#ffe1a0}.extra-fortune-result .extra-card{padding:10px 0;border-bottom:1px solid #ffffff20}.extra-fortune-result .extra-card:last-child{border-bottom:0}
+.tarot-mode-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tarot-mode,.tarot-mode-reset{min-height:43px;padding:9px 8px;border:1px solid #80619d;border-radius:11px;background:#211431;color:#e9d9f5;font-size:12px;font-weight:900}
+.tarot-mode.active{border-color:#e7c77d;background:#e7c77d;color:#24152d}
+.manual-tarot-picker{margin-top:13px;padding:13px;border:1px solid #8d70ad;border-radius:15px;background:#160d28}
+.manual-tarot-deck{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-height:390px;overflow:auto;padding:4px}
+.manual-tarot-back{position:relative;min-width:0;aspect-ratio:2/3;border:1px solid #d5b36e;border-radius:8px;background:repeating-linear-gradient(45deg,#35204d,#35204d 5px,#241432 5px,#241432 10px);color:#f5d990;font-size:19px;box-shadow:inset 0 0 0 2px #d5b36e44}
+.manual-tarot-back.selected{border:2px solid #fff0b0;background:linear-gradient(145deg,#80613e,#39244f);box-shadow:0 0 0 2px #e6c27b66}
+.manual-tarot-back:disabled{opacity:.45}
+.manual-tarot-back small{position:absolute;right:3px;bottom:2px;font-size:9px;color:#fff}
+#confirmManualTarot:disabled{opacity:.4}
+.tarot-mode-reset{width:100%;margin-top:8px}
+@media(max-width:360px){.manual-tarot-deck{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.numerology-compatibility{margin-top:18px;padding-top:17px;border-top:1px solid #73548e}.numerology-compatibility .tarot-section-title{font-size:17px}
+/* Tarot & Numeroloji dönüşüm arayüzü */
+.tarot-view{max-width:560px;margin:12px auto 24px;text-align:left}.tarot-hero{position:relative;overflow:hidden;text-align:center;padding:26px 20px 24px;border:1px solid #b99555;border-radius:24px;background:radial-gradient(circle at 50% 0%,#70448d 0,transparent 58%),linear-gradient(145deg,#28133f,#100b20 85%);box-shadow:0 18px 42px #05020b88}.tarot-orbit{font-size:30px;letter-spacing:13px;color:#f6d78c}.tarot-kicker{font-size:10px;letter-spacing:4px;color:#d8b879;font-weight:900}.tarot-hero h3{font-size:29px;color:#f6d78c;margin:8px 0}.tarot-hero p:last-child{color:#e2d5ed;font-size:14px;margin:0}.tarot-panel{margin-top:16px;padding:20px;border:1px solid #73548e;border-radius:20px;background:linear-gradient(145deg,#28183b,#171023);box-shadow:0 12px 30px #05020b66}.tarot-section-title{font-size:20px;font-weight:900;color:#f6d78c}.tarot-help{font-size:13px;color:#d4c4e3;line-height:1.5;margin:6px 0 16px}.tarot-label{display:block;margin:12px 0 6px;font-size:13px;font-weight:800;color:#f0d9a4}.tarot-select,.tarot-input{width:100%;padding:13px;border-radius:11px;border:1px solid #76558f;background:#100b20;color:#fff;font:700 14px inherit}.tarot-spread-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}.tarot-spread{padding:10px 5px;border:1px solid #76558f;border-radius:11px;background:#251634;color:#e8d9f4;font-size:12px;font-weight:800}.tarot-spread.active{background:#e2bd70;color:#24152d;border-color:#f6d78c}.tarot-primary{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(100deg,#e8c778,#b58a48);color:#21142b;font-size:15px;font-weight:900;margin-top:8px}.tarot-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:9px;margin-top:16px}.tarot-card{min-height:155px;padding:12px 8px;border:1px solid #c4a267;border-radius:13px;background:radial-gradient(circle at 50% 15%,#57376d,#1a1029 72%);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:9px}.tarot-card .tarot-symbol{font-size:28px;color:#f4d58b}.tarot-card strong{font-size:13px;color:#fff}.tarot-card small{font-size:11px;color:#d9c3e9}.tarot-reading{margin-top:14px;padding:15px;border:1px solid #73548e;border-radius:13px;background:#100b20;color:#f5edf9;line-height:1.7;font-size:14px;white-space:pre-line}.tarot-note{font-size:11px;color:#cdbbdc;text-align:center;line-height:1.6;padding:12px}.main-tab#homeTab,.main-tab#personalTab,.main-tab#historyTab{display:none}
+.secret-room-link{position:absolute;top:52px;right:12px;z-index:6;padding:8px 11px;border:1px solid #b99b64;border-radius:999px;background:linear-gradient(135deg,#24152f,#100b19);color:#e8d5a8;text-decoration:none;font:900 10px Nunito,sans-serif;letter-spacing:1px;box-shadow:0 0 16px #b99b6433}.secret-room-link:active{transform:scale(.97)}\n
+/* Y203 — calm, stacked home screen and premium Tarot entry. */
+.genie{font-size:46px;margin-top:5px}.tagline{margin:0 auto 16px;max-width:460px;line-height:1.55}
+.secret-room-link{display:none!important}
+.dashboard-view{max-width:520px;margin:0 auto 18px;text-align:left}
+.home-entry-stack{display:grid;gap:10px;margin:10px 0 14px}
+.home-entry{display:flex;align-items:center;gap:13px;width:100%;min-height:78px;padding:14px 15px;border:1px solid #c9a86c;border-radius:18px;text-align:left;text-decoration:none;color:#fff5df;background:linear-gradient(115deg,#39214f,#1b102d 75%);box-shadow:0 9px 24px #08031266;cursor:pointer}
+.secret-entry{border-color:#bda16e;background:linear-gradient(110deg,#33233f,#171020)}
+.tarot-entry{border-color:#d5b36f;background:linear-gradient(115deg,#67451f,#39234e 52%,#1b102d)}
+.home-entry-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border:1px solid #d9bd82;border-radius:13px;background:#120b20;color:#f6d995;font-size:24px}
+.home-entry-copy{display:grid;gap:4px;min-width:0;flex:1}.home-entry-copy strong{font-size:15px;letter-spacing:1.2px;color:#ffdf9a}.home-entry-copy small{font-size:12px;line-height:1.4;color:#e6d9ee}.home-entry-arrow{font-size:27px;color:#f3d48d}
+.home-entry:active{transform:scale(.99)}
+.home-promo{margin:0 0 13px;padding:16px 17px;border:1px solid #765995;border-radius:18px;text-align:center;background:radial-gradient(circle at 50% 0%,#59366f 0,transparent 65%),linear-gradient(145deg,#251638,#130d22);box-shadow:0 10px 25px #08031255}
+.home-promo-stars{font-size:20px;letter-spacing:6px;color:#f3d58d;margin-bottom:6px}.home-promo>span{font-size:9px;font-weight:900;letter-spacing:2px;color:#d8bd83}.home-promo h3{font-size:18px;color:#ffdf9a;margin:8px 0 5px}.home-promo p{font-size:12px;line-height:1.5;color:#e1d4ec;margin:0}
+.dashboard-view .daily-tarot-panel{margin-top:12px}
+.main-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin:12px auto 18px;gap:7px;padding:4px}
+.main-tab{padding:10px 4px;font-size:12px}
+.main-tab#tarotTab,.main-tab#homeTab{display:none!important}
+.tarot-view{margin:12px auto 24px}
+.tarot-hero{padding:21px 17px;border-radius:20px}
+.tarot-hero h3{font-size:25px}
+.tarot-spread-picker{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tarot-spread{display:flex;flex-direction:column;gap:5px;min-height:72px;justify-content:center;align-items:center}
+.tarot-spread strong{font-size:13px;color:#f7d990}
+.tarot-spread.active strong{color:#24152d}
+.tarot-purchase-summary{margin:12px 0;padding:12px;border:1px solid #9d7d56;border-radius:12px;background:#120b1f;color:#ffe1a0;text-align:center;font-size:14px;font-weight:900}
+.tarot-buy:disabled{opacity:.58;filter:saturate(.65)}
+@media(max-width:380px){.home-entry{min-height:72px;padding:11px}.home-entry-copy strong{font-size:14px}.home-entry-copy small{font-size:11px}.home-promo{padding:14px}}
+
 </style>
 </head>
-<body><main><span class="version" aria-label="Uygulama sürümü Y172">Y172</span>
-<div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>KAHVE FALI</h2>
-<p class="tagline">Fincanını göster, hikâyeni YaPaYCiN anlatsın!</p>
+<body><main><span class="version" aria-label="Uygulama sürümü Y203">Y203</span>
+<div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>TAROT &amp; NUMEROLOJİ</h2>
+<p class="tagline">Kartların ve sayıların rehberliğinde kendini keşfet.</p>
+<section class="dashboard-view" id="dashboardView">
+ <div class="home-entry-stack">
+  <a class="home-entry secret-entry" href="./secret-room.html"><span class="home-entry-icon">✧</span><span class="home-entry-copy"><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet · Sana özel sembolik analiz</small></span><span class="home-entry-arrow">›</span></a>
+  <button type="button" class="home-entry tarot-entry" id="openTarotWorld"><span class="home-entry-icon">🃏</span><span class="home-entry-copy"><strong>TAROT DÜNYASI</strong><small>Özel Tarot Odası · 3, 5 veya 7 kartlık açılım</small></span><span class="home-entry-arrow">›</span></button>
+ </div>
+ <section class="home-promo"><div class="home-promo-stars">✦　☾　✧</div><span>YAPAYCIN · KENDİNE AYIRDIĞIN ZAMAN</span><h3>Bugün hangi hikâyeyi keşfedeceksin?</h3><p>Kartların, sayıların ve küçük sürprizlerin dünyasına hoş geldin.</p></section>
+ <section class="tarot-panel daily-tarot-panel"><div class="tarot-section-title">🌙 Günün Kartı</div><p class="tarot-help">Türkiye saatine göre her gün bir kez ücretsiz kart çekebilirsin.</p><button type="button" class="tarot-primary" id="drawDailyTarot">Bugünün kartını çek</button><div id="dailyTarotResult" class="tarot-reading" hidden aria-live="polite"></div></section>
+</section>
+
+<section class="fortune-hub" aria-label="Fal Dünyası">
+ <button type="button" class="fortune-menu-toggle" id="fortuneMenuToggle" aria-expanded="false" aria-controls="fortuneMenuPanel"><span class="fortune-menu-lines" aria-hidden="true"><i></i><i></i><i></i></span><span>Fal Dünyası</span><span class="fortune-menu-chevron" aria-hidden="true">⌄</span></button>
+ <nav class="fortune-menu-panel" id="fortuneMenuPanel" aria-label="Fal türleri" hidden>
+  <button type="button" class="fortune-menu-item" data-fortune="tarot-one"><span>🃏</span><strong>Tek Kart Tarot · Ücretsiz</strong><small>Günün için bir sembolik kart</small><b>›</b></button><button type="button" class="fortune-menu-item" data-fortune="tarot-two"><span>🃏</span><strong>İki Kart Tarot · Ücretsiz</strong><small>İki kartla kısa bir bakış</small><b>›</b></button>
+  <button type="button" class="fortune-menu-item" data-fortune="angel"><span>👼</span><strong>Melek Kartları</strong><small>Rehberlik ve iç huzur</small><b>›</b></button>
+  <button type="button" class="fortune-menu-item" data-fortune="rune"><span>ᚱ</span><strong>Rün Falı</strong><small>Kadim semboller ve seçimler</small><b>›</b></button>
+  <button type="button" class="fortune-menu-item" data-fortune="astro"><span>♈</span><strong>Astroloji</strong><small>Burçlar ve gökyüzü temaları</small><b>›</b></button>
+  <button type="button" class="fortune-menu-item" data-fortune="moon"><span>🌙</span><strong>Ay Falı</strong><small>Ay döngüleri ve niyetler</small><b>›</b></button>
+  <button type="button" class="fortune-menu-item" data-fortune="numerology"><span>🔢</span><strong>Numeroloji</strong><small>Yaşam yolu ve kişisel yıl</small><b>›</b></button>
+  <button type="button" class="fortune-menu-item" data-fortune="yesno"><span>🔮</span><strong>Evet mi Hayır mı?</strong><small>Tek soruluk sembolik açılım</small><b>›</b></button>
+ </nav>
+</section>
+
 <nav class="main-tabs" aria-label="Ana menü">
+ <button type="button" class="main-tab active" id="tarotTab" aria-pressed="true">🃏 Tarot & Numeroloji</button>
  <button type="button" class="main-tab active" id="homeTab" aria-pressed="true">☕ Fal Bak</button>
  <button type="button" class="main-tab" id="personalTab" aria-pressed="false">🔮 Kişiye Özel Fal <span id="personalReadyBadge" class="personal-ready-badge" hidden>FALIN BURADA</span></button>
  <button type="button" class="main-tab" id="exploreTab" aria-pressed="false">✨ Keşfet</button>
@@ -73,9 +157,30 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
  <button type="button" class="main-tab" id="gamesTab" aria-pressed="false">🎮 Oyunlar</button>
  <button type="button" class="main-tab" id="settingsTab" aria-pressed="false">⚙️ Ayarlar</button>
 </nav>
+<script>
+/* Ana menü yönlendirmesi: diğer uygulama betiklerinden bağımsız ve erken kurulur. */
+(()=>{
+ const routes={coming:["fortuneComingView","#fal-dunyasi"],tarot:["tarotView","#tarot"],home:["dashboardView",""],personal:["personalView","#kisiye-ozel-fal"],explore:["exploreView","#kesfet"],history:["historyView","#fal-gecmisim"],games:["gamesView","#oyunlar"],settings:["settingsView","#ayarlar"]};
+ const tabs={tarot:"tarotTab",home:"homeTab",personal:"personalTab",explore:"exploreTab",history:"historyTab",games:"gamesTab",settings:"settingsTab"};
+ function navigate(key){
+  const route=routes[key];if(!route)return;
+  for(const [name,[id]] of Object.entries(routes)){const view=document.getElementById(id);if(view)view.hidden=name!==key;}
+  for(const [name,id] of Object.entries(tabs)){const tab=document.getElementById(id);if(tab){const active=name===key;tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active));}}
+  if(key==="history"&&typeof window.renderFortuneHistory==="function")window.renderFortuneHistory();
+  if(key==="personal"&&typeof window.renderPersonalHistory==="function")window.renderPersonalHistory();
+  if(key==="explore"&&typeof window.initLuckCards==="function")window.initLuckCards();
+  history.replaceState({yapaycinView:key},"",location.pathname+route[1]);
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+ for(const [key,id] of Object.entries(tabs)){
+  const tab=document.getElementById(id);if(tab)tab.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();navigate(key);},true);
+ }
+ window.addEventListener("popstate",()=>{const key=Object.keys(routes).find(k=>routes[k][1]===location.hash)||"home";navigate(key);});
+})();
+</script>
 <div id="homeView" class="home-view">
 
-<section class="genie-talk" aria-live="polite"><div class="genie-face" aria-hidden="true">🧞‍♂️</div><div class="genie-words"><strong>Fal Cini fısıldıyor</strong><span id="genieMessage">Hoş geldin! Fincanındaki sırları birlikte keşfedelim. ☕</span></div><button type="button" id="genieSpeak">Bir sır söyle ✨</button></section>
+<section class="genie-talk" hidden aria-live="polite"><div class="genie-face" aria-hidden="true">🧞‍♂️</div><div class="genie-words"><strong>Fal Cini fısıldıyor</strong><span id="genieMessage">Hoş geldin!</span></div><button type="button" id="genieSpeak">Bir sır söyle ✨</button></section>
 <section class="panel">
 <h3>☕ Fincan fotoğraflarını ekle</h3><p class="sub">En az 3, en fazla 4 fotoğraf</p>
 <div class="actions"><label class="btn primary" for="cameraPicker">📷 Fotoğraf çek</label><label class="btn secondary" for="picker">Tek tek ekle</label><label class="btn secondary" for="multiPicker">Çoklu ekle</label></div>
@@ -117,16 +222,38 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
  <section class="history-panel" id="historyPanel"><h3>📚 Fal Geçmişim</h3><p class="sub">Son 20 falın bu cihazda saklanır.</p><div id="historyList"></div></section>
  <section id="historyDetail" class="result" hidden aria-live="polite"><h3>☕ Geçmişteki falın</h3><div id="historyReading"></div><button type="button" class="card-action" id="backToHistory">← Fal listesine dön</button></section>
 </section>
-<section class="settings-view" id="settingsView" hidden><section class="settings-panel" id="gemmaExperimentPanel" style="margin-top:16px;text-align:left;border-color:#a94355">
-<h3 class="settings-heading">🧪 Gemma Deneme Modu</h3>
-<p class="settings-intro">Bu bölüm yalnızca karşılaştırma içindir. Normal falın cihazındaki yerel motorla çalışmaya devam eder. Buraya eklediğin fotoğraflar deneme için Cloudflare üzerinden Gemma'ya gönderilir; kalıcı fotoğraf kaydı yapılmaz.</p>
-<label style="display:block;margin:10px 0 6px">Deneme Worker adresi<input id="gemmaWorkerUrl" type="url" inputmode="url" placeholder="Dağıtım tamamlanınca verilecek adres" autocomplete="url" style="display:block;width:100%;padding:12px;margin-top:6px;border-radius:9px;background:#160d2d;color:white;border:1px solid #8a6aad"></label>
-<label style="display:block;margin:10px 0 6px">Gizli deneme anahtarı<input id="gemmaTestToken" type="password" autocomplete="off" placeholder="Cloudflare deneme anahtarı" style="display:block;width:100%;padding:12px;margin-top:6px;border-radius:9px;background:#160d2d;color:white;border:1px solid #8a6aad"></label>
-<label style="display:block;margin:10px 0 6px">Fal türü<select id="gemmaFortuneKind" style="display:block;width:100%;padding:12px;margin-top:6px;border-radius:9px;background:#160d2d;color:white;border:1px solid #8a6aad"><option value="standard">Standart fal (1.500 karakter hedef)</option><option value="personal">Kişiye özel fal (4.000 karakter hedef)</option></select></label>
-<label for="gemmaPhotoPicker" class="personal-main-btn" style="display:block;text-align:center;cursor:pointer;margin:12px 0">🖼️ Gemma için galeriden fotoğraf seç</label><input id="gemmaPhotoPicker" type="file" accept="image/*" multiple style="display:block;width:100%;margin:8px 0;color:white"><p id="gemmaPhotoSelection" style="font-size:13px;color:#ddd">Henüz fotoğraf seçilmedi. Galeriden 1–4 fincan fotoğrafı seç.</p><button type="button" class="personal-main-btn" id="gemmaCompareButton">☕ Seçtiğim fotoğraflarla Gemma'yı dene</button>
-<p id="gemmaExperimentStatus" role="status" style="margin:12px 0;color:#ffb7c1;font-size:13px">Önce Fal Bak ekranında 3–4 fincan fotoğrafı seç. Bu test ayrı çalışır ve yerel falını değiştirmez.</p>
-<section id="gemmaExperimentResult" class="result" hidden><h3>Gemma'nın yorumu</h3><p id="gemmaExperimentMeta"></p><div id="gemmaExperimentReading" class="personal-reading-text"></div></section>
-</section><section class="settings-panel" id="symbolTrainingPanel" style="margin-top:16px">
+<section class="tarot-view" id="tarotView" hidden>
+ <header class="tarot-hero"><div class="tarot-orbit">✦ ☾ ✧</div><p class="tarot-kicker">YAPAYCIN · ÖZEL AÇILIM</p><h3>Özel Tarot Odası</h3><p>78 kart arasından kartlarını senin için uygulama karıştırıp seçecek. Sen yalnızca adını ve açılım sayını belirle.</p></header>
+ <section class="tarot-panel"><div class="tarot-section-title">🃏 Açılımını seç</div><p class="tarot-help">Adını yaz, kaç kartlık yorum istediğini seç. Kartlar cihazında rastgele seçilir; elle kart seçmen gerekmez.</p>
+ <label class="tarot-label" for="tarotCustomerName">Adın</label><input id="tarotCustomerName" class="tarot-input" type="text" maxlength="60" autocomplete="given-name" placeholder="Adını yaz">
+ <div class="tarot-spread-picker"><button type="button" class="tarot-spread active" data-count="3">3 Kart<strong>29,99 TL</strong></button><button type="button" class="tarot-spread" data-count="5">5 Kart<strong>49,99 TL</strong></button><button type="button" class="tarot-spread" data-count="7">7 Kart<strong>69,99 TL</strong></button></div>
+ <div class="tarot-purchase-summary" id="tarotPurchaseSummary">3 kartlık özel açılım · 29,99 TL</div><button type="button" class="tarot-primary tarot-buy" id="buyTarotSpread" disabled>Google Play ile satın al · 29,99 TL</button><p id="tarotPaymentStatus" class="tarot-help" role="status" aria-live="polite">Google Play ödeme bağlantısı henüz etkinleştirilmedi. Satın alma açıldığında kartların otomatik seçilecek.</p>
+ <div id="tarotCards" class="tarot-cards" aria-live="polite"></div><div id="tarotReading" class="tarot-reading" hidden></div><button type="button" class="tarot-primary tarot-copy" id="copyTarotReading" hidden>📋 Falı kopyala</button><p id="tarotCopyStatus" class="tarot-help" role="status" aria-live="polite"></p>
+ </section>
+ <section class="tarot-panel" id="numerologyPanel"><div class="tarot-section-title">🔢 Numeroloji haritam</div><p class="tarot-help">Doğum tarihini gir; yaşam yolu ve kişisel yıl sayını yerel hesaplayalım.</p>
+ <label class="tarot-label" for="birthDate">Doğum tarihi</label><input class="tarot-input" type="date" id="birthDate" max="2026-12-26">
+ <label class="tarot-label" for="numerologyYear">Hesaplanacak yıl</label><input class="tarot-input" type="number" id="numerologyYear" min="1900" max="2200" value="2026">
+ <label class="tarot-label" for="numerologyTopic">Yorum konusu</label><select class="tarot-input" id="numerologyTopic"><option value="general">Genel yaşam</option><option value="love">Aşk ve ilişkiler</option><option value="money">Maddiyat</option><option value="work">İş ve kariyer</option></select>
+ <button type="button" class="tarot-primary" id="calculateNumerology">Numeroloji haritamı çıkar</button><div id="numerologyResult" class="tarot-reading" hidden aria-live="polite"></div>
+ <div class="numerology-compatibility"><div class="tarot-section-title">💞 İki kişinin numeroloji uyumu</div><p class="tarot-help">İki doğum tarihinin yaşam yolu sayılarını karşılaştır.</p><label class="tarot-label" for="compatibilityDate">Diğer kişinin doğum tarihi</label><input class="tarot-input" type="date" id="compatibilityDate"><button type="button" class="tarot-primary" id="calculateCompatibility">Uyumumuzu hesapla</button><div id="compatibilityResult" class="tarot-reading" hidden aria-live="polite"></div></div>
+ </section>
+ <p class="tarot-note">Deneme sürümünde tüm açılımlar ücretsizdir. Google Billing henüz etkin değil.</p>
+ </section>
+<section class="fortune-coming-view" id="fortuneComingView" hidden aria-live="polite">
+ <div class="fortune-coming-symbol" id="fortuneComingIcon">✨</div><p class="fortune-coming-kicker">YAPAYCIN · FAL DÜNYASI</p><h3 id="fortuneComingTitle">Yeni fal</h3><p id="fortuneComingText"></p>
+ <div class="extra-fortune-controls">
+  <label id="extraSpreadWrap">Açılım sayısı<select id="extraSpread"><option value="1">Tek kart / rün</option><option value="3" selected>3 kart / rün</option><option value="5">5 kart / rün</option></select></label>
+  <label id="extraTopicWrap" hidden>Yorum konusu<select id="extraTopic"><option value="general">Genel yaşam</option><option value="love">Aşk ve ilişkiler</option><option value="money">Maddiyat</option><option value="work">İş ve kariyer</option></select></label>
+  <label id="extraPeriodWrap" hidden><span id="extraPeriodLabel">Yorum dönemi</span><select id="extraPeriod"><option value="daily">Günlük</option><option value="weekly">Haftalık</option><option value="monthly">Aylık</option></select></label>
+  <label id="extraDateWrap" hidden><span id="extraDateLabel">Doğum tarihi</span><input id="extraDate" type="date"></label>
+  <label id="extraIntentionWrap" hidden>Niyetin<input id="extraIntention" type="text" maxlength="160" placeholder="Bu döngüde neye niyet ediyorsun?"></label>
+  <label id="extraQuestionWrap" hidden>Sorun<input id="extraQuestion" type="text" maxlength="180" placeholder="Merak ettiğin soruyu yaz..."></label>
+  <button type="button" class="fortune-coming-back" id="extraFortuneRun">✧ Açılımı yap</button>
+ </div>
+ <div class="extra-fortune-result" id="extraFortuneResult" hidden aria-live="polite"></div>
+ <button type="button" class="fortune-coming-back" id="fortuneComingBack">← Fal Dünyası menüsüne dön</button>
+</section>
+<section class="settings-view" id="settingsView" hidden><section hidden class="settings-panel" id="symbolTrainingPanel" style="margin-top:16px">
 <h3 class="settings-heading">☕ Sembol Öğrenme Atölyesi</h3>
 <p class="settings-intro">Kendi gerçek fincan fotoğraflarındaki telve alanlarını sen etiketle. Bu kayıtlar yalnızca bu cihazda saklanır; yeterli ve çeşitli örnek oluşmadan sembol tanıma açılmaz.</p>
 <div style="display:grid;gap:10px">
@@ -150,13 +277,15 @@ body{background:linear-gradient(155deg,var(--theme-deep),var(--theme-mid) 55%,va
 <p style="margin:0;font-size:.9em">İçe aktarma mevcut kayıtları silmez; yinelenen örnekleri atlar. Yalnızca geçerli yedek dosyaları kabul edilir. Dosya en fazla 2 MB olabilir.</p>
 </div>
 </div></section><section class="settings-panel"><h3 class="settings-heading">🎨 Renk Teması</h3><p class="settings-intro">Uygulamanın rengini seç; YaPaYCiN senin tarzına bürünsün.</p><div class="color-wheel-wrap"><div class="color-wheel" id="colorWheel" role="slider" tabindex="0" aria-label="Renk halkası. İstediğin renge dokun." aria-valuetext="Bordo"><div class="color-wheel-center"><span>Rengini</span><span>Seç</span><small id="wheelColorName">Bordo</small></div></div></div><div class="theme-current"><span class="theme-current-swatch" id="themeCurrentSwatch"></span><span id="themeCurrentLabel">Seçili renk: Bordo</span></div><label class="theme-custom"><span>🎨 Daha fazla renk tonu seç</span><input type="color" id="customThemeColor" value="#a92d43" aria-label="Özel renk seç"></label><button type="button" class="theme-reset" id="resetTheme">Varsayılan bordo-kırmızı temaya dön</button></section></section>
-<p class="foot">YaPaYCiN • Bir fincan, bin hikâye</p>
+<p class="foot">YaPaYCiN • Kartların ve sayıların rehberliği</p>
 </main>
-<script src="./fortune-memory.js?v=Y194"></script>
-<script src="./local-fortune-engine.js?v=Y182"></script>
+<script src="./fortune-memory.js?v=Y202"></script>
+<script src="./local-fortune-engine.js?v=Y183"></script>
 <script src="./games.js?v=5"></script>
+<script src="./tarot-engine.js?v=5"></script>
+<script src="./numerology-engine.js?v=3"></script>
+<script src="./fortune-extra-engine.js?v=8"></script>
 <script>
-const QUOTA_URL='https://soft-salad-1050.msonnefesim.workers.dev/';
 const genieMessage=document.querySelector('#genieMessage');
 const genieLines=['Ben fincanın başındayım, sen de kahveni kap gel! ☕','Telveler bazen susar; ben biraz gevezeyimdir. 😄','Güzel bir yorum için önce fincanın içindeki izlere bakalım. ✨','Merak etme, ben sır tutarım… fincanın anlattıkları hariç! 🤭','Bugün fincanın hangi hikâyeyi anlatacak, birlikte görelim. 🌙','Bir dilek tut bakalım; fincanın hikâyesine öyle başlayalım. ✨','Kahven soğumadan sırları konuşalım mı? ☕','Ben küçük bir fincanın içinden kocaman hikâyeler çıkarırım. 🧞‍♂️','Bazen en güzel haber, hiç beklemediğin bir sohbetten gelir. 💌','Fincanına dikkatli bakıyorum; aceleye getirmek yok. 🔎','Bugün kendine de biraz güzellik ayırmayı unutma. 💜','Her telve izi bir hikâye değil; ben de olmayanı var demem. 😉','Şöyle güzel bir kahve kokusu geldi mi, ben hemen uyanırım!','Aklındaki soruyu kalbinden geçir; şimdi fincanı inceleyelim. 🌙','Yol uzun olsa da küçük bir adım her şeyi değiştirebilir.','Ben hazırım, fincanın da hazırsa başlayalım! ☕','Biraz merak, biraz kahve, bolca sohbet… İşte benim işim. 😄','Bugün yüzünü güldürecek küçük bir şey bulmanı dilerim. ✨','Sırları anlatırım ama kahvenin hatırını da bilirim. 🤫','Fincanını bana emanet et; gördüğümü dikkatle anlatayım.','Bazen beklemek de yol almanın bir parçasıdır. 🌿','Güzel şeyler için önce kendine inanmayı dene. 💫','Benim sihirli lambam yok ama fincanım var! 🤣','Hazırsan telvelerin izini birlikte sürelim. 🧞‍♂️'];let genieQueue=[];function nextGenieLine(){if(!genieQueue.length){genieQueue=genieLines.map((_,i)=>i);for(let i=genieQueue.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[genieQueue[i],genieQueue[j]]=[genieQueue[j],genieQueue[i]];}}return genieLines[genieQueue.pop()];}
 
@@ -254,11 +383,13 @@ function renderFortuneHistory(){
  records.forEach(item=>{const card=document.createElement("article");card.className="history-item";const date=document.createElement("div");date.className="history-date";date.textContent=YaPaYCiNFalMemory.dateLabel(item,window.YaPaYCinLanguage?.get()||"tr");const preview=document.createElement("p");preview.className="history-preview";const full=String(item.reading||"");preview.textContent=full.slice(0,180)+(full.length>180?"…":"");const actions=document.createElement("div");actions.className="history-actions";const open=document.createElement("button");open.type="button";open.textContent=window.YaPaYCinLanguage?.get()==="en"?"Open reading":"Falımı aç";open.onclick=()=>openHistoryItem(item);const remove=document.createElement("button");remove.type="button";remove.textContent=window.YaPaYCinLanguage?.get()==="en"?"Delete":"Sil";remove.onclick=()=>{if(YaPaYCiNFalMemory.removeHistory(item.id))renderFortuneHistory();};actions.append(open,remove);card.append(date,preview,actions);list.append(card);});
 }
 function showAppView(view){
- const homeOpen=view==="home",personalOpen=view==="personal",exploreOpen=view==="explore",historyOpen=view==="history",gamesOpen=view==="games",settingsOpen=view==="settings";
- document.querySelector("#homeView").hidden=!homeOpen;document.querySelector("#personalView").hidden=!personalOpen;document.querySelector("#exploreView").hidden=!exploreOpen;document.querySelector("#historyView").hidden=!historyOpen;document.querySelector("#gamesView").hidden=!gamesOpen;document.querySelector("#settingsView").hidden=!settingsOpen;
- [["homeTab",homeOpen],["personalTab",personalOpen],["exploreTab",exploreOpen],["historyTab",historyOpen],["gamesTab",gamesOpen],["settingsTab",settingsOpen]].forEach(([id,active])=>{const tab=document.querySelector("#"+id);tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active));});
+ const comingOpen=view==="coming",tarotOpen=view==="tarot",homeOpen=view==="home",personalOpen=view==="personal",exploreOpen=view==="explore",historyOpen=view==="history",gamesOpen=view==="games",settingsOpen=view==="settings";
+ document.querySelector("#fortuneComingView").hidden=!comingOpen;document.querySelector("#tarotView").hidden=!tarotOpen;document.querySelector("#dashboardView").hidden=!homeOpen;document.querySelector("#homeView").hidden=true;document.querySelector("#personalView").hidden=!personalOpen;document.querySelector("#exploreView").hidden=!exploreOpen;document.querySelector("#historyView").hidden=!historyOpen;document.querySelector("#gamesView").hidden=!gamesOpen;document.querySelector("#settingsView").hidden=!settingsOpen;
+ [["tarotTab",tarotOpen],["homeTab",homeOpen],["personalTab",personalOpen],["exploreTab",exploreOpen],["historyTab",historyOpen],["gamesTab",gamesOpen],["settingsTab",settingsOpen]].forEach(([id,active])=>{const tab=document.querySelector("#"+id);if(tab){tab.classList.toggle("active",active);tab.setAttribute("aria-pressed",String(active));}});
  if(historyOpen)renderFortuneHistory();if(personalOpen)renderPersonalHistory();if(exploreOpen)initLuckCards();window.scrollTo({top:0,behavior:"smooth"});
 }
+document.querySelector("#tarotTab").onclick=()=>{history.pushState({yapaycinView:"tarot"},"","#tarot");showAppView("tarot");};
+document.querySelector("#openTarotWorld").addEventListener("click",()=>{history.pushState({yapaycinView:"tarot"},"","#tarot");showAppView("tarot");});
 document.querySelector("#homeTab").onclick=()=>{history.replaceState({yapaycinView:"home"},"",location.pathname);showAppView("home");};
 function setPersonalReadyBadge(show){const badge=document.querySelector("#personalReadyBadge");if(!badge)return;badge.hidden=!show;localStorage.setItem("yapaycinPersonalReadyV1",show?"1":"0");document.querySelector("#personalTab").setAttribute("aria-label",show?"Kişiye Özel Fal — Falın burada":"Kişiye Özel Fal");}
 setPersonalReadyBadge(localStorage.getItem("yapaycinPersonalReadyV1")==="1");
@@ -270,44 +401,13 @@ document.querySelector("#settingsTab").onclick=()=>{history.pushState({yapaycinV
 window.addEventListener("popstate",()=>{
  const detail=document.querySelector("#historyDetail");
  if(!document.querySelector("#historyView").hidden&&!detail.hidden){detail.hidden=true;document.querySelector("#historyPanel").scrollIntoView({behavior:"smooth",block:"start"});return;}
- showAppView(location.hash==="#kesfet"?"explore":location.hash==="#fal-gecmisim"?"history":location.hash==="#oyunlar"?"games":location.hash==="#ayarlar"?"settings":"home");
+ showAppView(location.hash==="#tarot"?"tarot":location.hash==="#kesfet"?"explore":location.hash==="#fal-gecmisim"?"history":location.hash==="#oyunlar"?"games":location.hash==="#ayarlar"?"settings":"home");
 });
 document.querySelector("#backToHistory").onclick=()=>{document.querySelector("#historyDetail").hidden=true;document.querySelector("#historyPanel").scrollIntoView({behavior:"smooth",block:"start"});};
 renderFortuneHistory();
 
 
-const gemmaPhotoPicker=document.querySelector("#gemmaPhotoPicker");
-if(gemmaPhotoPicker){gemmaPhotoPicker.addEventListener("change",()=>{const chosen=Array.from(gemmaPhotoPicker.files||[]);document.querySelector("#gemmaPhotoSelection").textContent=chosen.length?chosen.length+" fotoğraf seçildi: "+chosen.map(file=>file.name).join(", "):"Henüz fotoğraf seçilmedi. Galeriden 1–4 fincan fotoğrafı seç.";});}
-const gemmaCompareButton=document.querySelector("#gemmaCompareButton");
-if(gemmaCompareButton){
- gemmaCompareButton.addEventListener("click",async()=>{
-  const status=document.querySelector("#gemmaExperimentStatus"),output=document.querySelector("#gemmaExperimentResult");
-  const base=(document.querySelector("#gemmaWorkerUrl").value||"").trim().replace(/\\/+$/,"");
-  const token=(document.querySelector("#gemmaTestToken").value||"").trim();
-  const kind=document.querySelector("#gemmaFortuneKind").value;
-  if(!/^https:\\/\\//i.test(base)){status.textContent="Önce ayrı Gemma Worker adresi girilmeli.";return;}
-  if(!token){status.textContent="Gizli deneme anahtarını gir.";return;}
-  const gemmaFiles=Array.from(document.querySelector("#gemmaPhotoPicker").files||[]);
-  if(gemmaFiles.length<1||gemmaFiles.length>4){status.textContent="Gemma için galeriden 1–4 fotoğraf seç.";return;}
-  gemmaCompareButton.disabled=true;status.textContent="Fotoğraflar hazırlanıyor…";output.hidden=true;
-  try{
-   const images=await Promise.all(gemmaFiles.map(file=>new Promise((resolve,reject)=>{
-    const reader=new FileReader();reader.onerror=()=>reject(new Error("Fotoğraf okunamadı."));
-    reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error("Fotoğraf açılamadı."));
-     img.onload=()=>{const scale=Math.min(1,1600/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.76));};
-     img.src=reader.result;
-    };reader.readAsDataURL(file);
-   })));
-   status.textContent="Gemma fincanını inceliyor…";
-   const response=await fetch(base+"/experiment/gemma",{method:"POST",headers:{"Content-Type":"application/json","X-Gemma-Test-Token":token},body:JSON.stringify({kind,images}),cache:"no-store"});
-   const data=await response.json();if(!response.ok)throw new Error(data.error||"Gemma denemesi başarısız.");
-   document.querySelector("#gemmaExperimentMeta").textContent="Model: "+data.model+" • "+data.characterCount+" karakter"+(data.usage?" • Kullanım: "+JSON.stringify(data.usage):"");
-   document.querySelector("#gemmaExperimentReading").textContent=data.reading;output.hidden=false;status.textContent="Gemma yorumu hazır. Yerel fal motorun değiştirilmedi.";
-  }catch(error){status.textContent="Deneme hatası: "+(error.message||"Bağlantı kurulamadı.");}
-  finally{gemmaCompareButton.disabled=false;}
- });
-}
-const files=[];const photoTypes=[];let visualAnnotations=[];const photos=document.querySelector('#photos'),message=document.querySelector('#message'),read=document.querySelector('#read'),result=document.querySelector('#result'),reading=document.querySelector('#reading'),visualMarks=document.querySelector('#visualMarks'),visualMarkList=document.querySelector('#visualMarkList');
+// All reading engines run locally; external model integrations are intentionally absent.\nconst files=[];const photoTypes=[];let visualAnnotations=[];const photos=document.querySelector('#photos'),message=document.querySelector('#message'),read=document.querySelector('#read'),result=document.querySelector('#result'),reading=document.querySelector('#reading'),visualMarks=document.querySelector('#visualMarks'),visualMarkList=document.querySelector('#visualMarkList');
 let readingFontSize=15;const fontSizeLabel=document.querySelector('#fontSizeLabel');
 function setReadingFontSize(size){readingFontSize=Math.max(13,Math.min(25,size));reading.style.fontSize=readingFontSize+'px';fontSizeLabel.textContent=readingFontSize+' px';}
 document.querySelector('#fontDown').onclick=()=>setReadingFontSize(readingFontSize-1);
@@ -446,45 +546,20 @@ function displayFortuneResult(data,fingerprints,kind="standard"){
 function getDailyDeviceId(){
   try{const nativeId=window.YaPaYCiNNative?.getDeviceId?.();if(typeof nativeId==="string"&&nativeId.length>=8)return "android:"+nativeId;let id=localStorage.getItem("yapaycinDailyDeviceIdV1");if(!id){id=crypto.randomUUID?crypto.randomUUID():"web-"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("yapaycinDailyDeviceIdV1",id);}return "web:"+id;}catch{return "";}
  }
-const DAILY_QUOTA_MESSAGE="Bugünkü ücretsiz fal hakkını kullandın. Yeni ücretsiz fal hakkın Türkiye saatiyle gece yarısı yenilenecek. ☕";
-let quotaCheckState="checking";
 async function reserveDailyQuota(){
  const deviceId=getDailyDeviceId();
  if(!deviceId)throw new Error("Cihaz bilgisi alınamadı.");
- const response=await fetch(QUOTA_URL+"quota/reserve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});
- const data=await response.json();
- if(!response.ok||data.allowed!==true)throw new Error(data.error||DAILY_QUOTA_MESSAGE);
  return deviceId;
 }
-async function releaseDailyQuota(deviceId){
- if(!deviceId)return;
- try{await fetch(QUOTA_URL+"quota/release",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});}catch{}
-}
-async function checkStandardQuota(silent=false){
- const deviceId=getDailyDeviceId();
- if(!deviceId){quotaCheckState="unavailable";if(!silent)message.textContent="Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.";return false;}
- try{
-  const response=await fetch(QUOTA_URL+"quota/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({deviceId}),cache:"no-store"});
-  const data=await response.json();
-  if(response.ok&&data.allowed===true){quotaCheckState="available";return true;}
-  if(response.status===429){quotaCheckState="used";message.textContent=data.error||DAILY_QUOTA_MESSAGE;return false;}
-  quotaCheckState="unavailable";
-  if(!silent)message.textContent=data.error||"Günlük fal hakkı şu anda kontrol edilemiyor. İnternet bağlantını kontrol edip tekrar dene.";
-  return false;
- }catch(error){quotaCheckState="unavailable";if(!silent)message.textContent="Günlük fal hakkı kontrol edilemedi. İnternet bağlantını kontrol edip tekrar dene.";return false;}
-}
+async function releaseDailyQuota(){return true;}
 function openStandardPicker(event,pickerId){
  event.preventDefault();
- if(quotaCheckState==="checking"){message.textContent="Ücretsiz fal hakkın kontrol ediliyor. Birkaç saniye sonra tekrar dokun. ☕";return;}
- if(quotaCheckState==="used"){checkStandardQuota(false).then(allowed=>{if(allowed)message.textContent="Yeni ücretsiz fal hakkın açıldı. Fotoğraf eklemek için tekrar dokun. ☕";});return;}
- if(quotaCheckState!=="available"){message.textContent="Fal hakkı kontrol edilemedi. Yeniden kontrol ediliyor; biraz sonra tekrar dokun.";checkStandardQuota(false);return;}
  document.getElementById(pickerId).click();
 }
 document.querySelectorAll('label[for="cameraPicker"],label[for="picker"],label[for="multiPicker"]').forEach(label=>{
  const pickerId=label.getAttribute("for");
  label.addEventListener("click",event=>openStandardPicker(event,pickerId));
 });
-checkStandardQuota(true);
 read.onclick=async()=>{
  if(files.length<3){message.textContent='Fal için en az 3 fotoğraf gerekli.';return;}const deviceId=getDailyDeviceId();if(!deviceId){message.textContent='Cihaz bilgisi alınamadı. Sayfayı yenileyip tekrar dene.';return;}
  let fingerprints=[],reservedDeviceId="";
@@ -753,7 +828,211 @@ const result=memory.saveTrainingSample(symbolKey,mark.features,{surface:surface.
 status.textContent=result.ok?(result.duplicate?"Bu örnek zaten kayıtlı.":"Örnek kaydedildi. Teşekkürler!"):result.reason||"Kayıt yapılamadı.";refreshStats();});
 clearCanvas();refreshStats();
 })();</script><script>
-// Safety fallback: keep the Settings tab usable even if another view handler fails.
-(()=>{const tab=document.getElementById("settingsTab");if(!tab)return;tab.addEventListener("click",()=>{const ids=["homeView","personalView","exploreView","historyView","gamesView","settingsView"];ids.forEach(id=>{const node=document.getElementById(id);if(node)node.hidden=id!=="settingsView";});document.querySelectorAll(".main-tab").forEach(node=>{const active=node.id==="settingsTab";node.classList.toggle("active",active);node.setAttribute("aria-pressed",String(active));});if(location.hash!=="#ayarlar")history.replaceState({yapaycinView:"settings"},"",location.pathname+"#ayarlar");window.scrollTo({top:0,behavior:"smooth"});},{capture:true});})();
+// Navigation safety fallback: keep every main menu usable if an earlier initializer fails.
+(()=>{
+ const views={coming:["fortuneComingView","#fal-dunyasi"],tarot:["tarotView","#tarot"],home:["dashboardView",""],personal:["personalView","#kisiye-ozel-fal"],explore:["exploreView","#kesfet"],history:["historyView","#fal-gecmisim"],games:["gamesView","#oyunlar"],settings:["settingsView","#ayarlar"]};
+ const ids={tarot:"tarotTab",home:"homeTab",personal:"personalTab",explore:"exploreTab",history:"historyTab",games:"gamesTab",settings:"settingsTab"};
+ Object.entries(ids).forEach(([view,id])=>{
+  const tab=document.getElementById(id);if(!tab)return;
+  tab.addEventListener("click",event=>{
+   event.preventDefault();event.stopImmediatePropagation();
+   const [target,hash]=views[view];
+   Object.values(views).forEach(([viewId])=>{const node=document.getElementById(viewId);if(node)node.hidden=viewId!==target;});
+   document.querySelectorAll(".main-tab").forEach(node=>{const active=node===tab;node.classList.toggle("active",active);node.setAttribute("aria-pressed",String(active));});
+   if(view==="history"&&typeof renderFortuneHistory==="function")renderFortuneHistory();
+   if(view==="personal"&&typeof renderPersonalHistory==="function")renderPersonalHistory();
+   if(view==="explore"&&typeof initLuckCards==="function")initLuckCards();
+   history.replaceState({yapaycinView:view},"",location.pathname+hash);
+   window.scrollTo({top:0,behavior:"smooth"});
+  },{capture:true});
+ });
+})();
+
+// Local Tarot and numerology interface — no remote AI/API calls.
+(()=>{
+"use strict";
+let selectedSpread=3,lastSpread=[];
+const tarotPrices={3:"29,99 TL",5:"49,99 TL",7:"69,99 TL"};
+function updateTarotPackage(){
+ const price=tarotPrices[selectedSpread];
+ document.querySelector("#tarotPurchaseSummary").textContent=selectedSpread+" kartlık özel açılım · "+price;
+ document.querySelector("#buyTarotSpread").textContent="Google Play ile satın al · "+price;
+}
+document.querySelectorAll(".tarot-spread").forEach(button=>button.addEventListener("click",()=>{
+ selectedSpread=Number(button.dataset.count);
+ document.querySelectorAll(".tarot-spread").forEach(item=>item.classList.toggle("active",item===button));
+ updateTarotPackage();
+}));
+function turkeyDay(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+function renderTarotSpread(){
+ const cards=document.querySelector("#tarotCards");cards.replaceChildren();
+ lastSpread.forEach((item,index)=>{
+  const card=item.card,reversed=item.orientation==="reversed",node=document.createElement("article");
+  node.className="tarot-card";
+  const symbol=document.createElement("div");symbol.className="tarot-symbol";symbol.textContent=tarotSymbols[card.name]||"✧";
+  const title=document.createElement("strong");title.textContent=card.name;
+  const position=document.createElement("small");position.textContent=(reversed?"Ters":"Düz")+" · "+(YaPaYCiNTarot.positions[selectedSpread]?.[index]||("Kart "+(index+1)));
+  node.append(symbol,title,position);cards.append(node);
+ });
+ const name=document.querySelector("#tarotCustomerName").value.trim();
+ const reading=document.querySelector("#tarotReading");
+ reading.textContent=name+" için "+selectedSpread+" kartlık özel açılım\n\n"+YaPaYCiNTarot.reading(lastSpread,"genel yaşam");
+ reading.hidden=false;
+ const copy=document.querySelector("#copyTarotReading");copy.hidden=false;copy.textContent="📋 Falı kopyala";
+}
+function completePaidTarotOpening(){
+ const name=document.querySelector("#tarotCustomerName").value.trim();
+ if(!name){document.querySelector("#tarotPaymentStatus").textContent="Devam etmek için önce adını yaz.";return;}
+ lastSpread=YaPaYCiNTarot.draw(selectedSpread);
+ renderTarotSpread();
+}
+updateTarotPackage();
+document.querySelector("#buyTarotSpread").addEventListener("click",()=>{
+ document.querySelector("#tarotPaymentStatus").textContent="Google Play ödeme bağlantısı etkinleştirildiğinde satın alma ve otomatik kart açılımı burada tamamlanacak.";
+});
+document.querySelector("#copyTarotReading").addEventListener("click",async()=>{
+ const text=document.querySelector("#tarotReading").textContent,button=document.querySelector("#copyTarotReading"),status=document.querySelector("#tarotCopyStatus");
+ if(!text.trim())return;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);}
+  else{const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("copy unavailable");}
+  button.textContent="✓ Kopyalandı";status.textContent="Falın panoya kopyalandı.";
+ }catch(error){button.textContent="Kopyalanamadı";status.textContent="Metne basılı tutup seçerek kopyalayabilirsin.";}
+});
+document.querySelector("#drawDailyTarot").addEventListener("click",()=>{
+ const key="yapaycinDailyTarotDate",day=turkeyDay(),out=document.querySelector("#dailyTarotResult");
+ if(localStorage.getItem(key)===day){out.textContent="Bugünkü kartını zaten çektin. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";out.hidden=false;return;}
+ const item=YaPaYCiNTarot.draw(1)[0],card=item.card,meaning=item.orientation==="reversed"?card.reversed:card.upright;
+ out.textContent=card.name+" · "+(item.orientation==="reversed"?"Ters":"Düz")+"\n\n"+meaning+"\n\nBugünün mesajı: Bu sembolü gün içindeki seçimlerini düşünmek için bir hatırlatma olarak kullan.";
+ out.hidden=false;localStorage.setItem(key,day);document.querySelector("#drawDailyTarot").disabled=true;document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";
+});
+("click",()=>{
+ const key="yapaycinDailyTarotDate",day=turkeyDay(),out=document.querySelector("#dailyTarotResult");
+ if(localStorage.getItem(key)===day){out.textContent="Bugünkü kartını zaten çektin. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";out.hidden=false;return;}
+ const item=YaPaYCiNTarot.draw(1)[0],c=item.card,meaning=item.orientation==="reversed"?c.reversed:c.upright;
+ out.textContent=c.name+" · "+(item.orientation==="reversed"?"Ters":"Düz")+"\n\n"+meaning+"\n\nBugünün mesajı: Bu sembolü gün içindeki seçimlerini düşünmek için bir hatırlatma olarak kullan.";
+ out.hidden=false;localStorage.setItem(key,day);document.querySelector("#drawDailyTarot").disabled=true;document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";
+});
+document.querySelector("#calculateNumerology").addEventListener("click",()=>{
+ const date=document.querySelector("#birthDate").value,year=Number(document.querySelector("#numerologyYear").value),out=document.querySelector("#numerologyResult");
+ try{
+  const topic=document.querySelector("#numerologyTopic").value,p=YaPaYCiNNumerology.profile(date,year,topic);
+  out.textContent="Yaşam yolu sayın: "+p.lifePath+". "+p.meaning+"\n\n"+p.topicLabel+" yorumu: "+p.topicMeaning+"\n\nKişisel yıl sayın ("+year+"): "+p.personalYear+". Bu yılın teması: "+p.yearMeaning+". "+p.yearGuidance;
+  out.hidden=false;
+ }catch(e){out.textContent=e.message;out.hidden=false;}
+});
+document.querySelector("#calculateCompatibility").addEventListener("click",()=>{
+ const first=document.querySelector("#birthDate").value,second=document.querySelector("#compatibilityDate").value,out=document.querySelector("#compatibilityResult");
+ try{
+  if(!first)throw new Error("Önce kendi doğum tarihini gir.");
+  if(!second)throw new Error("Karşılaştırmak istediğin kişinin doğum tarihini gir.");
+  const pair=YaPaYCiNNumerology.compatibility(first,second);
+  out.textContent="Senin yaşam yolu sayın: "+pair.first+"\nDiğer kişinin yaşam yolu sayısı: "+pair.second+"\n\nNumerolojik uyum: "+pair.score+"/5\n\n"+pair.summary+"\n\nGüçlü yanınız: "+pair.strength+"\n\nDenge noktası: "+pair.balance;
+  out.hidden=false;
+ }catch(error){out.textContent=error.message;out.hidden=false;}
+});
+const savedDay=localStorage.getItem("yapaycinDailyTarotDate");
+if(savedDay!==turkeyDay())localStorage.removeItem("yapaycinDailyTarotDate");
+else{
+ document.querySelector("#drawDailyTarot").disabled=true;
+ document.querySelector("#drawDailyTarot").textContent="Bugünün kartı çekildi";
+ document.querySelector("#dailyTarotResult").textContent="Bugünkü ücretsiz kart hakkını kullandın. Yeni kart yarın Türkiye saatiyle açılacak. 🌙";
+ document.querySelector("#dailyTarotResult").hidden=false;
+}
+const startHash=location.hash;
+showAppView(startHash==="#ayarlar"?"settings":startHash==="#oyunlar"?"games":startHash==="#kesfet"?"explore":startHash==="#fal-dunyasi"?"coming":startHash==="#tarot"?"tarot":"home");
+const fortuneToggle=document.querySelector("#fortuneMenuToggle"),fortunePanel=document.querySelector("#fortuneMenuPanel");
+function closeFortuneMenu(){fortunePanel.hidden=true;fortuneToggle.setAttribute("aria-expanded","false");}
+fortuneToggle.addEventListener("click",()=>{const open=fortunePanel.hidden;fortunePanel.hidden=!open;fortuneToggle.setAttribute("aria-expanded",String(open));});
+const fortuneInfo={
+ angel:{icon:"👼",title:"Melek Kartları",text:"44 sembolik melek kartıyla tek, üç veya beş kartlık rehberlik açılımı."},
+ rune:{icon:"ᚱ",title:"Rün Falı",text:"24 Elder Futhark rünüyle tek, üç veya beş rünlük sembolik açılım."},
+ astro:{icon:"♈",title:"Astroloji",text:"Doğum tarihine göre Güneş burcu ve genel sembolik yorum."},
+ moon:{icon:"🌙",title:"Ay Falı",text:"Seçtiğin tarihin yaklaşık Ay evresi ve niyet yorumu."},
+ tarotOne:{icon:"🃏",title:"Tek Kart Tarot · Ücretsiz",text:"78 kart arasından senin için seçilen tek kartın kısa sembolik mesajı."},
+ tarotTwo:{icon:"🃏",title:"İki Kart Tarot · Ücretsiz",text:"İki kartın birlikte anlattığı kısa sembolik açılım."},
+ yesno:{icon:"🔮",title:"Evet mi Hayır mı?",text:"Tek soruna yönelik sembolik, kesinlik iddiası taşımayan bir düşünme kartı."}
+};
+let activeExtraFortune="";
+const extraSpreadWrap=document.querySelector("#extraSpreadWrap"),extraTopicWrap=document.querySelector("#extraTopicWrap"),extraPeriodWrap=document.querySelector("#extraPeriodWrap"),extraIntentionWrap=document.querySelector("#extraIntentionWrap"),extraDateWrap=document.querySelector("#extraDateWrap"),extraQuestionWrap=document.querySelector("#extraQuestionWrap"),extraResult=document.querySelector("#extraFortuneResult");
+function localISODate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function openExtraFortune(kind){
+ const infoKey=kind==="tarot-one"?"tarotOne":kind==="tarot-two"?"tarotTwo":kind;const data=fortuneInfo[infoKey];if(!data)return;activeExtraFortune=kind;
+ document.querySelector("#fortuneComingIcon").textContent=data.icon;
+ document.querySelector("#fortuneComingTitle").textContent=data.title;
+ document.querySelector("#fortuneComingText").textContent=data.text;
+ extraSpreadWrap.hidden=!(kind==="angel"||kind==="rune");
+ extraTopicWrap.hidden=!(kind==="angel"||kind==="rune"||kind==="astro"||kind==="yesno");
+ extraPeriodWrap.hidden=!(kind==="astro"||kind==="moon");
+ extraIntentionWrap.hidden=kind!=="moon";
+ document.querySelector("#extraDateLabel").textContent=kind==="astro"?"Doğum tarihi":"Bakılacak tarih";
+ document.querySelector("#extraPeriodLabel").textContent=kind==="moon"?"Ay görünümü":"Yorum dönemi";
+ document.querySelector("#extraPeriod option[value=weekly]").hidden=kind==="moon";
+ extraDateWrap.hidden=!(kind==="astro"||kind==="moon");
+ extraQuestionWrap.hidden=kind!=="yesno";
+ document.querySelector("#extraDate").value=localISODate();
+ document.querySelector("#extraQuestion").value="";
+ document.querySelector("#extraTopic").value="general";
+ document.querySelector("#extraPeriod").value="daily";
+ document.querySelector("#extraIntention").value="";
+ extraResult.hidden=true;extraResult.textContent="";
+ document.querySelector("#extraSpread").value="3";
+ showAppView("coming");
+ history.replaceState({yapaycinView:"coming"}, "","?view="+kind+"#fal-dunyasi");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+function appendExtraCard(parent,title,body){
+ const node=document.createElement("div");node.className="extra-card";
+ const strong=document.createElement("strong");strong.textContent=title;
+ const p=document.createElement("div");p.textContent=body;
+ node.append(strong,p);parent.append(node);
+}
+document.querySelectorAll(".fortune-menu-item").forEach(item=>item.addEventListener("click",()=>{
+ const kind=item.dataset.fortune;closeFortuneMenu();
+ if(kind==="tarot"){showAppView("tarot");return;}
+ if(kind==="numerology"){showAppView("tarot");document.querySelector("#numerologyPanel").scrollIntoView({behavior:"smooth",block:"start"});return;}
+ openExtraFortune(kind);
+}));
+document.querySelector("#extraFortuneRun").addEventListener("click",()=>{
+ const engine=globalThis.YaPaYCiNExtraFortunes;if(!engine)return;
+ extraResult.replaceChildren();let result;
+ try{
+  if(activeExtraFortune==="tarot-one"||activeExtraFortune==="tarot-two"){
+   const count=activeExtraFortune==="tarot-one"?1:2;result=YaPaYCiNTarot.draw(count);
+   result.forEach((item,index)=>{const card=item.card,orientation=item.orientation==="reversed"?"Ters":"Düz",meaning=item.orientation==="reversed"?card.reversed:card.upright;appendExtraCard(extraResult,(index+1)+". Kart · "+card.name+" · "+orientation,meaning);});
+   appendExtraCard(extraResult,"Kartların hatırlattığı","Bu sembolik yorum, kendi düşüncelerini ve seçimlerini değerlendirmek için bir başlangıçtır.");
+  }else if(activeExtraFortune==="angel"){
+   result=engine.angelReading(Number(document.querySelector("#extraSpread").value),Math.random,document.querySelector("#extraTopic").value);
+   result.forEach(card=>appendExtraCard(extraResult,card.position+" · "+card.name,card.interpretation+" "+card.guidance+" "+card.bridge));
+   const closing=result[result.length-1]?.closing;
+   if(closing)appendExtraCard(extraResult,"Açılımın ortak mesajı",closing);
+  }else if(activeExtraFortune==="rune"){
+   result=engine.runeReading(Number(document.querySelector("#extraSpread").value),Math.random,document.querySelector("#extraTopic").value);
+   result.forEach(r=>appendExtraCard(extraResult,r.symbol+" "+r.name+" · "+r.position+" · "+(r.orientation==="upright"?"Düz":"Ters"),r.theme+". "+r.interpretation+" "+r.bridge));
+   const closing=result[result.length-1]?.closing;
+   if(closing)appendExtraCard(extraResult,"Rünlerin ortak mesajı",closing);
+  }else if(activeExtraFortune==="astro"){
+   result=engine.astroReading(document.querySelector("#extraDate").value,document.querySelector("#extraPeriod").value,document.querySelector("#extraTopic").value);
+   appendExtraCard(extraResult,result.sign+" · "+result.periodLabel,result.text+" "+result.focus+" "+result.periodText);
+  }else if(activeExtraFortune==="moon"){
+   result=engine.moonReading(document.querySelector("#extraDate").value,document.querySelector("#extraPeriod").value,document.querySelector("#extraIntention").value);
+   if(result.calendar){
+    appendExtraCard(extraResult,result.monthLabel,result.intentionText);
+    result.calendar.forEach(item=>appendExtraCard(extraResult,item.day+". gün · "+item.name+" · %"+item.illumination,item.message));
+   }else{
+    appendExtraCard(extraResult,result.name+" · Aydınlanma yaklaşık %"+result.illumination,result.message+" "+result.intentionText);
+   }
+  }else if(activeExtraFortune==="yesno"){
+   result=engine.yesNoReading(document.querySelector("#extraQuestion").value,Math.random,document.querySelector("#extraTopic").value);
+   appendExtraCard(extraResult,result.answer+" · "+result.topicLabel,result.message);
+   appendExtraCard(extraResult,"Üzerinde düşünmen gereken nokta",result.guidance);
+  }
+  extraResult.hidden=false;
+ }catch(error){extraResult.textContent=error.message;extraResult.hidden=false;}
+});
+document.querySelector("#fortuneComingBack").addEventListener("click",()=>{showAppView("home");fortunePanel.hidden=false;fortuneToggle.setAttribute("aria-expanded","true");history.replaceState({yapaycinView:"home"},"",location.pathname);window.scrollTo({top:0,behavior:"smooth"});});
+document.addEventListener("click",event=>{if(!event.target.closest(".fortune-hub"))closeFortuneMenu();});
+
+})();
 </script>
 </body></html>
