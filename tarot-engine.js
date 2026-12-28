@@ -390,6 +390,22 @@ function reading(spread,topic){
    :first.card.name+" kartının "+descriptor(first.card)+" teması, bugün "+displayName(middle.card)+" kartının "+descriptor(middle.card)+" alanında netleşiyor. Yakın olasılıktaki "+displayName(last.card)+" kartı "+futureCaution+" Önce bugünkü ihtiyacını netleştir, ardından sakin ve tutarlı bir adım seç.";
   return "Bu açılım "+focus+" odağında geçmişten bugüne uzanan çizgiyi ve yakın olasılığı ele alıyor. "+positionsText.join(" ")+" "+synthesis;
  }
+ const themeOf=card=>((card.keywords||card.suit||card.name).split(",").map(x=>x.trim()).filter(Boolean).slice(0,2).join(", "));
+ const cardLine=e=>e.label+": "+displayName(e.card)+" ("+e.orientation+"): "+e.meaning+" "+e.role;
+ if(spread.length===5){
+  const paragraphs=entries.map(cardLine);
+  const bridge=isLove
+   ? "İlk kartın açtığı duygusal mesele, geçmiş etkisiyle bugüne taşınmış. Şimdiki durum kartı aranızdaki ihtiyacı görünür kılarken, öneri kartı bunu konuşma ve davranışla nasıl ele alabileceğini gösteriyor. Son kart ise ilişkinin alabileceği yönü anlatıyor; bu ihtimal iki tarafın da tutumuyla şekillenecek."
+   : "İlk kartın "+themeOf(first.card)+" teması, geçmiş etkisi kartında bugüne taşınan deneyimle birleşiyor. Şimdiki durum kartı bugün hangi noktada olduğunu gösterirken, öneri kartı bu tabloyu değiştirebilecek en yararlı adımı işaret ediyor. Olası yön kartı ise bu adımın devamında belirebilecek ihtimali anlatıyor; sonuç bugünkü seçimlerinle şekillenebilir.";
+  return "Bu 5 kartlık açılım "+focus+" odağında konunun kök nedeninden başlayıp geçmiş etkisini, bugünkü durumu ve önündeki olası yönü birlikte ele alıyor.\n\n"+paragraphs.join("\n\n")+"\n\n"+pattern+" "+bridge;
+ }
+ if(spread.length===7){
+  const paragraphs=entries.map(cardLine);
+  const bridge=isLove
+   ? "Temel enerji kartının anlattığı ihtiyaç, geçmiş deneyim ve dile getirilmeyen duygularla biçimlenmiş. Engel kartı ilişkinin zorlandığı yeri gösterirken, dış etki kartı çevresel koşulları hatırlatıyor. Öneri kartının işaret ettiği yaklaşım, son kartta görünen ihtimali etkileyebilir; bu sonuç iki tarafın seçimleriyle değişebilir."
+   : "Temel enerji kartı açılımın ana temasını kuruyor; geçmiş ve bilinçaltı etkiler bu temanın nereden beslendiğini gösteriyor. Engel kartı ilerlemeyi zorlaştıran noktayı, dış etki kartı ise senin kontrolün dışındaki koşulları görünür kılıyor. Öneri kartı bu tablo karşısında atılabilecek tutarlı adımı anlatıyor. Olası sonuç kartı, ilk kartta açılan temanın bu adımlarla hangi yöne dönüşebileceğini gösteriyor.";
+  return "Bu 7 kartlık açılım "+focus+" odağında daha geniş bir hikâye kuruyor: temel enerji, geçmiş, bilinçaltı etki, engel, dış etki, öneri ve olası sonuç.\n\n"+paragraphs.join("\n\n")+"\n\n"+pattern+" "+bridge;
+ }
  const transitions=["Açılımın ilk katmanında ","Bu çizgide ","Bir sonraki halkada ","Dikkat çeken başka bir etki de ","Kartların önerdiği tutum ","Bütün bunların ışığında ","Olası yön ise "];
  const paragraphs=entries.map((e,i)=>transitions[i%transitions.length]+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role);
  const synthesis=isLove
