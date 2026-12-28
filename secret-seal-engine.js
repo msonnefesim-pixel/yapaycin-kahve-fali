@@ -111,8 +111,6 @@ function analyze(input){
  const numberIndex=normalizedNumber===0?9:(normalizedNumber-1)%9;
  const nameTrait=nameTraits[nameIndex],birthTheme=dateThemes[dateIndex];
  const numberTheme=normalizedNumber===0?"boş alan ve yeni başlangıç":numberThemes[numberIndex];
- const monthNames=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
- const birthLabel=d+" "+monthNames[m-1]+" "+y;
  const seal=themePool[profileSeed%themePool.length],core=themes[seal];
  const nameFrames=[
  "Bu özellik, çevrendeki ayrıntıları değerlendirirken kendine özgü bir bakış geliştirmeni sağlayabilir.",
@@ -122,12 +120,12 @@ function analyze(input){
  ];
  const nameText=first+", isminin harflerinden çıkan sembolik iz "+nameTrait[0]+" temasını öne çıkarıyor. Sende "+nameTrait[1]+" yönü belirginleşebilir. "+nameFrames[profileSeed%nameFrames.length]+" Bu gücü kullanırken seni yoran noktaları ve kendi sınırlarını da fark etmen önemli.";
  const dateClosings=[
- "Bu tarihi, bugün hangi alışkanlığının sana hizmet ettiğini düşünmek için bir başlangıç noktası olarak görebilirsin.",
+ "Bu temayı, bugün hangi alışkanlığının sana hizmet ettiğini düşünmek için bir başlangıç noktası olarak görebilirsin.",
  "Geçmiş deneyimlerinden bugüne taşıdığın tutumları yeniden değerlendirmek bu temayı daha anlamlı kılabilir.",
  "Kendine şu soruyu sor: Bu tema şu sıralar hayatımın hangi alanında karşılık buluyor?",
  "Bu yorum, önündeki dönemde hangi tutumu güçlendirmek istediğini düşünmene yardımcı olabilir."
  ];
- const dateText=birthLabel+" tarihinin kişisel hikâyendeki sembolik teması "+birthTheme+". "+dateMessages[dateIndex]+" Bu temanın günlük yaşamındaki karşılığını, son dönemde verdiğin kararlar ve kurduğun ilişkiler üzerinden düşünebilirsin. "+dateClosings[hashText(input.birth+"|"+fullName)%dateClosings.length];
+ const dateText="Doğum tarihin, kişisel hikâyendeki "+birthTheme+" temasını öne çıkarıyor. "+dateMessages[dateIndex]+" Bu temanın günlük yaşamındaki karşılığını, son dönemde verdiğin kararlar ve kurduğun ilişkiler üzerinden düşünebilirsin. "+dateClosings[hashText(input.birth+"|"+fullName)%dateClosings.length];
  const numberText=favoriteNumber===0
  ? "Seçtiğin 0 sayısı, boş alan ve yeni başlangıç temasını taşıyor. Sıfır burada bir eksiklik değil; yeniden seçim yapabileceğin, yönünü belirleyebileceğin açık bir alanı simgeliyor. Şu sıralar hayatında hangi konuya yeni bir yer açmak istediğini düşün; küçük bir niyet belirleyip ilk adımı atabilirsin."
  : "Seçtiğin "+favoriteNumber+" sayısı, "+numberTheme+" temasını taşıyor. "+numberMessages[numberIndex]+" Bu sayının sende uyandırdığı kişisel çağrışımı da düşün: Onu seçmene neden olan duygu veya anı, bugünkü önceliklerin hakkında bir ipucu verebilir.";
