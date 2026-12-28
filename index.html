@@ -217,7 +217,7 @@ body{padding:12px 12px 40px}
   const tab=document.getElementById(id);if(tab)tab.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();navigate(key);},true);
  }
  const tarotEntry=document.getElementById("openTarotWorld");
- if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html";},true);
+ if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html?v=Y208";},true);
  window.addEventListener("popstate",()=>{const key=Object.keys(routes).find(k=>routes[k][1]===location.hash)||"home";navigate(key);});
 })();
 </script>
