@@ -53,7 +53,7 @@ test("seven-card Tarot reading tells a deeper connected story and links the outc
     { card: card("Ermiş"), orientation: "upright" },
     { card: card("Ay"), orientation: "reversed" },
     { card: card("Kule"), orientation: "upright" },
-    { card: card("Kupa On"), orientation: "upright" },
+    { card: card("Kupalar On"), orientation: "upright" },
     { card: card("Denge"), orientation: "upright" },
     { card: card("Dünya"), orientation: "upright" }
   ];
