@@ -345,6 +345,7 @@ function reading(spread,topic){
   };
   return suitFocus[card.suit]?.[domain]||rankLine;
  }
+ const topicSuitSeen=new Set();
  let topicFocusAdded=false;
  const entries=spread.map((x,i)=>{
   const c=x.card||x,reversed=x.orientation==="reversed",orientation=reversed?"ters":"düz";
@@ -356,7 +357,7 @@ function reading(spread,topic){
    else if(c.arcana==="Büyük Arkana")meaning+=" Aşk hayatında bu tema, ilişkinin yönünü ve duygusal ihtiyaçlarını daha derinden değerlendirmeye çağırıyor.";
   }
   if(isLove&&c.arcana==="Büyük Arkana"){const majorOverride=loveMajorOverrides[c.name+"|"+orientation];if(majorOverride)meaning=majorOverride;else meaning+=" Aşk hayatında bu kart, duygusal ihtiyaçlarını ve ilişkinin yönünü dürüstçe gözden geçirmeni istiyor.";}
-  if(!isLove){const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";if(!topicFocusAdded){if(c.arcana==="Büyük Arkana"&&domain!=="life"){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}else if(c.arcana==="Küçük Arkana"&&c.suit){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}}}
+  if(!isLove){const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";if(spread.length===3){if(!topicFocusAdded){if(c.arcana==="Büyük Arkana"&&domain!=="life"){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}else if(c.arcana==="Küçük Arkana"&&c.suit){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}}}else if(c.arcana==="Büyük Arkana")meaning+=" "+topicLine(c,domain);else if(c.suit&&!topicSuitSeen.has(c.suit)){meaning+=" "+topicLine(c,domain);topicSuitSeen.add(c.suit);}}
   return {label:labels[i],card:c,orientation,meaning,role:isLove?(loveRoleText[labels[i]]||"Bu kart, ilişkinin önceki mesajına yeni bir ayrıntı ekliyor."):roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
  });
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
