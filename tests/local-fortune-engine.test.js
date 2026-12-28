@@ -178,7 +178,7 @@ const memorySource = fs.readFileSync(path.join(__dirname, "..", "fortune-memory.
 
 // Y188: verify the local composer is loaded by the app and actually participates
 // in offline readings; the integration audit must not regress to a script-only check.
-assert.match(html, /<script src="\.\/local-fortune-engine\.js\?v=Y182"><\/script>/);
+assert.match(html, /<script src="\.\/local-fortune-engine\.js\?v=Y183"><\/script>/);
 assert.match(memorySource, /function buildLocalGeometryReading\(metrics,photoTypes=\[\],engine=window\.YaPaYCiNLocalFortune\)/);
 assert.match(memorySource, /engine\.extractEvidence\(metrics,photoTypes\)/);
 assert.match(memorySource, /engine\.compose\(extracted\.evidence\)/);
@@ -187,7 +187,7 @@ assert.match(memorySource, /if\(localGeometryReading\)return \[localGeometryRead
 assert.match(memorySource, /if\(!symbolReadings\.length\)return composeGeometricFallback\("",fingerprints\)/);
 assert.ok(memorySource.includes('const expanded=geometry?expandPersonalGeometryReading(result,Array.from(fingerprints||[]).join("|")):""'));
 assert.match(memorySource, /catch\(error\)\{\s*\/\/ Optional geometry commentary must never break the primary offline reading\.\s*return "";/);
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y183"));
 assert.ok(worker.includes("./games.js?v=5"));
 
 // Every local JavaScript entry point loaded by the page must be precached.
@@ -200,8 +200,8 @@ for (const match of html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi
   }
 }
 
-assert.match(html, /local-fortune-engine\.js\?v=Y182/);
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
+assert.match(html, /local-fortune-engine\.js\?v=Y183/);
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y183"));
 assert.match(html, /fortune-memory\.js\?v=Y194/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y194"));
 assert.ok(worker.includes("yapaycin-web-v130"));
@@ -343,7 +343,7 @@ assert.match(html, /memory\.exportTrainingSamples\(\)/);
 assert.match(html, /memory\.importTrainingSamples\(pendingBackup\)/);
 assert.match(html, /Mevcut kayıtlar silinmez/);
 assert.ok(worker.includes("./fortune-memory.js?v=Y194"));
-assert.ok(worker.includes("./local-fortune-engine.js?v=Y182"));
+assert.ok(worker.includes("./local-fortune-engine.js?v=Y183"));
 assert.ok(worker.includes("yapaycin-web-v130"));
 
 // Y173: exercise the real-photo training API in an isolated in-memory browser store.
