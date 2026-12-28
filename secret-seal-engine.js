@@ -125,7 +125,7 @@ function analyze(input){
  "Kendine şu soruyu sor: Bu tema şu sıralar hayatımın hangi alanında karşılık buluyor?",
  "Bu yorum, önündeki dönemde hangi tutumu güçlendirmek istediğini düşünmene yardımcı olabilir."
  ];
- const dateText="Doğum tarihin, kişisel hikâyendeki "+birthTheme+" temasını öne çıkarıyor. "+dateMessages[dateIndex]+" Bu temanın günlük yaşamındaki karşılığını, son dönemde verdiğin kararlar ve kurduğun ilişkiler üzerinden düşünebilirsin. "+dateClosings[hashText(input.birth+"|"+fullName)%dateClosings.length];
+ const dateText="Doğum tarihinin kişisel hikâyendeki sembolik teması "+birthTheme+". "+dateMessages[dateIndex]+" Bu temanın günlük yaşamındaki karşılığını, son dönemde verdiğin kararlar ve kurduğun ilişkiler üzerinden düşünebilirsin. "+dateClosings[hashText(input.birth+"|"+fullName)%dateClosings.length];
  const numberText=favoriteNumber===0
  ? "Seçtiğin 0 sayısı, boş alan ve yeni başlangıç temasını taşıyor. Sıfır burada bir eksiklik değil; yeniden seçim yapabileceğin, yönünü belirleyebileceğin açık bir alanı simgeliyor. Şu sıralar hayatında hangi konuya yeni bir yer açmak istediğini düşün; küçük bir niyet belirleyip ilk adımı atabilirsin."
  : "Seçtiğin "+favoriteNumber+" sayısı, "+numberTheme+" temasını taşıyor. "+numberMessages[numberIndex]+" Bu sayının sende uyandırdığı kişisel çağrışımı da düşün: Onu seçmene neden olan duygu veya anı, bugünkü önceliklerin hakkında bir ipucu verebilir.";
