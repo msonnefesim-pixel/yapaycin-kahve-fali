@@ -380,11 +380,12 @@ function reading(spread,topic){
   return (suits[card.suit]||card.suit)+" "+(ranks[rank]||rank);
  };
  if(spread.length===3){
-  const positionsText=entries.map(e=>e.label+"de "+displayName(e.card)+" ("+(e.orientation==="reversed"?"ters":"düz")+"): "+e.meaning);
+  const positionLabels={"Geçmiş":"Geçmişte","Şimdi":"Bugün","Yakın olasılık":"Yakın olasılıkta"};
+  const positionsText=entries.map(e=>(positionLabels[e.label]||e.label)+" "+displayName(e.card)+" ("+(e.orientation==="reversed"?"ters":"düz")+"): "+e.meaning);
   const descriptor=card=>((card.keywords||card.suit||card.name).split(",").map(x=>x.trim()).filter(Boolean).slice(0,2).join(" ve "));
   const futureCaution=last.orientation==="reversed"?"aceleci veya dağınık tepkilere karşı dikkatli olmanı istiyor.":"bu yönü kararlı ama ölçülü adımlarla ilerletmeni destekliyor.";
   const synthesis=isLove
-   ?first.card.name+" ile görünen geçmiş teması, bugün "+middle.card.name+" kartının işaret ettiği duygusal ihtiyaçla birleşiyor; "+last.card.name+" ise ilişkinin yönünde açık iletişim ve karşılıklı emeğin önemini hatırlatıyor."
+   ?displayName(first.card)+" ile görünen geçmiş teması, bugün "+displayName(middle.card)+" kartının işaret ettiği duygusal ihtiyaçla birleşiyor; "+displayName(last.card)+" ise ilişkinin yönünde açık iletişim ve karşılıklı emeğin önemini hatırlatıyor."
    :first.card.name+" kartının "+descriptor(first.card)+" teması, bugün "+displayName(middle.card)+" kartının "+descriptor(middle.card)+" alanında netleşiyor. Yakın olasılıktaki "+displayName(last.card)+" kartı "+futureCaution+" Önce bugünkü ihtiyacını netleştir, ardından sakin ve tutarlı bir adım seç.";
   return "Bu açılım "+focus+" odağında geçmişten bugüne uzanan çizgiyi ve yakın olasılığı ele alıyor. "+positionsText.join(" ")+" "+synthesis;
  }
