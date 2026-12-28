@@ -62,7 +62,7 @@ test("seven-card Tarot reading tells a deeper connected story and links the outc
   for (const label of ["Temel enerji:", "Geçmiş:", "Bilinçaltı etki:", "Engel:", "Dış etki:", "Öneri:", "Olası sonuç:"]) {
     assert.ok(reading.includes(label), "missing position: " + label);
   }
-  for (const name of ["İmparator", "Ermiş", "Ay", "Kule", "Kupalar On", "Denge", "Dünya"]) {
+  for (const name of ["İmparator", "Ermiş", "Ay", "Kule", "Kupa Onlusu", "Denge", "Dünya"]) {
     assert.ok(reading.includes(name), "missing card: " + name);
   }
   assert.match(reading, /Temel enerji kartı açılımın ana temasını kuruyor/);
