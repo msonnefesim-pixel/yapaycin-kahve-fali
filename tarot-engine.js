@@ -345,7 +345,7 @@ function reading(spread,topic){
   };
   return suitFocus[card.suit]?.[domain]||rankLine;
  }
- const topicSuitSeen=new Set();
+ let topicFocusAdded=false;
  const entries=spread.map((x,i)=>{
   const c=x.card||x,reversed=x.orientation==="reversed",orientation=reversed?"ters":"düz";
   let meaning=reversed?c.reversed:c.upright;
@@ -356,7 +356,7 @@ function reading(spread,topic){
    else if(c.arcana==="Büyük Arkana")meaning+=" Aşk hayatında bu tema, ilişkinin yönünü ve duygusal ihtiyaçlarını daha derinden değerlendirmeye çağırıyor.";
   }
   if(isLove&&c.arcana==="Büyük Arkana"){const majorOverride=loveMajorOverrides[c.name+"|"+orientation];if(majorOverride)meaning=majorOverride;else meaning+=" Aşk hayatında bu kart, duygusal ihtiyaçlarını ve ilişkinin yönünü dürüstçe gözden geçirmeni istiyor.";}
-  if(!isLove){const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";if(c.arcana==="Büyük Arkana")meaning+=" "+topicLine(c,domain);else if(c.suit&&!topicSuitSeen.has(c.suit)){meaning+=" "+topicLine(c,domain);topicSuitSeen.add(c.suit);}}
+  if(!isLove){const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";if(!topicFocusAdded){if(c.arcana==="Büyük Arkana"&&domain!=="life"){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}else if(c.arcana==="Küçük Arkana"&&c.suit){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}}}
   return {label:labels[i],card:c,orientation,meaning,role:isLove?(loveRoleText[labels[i]]||"Bu kart, ilişkinin önceki mesajına yeni bir ayrıntı ekliyor."):roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
  });
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
@@ -371,15 +371,29 @@ function reading(spread,topic){
  const dominant=dominantSuits.length===1?dominantSuits[0]:null;
  const descriptions=isLove?{Kupalar:"Duygusal yakınlık ve karşılıklı anlayış bu açılımın merkezinde.",Tılsımlar:"Güven, emek ve ilişkinin sağlam bir zemine oturması öne çıkıyor.",Kılıçlar:"Açık konuşmak ve yanlış anlaşılmaları gidermek ilişkinin seyrini etkileyebilir.",Değnekler:"Çekim, heyecan ve ilişkinin ilerlemesi için atılacak adımlar öne çıkıyor."}:{Kupalar:"Duygusal ihtiyaçlar ve yakın ilişkiler bu hikâyede ağırlık taşıyor.",Tılsımlar:"Maddi güven, emek ve sürdürülebilir düzen bu hikâyenin önemli parçası.",Kılıçlar:"Kararların, iletişimin ve zihinsel netliğin belirleyici olduğu görülüyor.",Değnekler:"Girişim, cesaret ve harekete geçme isteği öne çıkıyor."};
  if(dominant&&dominant[1]>=2)pattern+=" "+descriptions[dominant[0]];
- const transitions=spread.length===3?["Hikâyenin başlangıcında ","Bugüne gelindiğinde ","Buradan doğabilecek yakın ihtimal ise "]:["Açılımın ilk katmanında ","Bu çizgide ","Bir sonraki halkada ","Dikkat çeken başka bir etki de ","Kartların önerdiği tutum ","Bütün bunların ışığında ","Olası yön ise "];
- const paragraphs=entries.map((e,i)=>transitions[i%transitions.length]+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role);
  const first=entries[0],last=entries[entries.length-1],middle=entries[Math.floor(entries.length/2)];
+ const displayName=card=>{
+  if(!card.suit)return card.name;
+  const suits={"Değnekler":"Değnek","Kupalar":"Kupa","Kılıçlar":"Kılıç","Tılsımlar":"Tılsım"};
+  const ranks={"As":"Ası","İki":"İkilisi","Üç":"Üçlüsü","Dört":"Dörtlüsü","Beş":"Beşlisi","Altı":"Altılısı","Yedi":"Yedilisi","Sekiz":"Sekizlisi","Dokuz":"Dokuzlusu","On":"Onlusu","Uşak":"Uşağı","Şövalye":"Şövalyesi","Kraliçe":"Kraliçesi","Kral":"Kralı"};
+  const rank=card.name.slice(card.suit.length).trim();
+  return (suits[card.suit]||card.suit)+" "+(ranks[rank]||rank);
+ };
+ if(spread.length===3){
+  const positionsText=entries.map(e=>e.label+"de "+displayName(e.card)+" ("+(e.orientation==="reversed"?"ters":"düz")+"): "+e.meaning);
+  const descriptor=card=>((card.keywords||card.suit||card.name).split(",").map(x=>x.trim()).filter(Boolean).slice(0,2).join(" ve "));
+  const futureCaution=last.orientation==="reversed"?"aceleci veya dağınık tepkilere karşı dikkatli olmanı istiyor.":"bu yönü kararlı ama ölçülü adımlarla ilerletmeni destekliyor.";
+  const synthesis=isLove
+   ?first.card.name+" ile görünen geçmiş teması, bugün "+middle.card.name+" kartının işaret ettiği duygusal ihtiyaçla birleşiyor; "+last.card.name+" ise ilişkinin yönünde açık iletişim ve karşılıklı emeğin önemini hatırlatıyor."
+   :first.card.name+" kartının "+descriptor(first.card)+" teması, bugün "+displayName(middle.card)+" kartının "+descriptor(middle.card)+" alanında netleşiyor. Yakın olasılıktaki "+displayName(last.card)+" kartı "+futureCaution+" Önce bugünkü ihtiyacını netleştir, ardından sakin ve tutarlı bir adım seç.";
+  return "Bu açılım "+focus+" odağında geçmişten bugüne uzanan çizgiyi ve yakın olasılığı ele alıyor. "+positionsText.join(" ")+" "+synthesis;
+ }
+ const transitions=["Açılımın ilk katmanında ","Bu çizgide ","Bir sonraki halkada ","Dikkat çeken başka bir etki de ","Kartların önerdiği tutum ","Bütün bunların ışığında ","Olası yön ise "];
+ const paragraphs=entries.map((e,i)=>transitions[i%transitions.length]+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role);
  const synthesis=isLove
  ?" Bu açılımda "+first.card.name+" ile görünen başlangıç meselesi, "+middle.card.name+" kartının anlattığı bugünkü tutumdan geçerek "+last.card.name+" kartının gösterdiği ilişki ihtimaline bağlanıyor. Buradaki kilit nokta, duygular kadar açık iletişime ve karşılıklı emeğe de yer vermek."
- :spread.length===3
- ?" Bu üç kart birlikte okunduğunda, "+first.card.name+" ile açılan konu "+last.card.name+" kartının gösterdiği ihtimale doğru ilerliyor; şimdiki kartın mesajı da bu geçişte nasıl davranabileceğini hatırlatıyor."
  :" Kartların ortak mesajı, başlangıçtaki temanın süreç içinde dönüşebileceği; özellikle "+last.card.name+" kartının gösterdiği yönün bugünkü seçimlerinden etkileneceği.";
- return "Bu açılım "+focus+" odağında, kartların birbirini tamamladığı sembolik bir hikâye anlatıyor; her kart bir sonrakine anlam katıyor. "+paragraphs.join(" ")+ " "+pattern+synthesis;
+ return "Bu açılım "+focus+" odağında, kartların birbirini tamamladığı sembolik bir hikâye anlatıyor. "+paragraphs.join(" ")+ " "+pattern+synthesis;
 }
 root.YaPaYCiNTarot=Object.freeze({cards:Object.freeze(cards),draw,reading,positions:Object.freeze(positions)});
 })(typeof globalThis!=="undefined"?globalThis:window);
