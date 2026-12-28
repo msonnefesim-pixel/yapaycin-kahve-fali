@@ -157,9 +157,18 @@ body{padding:12px 12px 40px}
 }
 @media(min-width:520px){.top-navigation{max-width:560px}.premium-entry{min-height:70px}.premium-entry strong{font-size:12px}.premium-entry small{font-size:10px}}
 
+
+/* Yerel kullanıcı profili */
+.profile-gate{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:22px;background:rgba(9,5,20,.96);backdrop-filter:blur(12px)}
+.profile-gate[hidden]{display:none}.profile-card{width:min(100%,440px);padding:25px 20px;border:1px solid #9b7ac0;border-radius:22px;background:linear-gradient(145deg,#39205e,#1b1032);box-shadow:0 20px 60px #000b;text-align:left}.profile-card h2{color:var(--gold);font-size:23px;letter-spacing:0;margin:0 0 8px}.profile-card p{color:var(--muted);font-size:14px;line-height:1.6}.profile-card label{display:block;margin:14px 0 6px;color:#f7d99a;font-size:13px;font-weight:800}.profile-card input{width:100%;padding:13px;border:1px solid #8a6aad;border-radius:11px;background:#100b20;color:#fff;font:16px inherit}.profile-choices{display:grid;grid-template-columns:1fr 1fr;gap:9px}.profile-choice{padding:12px;border:1px solid #8a6aad;border-radius:11px;background:#251634;color:#fff;font-weight:800}.profile-choice[aria-pressed="true"]{background:#e8c778;color:#27163e;border-color:#f6d78c}.profile-save{width:100%;margin-top:18px;padding:14px;border:0;border-radius:12px;background:var(--gold);color:#27163e;font-weight:900}.profile-box{margin:0 auto 14px;padding:18px;border:1px solid #9b7ac0;border-radius:18px;background:linear-gradient(135deg,#39205e,#211238);text-align:left}.profile-box h3{color:var(--gold);font-size:22px;margin:0 0 4px}.profile-box p{color:var(--muted);font-size:13px;margin:0 0 12px}.profile-history{display:grid;gap:8px;margin:10px 0}.profile-history-item{padding:10px 12px;border-radius:10px;background:#160d2d;border:1px solid #63458c;color:#f7efff;font-size:13px}.profile-delete{margin-top:10px;padding:10px 13px;border:1px solid #d77c8b;border-radius:10px;background:#4b1e34;color:#ffe6ec;font-weight:800}
 </style>
 </head>
 <body><main>
+<section class="profile-gate" id="profileGate" hidden aria-modal="true" role="dialog" aria-labelledby="profileGateTitle">
+ <div class="profile-card"><div style="font-size:34px">🧞‍♂️</div><h2 id="profileGateTitle">YaPaYCiN'e Hoş Geldin</h2><p>Seni tanımamız için yalnızca adını ve ilişki durumunu seçmen yeterli. Bu bilgiler ve fal geçmişin sadece bu cihazda saklanır.</p>
+ <label for="profileNameInput">Adın</label><input id="profileNameInput" maxlength="40" autocomplete="given-name" placeholder="Adını yaz">
+ <label>İlişki durumun</label><div class="profile-choices"><button type="button" class="profile-choice" data-relation="Bekâr" aria-pressed="true">Bekâr</button><button type="button" class="profile-choice" data-relation="Evli" aria-pressed="false">Evli</button></div>
+ <button type="button" class="profile-save" id="profileSave">Devam Et</button><p id="profileError" role="alert" hidden></p></div></section>
 <div class="top-navigation" aria-label="Uygulama bölümleri">
  <nav class="free-navigation" aria-label="Ücretsiz bölümler">
   <section class="fortune-hub" aria-label="Fal Dünyası">
@@ -194,6 +203,12 @@ body{padding:12px 12px 40px}
 <div class="genie" aria-hidden="true">🧞‍♂️</div><h1>YaPaYCiN</h1><h2>TAROT &amp; NUMEROLOJİ</h2>
 <p class="tagline">Kartların ve sayıların rehberliğinde kendini keşfet.</p>
 <section class="dashboard-view" id="dashboardView">
+ <section class="profile-box" id="localProfileBox">
+ <h3 id="profileGreeting">Merhaba 🌿</h3><p>Fal geçmişin bu cihazda saklanır.</p>
+ <div class="profile-history" id="profileHistoryList"><div class="profile-history-item">Henüz kayıtlı falın yok.</div></div>
+ <button type="button" class="profile-delete" id="deleteLocalProfile">Hesabımı Sil</button>
+ </section>
+
  <section class="home-promo"><div class="home-promo-stars">✦　☾　✧</div><span>YAPAYCIN · KENDİNE AYIRDIĞIN ZAMAN</span><h3>Bugün hangi hikâyeyi keşfedeceksin?</h3><p>Kartların, sayıların ve küçük sürprizlerin dünyasına hoş geldin.</p></section>
  <section class="tarot-panel daily-tarot-panel"><div class="tarot-section-title">🌙 Günün Kartı</div><p class="tarot-help">Türkiye saatine göre her gün bir kez ücretsiz kart çekebilirsin.</p><button type="button" class="tarot-primary" id="drawDailyTarot">Bugünün kartını çek</button><div id="dailyTarotResult" class="tarot-reading" hidden aria-live="polite"></div></section>
 </section>
@@ -1078,4 +1093,25 @@ document.addEventListener("click",event=>{if(!event.target.closest(".fortune-hub
 
 })();
 </script>
+
+<script>
+(()=>{"use strict";
+ const PROFILE_KEY="yapaycinLocalProfileV1";
+ const HISTORY_KEYS=["yapaycin-fal-memory-v1","yapaycinTarotHistoryV1"];
+ const gate=document.getElementById("profileGate"),nameInput=document.getElementById("profileNameInput");
+ let relation="Bekâr";
+ function getProfile(){try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");return p&&typeof p.name==="string"&&["Bekâr","Evli"].includes(p.relation)?p:null;}catch{return null;}}
+ function showGate(){gate.hidden=false;document.getElementById("profileError").hidden=true;nameInput.value=getProfile()?.name||"";}
+ document.querySelectorAll(".profile-choice").forEach(b=>b.addEventListener("click",()=>{relation=b.dataset.relation;document.querySelectorAll(".profile-choice").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
+ document.getElementById("profileSave").addEventListener("click",()=>{const name=nameInput.value.trim();if(!name){const e=document.getElementById("profileError");e.textContent="Lütfen adını yaz.";e.hidden=false;return;}try{localStorage.setItem(PROFILE_KEY,JSON.stringify({name,relation,updatedAt:new Date().toISOString()}));gate.hidden=true;renderProfile();}catch{const e=document.getElementById("profileError");e.textContent="Cihazında kayıt alanı açılamadı. Tarayıcı depolama ayarlarını kontrol et.";e.hidden=false;}});
+ function getLocalHistory(){const items=[];try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[0])||"[]");if(Array.isArray(raw))raw.forEach(x=>items.push({title:x.kind==="personal"?"Kişiye Özel Fal":"Fal",date:x.createdAt,text:x.reading||""}));}catch{}
+ try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[1])||"[]");if(Array.isArray(raw))raw.forEach(x=>items.push({title:"Tarot Açılımı",date:x.date||x.createdAt,text:x.reading||x.text||""}));}catch{}
+ return items.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,8);}
+ function renderProfile(){const p=getProfile();if(!p){showGate();return;}document.getElementById("profileGreeting").textContent="Merhaba, "+p.name+" 🌿";const list=document.getElementById("profileHistoryList");list.replaceChildren();const items=getLocalHistory();if(!items.length){const empty=document.createElement("div");empty.className="profile-history-item";empty.textContent="Henüz kayıtlı falın yok. Baktırdığın fallar burada görünecek.";list.append(empty);return;}items.forEach(item=>{const row=document.createElement("div");row.className="profile-history-item";const date=item.date?new Date(item.date).toLocaleString("tr-TR",{day:"2-digit",month:"short",year:"numeric"}):"";const excerpt=String(item.text).slice(0,105);row.textContent=item.title+(date?" · "+date:"")+(excerpt?" — "+excerpt:"");list.append(row);});}
+ document.getElementById("deleteLocalProfile").addEventListener("click",()=>{if(!confirm("Adın, ilişki tercihin ve bu cihazda saklanan fal geçmişin silinsin mi? Bu işlem geri alınamaz."))return;try{localStorage.removeItem(PROFILE_KEY);HISTORY_KEYS.forEach(k=>localStorage.removeItem(k));localStorage.removeItem("yapaycinPersonalHistoryV1");renderProfile();}catch{alert("Yerel veriler silinirken bir sorun oluştu.");}});
+ window.addEventListener("storage",renderProfile);
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderProfile,{once:true});else renderProfile();
+})();
+</script>
+
 </body></html>
