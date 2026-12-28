@@ -17,10 +17,10 @@ test("fortune generation is local-only and the Worker exposes quota endpoints on
   assert.match(worker, /Fal üretimi yalnızca uygulamanın cihaz içi motorunda yapılır/);
   assert.match(html, /YaPaYCiNFalMemory\.makeOfflineReading\(files,fingerprints,photoTypes\)/);
   assert.match(html, /YaPaYCiNFalMemory\.makePersonalOfflineReading\(personalFiles,personalFingerprints,personalPhotoTypes\)/);
-  // Quota endpoints are exposed by the Worker; fortune generation remains local.
-  assert.match(worker, /url\\.pathname === "\\/quota\\/reserve"/);
-  assert.match(worker, /url\\.pathname === "\\/quota\\/release"/);
-  assert.match(worker, /url\\.pathname === "\\/quota\\/check"/);
+  // Quota endpoints are enforced by the Worker; the HTML fortune flow is local.
+  assert.ok(worker.includes('url.pathname === "/quota/check"'));
+  assert.ok(worker.includes('url.pathname === "/quota/reserve"'));
+  assert.ok(worker.includes('url.pathname === "/quota/release"'));
   const personalStart = html.indexOf("personalRead.onclick=async()=>{");
   const personalEnd = html.indexOf("if('serviceWorker'in navigator)", personalStart);
   const personalHandler = html.slice(personalStart, personalEnd);
