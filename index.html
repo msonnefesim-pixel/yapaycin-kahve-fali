@@ -212,7 +212,7 @@ body{padding:12px 12px 40px}
   
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y209">Y209</span>
+  <span class="version" aria-label="Uygulama sürümü Y210">Y210</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
  </nav>
@@ -576,7 +576,7 @@ async function scheduleFortuneNotification(){if(notificationPermission!==true||!
 function displayFortuneResult(data,fingerprints,kind="standard"){
  const isPersonal=kind==="personal",targetReading=isPersonal?document.querySelector("#personalReading"):reading,targetResult=isPersonal?document.querySelector("#personalResult"):result,targetMessage=isPersonal?personalMessage:message;
  if(!data||!data.reading){targetMessage.textContent='Fal sonucu okunamadı.';return false;}
- if(Array.isArray(fingerprints)&&fingerprints.length>=3)YaPaYCiNFalMemory.save(fingerprints,data,isPersonal?"personal":"standard");
+ if(Array.isArray(fingerprints)&&fingerprints.length>=3)YaPaYCiNFalMemory.save(fingerprints,data,isPersonal?"personal":"standard");window.dispatchEvent(new Event("yapaycin:history-updated"));
  targetResult.hidden=false;
  if(!data.__translated){currentFortuneOriginal={...data};currentFortuneSourceLanguage="tr";currentFortuneCacheKey="current-"+Date.now();}
  targetReading.replaceChildren();
@@ -1121,18 +1121,36 @@ document.addEventListener("click",event=>{if(!event.target.closest(".fortune-hub
  function showGate(){gate.hidden=false;document.getElementById("localProfileBox").hidden=true;document.getElementById("profileError").hidden=true;nameInput.value=getProfile()?.name||"";}
  document.querySelectorAll(".profile-choice").forEach(b=>b.addEventListener("click",()=>{relation=b.dataset.relation;document.querySelectorAll(".profile-choice").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
  document.getElementById("profileSave").addEventListener("click",()=>{const name=nameInput.value.trim();if(!name){const e=document.getElementById("profileError");e.textContent="Lütfen adını yaz.";e.hidden=false;return;}try{localStorage.setItem(PROFILE_KEY,JSON.stringify({name,relation,updatedAt:new Date().toISOString()}));gate.hidden=true;renderProfile();}catch{const e=document.getElementById("profileError");e.textContent="Cihazında kayıt alanı açılamadı. Tarayıcı depolama ayarlarını kontrol et.";e.hidden=false;}});
- function getLocalHistory(){const items=[];try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[0])||"[]");if(Array.isArray(raw))raw.forEach(x=>items.push({title:x.kind==="personal"?"Kişiye Özel Fal":"Fal",date:x.createdAt,text:x.reading||""}));}catch{}
+ function getLocalHistory(){const items=[];try{const saved=window.YaPaYCiNFalMemory?.getHistory?.("all");if(Array.isArray(saved))saved.forEach(x=>items.push({title:x.kind==="personal"?"Kişiye Özel Fal":"Fal",date:x.createdAt,text:x.reading||""}));}catch{}
+ if(!items.length){try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[0])||"[]");if(Array.isArray(raw))raw.forEach(x=>items.push({title:x.kind==="personal"?"Kişiye Özel Fal":"Fal",date:x.createdAt,text:x.reading||""}));}catch{}}
  try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[1])||"[]");if(Array.isArray(raw))raw.forEach(x=>items.push({title:"Tarot Açılımı",date:x.date||x.createdAt,text:x.reading||x.text||""}));}catch{}
  return items.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,8);}
  function renderProfile(){const p=getProfile();if(!p){showGate();return;}const menu=document.getElementById("localProfileBox");menu.hidden=false;document.getElementById("profileGreeting").textContent=p.name;const list=document.getElementById("profileHistoryList");list.replaceChildren();const items=getLocalHistory();if(!items.length){const empty=document.createElement("div");empty.className="profile-history-item";empty.textContent="Henüz kayıtlı falın yok. Baktırdığın fallar burada görünecek.";list.append(empty);return;}items.forEach(item=>{const row=document.createElement("div");row.className="profile-history-item";const date=item.date?new Date(item.date).toLocaleString("tr-TR",{day:"2-digit",month:"short",year:"numeric"}):"";const excerpt=String(item.text).slice(0,105);row.textContent=item.title+(date?" · "+date:"")+(excerpt?" — "+excerpt:"");list.append(row);});}
  document.getElementById("deleteLocalProfile").addEventListener("click",()=>{if(!confirm("Adın, ilişki tercihin ve bu cihazda saklanan fal geçmişin silinsin mi? Bu işlem geri alınamaz."))return;try{localStorage.removeItem(PROFILE_KEY);HISTORY_KEYS.forEach(k=>localStorage.removeItem(k));localStorage.removeItem("yapaycinPersonalHistoryV1");document.getElementById("localProfileBox").open=false;renderProfile();}catch{alert("Yerel veriler silinirken bir sorun oluştu.");}});
  window.addEventListener("storage",renderProfile);
+ window.addEventListener("yapaycin:history-updated",renderProfile);
+ document.getElementById("localProfileBox").addEventListener("toggle",()=>{if(document.getElementById("localProfileBox").open)renderProfile();});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",renderProfile,{once:true});else renderProfile();
 })();
 </script>
 
 <script>
-// Mobil metin alanlarinda kayitli kart/adres/sifre otomatik doldurma onerilerini kapat.
-document.querySelectorAll('input[type="text"], textarea').forEach(el=>{el.setAttribute("autocomplete","off");el.setAttribute("autocorrect","off");el.setAttribute("spellcheck","false");});
+// Uygulamanin tum ekranlarinda kayitli kart/adres/anahtar onerilerini kapat.
+(function(){
+ const excluded=new Set(["hidden","file","checkbox","radio","button","submit","reset","image","color","range"]);
+ function disableSuggestions(root){
+  const fields=[];
+  if(root.matches?.("input,textarea,select"))fields.push(root);
+  root.querySelectorAll?.("input,textarea,select").forEach(el=>fields.push(el));
+  fields.forEach(el=>{
+   if(el.tagName==="INPUT"&&excluded.has((el.type||"text").toLowerCase()))return;
+   el.setAttribute("autocomplete","off");el.setAttribute("autocorrect","off");el.setAttribute("autocapitalize","off");el.setAttribute("spellcheck","false");
+   el.setAttribute("data-lpignore","true");el.setAttribute("data-1p-ignore","true");
+  });
+ }
+ disableSuggestions(document);
+ new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1)disableSuggestions(node);}))).observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener("focusin",event=>{if(event.target.matches?.("input,textarea,select"))disableSuggestions(event.target);},true);
+})();
 </script>
 </body></html>
