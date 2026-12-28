@@ -54,3 +54,15 @@ test("quota Durable Object keeps its existing class name and namespace migration
   assert.match(wrangler, /class_name = "FortuneJob"/);
   assert.match(wrangler, /tag = "v1"/);
 });
+
+
+test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbellek sürümü kullanılır", () => {
+  const nature = read("nature-room.html");
+  const worker = read("sw.js");
+  assert.match(nature, /<span class="version">D005<\/span>/);
+  assert.match(nature, /selected\.map\(c=>c\[2\]\)/);
+  assert.match(nature, /selected\[2\]\[4\]/);
+  assert.doesNotMatch(nature, /Kartların ortak çağrısı, acele etmeden netleşmen/);
+  assert.match(worker, /yapaycin-web-v190/);
+  assert.match(worker, /nature-room\.html\?v=D005/);
+});
