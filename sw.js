@@ -1,4 +1,4 @@
-const CACHE='yapaycin-web-v221';
+const CACHE='yapaycin-web-v220';
 const TAROT_ASSETS=[
   ...Array.from({length:22},(_,i)=>'./tarot-assets/ar'+String(i).padStart(2,'0')+'.jpg'),
   ...['wa','cu','sw','pe'].flatMap(suit=>Array.from({length:14},(_,i)=>'./tarot-assets/'+suit+String(i+1).padStart(2,'0')+'.jpg')),
