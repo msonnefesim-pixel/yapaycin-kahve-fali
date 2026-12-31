@@ -7,19 +7,27 @@ const page = fs.readFileSync(path.join(__dirname, '..', 'kalp-uyumu.html'), 'utf
 const home = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 
-test('Kalp Uyumu tek parça anlatı üretir ve yerel numeroloji motorunu kullanır', () => {
+test('Kalp Uyumu tek, okunabilir anlatı üretir ve yerel numeroloji motorunu kullanır', () => {
   assert.match(page, /function buildNarrative/);
   assert.match(page, /id="fullStory"/);
   assert.doesNotMatch(page, /id="resultCards"|id="strength"|id="balance"|id="questionCard"/);
   assert.match(page, /YaPaYCiNNumerology\.compatibility\(firstDate,secondDate\)/);
   assert.match(page, /function questionInsight/);
+  assert.match(page, /function normalizeQuestion/);
+  assert.match(page, /pair\.summary/);
+  assert.match(page, /pair\.strength/);
+  assert.match(page, /pair\.balance/);
+  assert.match(page, /paragraphs\.join\("\\n\\n"\)/);
+  assert.doesNotMatch(page, /Biri daha hızlı konuşup sonuca ulaşmak isterken/);
+});
+
+test('Kalp Uyumu ilişki türü seçimi olmadan tek anlatım motoru kullanır', () => {
   assert.doesNotMatch(page, /id="relationship"|relationshipFrames|relationText|profiles=/);
+  assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight/);
   assert.match(page, /buildNarrative\(firstName,secondName,pair,question\)/);
-  assert.match(page, /Birbirinizi daha iyi anlamak için şu soruyla başlayabilirsiniz/);
-  assert.match(page, /Merak ettiğiniz soru/);
-  assert.match(page, /nameGenitive/);
-  assert.match(page, /fullStory/);
-  assert.match(page, /score/);
+  assert.match(page, /Sorduğunuz konuya gelirsek/);
+  assert.match(page, /Evet, anlaşmanız/);
+  assert.match(page, /Numeroloji iki kişinin gerçek duygularını/);
 });
 
 test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
@@ -29,11 +37,11 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y224">Y224</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y225">Y225</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K011/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K012/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -48,14 +56,7 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y224 tek çatı altında ilişki türü seçmeden iki kişinin temalarını ve özel soruyu birleştirir', () => {
-  for (const theme of ['emotion', 'talk', 'trust', 'goal', 'rhythm']) assert.match(page, new RegExp(theme));
-  assert.match(page, /function buildNarrative/);
-  assert.match(page, /function questionInsight/);
-  assert.match(page, /function nameGenitive/);
-  assert.match(page, /if\(question\)paragraphs\.push/);
-  assert.match(page, /paragraphs\.join/);
-  assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight|relationshipFrames|relationText/);
-  assert.doesNotMatch(page, /id="relationship"/);
-  assert.match(page, /lastReport=/);
+test('Y225 uygulama sürümü ve önbellek sürümü günceldir', () => {
+  assert.match(page, /<span class="version">K012<\/span>/);
+  assert.match(sw, /yapaycin-web-v209/);
 });
