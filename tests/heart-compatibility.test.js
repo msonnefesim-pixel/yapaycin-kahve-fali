@@ -27,7 +27,7 @@ test('Kalp Uyumu ilişki türü seçimi olmadan tek anlatım motoru kullanır', 
   assert.match(page, /buildNarrative\(firstName,secondName,pair,question\)/);
   assert.match(page, /Sorduğunuz konuya gelirsek/);
   assert.match(page, /Evet, anlaşmanız/);
-  assert.match(page, /Numeroloji iki kişinin gerçek duygularını/);
+  assert.match(page, /Numeroloji gerçek duyguları/);
 });
 
 test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
@@ -58,7 +58,7 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
 
 test('Y227 uygulama sürümü ve önbellek sürümü günceldir', () => {
   assert.match(page, /<span class="version">K014<\/span>/);
-  assert.match(sw, /yapaycin-web-v210/);
+  assert.match(sw, /yapaycin-web-v211/);
 });
 
 test('Y227 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
