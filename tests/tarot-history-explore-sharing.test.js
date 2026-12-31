@@ -22,8 +22,8 @@ test('Tarot geçmişi eski ve yeni kayıt biçimlerini güvenli açar', () => {
   assert.match(tarot, /reading\.scrollIntoView/);
 });
 
-test('Y233 sürüm ve servis çalışanı önbelleği güncellendi', () => {
-  assert.match(index, /Y233/);
+test('Y234 sürüm ve servis çalışanı önbelleği güncellendi', () => {
+  assert.match(index, /Y234/);
   assert.match(tarot, /Y221/);
   assert.match(sw, /yapaycin-web-v221/);
   assert.match(sw, /nature-room\.html\?v=D007/);
@@ -32,11 +32,11 @@ test('Y233 sürüm ve servis çalışanı önbelleği güncellendi', () => {
 });
 
 test('Tarot ve numeroloji sonuçları oluşunca e-posta/paylaşım düğmeleri görünür', () => {
-  assert.match(index, /#tarotResultActions["']).hidden=false/);
-  assert.match(index, /#numerologyResultActions["']).hidden=false/);
-  assert.match(index, /#numerologyResultActions["']).hidden=true/);
-  assert.match(index, /#emailTarotReading["']).addEventListener/);
-  assert.match(index, /#shareTarotReading["']).addEventListener/);
-  assert.match(index, /#emailNumerology["']).addEventListener/);
-  assert.match(index, /#shareNumerology["']).addEventListener/);
+  assert.ok(index.includes('querySelector("#tarotResultActions").hidden=false'));
+  assert.ok(index.includes('querySelector("#numerologyResultActions").hidden=false'));
+  assert.ok(index.includes('querySelector("#numerologyResultActions").hidden=true'));
+  assert.ok(index.includes('querySelector("#emailTarotReading").addEventListener'));
+  assert.ok(index.includes('querySelector("#shareTarotReading").addEventListener'));
+  assert.ok(index.includes('querySelector("#emailNumerology").addEventListener'));
+  assert.ok(index.includes('querySelector("#shareNumerology").addEventListener'));
 });
