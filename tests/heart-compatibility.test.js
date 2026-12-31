@@ -16,7 +16,7 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /Kalp uyum haritamızı çıkar/);
   assert.match(page, /function coupleLens/);
   assert.match(page, /const relationshipFrames=/);
-  assert.match(page, /mahremiyet ve aile sınırlarınızda/);
+  assert.match(page, /kişisel alan ve iletişim konusunda/);
   assert.match(page, /buluşma ve iletişim ritminizde/);
   assert.match(page, /let lastReport=""/);
   assert.match(page, /\$\("calculate"\)\.addEventListener\("click",render\)/);
@@ -25,7 +25,7 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /function strengthInsight/);
   assert.match(page, /function balanceInsight/);
   assert.match(page, /function questionInsight/);
-  assert.match(page, /relationFocus/);
+  assert.match(page, /function nameGenitive/);
   assert.match(page, /numberThemes/);
   assert.match(page, /scoreLines/);
   assert.match(page, /const insights=/);
@@ -64,12 +64,12 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
 
 test('Y221 Kalp Uyumu raporunun her bölümü iki kişinin sayı temalarını ve ilişki türünü kullanır', () => {
   for (const theme of ['emotion', 'talk', 'trust', 'goal', 'rhythm']) assert.match(page, new RegExp(theme));
-  assert.match(page, /firstName\+"’in "\+a\.emotion/);
-  assert.match(page, /secondName\+"’in "\+b\.emotion/);
+  assert.match(page, /nameGenitive\(firstName\)/);
+  assert.match(page, /nameGenitive\(secondName\)/);
   assert.match(page, /function coupleLens/);
   assert.match(page, /function strengthInsight/);
   assert.match(page, /function balanceInsight/);
   assert.match(page, /function questionInsight/);
-  assert.match(page, /relationFocus/);
+  assert.match(page, /function nameGenitive/);
   assert.match(page, /lastReport=/);
 });
