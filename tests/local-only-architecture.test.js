@@ -74,3 +74,18 @@ test("Doğa Rehberi ortak dayanıklılık temasını yalnızca üç kartta da va
   assert.match(nature, /Bu üçlü, sabır ve sadeleşmeyi aynı eksende buluşturuyor\./);
   assert.doesNotMatch(nature, /Son kartın önerisi: "\+lastGuidance/);
 });
+
+
+test("Fal geçmişi Türkçe yerel tarihleri doğru çözer ve Tarot açılım sayısını kaydeder", () => {
+  const html = read("index.html");
+  const tarot = read("tarot-room.html");
+  const worker = read("sw.js");
+  assert.match(html, /function parseHistoryDate\\(value\\)/);
+  assert.match(html, /parsed\\?\.toLocaleString/);
+  assert.doesNotMatch(html, /new Date\\(item\.date\\)\.toLocaleString/);
+  assert.match(html, /Tarot Açılımı · /);
+  assert.match(tarot, /createdAt:now\.toISOString\(\)/);
+  assert.match(tarot, /date:now\.toLocaleString\("tr-TR"\)/);
+  assert.match(worker, /yapaycin-web-v217/);
+  assert.match(worker, /tarot-room\.html\?v=Y220/);
+});
