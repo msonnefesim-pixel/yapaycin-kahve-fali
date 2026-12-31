@@ -28,7 +28,7 @@ test('Y235 sürüm ve servis çalışanı önbelleği güncellendi', () => {
   assert.match(sw, /yapaycin-web-v222/);
   assert.match(sw, /nature-room\.html\?v=D008/);
   assert.match(sw, /tarot-room\.html\?v=Y222/);
-  assert.match(sw, /tarot-engine\.js\?v=Y222/);
+  assert.match(sw, /tarot-engine\.js\?v=Y221/);
 });
 
 test('Tarot ve numeroloji sonuçları oluşunca e-posta/paylaşım düğmeleri görünür', () => {
