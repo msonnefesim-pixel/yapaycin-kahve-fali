@@ -4,7 +4,7 @@ const TAROT_ASSETS=[
   ...['wa','cu','sw','pe'].flatMap(suit=>Array.from({length:14},(_,i)=>'./tarot-assets/'+suit+String(i+1).padStart(2,'0')+'.jpg')),
   './tarot-assets/back.jpg'
 ];
-const FILES=['./','./index.html','./fortune-memory.js?v=Y202','./local-fortune-engine.js?v=Y183','./games.js?v=5','./tarot-engine.js?v=Y218','./numerology-engine.js?v=3','./fortune-extra-engine.js?v=8','./secret-room.html','./tarot-room.html?v=Y219','./nature-room.html?v=D006','./kalp-uyumu.html?v=K015','./secret-seal-engine.js?v=15','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
+const FILES=['./','./index.html','./fortune-memory.js?v=Y202','./local-fortune-engine.js?v=Y183','./games.js?v=5','./tarot-engine.js?v=Y219','./numerology-engine.js?v=3','./fortune-extra-engine.js?v=8','./secret-room.html','./tarot-room.html?v=Y219','./nature-room.html?v=D006','./kalp-uyumu.html?v=K015','./secret-seal-engine.js?v=15','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll([...FILES,...TAROT_ASSETS])).then(()=>self.skipWaiting()));
 });
