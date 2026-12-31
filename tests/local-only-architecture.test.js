@@ -63,6 +63,6 @@ test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbel
   assert.match(nature, /selected\.map\(c=>c\[2\]\)/);
   assert.match(nature, /selected\[2\]\[4\]/);
   assert.doesNotMatch(nature, /Kartların ortak çağrısı, acele etmeden netleşmen/);
-  assert.match(worker, /yapaycin-web-v199/);
+  assert.match(worker, /yapaycin-web-v200/);
   assert.match(worker, /nature-room\.html\?v=D005/);
 });
