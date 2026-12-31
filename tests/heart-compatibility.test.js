@@ -38,7 +38,7 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.match(home, /Uygulama sürümü Y218">Y218<\\/span>/);
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y218">Y218</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
