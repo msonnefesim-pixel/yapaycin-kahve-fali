@@ -332,7 +332,13 @@ function reading(spread,topic){
   "Dünya":{money:"Uzun süredir yürüttüğün maddi bir plan sonuçlanma aşamasına gelebilir; tamamlanan işi değerlendirip sonraki hedefi gerçekçi kur.",work:"Bir proje veya mesleki aşama kapanışa yaklaşabilir; emeğini görünür kıl ve yeni hedefe geçmeden eksikleri tamamla.",life:"Bir dönemi bütünlüklü biçimde kapatma ve kazanımlarını fark etme zamanı; tamamlanmayı yeni bir başlangıca dönüştür."},
   "Asılan Adam":{money:"Maddi bir konuda beklemek sana yeni bakış kazandırabilir; fakat sonuç vermeyen ertelemeyi sürdürmek yerine seçenekleri yeniden değerlendir.",work:"İş hayatında askıda kalan bir karar varsa, beklemenin neyi değiştireceğini sorgula; gerekiyorsa yaklaşımını yenile.",life:"Hayatında duraklama hissi varsa bunu farklı açıdan bakmak için kullan; sırf alışkanlık yüzünden beklemeye devam etme."}
  };
- function topicLine(card,domain){
+ function topicLine(card,domain,orientation){
+  const special={
+   "İmparator|reversed":"İmparator (ters) burada kontrolü tek elde tutmanın yükünü hatırlatıyor; sınırını korurken esnekliği ve görev paylaşımını dene.",
+   "Mahkeme|upright":"Bu aşama geçmişten kalan dersi netleştirip yeni bir sayfa açmanı istiyor; yargılamadan değerlendir.",
+   "Tılsımlar Yedi|reversed":"Acele sonuç beklemek yerine adımlarının sırasını kontrol et; sabırla kurulan düzen kalıcı olur."
+  };
+  if(special[card.name+"|"+orientation])return special[card.name+"|"+orientation];
   if(card.arcana==="Büyük Arkana"){
    if(majorTopicLines[card.name])return majorTopicLines[card.name][domain];
    const key=(card.keywords||"").split(",")[0];
@@ -340,7 +346,7 @@ function reading(spread,topic){
     ? card.name+" kartının "+key+" teması, para kararlarında gerçekleri ve kaynaklarını yeniden değerlendirmeni istiyor; büyük adımları somut hesapla destekle."
     : domain==="work"
     ? card.name+" kartının "+key+" vurgusu, iş hedeflerini ve sorumluluklarını yeniden ele almanı istiyor; güçlü yanını belirgin bir adıma dönüştür."
-    : card.name+" kartının "+key+" mesajı, günlük hayatında hangi alışkanlığın sana iyi geldiğini ve hangisinin değişmesi gerektiğini fark etmene yardım ediyor.";
+    : card.name+" kartının "+key+" mesajı, günlük yaşamındaki seçimleri ve alışkanlıkları yeniden değerlendirmeni istiyor.";
   }
   const rankIndex=Math.max(0,Math.min(13,(card.number||1)-1));
   const rankLine=minorTopicLines[domain][rankIndex];
@@ -353,6 +359,8 @@ function reading(spread,topic){
   return suitFocus[card.suit]?.[domain]||rankLine;
  }
  const topicSuitSeen=new Set();
+ const usedPhrases=[];
+ const uniquePhrase=(phrase,fallback)=>{if(!usedPhrases.includes(phrase)){usedPhrases.push(phrase);return phrase;}return fallback;};
  let topicFocusAdded=false;
  const entries=spread.map((x,i)=>{
   const c=x.card||x,reversed=x.orientation==="reversed",orientation=reversed?"ters":"düz";
@@ -364,8 +372,10 @@ function reading(spread,topic){
    else if(c.arcana==="Büyük Arkana")meaning+=" Aşk hayatında bu tema, ilişkinin yönünü ve duygusal ihtiyaçlarını daha derinden değerlendirmeye çağırıyor.";
   }
   if(isLove&&c.arcana==="Büyük Arkana"){const majorOverride=loveMajorOverrides[c.name+"|"+orientation];if(majorOverride)meaning=majorOverride;else meaning+=" Aşk hayatında bu kart, duygusal ihtiyaçlarını ve ilişkinin yönünü dürüstçe gözden geçirmeni istiyor.";}
-  if(!isLove){const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";if(spread.length===3){if(!topicFocusAdded){if(c.arcana==="Büyük Arkana"&&domain!=="life"){meaning+=" "+topicLine(c,domain,x.orientation);topicFocusAdded=true;}else if(c.arcana==="Küçük Arkana"&&c.suit){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}}}else if(c.arcana==="Büyük Arkana")meaning+=" "+topicLine(c,domain);else if(c.suit&&(!topicSuitSeen.has(c.suit)||(c.name==="Tılsımlar Yedi"&&x.orientation==="reversed"))){meaning+=" "+topicLine(c,domain,x.orientation);topicSuitSeen.add(c.suit);}}
-  return {label:labels[i],card:c,orientation,meaning,role:isLove?(loveRoleText[labels[i]]||"Bu kart, ilişkinin önceki mesajına yeni bir ayrıntı ekliyor."):roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
+  if(!isLove){const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";if(spread.length===3){if(!topicFocusAdded){if(c.arcana==="Büyük Arkana"&&domain!=="life"){meaning+=" "+topicLine(c,domain,x.orientation);topicFocusAdded=true;}else if(c.arcana==="Küçük Arkana"&&c.suit){meaning+=" "+topicLine(c,domain,x.orientation);topicFocusAdded=true;}}}else if(c.arcana==="Büyük Arkana")meaning+=" "+topicLine(c,domain);else if(c.suit&&(!topicSuitSeen.has(c.suit)||(c.name==="Tılsımlar Yedi"&&x.orientation==="reversed"))){meaning+=" "+topicLine(c,domain,x.orientation);topicSuitSeen.add(c.suit);}}
+  const baseRole=isLove?(loveRoleText[labels[i]]||displayName(c)+" kartı ilişkinin bu yönüne başka bir açıdan bakmanı istiyor."):roleText[labels[i]]||displayName(c)+" kartı konunun başka bir yönünü görünür kılıyor.";
+  const role=uniquePhrase(baseRole,displayName(c)+" kartı bu konuyu farklı bir açıdan değerlendirmene yardımcı oluyor.");
+  return {label:labels[i],card:c,orientation,meaning,role};
  });
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
  const counts={Kupalar:0,Tılsımlar:0,Kılıçlar:0,Değnekler:0};
@@ -380,13 +390,6 @@ function reading(spread,topic){
  const descriptions=isLove?{Kupalar:"Duygusal yakınlık ve karşılıklı anlayış bu açılımın merkezinde.",Tılsımlar:"Güven, emek ve ilişkinin sağlam bir zemine oturması öne çıkıyor.",Kılıçlar:"Açık konuşmak ve yanlış anlaşılmaları gidermek ilişkinin seyrini etkileyebilir.",Değnekler:"Çekim, heyecan ve ilişkinin ilerlemesi için atılacak adımlar öne çıkıyor."}:{Kupalar:"Duygusal ihtiyaçlar ve yakın ilişkiler bu hikâyede ağırlık taşıyor.",Tılsımlar:"Maddi güven, emek ve sürdürülebilir düzen bu hikâyenin önemli parçası.",Kılıçlar:"Kararların, iletişimin ve zihinsel netliğin belirleyici olduğu görülüyor.",Değnekler:"Girişim, cesaret ve harekete geçme isteği öne çıkıyor."};
  if(dominant&&dominant[1]>=2)pattern+=" "+descriptions[dominant[0]];
  const first=entries[0],last=entries[entries.length-1],middle=entries[Math.floor(entries.length/2)];
- const displayName=card=>{
-  if(!card.suit)return card.name;
-  const suits={"Değnekler":"Değnek","Kupalar":"Kupa","Kılıçlar":"Kılıç","Tılsımlar":"Tılsım"};
-  const ranks={"As":"Ası","İki":"İkilisi","Üç":"Üçlüsü","Dört":"Dörtlüsü","Beş":"Beşlisi","Altı":"Altılısı","Yedi":"Yedilisi","Sekiz":"Sekizlisi","Dokuz":"Dokuzlusu","On":"Onlusu","Uşak":"Uşağı","Şövalye":"Şövalyesi","Kraliçe":"Kraliçesi","Kral":"Kralı"};
-  const rank=card.name.slice(card.suit.length).trim();
-  return (suits[card.suit]||card.suit)+" "+(ranks[rank]||rank);
- };
  if(spread.length===3){
   const positionLabels={"Geçmiş":"Geçmişte","Şimdi":"Bugün","Yakın olasılık":"Yakın olasılıkta"};
   const positionsText=entries.map(e=>(positionLabels[e.label]||e.label)+" "+displayName(e.card)+" ("+(e.orientation==="ters"?"ters":"düz")+"): "+e.meaning);
@@ -404,14 +407,14 @@ function reading(spread,topic){
   const bridge=isLove
    ? "İlk kartın açtığı duygusal mesele, geçmiş etkisiyle bugüne taşınmış. Şimdiki durum kartı aranızdaki ihtiyacı görünür kılarken, öneri kartı bunu konuşma ve davranışla nasıl ele alabileceğini gösteriyor. Son kart ise ilişkinin alabileceği yönü anlatıyor; bu ihtimal iki tarafın da tutumuyla şekillenecek."
    : "İlk kartın "+themeOf(first.card)+" teması, geçmiş etkisi kartında bugüne taşınan deneyimle birleşiyor. Şimdiki durum kartı bugün hangi noktada olduğunu gösterirken, öneri kartı bu tabloyu değiştirebilecek en yararlı adımı işaret ediyor. Olası yön kartı ise bu adımın devamında belirebilecek ihtimali anlatıyor; sonuç bugünkü seçimlerinle şekillenebilir.";
-  return "Bu 5 kartlık açılım "+focus+" odağında konunun kök nedeninden başlayıp geçmiş etkisini, bugünkü durumu ve önündeki olası yönü birlikte ele alıyor.\n\n"+paragraphs.join("\n\n")"+\n\n"+bridge+"\n\nBugün tek bir soruya odaklan: Kontrolü bırakıp attığım bu adım gerçekten bana ne kazandırıyor?";
+  return "Bu 5 kartlık açılım "+focus+" odağında konunun kök nedeninden başlayıp geçmiş etkisini, bugünkü durumu ve önündeki olası yönü birlikte ele alıyor.\n\n"+paragraphs.join("\n\n")+"\n\n"+bridge+"\n\nBugün tek bir soruya odaklan: Kontrolü bırakıp attığım bu adım gerçekten bana ne kazandırıyor?";
  }
  if(spread.length===7){
   const paragraphs=entries.map(cardLine);
   const bridge=isLove
    ? "Temel enerji kartının anlattığı ihtiyaç, geçmiş deneyim ve dile getirilmeyen duygularla biçimlenmiş. Engel kartı ilişkinin zorlandığı yeri gösterirken, dış etki kartı çevresel koşulları hatırlatıyor. Öneri kartının işaret ettiği yaklaşım, son kartta görünen ihtimali etkileyebilir; bu sonuç iki tarafın seçimleriyle değişebilir."
    : "Temel enerji kartı açılımın ana temasını kuruyor; geçmiş ve bilinçaltı etkiler bu temanın nereden beslendiğini gösteriyor. Engel kartı ilerlemeyi zorlaştıran noktayı, dış etki kartı ise senin kontrolün dışındaki koşulları görünür kılıyor. Öneri kartı bu tablo karşısında atılabilecek tutarlı adımı anlatıyor. Olası sonuç kartı, ilk kartta açılan temanın bu adımlarla hangi yöne dönüşebileceğini gösteriyor.";
-  return "Bu 7 kartlık açılım "+focus+" odağında daha geniş bir hikâye kuruyor: temel enerji, geçmiş, bilinçaltı etki, engel, dış etki, öneri ve olası sonuç.\n\n"+paragraphs.join("\n\n")"+\n\n"+bridge+"\n\nTüm tablo tek bir netliğe çıkıyor: Hızlanmadan önce hangi sınırını koruman gerektiğini seç.";
+  return "Bu 7 kartlık açılım "+focus+" odağında daha geniş bir hikâye kuruyor: temel enerji, geçmiş, bilinçaltı etki, engel, dış etki, öneri ve olası sonuç.\n\n"+paragraphs.join("\n\n")+"\n\n"+bridge+"\n\nTüm tablo tek bir netliğe çıkıyor: Hızlanmadan önce hangi sınırını koruman gerektiğini seç.";
  }
  const transitions=["Açılımın ilk katmanında ","Bu çizgide ","Bir sonraki halkada ","Dikkat çeken başka bir etki de ","Kartların önerdiği tutum ","Bütün bunların ışığında ","Olası yön ise "];
  const paragraphs=entries.map((e,i)=>transitions[i%transitions.length]+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role);
