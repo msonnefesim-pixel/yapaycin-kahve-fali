@@ -49,7 +49,7 @@ textarea{min-height:76px;resize:vertical}
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="./index.html?v=Y214">← Ana sayfa</a><span class="version">K002</span></div>
+<div class="top"><a class="back" href="./index.html?v=Y216">← Ana sayfa</a><span class="version">K003</span></div>
 <header class="hero">
 <div class="hearts" aria-hidden="true">♡ 💗 ♡</div>
 <p class="kicker">YAPAYCIN · İKİ KALBİN HİKÂYESİ</p>
@@ -95,75 +95,98 @@ textarea{min-height:76px;resize:vertical}
 (()=>{"use strict";
 const $=id=>document.getElementById(id);
 const relationText={"romantic":"romantik ilişkinizde","married":"evliliğinizde","getting-to-know":"birbirinizi tanıma sürecinizde","friendship":"arkadaşlığınızda","family":"aile bağınızda"};
-const lenses=[
-{title:"💗 Duygusal bağ",high:"Duygularınızı ifade etmek ve birbirinizin hassasiyetini fark etmek ilişkinizin güçlü tarafı olabilir. Yakınlığı korurken iki tarafın da kendi duygularına alan açması bağı besler.",mid:"Duygusal yakınlık, birbirinizi dinlediğiniz ve ihtiyaçlarınızı açıkça anlattığınız ölçüde güçlenebilir. Küçük kırgınlıkları biriktirmeden konuşmak iyi gelebilir.",low:"Duygusal ihtiyaçlarınızı aynı biçimde ifade etmiyor olabilirsiniz. Birbirinizden zihin okumanızı beklemek yerine neye ihtiyaç duyduğunuzu sakin ve net biçimde paylaşın."},
-{title:"💬 İletişim",high:"Farklı düşünceleri ortak bir konuşmada buluşturma potansiyeliniz yüksek. Merakla soru sormak ve gerçekten dinlemek bu uyumu canlı tutar.",mid:"İletişiminiz açık kaldığında farklı bakış açıları birbirinizi tamamlayabilir. Konuşmanın yanında, söylenenleri doğru anladığınızı teyit etmek de önemli.",low:"Aynı konuya farklı yerlerden yaklaşmanız yanlış anlaşılmalara yol açabilir. Hızlı tepki vermek yerine sırayla konuşmak ve varsayımları kontrol etmek yardımcı olur."},
-{title:"🫶 Güven ve kişisel alan",high:"Yakınlık ile bireysel alan arasında dengeli bir bağ kurma fırsatınız var. Güveni, verilen sözleri tutarak ve sınırları karşılıklı gözeterek büyütebilirsiniz.",mid:"Güven duygusu, beklentileriniz açıkça konuşulduğunda daha sağlam hale gelir. Birbirinize alan tanımak uzaklaşmak değil, bağı rahatlatmak olabilir.",low:"Güven ve özgürlük beklentileriniz farklılaşabilir. Kontrol etmek veya içine atmak yerine sınırlarınızı, özel alanınızı ve bağlılık anlayışınızı konuşun."},
-{title:"🌱 Ortak hedefler",high:"Birlikte plan yapmak ve sorumlulukları paylaşmak ortak gücünüz olabilir. Büyük hedefleri küçük adımlara bölmek beraber ilerlemenizi kolaylaştırır.",mid:"Ortak hedefler belirlemek için önce her birinizin kişisel önceliklerini duymak önemli. Sonra ikinizin de gönüllü olduğu küçük bir plan oluşturabilirsiniz.",low:"Hayattan beklentilerinizin aynı olması gerekmiyor; ancak yönünüzü etkileyen konularda açıkça konuşmanız gerekir. Ortak karar ile kişisel hedefler arasında denge kurun."},
-{title:"☀️ Günlük yaşam ritmi",high:"Günlük alışkanlıklarınızda birbirinizi destekleyebileceğiniz bir zemin var. Birlikte geçirilen zaman kadar ayrı ilgi alanlarına da yer vermek ritmi korur.",mid:"Günlük tempo ve ilgi alanlarınız zaman zaman ayrışabilir. Küçük ortak rutinler oluşturmak ve birbirinizin temposuna saygı göstermek bağı destekler.",low:"Enerjinizi ve günlük beklentilerinizi aynı şekilde yönetmiyor olabilirsiniz. Zaman, sorumluluk ve dinlenme konularında somut anlaşmalar yapmak rahatlatıcı olabilir."}
-];
-let lastReport="";
+const relationFocus={
+ romantic:"romantik yakınlık, karşılıklı ilgi ve bireysel alan",
+ married:"ortak yaşam, ev içi sorumluluklar, bütçe ve ailelerle sınırlar",
+ "getting-to-know":"birbirinizi acele etmeden tanıma, beklentileri netleştirme ve güven",
+ friendship:"karşılıklı destek, dürüstlük ve arkadaşlık sınırları",
+ family:"aile içi roller, saygı, dayanışma ve kişisel sınırlar"
+};
+const numberThemes={
+ 1:{core:"inisiyatif ve bağımsız karar",emotion:"duygularını doğrudan ifade etme",talk:"açık ve hızlı konuşma",trust:"özgür hareket alanı",goal:"öncülük edip hedef koyma",rhythm:"kendi temposunu belirleme"},
+ 2:{core:"empati ve iş birliği",emotion:"yakınlık ve duygusal güven",talk:"karşı tarafı dikkatle dinleme",trust:"karşılıklı hassasiyet",goal:"ortak karar arama",rhythm:"uyumlu ve sakin tempo"},
+ 3:{core:"yaratıcılık ve kendini ifade",emotion:"neşe ve paylaşım",talk:"sohbet ederek düşünme",trust:"açıklık ve sıcaklık",goal:"fikir üretip seçenekleri çoğaltma",rhythm:"hareketli ve sosyal tempo"},
+ 4:{core:"düzen ve sağlam temel",emotion:"istikrar ve güvence",talk:"konuları adım adım ele alma",trust:"tutarlılık ve verilen sözü tutma",goal:"plan ve sorumlulukları netleştirme",rhythm:"alışkanlık ve planlı tempo"},
+ 5:{core:"özgürlük ve değişime açıklık",emotion:"yenilik ve canlılık",talk:"farklı fikirleri hızlı keşfetme",trust:"kişisel alan ve esneklik",goal:"yeni seçeneklere açık kalma",rhythm:"değişken ve hareketli tempo"},
+ 6:{core:"sorumluluk ve koruyuculuk",emotion:"ilgilenme ve aidiyet",talk:"destekleyici ve yapıcı konuşma",trust:"bağlılık ve sorumluluk",goal:"ortak yaşamı güvenceye alma",rhythm:"paylaşılmış görev ve rutin"},
+ 7:{core:"derin düşünce ve araştırma",emotion:"duyguları zamana yayarak açma",talk:"önce düşünüp sonra konuşma",trust:"mahremiyet ve zihinsel alan",goal:"bilgi toplayıp tartarak karar verme",rhythm:"sessiz zaman ve kişisel alan"},
+ 8:{core:"hedef ve kaynak yönetimi",emotion:"saygı ve somut destek",talk:"sonuç odaklı ve net konuşma",trust:"sorumluluk ve güvenilirlik",goal:"başarı ve maddi düzen kurma",rhythm:"verimli ve planlı tempo"},
+ 9:{core:"anlayış ve idealizm",emotion:"şefkat ve kapsayıcılık",talk:"büyük resmi gözeterek konuşma",trust:"affedicilik ve ortak değerler",goal:"anlamlı ve uzun vadeli amaçlar",rhythm:"esnek ve paylaşımcı tempo"},
+ 11:{core:"sezgi ve ilham",emotion:"ince duygusal sinyalleri fark etme",talk:"sezgisel ve hassas iletişim",trust:"duygusal açıklık ve güven",goal:"vizyon ve ilhamla yön bulma",rhythm:"duygu ve enerji değişimlerine duyarlı tempo"},
+ 22:{core:"büyük planları yapılandırma",emotion:"geleceğe güvenle bakma",talk:"fikirleri uygulanabilir plana çevirme",trust:"uzun vadeli tutarlılık",goal:"kalıcı ve büyük hedefler kurma",rhythm:"programlı ve sonuç odaklı tempo"},
+ 33:{core:"şefkat ve rehberlik",emotion:"destek ve anlayış",talk:"yapıcı, öğretici ve yumuşak iletişim",trust:"karşılıklı bakım ve sorumluluk",goal:"birlikte fayda üretme",rhythm:"yardımlaşma ve dengeli tempo"}
+};
+function themeFor(number){return numberThemes[number]||numberThemes[reduceNumber(number)];}
+function reduceNumber(number){let n=Number(number);while(n>9)n=String(n).split("").reduce((sum,d)=>sum+Number(d),0);return n;}
 function tier(score){return score>=4?"high":score===3?"mid":"low";}
 function cleanName(value,fallback){return value.trim().slice(0,40)||fallback;}
+function coupleLens(index,firstName,secondName,relation,pair){
+ const a=themeFor(pair.first),b=themeFor(pair.second),bond=relationFocus[relation]||relationFocus.romantic;
+ const scoreIntro=pair.score>=4?"Bu eşleşmede birbirini destekleyebilecek ortaklıklar belirgin.":pair.score===3?"Bazı yönleriniz kolay buluşurken bazıları bilinçli uyum isteyebilir.":"Farklılıklarınız daha fazla açıklık ve karşılıklı anlayış gerektirebilir.";
+ const openings=[
+  firstName+"’in "+a.emotion+" eğilimi ile "+secondName+"’in "+b.emotion+" ihtiyacı, "+bond+" içinde farklı biçimlerde ortaya çıkabilir. ",
+  firstName+" konuşurken "+a.talk+" yönüne, "+secondName+" ise "+b.talk+" yönüne yaslanabilir. ",
+  firstName+" için güvenin önemli işareti "+a.trust+" iken "+secondName+" bunu "+b.trust+" üzerinden arayabilir. ",
+  firstName+" hedeflere "+a.goal+" yaklaşımıyla, "+secondName+" ise "+b.goal+" yaklaşımıyla ilerleyebilir. ",
+  firstName+" günlük yaşamda "+a.rhythm+" eğilimi taşırken "+secondName+" için "+b.rhythm+" daha doğal olabilir. "
+ ];
+ const actions=[
+  "Birbirinize iyi gelen yakınlık biçimini sorun; haftada bir kez beklentilerinizi ve duygularınızı sakin bir zamanda paylaşın.",
+  "Bir konu anlaşmazlığa dönüştüğünde önce birinizin bakışını, sonra diğerinizinkini kesmeden dinleyin; sonunda ortak anladığınızı kendi sözlerinizle özetleyin.",
+  "Özel alan, sadakat, mahremiyet ve verilen sözler konusunda ikinizin de kabul ettiği somut sınırları birlikte belirleyin.",
+  "Önceliklerinizi ayrı ayrı yazıp ortak olanları seçin; para, zaman ve sorumluluk paylaşımını açık bir plana dönüştürün.",
+  "Birlikte yapılacak rutinleri ve kişisel zamanı dengeleyin; ev işi, dinlenme ve sosyal planları önceden konuşun."
+ ];
+ return openings[index]+scoreIntro+" "+actions[index];
+}
+function strengthInsight(firstName,secondName,relation,pair){
+ const a=themeFor(pair.first),b=themeFor(pair.second);
+ const lead=pair.score>=4?"Birbirinizi destekleyen yönleri ortak bir güce çevirebilirsiniz.":pair.score===3?"Farklı becerilerinizi aynı amaçta buluşturmak güçlü tarafınız olabilir.":"Birbirinizden farklı olmanız, doğru paylaşımla tamamlayıcı bir avantaj oluşturabilir.";
+ return lead+" "+firstName+"’in "+a.core+" yaklaşımı ile "+secondName+"’in "+b.core+" yaklaşımı, "+(relationFocus[relation]||relationFocus.romantic)+" konusunda birbirinize katkı sunabilir. Gücünüz, birinizin diğerinin yerine geçmesi değil; farklı katkıları ortak kararda birleştirmeniz.";
+}
+function balanceInsight(firstName,secondName,relation,pair){
+ const a=themeFor(pair.first),b=themeFor(pair.second);
+ const first=pair.score>=4?"Benzerliklerin her konuda aynı düşündüğünüz anlamına gelmediğini unutmayın.":pair.score===3?"Farklılıkları kişisel eleştiri gibi görmek yerine ihtiyaç farkı olarak konuşun.":"Farklılıkları görmezden gelmek yerine küçük ve net anlaşmalarla yönetin.";
+ return first+" "+firstName+"’in "+a.core+" ihtiyacı ile "+secondName+"’in "+b.core+" ihtiyacı çatıştığında, "+(relationFocus[relation]||relationFocus.romantic)+" içinde iki tarafın da vazgeçemeyeceği noktaları belirleyin. Bir konuda uzlaşırken diğer kişinin sınırını silmeyin.";
+}
 function questionInsight(question,firstName,secondName,relation,pair){
  const normalized=question.toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
- const scoreLine=pair.score>=4
-  ?"Numeroloji eşleşmenizde birbirinizi destekleyebilecek ortak temalar öne çıkıyor."
-  :pair.score===3
-   ?"Haritanızda hem ortaklaşabileceğiniz hem de birbirinizden öğrenebileceğiniz alanlar var."
-   :"Haritanız, farklı ihtiyaç ve karar alışkanlıklarını daha bilinçli konuşmanızın önemli olabileceğini hatırlatıyor.";
- const personal=firstName+"’in yaşam yolu "+pair.first+"; "+pair.firstMeaning+" "+secondName+"’in yaşam yolu "+pair.second+"; "+pair.secondMeaning;
- if(/evlilik|evlen|nikah|es ol/.test(normalized)){
-  return personal+" "+scoreLine+" Evlilikte anlaşabilmeniz için özellikle para yönetimi, ailelerle sınırlar, ev içi sorumluluklar ve gelecek planlarında beklentilerinizi açıkça konuşmanız önemli. Birbirinizi değiştirmeye çalışmadan ortak karar almayı öğrenmeniz, uyumunuzu günlük hayatta güçlendirebilir.";
- }
- if(/anlas|iletisim|konus|tartis|kavga/.test(normalized)){
-  return personal+" "+scoreLine+" Anlaşmazlık yaşadığınızda önce biriniz konuşurken diğerinizin sözünü kesmeden dinlemesi, sonra duyduğunu kendi cümlesiyle teyit etmesi yanlış anlaşılmaları azaltabilir.";
- }
- if(/guven|sadakat|aldat|kiskan/.test(normalized)){
-  return personal+" "+scoreLine+" Güven konusunda varsayımlardan çok açık anlaşmalar işe yarar: sınırlarınızı, sizi rahatsız eden davranışları ve birbirinizden beklediğiniz şeffaflığı sakin biçimde konuşun.";
- }
- if(/gelecek|devam|ayril|uzun vad/.test(normalized)){
-  return personal+" "+scoreLine+" İlişkinizin geleceğini değerlendirirken yalnızca hislerinize değil, ortak hedeflerinize, zor zamanlarda sorun çözme biçiminize ve karşılıklı sorumluluk almaya da bakın.";
- }
- return personal+" "+scoreLine+" “"+question+"” sorusunu birlikte değerlendirirken ikinizin beklentilerini ayrı ayrı netleştirin; ardından ikinizin de kabul ettiği somut bir sonraki adım belirleyin.";
+ const a=themeFor(pair.first),b=themeFor(pair.second),bond=relationFocus[relation]||relationFocus.romantic;
+ const personal=firstName+"’in yaşam yolu "+pair.first+" ("+a.core+"), "+secondName+"’in yaşam yolu "+pair.second+" ("+b.core+") temasını öne çıkarıyor. ";
+ const scoreLine=pair.score>=4?"Haritanızda birbirini besleyebilecek ortak yönler var. ":pair.score===3?"Haritanız hem ortak zemin hem de konuşulması gereken farklılıklar gösteriyor. ":"Haritanız, farklı beklentileri açıkça konuşmanın önemini vurguluyor. ";
+ if(/evlilik|evlen|nikah|es ol/.test(normalized))return personal+scoreLine+bond+" açısından para yönetimi, ailelerle sınırlar, ev içi sorumluluklar ve gelecek planlarında beklentilerinizi açıkça konuşun. Birlikte karar alırken görevleri ve kişisel alanı adil biçimde paylaşın.";
+ if(/anlas|iletisim|konus|tartis|kavga/.test(normalized))return personal+scoreLine+firstName+" daha çok "+a.talk+" yönünü, "+secondName+" ise "+b.talk+" yönünü kullanabilir. Anlaşmazlıkta sırayla konuşup duyduğunuzu teyit edin; çözümden önce birbirinizi doğru anladığınızdan emin olun.";
+ if(/guven|sadakat|aldat|kiskan/.test(normalized))return personal+scoreLine+bond+" içinde güveni güçlendirmek için mahremiyet, arkadaşlıklar, haberleşme ve verilen sözler konusunda ortak sınırlar belirleyin. Kontrol etmek yerine rahatsızlığınızı açıkça anlatın.";
+ if(/gelecek|devam|ayril|uzun vad/.test(normalized))return personal+scoreLine+"Gelecek planında "+firstName+"’in "+a.goal+" yaklaşımıyla "+secondName+"’in "+b.goal+" yaklaşımını yan yana koyun. Ortak hedefleri, zamanlamayı ve her birinizin kişisel beklentisini netleştirin.";
+ return personal+scoreLine+"“"+question+"” sorusunu "+bond+" çerçevesinde ele alırken önce ikinizin ayrı beklentilerini belirleyin; sonra ikinizin de kabul ettiği tek bir somut adım seçin.";
 }
 function render(){
  const firstName=cleanName($("firstName").value,"Birinci kişi"),secondName=cleanName($("secondName").value,"İkinci kişi");
  const firstDate=$("firstDate").value,secondDate=$("secondDate").value,relation=$("relationship").value,question=$("question").value.trim();
  if(!firstDate||!secondDate){$("status").textContent="Devam etmek için iki doğum tarihini de gir.";return;}
- if(firstDate===secondDate){/* Aynı tarih geçerlidir; iki kişinin yaşam yolu aynı olabilir. */}
  try{
   const pair=globalThis.YaPaYCiNNumerology.compatibility(firstDate,secondDate);
-  const level=tier(pair.score),relationLabel=relationText[relation]||"bağınızda";
+  const relationLabel=relationText[relation]||"bağınızda";
   $("score").replaceChildren(document.createTextNode(String(pair.score)),Object.assign(document.createElement("small"),{textContent:" / 5"}));
   $("names").textContent=firstName+" ♥ "+secondName+" · "+relationLabel;
   const cards=$("resultCards");cards.replaceChildren();
   lenses.forEach((lens,i)=>{
    const article=document.createElement("article");article.className="result-card";
    const heading=document.createElement("h3");heading.textContent=lens.title;
-   const body=document.createElement("p");
-   const intro=i===0?firstName+" ve "+secondName+" için: ":i===1?"İkinizin iletişiminde: ":"Bu bağda: ";
-   body.textContent=intro+lens[level];
+   const body=document.createElement("p");body.textContent=coupleLens(i,firstName,secondName,relation,pair);
    article.append(heading,body);cards.append(article);
   });
-  $("strength").textContent=pair.strength+" "+pair.summary;
-  $("balance").textContent=pair.balance;
+  const strength=strengthInsight(firstName,secondName,relation,pair),balance=balanceInsight(firstName,secondName,relation,pair);
+  $("strength").textContent=strength;
+  $("balance").textContent=balance;
   $("questionCard").hidden=!question;
-  $("questionText").textContent=question?questionInsight(question,firstName,secondName,relation,pair):"";
-  lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+"\nNumeroloji uyumu: "+pair.score+"/5\n\n"+lenses.map((lens,i)=>lens.title+"\n"+(i===0?firstName+" ve "+secondName+" için: ":i===1?"İkinizin iletişiminde: ":"Bu bağda: ")+lens[level]).join("\n\n")+"\n\nOrtak güçlü yanınız: "+pair.strength+" "+pair.summary+"\nDenge alanı: "+pair.balance+(question?"\nMerak edilen konu: "+question+"\n"+questionInsight(question,firstName,secondName,relation,pair):"");
+  const questionText=question?questionInsight(question,firstName,secondName,relation,pair):"";
+  $("questionText").textContent=questionText;
+  lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+" · "+relationLabel+"\nNumeroloji temaları: "+firstName+" "+pair.first+" / "+secondName+" "+pair.second+"\nUyum göstergesi: "+pair.score+"/5\n\n"+lenses.map((lens,i)=>lens.title+"\n"+coupleLens(i,firstName,secondName,relation,pair)).join("\n\n")+"\n\nOrtak güçlü yanınız: "+strength+"\n\nDenge kurabileceğiniz alan: "+balance+(question?"\n\nMerak ettiğiniz konu: "+question+"\n"+questionText:"");
   $("resultPanel").hidden=false;$("formPanel").hidden=true;$("status").textContent="";
   $("resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(error){$("status").textContent=error.message||"Uyum haritası hazırlanamadı. Bilgileri kontrol edip tekrar dene.";}
 }
-$("calculate").addEventListener("click",render);
-$("again").addEventListener("click",()=>{$("resultPanel").hidden=true;$("formPanel").hidden=false;$("question").value="";$("status").textContent="Yeni bir uyum haritası için bilgileri düzenleyebilirsin.";$("formPanel").scrollIntoView({behavior:"smooth",block:"start"});});
-$("share").addEventListener("click",async()=>{
- try{
-  if(navigator.share){await navigator.share({title:"YaPaYCiN · Kalp Uyumu",text:lastReport});}
-  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(lastReport);$("status").textContent="Uyum haritası panoya kopyalandı.";}
-  else $("status").textContent="Paylaşım bu tarayıcıda desteklenmiyor.";
- }catch(error){if(error.name!=="AbortError")$("status").textContent="Paylaşım açılamadı. Tekrar deneyebilirsin.";}
-});
 try{
  const profile=JSON.parse(localStorage.getItem("yapaycinLocalProfileV1")||"null");
  if(profile&&typeof profile.name==="string")$("firstName").value=profile.name.slice(0,40);
