@@ -69,3 +69,50 @@ test("seven-card Tarot reading tells a deeper connected story and links the outc
   assert.match(reading, /Olası sonuç kartı, ilk kartta açılan temanın bu adımlarla hangi yöne dönüşebileceğini gösteriyor/);
   assert.doesNotMatch(reading, /Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor/);
 });
+
+test("Tarot card display names use correct Turkish form", () => {
+  assert.equal(tarot.displayName(card("Kılıçlar Şövalye")), "Kılıç Şövalyesi");
+});
+
+test("five-card reversed Emperor uses a reversed-specific message and the requested closing", () => {
+  const spread = [
+    { card: card("Ermiş"), orientation: "upright" },
+    { card: card("Değnekler İki"), orientation: "reversed" },
+    { card: card("Kılıçlar Şövalye"), orientation: "reversed" },
+    { card: card("İmparator"), orientation: "reversed" },
+    { card: card("Dünya"), orientation: "upright" }
+  ];
+  const reading = tarot.reading(spread, "genel yaşam");
+  assert.match(reading, /İmparator \(ters\) burada kontrolü tek elde tutmanın yükünü hatırlatıyor/);
+  assert.match(reading, /Bugün tek bir soruya odaklan: Kontrolü bırakıp attığım bu adım gerçekten bana ne kazandırıyor\?/);
+  assert.doesNotMatch(reading, /İmparator kartının düzen mesajı/);
+  assert.doesNotMatch(reading, /Büyük ve Küçük Arkana birlikte yer alıyor/);
+});
+
+test("seven-card Mahkeme uses its specific message and the requested closing", () => {
+  const spread = [
+    { card: card("İmparator"), orientation: "upright" },
+    { card: card("Ermiş"), orientation: "upright" },
+    { card: card("Ay"), orientation: "reversed" },
+    { card: card("Kule"), orientation: "upright" },
+    { card: card("Kupalar On"), orientation: "upright" },
+    { card: card("Mahkeme"), orientation: "upright" },
+    { card: card("Dünya"), orientation: "upright" }
+  ];
+  const reading = tarot.reading(spread, "genel yaşam");
+  assert.match(reading, /Bu aşama geçmişten kalan dersi netleştirip yeni bir sayfa açmanı istiyor; yargılamadan değerlendir\./);
+  assert.match(reading, /Tüm tablo tek bir netliğe çıkıyor: Hızlanmadan önce hangi sınırını koruman gerektiğini seç\./);
+  assert.doesNotMatch(reading, /Büyük ve Küçük Arkana birlikte yer alıyor/);
+});
+
+test("reversed Seven of Pentacles uses the reversed-specific life message", () => {
+  const spread = [
+    { card: card("İmparator"), orientation: "upright" },
+    { card: card("Ermiş"), orientation: "upright" },
+    { card: card("Tılsımlar Yedi"), orientation: "reversed" },
+    { card: card("Kule"), orientation: "upright" },
+    { card: card("Dünya"), orientation: "upright" }
+  ];
+  const reading = tarot.reading(spread, "genel yaşam");
+  assert.match(reading, /Acele sonuç beklemek yerine adımlarının sırasını kontrol et; sabırla kurulan düzen kalıcı olur\./);
+});
