@@ -14,8 +14,12 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /YaPaYCiNNumerology\.compatibility\(firstDate,secondDate\)/);
   assert.match(page, /numerology-engine\.js\?v=3/);
   assert.match(page, /Kalp uyum haritamızı çıkar/);
+  assert.match(page, /function coupleLens/);
+  assert.match(page, /function strengthInsight/);
+  assert.match(page, /function balanceInsight/);
   assert.match(page, /function questionInsight/);
-  assert.match(page, /Evlilikte anlaşabilmeniz için/);
+  assert.match(page, /relationFocus/);
+  assert.match(page, /numberThemes/);
 });
 
 test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
@@ -25,11 +29,11 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.match(home, /Uygulama sürümü Y215/);
+  assert.match(home, /Uygulama sürümü Y216/);
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K002/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K003/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -42,4 +46,16 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.equal(same.score, 5);
   assert.ok(different.score >= 1 && different.score <= 5);
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
+});
+
+test('Y216 Kalp Uyumu raporunun her bölümü iki kişinin sayı temalarını ve ilişki türünü kullanır', () => {
+  for (const theme of ['emotion', 'talk', 'trust', 'goal', 'rhythm']) assert.match(page, new RegExp(theme));
+  assert.match(page, /firstName\+"’in "\+a\.emotion/);
+  assert.match(page, /secondName\+"’in "\+b\.emotion/);
+  assert.match(page, /function coupleLens/);
+  assert.match(page, /function strengthInsight/);
+  assert.match(page, /function balanceInsight/);
+  assert.match(page, /function questionInsight/);
+  assert.match(page, /relationFocus/);
+  assert.match(page, /lastReport=/);
 });
