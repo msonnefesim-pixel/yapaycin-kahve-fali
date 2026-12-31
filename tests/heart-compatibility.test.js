@@ -10,7 +10,7 @@ const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 test('Kalp Uyumu tek, okunabilir anlatı üretir ve yerel numeroloji motorunu kullanır', () => {
   assert.match(page, /function buildNarrative/);
   assert.match(page, /id="fullStory"/);
-  assert.doesNotMatch(page, /id="resultCards"|id="strength"|id="balance"|id="questionCard"/);
+  assert.doesNotMatch(page, /id="resultCards"|id="strength"|id="balance"/);
   assert.match(page, /YaPaYCiNNumerology\.compatibility\(firstDate,secondDate\)/);
   assert.match(page, /function questionInsight/);
   assert.match(page, /id="questionCard" hidden/);
@@ -26,7 +26,7 @@ test('Kalp Uyumu tek, okunabilir anlatı üretir ve yerel numeroloji motorunu ku
 test('Kalp Uyumu ilişki türü seçimi olmadan tek anlatım motoru kullanır', () => {
   assert.doesNotMatch(page, /id="relationship"|relationshipFrames|relationText|profiles=/);
   assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight/);
-  assert.match(page, /buildNarrative\(firstName,secondName,pair,question\)/);
+  assert.match(page, /buildNarrative\(firstName,secondName,pair\)/);
   assert.match(page, /Evet, anlaşmanız/);
   assert.match(page, /Numeroloji gerçek duyguları/);
 });
@@ -57,12 +57,12 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y227 uygulama sürümü ve önbellek sürümü günceldir', () => {
+test('Y228 uygulama sürümü ve önbellek sürümü günceldir', () => {
   assert.match(page, /<span class="version">K014<\/span>/);
   assert.match(sw, /yapaycin-web-v212/);
 });
 
-test('Y227 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
+test('Y228 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
   assert.match(page, /tarafında .* teması, .* tarafında ise .* teması öne çıkabilir/);
   assert.match(page, /İletişimde .* için .* yaklaşımı öne çıkabilir/);
   assert.match(page, /Güven ve gelecek planlarında .* için .* önem kazanabilir/);
