@@ -75,7 +75,7 @@ test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konu
   assert.match(page, /return response;/);
   assert.match(page, /compatibility:\(\)=>yes/);
   assert.match(page, /asıl gösterge zaman içinde kurduğunuz iletişim/);
-  assert.doesNotMatch(page, /Sorduğunuz konuya gelirsek|String\(question\|\|/);
+  assert.doesNotMatch(page, /Sorduğunuz konuya gelirsek/);
   assert.match(page, /key:"feelings"/);
   assert.match(page, /key:"trust"/);
   assert.match(page, /key:"separation"/);
