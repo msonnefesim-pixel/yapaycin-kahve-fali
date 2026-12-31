@@ -106,7 +106,7 @@ let lastReport="";
 function tier(score){return score>=4?"high":score===3?"mid":"low";}
 function cleanName(value,fallback){return value.trim().slice(0,40)||fallback;}
 function questionInsight(question,firstName,secondName,relation,pair){
- const normalized=question.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const normalized=question.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const scoreLine=pair.score>=4
   ?"Numeroloji eşleşmenizde birbirinizi destekleyebilecek ortak temalar öne çıkıyor."
   :pair.score===3
