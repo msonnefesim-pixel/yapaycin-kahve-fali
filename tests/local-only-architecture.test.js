@@ -59,20 +59,20 @@ test("quota Durable Object keeps its existing class name and namespace migration
 test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbellek sürümü kullanılır", () => {
   const nature = read("nature-room.html");
   const worker = read("sw.js");
-  assert.match(nature, /<span class="version">D006<\/span>/);
+  assert.match(nature, /<span class="version">D007<\/span>/);
   assert.match(nature, /selected\.map\(c=>c\[2\]\)/);
-  assert.match(nature, /Son kartın önerisi: Sadece bu ay kontrol edebileceğin tek bir adımı seç ve ona odaklan\./);
+  assert.match(nature, /Son kartın sana bıraktığı kişisel öneri: /);
   assert.doesNotMatch(nature, /Kartların ortak çağrısı, acele etmeden netleşmen/);
-  assert.match(worker, /yapaycin-web-v219/);
-  assert.match(worker, /nature-room\.html\?v=D006/);
+  assert.match(worker, /yapaycin-web-v220/);
+  assert.match(worker, /nature-room\.html\?v=D007/);
 });
 
 
 test("Doğa Rehberi ortak dayanıklılık temasını yalnızca üç kartta da varsa ekler", () => {
   const nature = read("nature-room.html");
-  assert.match(nature, /selected\.every\(c=>resilienceWords\.test/);
-  assert.match(nature, /Bu üçlü, sabır ve sadeleşmeyi aynı eksende buluşturuyor\./);
-  assert.doesNotMatch(nature, /Son kartın önerisi: "\+lastGuidance/);
+  assert.match(nature, /selected\[2\]\[4\]/);
+  assert.doesNotMatch(nature, /Bu üçlü, sabır ve sadeleşmeyi aynı eksende buluşturuyor\./);
+  assert.doesNotMatch(nature, /Sadece bu ay kontrol edebileceğin tek bir adımı seç/);
 });
 
 
@@ -86,6 +86,6 @@ test("Fal geçmişi Türkçe yerel tarihleri doğru çözer ve Tarot açılım s
   assert.ok(html.includes("Tarot Açılımı · "));
   assert.ok(tarot.includes("createdAt:now.toISOString()"));
   assert.ok(tarot.includes('date:now.toLocaleString("tr-TR")'));
-  assert.ok(worker.includes("yapaycin-web-v219"));
+  assert.ok(worker.includes("yapaycin-web-v220"));
   assert.ok(worker.includes("tarot-room.html?v=Y221"));
 });
