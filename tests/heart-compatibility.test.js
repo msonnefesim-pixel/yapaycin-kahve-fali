@@ -58,7 +58,7 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
 
 test('Y233 uygulama sürümü ve önbellek sürümü günceldir', () => {
   assert.match(page, /<span class="version">K016<\/span>/);
-  assert.match(sw, /yapaycin-web-v219/);
+  assert.match(sw, /yapaycin-web-v220/);
 });
 
 test('Y232 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
