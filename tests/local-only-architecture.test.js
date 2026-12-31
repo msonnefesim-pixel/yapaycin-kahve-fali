@@ -59,10 +59,18 @@ test("quota Durable Object keeps its existing class name and namespace migration
 test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbellek sürümü kullanılır", () => {
   const nature = read("nature-room.html");
   const worker = read("sw.js");
-  assert.match(nature, /<span class="version">D005<\/span>/);
+  assert.match(nature, /<span class="version">D006<\/span>/);
   assert.match(nature, /selected\.map\(c=>c\[2\]\)/);
-  assert.match(nature, /selected\[2\]\[4\]/);
+  assert.match(nature, /Son kartın önerisi: Sadece bu ay kontrol edebileceğin tek bir adımı seç ve ona odaklan\./);
   assert.doesNotMatch(nature, /Kartların ortak çağrısı, acele etmeden netleşmen/);
-  assert.match(worker, /yapaycin-web-v212/);
-  assert.match(worker, /nature-room\.html\?v=D005/);
+  assert.match(worker, /yapaycin-web-v214/);
+  assert.match(worker, /nature-room\.html\?v=D006/);
+});
+
+
+test("Doğa Rehberi ortak dayanıklılık temasını yalnızca üç kartta da varsa ekler", () => {
+  const nature = read("nature-room.html");
+  assert.match(nature, /selected\.every\(c=>resilienceWords\.test/);
+  assert.match(nature, /Bu üçlü, sabır ve sadeleşmeyi aynı eksende buluşturuyor\./);
+  assert.doesNotMatch(nature, /Son kartın önerisi: "\+lastGuidance/);
 });

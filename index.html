@@ -214,10 +214,10 @@ body{padding:12px 12px 40px}
   
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y228">Y228</span>
+  <span class="version" aria-label="Uygulama sürümü Y229">Y229</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
-  <a class="premium-entry nature-premium" id="openNatureGuide" href="./nature-room.html?v=D004"><span>🌿</span><strong>DOĞA REHBERİ</strong><small>Doğa kartlarıyla özel açılım</small><b>›</b></a>
+  <a class="premium-entry nature-premium" id="openNatureGuide" href="./nature-room.html?v=D006"><span>🌿</span><strong>DOĞA REHBERİ</strong><small>Doğa kartlarıyla özel açılım</small><b>›</b></a>
   <a class="premium-entry heart-premium" id="openHeartCompatibility" href="./kalp-uyumu.html?v=K002"><span>💗</span><strong>KALP UYUMU</strong><small>İki kalbin uyum haritası</small><b>›</b></a>
  </nav>
 </div>
@@ -253,7 +253,7 @@ body{padding:12px 12px 40px}
   const tab=document.getElementById(id);if(tab)tab.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();navigate(key);},true);
  }
  const tarotEntry=document.getElementById("openTarotWorld");
- if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html?v=Y217";},true);
+ if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html?v=Y218";},true);
  window.addEventListener("popstate",()=>{const key=Object.keys(routes).find(k=>routes[k][1]===location.hash)||"home";navigate(key);});
 })();
 </script>
@@ -361,7 +361,7 @@ body{padding:12px 12px 40px}
 <script src="./fortune-memory.js?v=Y202"></script>
 <script src="./local-fortune-engine.js?v=Y183"></script>
 <script src="./games.js?v=5"></script>
-<script src="./tarot-engine.js?v=Y217"></script>
+<script src="./tarot-engine.js?v=Y218"></script>
 <script src="./numerology-engine.js?v=3"></script>
 <script src="./fortune-extra-engine.js?v=8"></script>
 <script>
