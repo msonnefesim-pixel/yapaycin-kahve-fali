@@ -37,7 +37,7 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y226">Y226</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y227">Y227</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
@@ -56,16 +56,16 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y226 uygulama sürümü ve önbellek sürümü günceldir', () => {
-  assert.match(page, /<span class="version">K013<\/span>/);
+test('Y227 uygulama sürümü ve önbellek sürümü günceldir', () => {
+  assert.match(page, /<span class="version">K014<\/span>/);
   assert.match(sw, /yapaycin-web-v210/);
 });
 
-test('Y226 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
+test('Y227 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
   assert.match(page, /tarafında .* teması, .* tarafında ise .* teması öne çıkabilir/);
   assert.match(page, /İletişimde .* için .* yaklaşımı öne çıkabilir/);
-  assert.match(page, /Güven konusunda .* için .* daha belirleyici olabilir/);
-  assert.match(page, /Gelecek planlarında .* için .* öne çıkabilir/);
+  assert.match(page, /Güven ve gelecek planlarında .* için .* önem kazanabilir/);
+  assert.match(page, /Güven ve gelecek planlarında/);
   assert.match(page, /Birbirinizi destekleyebileceğiniz yön:/);
   assert.doesNotMatch(page, /eğilimi taşırken|ihtiyacını daha belirgin yaşayabilir|Uyumunuzu destekleyen taraf,/);
 });
