@@ -69,3 +69,19 @@ test('Y226 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla b
   assert.match(page, /Birbirinizi destekleyebileceğiniz yön:/);
   assert.doesNotMatch(page, /eğilimi taşırken|ihtiyacını daha belirgin yaşayabilir|Uyumunuzu destekleyen taraf,/);
 });
+
+test('Kalp Uyumu özel soruyu aynen gösterir ve konuya göre ayrı yanıt üretir', () => {
+  assert.match(page, /function questionInsight/);
+  assert.match(page, /String\(question\|\|""\)\.trim\(\)/);
+  assert.match(page, /key:"feelings"/);
+  assert.match(page, /key:"trust"/);
+  assert.match(page, /key:"separation"/);
+  assert.match(page, /key:"future"/);
+  assert.match(page, /key:"money"/);
+  assert.match(page, /key:"family"/);
+  assert.match(page, /key:"communication"/);
+  assert.match(page, /Sorduğunuz konuya gelirsek/);
+  assert.match(page, /sürdürebileceği bir ritim/);
+  assert.match(page, /function buildNarrative/);
+  assert.match(page, /<span class="version">K014<\/span>/);
+});
