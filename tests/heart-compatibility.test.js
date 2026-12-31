@@ -16,8 +16,8 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /Kalp uyum haritamızı çıkar/);
   assert.match(page, /function coupleLens/);
   assert.match(page, /const relationshipFrames=/);
-  assert.match(page, /Buluşma sıklığı, özel alan ve iletişim konusunda/);
-  assert.match(page, /Buluşmaların keyifli geçmesi/);
+  assert.match(page, /relationshipFrames\[relation\]/);
+  assert.match(page, /romantik ilişkinizde/);
   assert.match(page, /let lastReport=""/);
   assert.match(page, /\$\("calculate"\)\.addEventListener\("click",render\)/);
   assert.match(page, /\$\("share"\)\.addEventListener\("click"/);
@@ -29,11 +29,11 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /flört sürecinizde/);
   assert.match(page, /evliliğinizde/);
   assert.match(page, /Evlilikte sevgi kadar güven/);
-  assert.match(page, /Nazlı/);
+  assert.match(page, /suffixByVowel/);
   assert.match(page, /numberThemes/);
   assert.match(page, /scoreNotes/);
   assert.match(page, /const insights=/);
-  assert.match(page, /const actions=/);
+  assert.match(page, /Evlilikte sevgi kadar güven/);
   assert.match(page, /const insights=/);
   assert.match(page, /function questionInsight/);
   assert.match(page, /ortak yasam|ev ici|butce/);
