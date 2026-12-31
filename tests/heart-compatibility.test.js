@@ -31,18 +31,18 @@ test('Kalp Uyumu ilişki türü seçimi olmadan tek anlatım motoru kullanır', 
   assert.match(page, /Numeroloji gerçek duyguları/);
 });
 
-test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
-  const nature = home.indexOf('id="openNatureGuide"');
+test('Aşk Falı ücretsiz menüde görünür ve premium sütunundan kaldırılmıştır', () => {
+  const free = home.indexOf('<nav class="free-navigation"');
+  const premium = home.indexOf('<nav class="premium-navigation"');
   const heart = home.indexOf('id="openHeartCompatibility"');
-  assert.ok(nature >= 0 && heart > nature);
-  assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
-  assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
-  assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y229">Y229</span>'));
+  assert.ok(free >= 0 && heart > free && heart < premium);
+  assert.ok(home.slice(heart, heart + 180).includes('Aşk Falı'));
+  assert.doesNotMatch(home.slice(premium), /id="openHeartCompatibility"/);
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y230">Y230</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K015/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K016/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -57,12 +57,12 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y229 uygulama sürümü ve önbellek sürümü günceldir', () => {
-  assert.match(page, /<span class="version">K015<\/span>/);
-  assert.match(sw, /yapaycin-web-v215/);
+test('Y230 uygulama sürümü ve önbellek sürümü günceldir', () => {
+  assert.match(page, /<span class="version">K016<\/span>/);
+  assert.match(sw, /yapaycin-web-v216/);
 });
 
-test('Y229 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
+test('Y230 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
   assert.match(page, /tarafında .* teması, .* tarafında ise .* teması öne çıkabilir/);
   assert.match(page, /İletişimde .* için .* yaklaşımı öne çıkabilir/);
   assert.match(page, /Güven ve gelecek planlarında .* için .* önem kazanabilir/);
@@ -90,5 +90,5 @@ test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konu
   assert.match(page, /key:"communication"/);
   assert.match(page, /sürdürebileceği bir ritim/);
   assert.match(page, /function buildNarrative/);
-  assert.match(page, /<span class="version">K015<\/span>/);
+  assert.match(page, /<span class="version">K016<\/span>/);
 });
