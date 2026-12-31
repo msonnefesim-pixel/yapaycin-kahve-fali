@@ -15,6 +15,10 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /numerology-engine\.js\?v=3/);
   assert.match(page, /Kalp uyum haritamızı çıkar/);
   assert.match(page, /function coupleLens/);
+  assert.match(page, /let lastReport=""/);
+  assert.match(page, /\$\("calculate"\)\.addEventListener\("click",render\)/);
+  assert.match(page, /\$\("share"\)\.addEventListener\("click"/);
+  assert.match(page, /\$\("again"\)\.addEventListener\("click"/);
   assert.match(page, /function strengthInsight/);
   assert.match(page, /function balanceInsight/);
   assert.match(page, /function questionInsight/);
