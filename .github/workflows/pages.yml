@@ -7,6 +7,7 @@ on:
       - "fortune-memory.js"
       - "secret-room.html"
       - "secret-seal-engine.js"
+      - "kalp-uyumu.html"
       - "offline-engine-test.html"
       - "dataset-review.html"
       - "dataset-feature-extractor.html"

@@ -1,0 +1,42 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const page = fs.readFileSync(path.join(__dirname, '..', 'kalp-uyumu.html'), 'utf8');
+const home = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+
+test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motorunu kullanır', () => {
+  for (const title of ['Duygusal bağ', 'İletişim', 'Güven ve kişisel alan', 'Ortak hedefler', 'Günlük yaşam ritmi']) {
+    assert.ok(page.includes(title), 'Eksik uyum başlığı: ' + title);
+  }
+  assert.match(page, /YaPaYCiNNumerology\.compatibility\(firstDate,secondDate\)/);
+  assert.match(page, /numerology-engine\.js\?v=3/);
+  assert.match(page, /Kalp uyum haritamızı çıkar/);
+});
+
+test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
+  const nature = home.indexOf('id="openNatureGuide"');
+  const heart = home.indexOf('id="openHeartCompatibility"');
+  assert.ok(nature >= 0 && heart > nature);
+  assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
+  assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
+  assert.match(home, /Uygulama sürümü Y214/);
+});
+
+test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
+  assert.match(sw, /kalp-uyumu\.html\?v=K001/);
+  assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
+});
+
+test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesaplayabilir', () => {
+  require('../numerology-engine.js');
+  const engine = globalThis.YaPaYCiNNumerology;
+  assert.ok(engine && typeof engine.compatibility === 'function');
+  const same = engine.compatibility('1983-05-18', '1983-05-18');
+  const different = engine.compatibility('1983-05-18', '1990-11-02');
+  assert.equal(same.score, 5);
+  assert.ok(different.score >= 1 && different.score <= 5);
+  assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
+});

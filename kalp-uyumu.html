@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#260d1b">
+<meta name="description" content="YaPaYCiN Kalp Uyumu — iki kişinin numeroloji temalarıyla çevrimdışı uyum haritası.">
+<title>YaPaYCiN • Kalp Uyumu</title>
+<style>
+:root{color-scheme:dark;--pink:#ff9ab7;--gold:#f4d79a;--ink:#190b16;--panel:#321528;--line:#82445f;--muted:#e7c7d3}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom));font-family:system-ui,-apple-system,sans-serif;color:#fff4f7;background:radial-gradient(ellipse at 50% -12%,#74334e 0,transparent 48%),linear-gradient(155deg,#321426,#190b16 62%,#100810)}
+main{width:min(100%,580px);margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.back,.version{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid #b56a84;border-radius:999px;background:#2b1222;color:#ffe0e9;text-decoration:none;font-size:12px;font-weight:850}
+.version{color:var(--gold)}
+.hero,.panel{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#3d1a30,#21101c);box-shadow:0 16px 38px #08030988}
+.hero{position:relative;overflow:hidden;text-align:center;padding:24px 18px;margin-bottom:14px}
+.hearts{font-size:38px;letter-spacing:8px;color:var(--pink);text-shadow:0 0 22px #ff85aa55}
+.kicker{font-size:10px;letter-spacing:3px;color:var(--gold);font-weight:900}
+h1{font-size:29px;line-height:1.15;color:#ffc0d1;margin:8px 0}
+.hero p,.help{font-size:13px;line-height:1.65;color:var(--muted);margin:0}
+.price{display:inline-block;margin-top:13px;padding:8px 13px;border:1px solid #d9a5b6;border-radius:999px;background:#4b2037;color:#ffe1a0;font-size:12px;font-weight:900}
+.panel{padding:18px 16px;margin:14px 0}
+.title{font-size:19px;color:#ffc0d1;margin:0 0 7px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{min-width:0}
+label{display:block;margin:12px 0 6px;color:var(--gold);font-size:12px;font-weight:850}
+input,select,textarea{width:100%;min-width:0;border:1px solid #87516a;border-radius:11px;background:#160b14;color:white;padding:12px;font:600 14px system-ui}
+input:focus,select:focus,textarea:focus{outline:2px solid #ff9ab7;outline-offset:2px}
+textarea{min-height:76px;resize:vertical}
+.primary,.secondary{width:100%;margin-top:14px;padding:14px 12px;border:1px solid #f3b2c5;border-radius:12px;background:linear-gradient(110deg,#bd496d,#762d50);color:#fff;font-size:14px;font-weight:900}
+.secondary{background:#3b1b31;border-color:#95627a;color:#ffe0e9}
+.status{min-height:22px;margin:10px 0 0;color:var(--gold);font-size:12px}
+.result-head{padding:16px;border:1px solid #d08ca4;border-radius:16px;background:radial-gradient(circle at 50% 0%,#78334f,transparent 75%),#25101e;text-align:center}
+.result-head .big{font-size:36px;color:var(--pink)}
+.result-head h2{margin:5px 0;color:var(--gold);font-size:22px}
+.score{font-size:32px;font-weight:950;color:#fff}
+.score small{font-size:13px;color:#e7c7d3}
+.result-card{margin-top:10px;padding:14px;border:1px solid #75435b;border-radius:14px;background:#1e0e19}
+.result-card h3{margin:0 0 6px;color:#ffc0d1;font-size:15px}
+.result-card p{margin:0;color:#f4e2e9;font-size:13px;line-height:1.7}
+.names{margin:10px 0 0;color:#e8c4d0;font-size:12px}
+.privacy{margin:12px 3px 0;text-align:center;color:#cba9b8;font-size:11px;line-height:1.6}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.foot{text-align:center;color:#b98da0;font-size:11px;margin:22px 0}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.hero{padding:21px 14px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="back" href="./index.html?v=Y214">← Ana sayfa</a><span class="version">K001</span></div>
+<header class="hero">
+<div class="hearts" aria-hidden="true">♡ 💗 ♡</div>
+<p class="kicker">YAPAYCIN · İKİ KALBİN HİKÂYESİ</p>
+<h1>Kalp Uyumu</h1>
+<p>İki kişinin numeroloji temalarını bir araya getir. Duygusal bağdan iletişime, güvenden ortak hedeflere kadar beş başlıkta ilişkinizin uyum haritasını keşfet.</p>
+<span class="price">PREMIUM · Tek seferlik 49,99 TL</span>
+</header>
+<section class="panel" id="formPanel">
+<h2 class="title">💞 İki kişiyi tanıyalım</h2>
+<p class="help">İsimler ve doğum tarihleri yalnızca bu cihazda hesaplama için kullanılır. Bilgiler bir sunucuya gönderilmez.</p>
+<div class="grid">
+<div class="field"><label for="firstName">Birinci kişinin adı</label><input id="firstName" maxlength="40" autocomplete="off" placeholder="Adı"></div>
+<div class="field"><label for="firstDate">Birinci kişinin doğum tarihi</label><input id="firstDate" type="date" autocomplete="off"></div>
+<div class="field"><label for="secondName">İkinci kişinin adı</label><input id="secondName" maxlength="40" autocomplete="off" placeholder="Adı"></div>
+<div class="field"><label for="secondDate">İkinci kişinin doğum tarihi</label><input id="secondDate" type="date" autocomplete="off"></div>
+</div>
+<label for="relationship">Bağınız</label>
+<select id="relationship">
+<option value="romantic">Sevgili / romantik ilişki</option>
+<option value="married">Evlilik</option>
+<option value="getting-to-know">Tanışma / flört</option>
+<option value="friendship">Arkadaşlık</option>
+<option value="family">Aile bağı</option>
+</select>
+<label for="question">Özellikle merak ettiğiniz konu (isteğe bağlı)</label>
+<textarea id="question" maxlength="180" placeholder="Örneğin: Birbirimizi daha iyi nasıl anlayabiliriz?"></textarea>
+<button class="primary" id="calculate" type="button">💗 Kalp uyum haritamızı çıkar</button>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+</section>
+<section class="panel" id="resultPanel" hidden aria-live="polite">
+<div class="result-head"><div class="big">💞</div><p class="kicker">SİZİN ORTAK HARİTANIZ</p><h2>Kalp Uyumu</h2><div class="score" id="score"></div><p class="names" id="names"></p></div>
+<div id="resultCards"></div>
+<div class="result-card"><h3>✨ Ortak güçlü yanınız</h3><p id="strength"></p></div>
+<div class="result-card"><h3>🌿 Denge kurabileceğiniz alan</h3><p id="balance"></p></div>
+<div class="result-card" id="questionCard" hidden><h3>💌 Merak ettiğiniz konu</h3><p id="questionText"></p></div>
+<div class="actions"><button class="secondary" id="share" type="button">Paylaş</button><button class="secondary" id="again" type="button">Yeni uyum haritası</button></div>
+<p class="privacy">Yorum, numeroloji sembollerinden üretilen kişisel farkındalık içeriğidir. İlişkinizin yönünü belirleyen asıl şey karşılıklı iletişim, saygı ve seçimlerinizdir.</p>
+</section>
+<p class="foot">YaPaYCiN • Kalp Uyumu · Çevrimdışı çalışır</p>
+</main>
+<script src="./numerology-engine.js?v=3"></script>
+<script>
+(()=>{"use strict";
+const $=id=>document.getElementById(id);
+const relationText={"romantic":"romantik ilişkinizde","married":"evliliğinizde","getting-to-know":"birbirinizi tanıma sürecinizde","friendship":"arkadaşlığınızda","family":"aile bağınızda"};
+const lenses=[
+{title:"💗 Duygusal bağ",high:"Duygularınızı ifade etmek ve birbirinizin hassasiyetini fark etmek ilişkinizin güçlü tarafı olabilir. Yakınlığı korurken iki tarafın da kendi duygularına alan açması bağı besler.",mid:"Duygusal yakınlık, birbirinizi dinlediğiniz ve ihtiyaçlarınızı açıkça anlattığınız ölçüde güçlenebilir. Küçük kırgınlıkları biriktirmeden konuşmak iyi gelebilir.",low:"Duygusal ihtiyaçlarınızı aynı biçimde ifade etmiyor olabilirsiniz. Birbirinizden zihin okumanızı beklemek yerine neye ihtiyaç duyduğunuzu sakin ve net biçimde paylaşın."},
+{title:"💬 İletişim",high:"Farklı düşünceleri ortak bir konuşmada buluşturma potansiyeliniz yüksek. Merakla soru sormak ve gerçekten dinlemek bu uyumu canlı tutar.",mid:"İletişiminiz açık kaldığında farklı bakış açıları birbirinizi tamamlayabilir. Konuşmanın yanında, söylenenleri doğru anladığınızı teyit etmek de önemli.",low:"Aynı konuya farklı yerlerden yaklaşmanız yanlış anlaşılmalara yol açabilir. Hızlı tepki vermek yerine sırayla konuşmak ve varsayımları kontrol etmek yardımcı olur."},
+{title:"🫶 Güven ve kişisel alan",high:"Yakınlık ile bireysel alan arasında dengeli bir bağ kurma fırsatınız var. Güveni, verilen sözleri tutarak ve sınırları karşılıklı gözeterek büyütebilirsiniz.",mid:"Güven duygusu, beklentileriniz açıkça konuşulduğunda daha sağlam hale gelir. Birbirinize alan tanımak uzaklaşmak değil, bağı rahatlatmak olabilir.",low:"Güven ve özgürlük beklentileriniz farklılaşabilir. Kontrol etmek veya içine atmak yerine sınırlarınızı, özel alanınızı ve bağlılık anlayışınızı konuşun."},
+{title:"🌱 Ortak hedefler",high:"Birlikte plan yapmak ve sorumlulukları paylaşmak ortak gücünüz olabilir. Büyük hedefleri küçük adımlara bölmek beraber ilerlemenizi kolaylaştırır.",mid:"Ortak hedefler belirlemek için önce her birinizin kişisel önceliklerini duymak önemli. Sonra ikinizin de gönüllü olduğu küçük bir plan oluşturabilirsiniz.",low:"Hayattan beklentilerinizin aynı olması gerekmiyor; ancak yönünüzü etkileyen konularda açıkça konuşmanız gerekir. Ortak karar ile kişisel hedefler arasında denge kurun."},
+{title:"☀️ Günlük yaşam ritmi",high:"Günlük alışkanlıklarınızda birbirinizi destekleyebileceğiniz bir zemin var. Birlikte geçirilen zaman kadar ayrı ilgi alanlarına da yer vermek ritmi korur.",mid:"Günlük tempo ve ilgi alanlarınız zaman zaman ayrışabilir. Küçük ortak rutinler oluşturmak ve birbirinizin temposuna saygı göstermek bağı destekler.",low:"Enerjinizi ve günlük beklentilerinizi aynı şekilde yönetmiyor olabilirsiniz. Zaman, sorumluluk ve dinlenme konularında somut anlaşmalar yapmak rahatlatıcı olabilir."}
+];
+let lastReport="";
+function tier(score){return score>=4?"high":score===3?"mid":"low";}
+function cleanName(value,fallback){return value.trim().slice(0,40)||fallback;}
+function render(){
+ const firstName=cleanName($("firstName").value,"Birinci kişi"),secondName=cleanName($("secondName").value,"İkinci kişi");
+ const firstDate=$("firstDate").value,secondDate=$("secondDate").value,relation=$("relationship").value,question=$("question").value.trim();
+ if(!firstDate||!secondDate){$("status").textContent="Devam etmek için iki doğum tarihini de gir.";return;}
+ if(firstDate===secondDate){/* Aynı tarih geçerlidir; iki kişinin yaşam yolu aynı olabilir. */}
+ try{
+  const pair=globalThis.YaPaYCiNNumerology.compatibility(firstDate,secondDate);
+  const level=tier(pair.score),relationLabel=relationText[relation]||"bağınızda";
+  $("score").replaceChildren(document.createTextNode(String(pair.score)),Object.assign(document.createElement("small"),{textContent:" / 5"}));
+  $("names").textContent=firstName+" ♥ "+secondName+" · "+relationLabel;
+  const cards=$("resultCards");cards.replaceChildren();
+  lenses.forEach((lens,i)=>{
+   const article=document.createElement("article");article.className="result-card";
+   const heading=document.createElement("h3");heading.textContent=lens.title;
+   const body=document.createElement("p");
+   const intro=i===0?firstName+" ve "+secondName+" için: ":i===1?"İkinizin iletişiminde: ":"Bu bağda: ";
+   body.textContent=intro+lens[level];
+   article.append(heading,body);cards.append(article);
+  });
+  $("strength").textContent=pair.strength+" "+pair.summary;
+  $("balance").textContent=pair.balance;
+  $("questionCard").hidden=!question;
+  $("questionText").textContent=question? "“"+question+"” başlığında ilk adım, iki tarafın beklentisini ayrı ayrı dinlemek ve ortak bir noktayı birlikte belirlemek olabilir.": "";
+  lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+"\nNumeroloji uyumu: "+pair.score+"/5\n\n"+lenses.map((lens,i)=>lens.title+"\n"+(i===0?firstName+" ve "+secondName+" için: ":i===1?"İkinizin iletişiminde: ":"Bu bağda: ")+lens[level]).join("\n\n")+"\n\nOrtak güçlü yanınız: "+pair.strength+" "+pair.summary+"\nDenge alanı: "+pair.balance+(question?"\nMerak edilen konu: "+question:"");
+  $("resultPanel").hidden=false;$("formPanel").hidden=true;$("status").textContent="";
+  $("resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(error){$("status").textContent=error.message||"Uyum haritası hazırlanamadı. Bilgileri kontrol edip tekrar dene.";}
+}
+$("calculate").addEventListener("click",render);
+$("again").addEventListener("click",()=>{$("resultPanel").hidden=true;$("formPanel").hidden=false;$("question").value="";$("status").textContent="Yeni bir uyum haritası için bilgileri düzenleyebilirsin.";$("formPanel").scrollIntoView({behavior:"smooth",block:"start"});});
+$("share").addEventListener("click",async()=>{
+ try{
+  if(navigator.share){await navigator.share({title:"YaPaYCiN · Kalp Uyumu",text:lastReport});}
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(lastReport);$("status").textContent="Uyum haritası panoya kopyalandı.";}
+  else $("status").textContent="Paylaşım bu tarayıcıda desteklenmiyor.";
+ }catch(error){if(error.name!=="AbortError")$("status").textContent="Paylaşım açılamadı. Tekrar deneyebilirsin.";}
+});
+try{
+ const profile=JSON.parse(localStorage.getItem("yapaycinLocalProfileV1")||"null");
+ if(profile&&typeof profile.name==="string")$("firstName").value=profile.name.slice(0,40);
+}catch{}
+const today=new Date().toISOString().slice(0,10);
+$("firstDate").max=today;$("secondDate").max=today;
+})();
+</script>
+</body>
+</html>
