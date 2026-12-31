@@ -14,5 +14,5 @@ test("Doğanın Rehberi kapanışı seçilen son kartın önerisini kullanır", 
 
 test("Doğanın Rehberi yeni sürümü servis çalışanı önbelleğine alınır", () => {
   assert.ok(sw.includes("./nature-room.html?v=D007"));
-  assert.ok(sw.includes("yapaycin-web-v220"));
+  assert.ok(sw.includes("yapaycin-web-v221"));
 });
