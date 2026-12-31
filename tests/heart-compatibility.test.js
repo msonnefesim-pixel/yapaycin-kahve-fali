@@ -42,7 +42,7 @@ test('Aşk Falı ücretsiz menüde görünür ve premium sütunundan kaldırılm
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K015/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K016/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -58,11 +58,11 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
 });
 
 test('Y230 uygulama sürümü ve önbellek sürümü günceldir', () => {
-  assert.match(page, /<span class="version">K015<\/span>/);
+  assert.match(page, /<span class="version">K016<\/span>/);
   assert.match(sw, /yapaycin-web-v216/);
 });
 
-test('Y229 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
+test('Y230 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
   assert.match(page, /tarafında .* teması, .* tarafında ise .* teması öne çıkabilir/);
   assert.match(page, /İletişimde .* için .* yaklaşımı öne çıkabilir/);
   assert.match(page, /Güven ve gelecek planlarında .* için .* önem kazanabilir/);
@@ -90,5 +90,5 @@ test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konu
   assert.match(page, /key:"communication"/);
   assert.match(page, /sürdürebileceği bir ritim/);
   assert.match(page, /function buildNarrative/);
-  assert.match(page, /<span class="version">K015<\/span>/);
+  assert.match(page, /<span class="version">K016<\/span>/);
 });
