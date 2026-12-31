@@ -51,14 +51,13 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y223 Kalp Uyumu raporunun her bölümü iki kişinin sayı temalarını ve ilişki türünü kullanır', () => {
+test('Y223 tek parça rapor iki kişinin temalarını, ilişki türünü ve özel soruyu birleştirir', () => {
   for (const theme of ['emotion', 'talk', 'trust', 'goal', 'rhythm']) assert.match(page, new RegExp(theme));
-  assert.match(page, /nameGenitive\(firstName\)/);
-  assert.match(page, /nameGenitive\(secondName\)/);
-  assert.match(page, /function coupleLens/);
-  assert.match(page, /function strengthInsight/);
-  assert.match(page, /function balanceInsight/);
+  assert.match(page, /function buildNarrative/);
   assert.match(page, /function questionInsight/);
   assert.match(page, /function nameGenitive/);
+  assert.match(page, /if\(question\)paragraphs\.push/);
+  assert.match(page, /paragraphs\.join/);
+  assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight/);
   assert.match(page, /lastReport=/);
 });
