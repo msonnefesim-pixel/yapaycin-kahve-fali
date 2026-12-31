@@ -32,11 +32,11 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y223">Y223</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y224">Y224</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K010/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K011/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -51,7 +51,7 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y223 tek parça rapor iki kişinin temalarını, ilişki türünü ve özel soruyu birleştirir', () => {
+test('Y224 tek parça rapor iki kişinin temalarını, ilişki türünü ve özel soruyu birleştirir', () => {
   for (const theme of ['emotion', 'talk', 'trust', 'goal', 'rhythm']) assert.match(page, new RegExp(theme));
   assert.match(page, /function buildNarrative/);
   assert.match(page, /function questionInsight/);
