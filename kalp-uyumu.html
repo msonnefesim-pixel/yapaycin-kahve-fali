@@ -49,7 +49,7 @@ textarea{min-height:76px;resize:vertical}
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="./index.html?v=Y214">← Ana sayfa</a><span class="version">K001</span></div>
+<div class="top"><a class="back" href="./index.html?v=Y214">← Ana sayfa</a><span class="version">K002</span></div>
 <header class="hero">
 <div class="hearts" aria-hidden="true">♡ 💗 ♡</div>
 <p class="kicker">YAPAYCIN · İKİ KALBİN HİKÂYESİ</p>
@@ -105,6 +105,28 @@ const lenses=[
 let lastReport="";
 function tier(score){return score>=4?"high":score===3?"mid":"low";}
 function cleanName(value,fallback){return value.trim().slice(0,40)||fallback;}
+function questionInsight(question,firstName,secondName,relation,pair){
+ const normalized=question.toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
+ const scoreLine=pair.score>=4
+  ?"Numeroloji eşleşmenizde birbirinizi destekleyebilecek ortak temalar öne çıkıyor."
+  :pair.score===3
+   ?"Haritanızda hem ortaklaşabileceğiniz hem de birbirinizden öğrenebileceğiniz alanlar var."
+   :"Haritanız, farklı ihtiyaç ve karar alışkanlıklarını daha bilinçli konuşmanızın önemli olabileceğini hatırlatıyor.";
+ const personal=firstName+"’in yaşam yolu "+pair.first+"; "+pair.firstMeaning+" "+secondName+"’in yaşam yolu "+pair.second+"; "+pair.secondMeaning;
+ if(/evlilik|evlen|nikah|es ol/.test(normalized)){
+  return personal+" "+scoreLine+" Evlilikte anlaşabilmeniz için özellikle para yönetimi, ailelerle sınırlar, ev içi sorumluluklar ve gelecek planlarında beklentilerinizi açıkça konuşmanız önemli. Birbirinizi değiştirmeye çalışmadan ortak karar almayı öğrenmeniz, uyumunuzu günlük hayatta güçlendirebilir.";
+ }
+ if(/anlas|iletisim|konus|tartis|kavga/.test(normalized)){
+  return personal+" "+scoreLine+" Anlaşmazlık yaşadığınızda önce biriniz konuşurken diğerinizin sözünü kesmeden dinlemesi, sonra duyduğunu kendi cümlesiyle teyit etmesi yanlış anlaşılmaları azaltabilir.";
+ }
+ if(/guven|sadakat|aldat|kiskan/.test(normalized)){
+  return personal+" "+scoreLine+" Güven konusunda varsayımlardan çok açık anlaşmalar işe yarar: sınırlarınızı, sizi rahatsız eden davranışları ve birbirinizden beklediğiniz şeffaflığı sakin biçimde konuşun.";
+ }
+ if(/gelecek|devam|ayril|uzun vad/.test(normalized)){
+  return personal+" "+scoreLine+" İlişkinizin geleceğini değerlendirirken yalnızca hislerinize değil, ortak hedeflerinize, zor zamanlarda sorun çözme biçiminize ve karşılıklı sorumluluk almaya da bakın.";
+ }
+ return personal+" "+scoreLine+" “"+question+"” sorusunu birlikte değerlendirirken ikinizin beklentilerini ayrı ayrı netleştirin; ardından ikinizin de kabul ettiği somut bir sonraki adım belirleyin.";
+}
 function render(){
  const firstName=cleanName($("firstName").value,"Birinci kişi"),secondName=cleanName($("secondName").value,"İkinci kişi");
  const firstDate=$("firstDate").value,secondDate=$("secondDate").value,relation=$("relationship").value,question=$("question").value.trim();
@@ -127,8 +149,8 @@ function render(){
   $("strength").textContent=pair.strength+" "+pair.summary;
   $("balance").textContent=pair.balance;
   $("questionCard").hidden=!question;
-  $("questionText").textContent=question? "“"+question+"” başlığında ilk adım, iki tarafın beklentisini ayrı ayrı dinlemek ve ortak bir noktayı birlikte belirlemek olabilir.": "";
-  lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+"\nNumeroloji uyumu: "+pair.score+"/5\n\n"+lenses.map((lens,i)=>lens.title+"\n"+(i===0?firstName+" ve "+secondName+" için: ":i===1?"İkinizin iletişiminde: ":"Bu bağda: ")+lens[level]).join("\n\n")+"\n\nOrtak güçlü yanınız: "+pair.strength+" "+pair.summary+"\nDenge alanı: "+pair.balance+(question?"\nMerak edilen konu: "+question:"");
+  $("questionText").textContent=question?questionInsight(question,firstName,secondName,relation,pair):"";
+  lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+"\nNumeroloji uyumu: "+pair.score+"/5\n\n"+lenses.map((lens,i)=>lens.title+"\n"+(i===0?firstName+" ve "+secondName+" için: ":i===1?"İkinizin iletişiminde: ":"Bu bağda: ")+lens[level]).join("\n\n")+"\n\nOrtak güçlü yanınız: "+pair.strength+" "+pair.summary+"\nDenge alanı: "+pair.balance+(question?"\nMerak edilen konu: "+question+"\n"+questionInsight(question,firstName,secondName,relation,pair):"");
   $("resultPanel").hidden=false;$("formPanel").hidden=true;$("status").textContent="";
   $("resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(error){$("status").textContent=error.message||"Uyum haritası hazırlanamadı. Bilgileri kontrol edip tekrar dene.";}
