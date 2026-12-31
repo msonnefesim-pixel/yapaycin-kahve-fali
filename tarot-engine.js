@@ -184,6 +184,13 @@ suits.forEach((s,si)=>s.up.forEach((up,ri)=>{
 function shuffled(list,rng){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function draw(count,rng){if(!Number.isInteger(count)||count<1||count>78)throw new RangeError("Kart sayısı 1–78 arasında olmalı.");const random=typeof rng==="function"?rng:Math.random;return shuffled(cards,random).slice(0,count).map(c=>({card:c,orientation:random()<.5?"upright":"reversed"}));}
 const positions={3:["Geçmiş","Şimdi","Yakın olasılık"],5:["Kök neden","Geçmiş etkisi","Şimdiki durum","Öneri","Olası yön"],7:["Temel enerji","Geçmiş","Bilinçaltı etki","Engel","Dış etki","Öneri","Olası sonuç"]};
+function displayName(card){
+ if(!card.suit)return card.name;
+ const suits={"Değnekler":"Değnek","Kupalar":"Kupa","Kılıçlar":"Kılıç","Tılsımlar":"Tılsım"};
+ const ranks={"As":"Ası","İki":"İkilisi","Üç":"Üçlüsü","Dört":"Dörtlüsü","Beş":"Beşlisi","Altı":"Altılısı","Yedi":"Yedilisi","Sekiz":"Sekizlisi","Dokuz":"Dokuzlusu","On":"Onlusu","Uşak":"Uşağı","Şövalye":"Şövalyesi","Kraliçe":"Kraliçesi","Kral":"Kralı"};
+ const rank=card.name.slice(card.suit.length).trim();
+ return (suits[card.suit]||card.suit)+" "+(ranks[rank]||rank);
+}
 function reading(spread,topic){
  if(!Array.isArray(spread)||!spread.length)throw new TypeError("Açılım kartları gerekli.");
  const focus=topic||"genel yaşam";
@@ -197,7 +204,7 @@ function reading(spread,topic){
  "Dış etki":"Çevrendeki koşullar da bu hikâyenin içinde; yine de kendi sınırlarını ve seçim hakkını unutma.",
  "Öneri":"Önceki kartların gösterdiği gerilimi azaltmak için acele etmeden, bu yönde küçük bir adım atabilirsin.",
  "Olası sonuç":"Bu, bugünkü seçimlerin sürmesi hâlinde gelişebilecek bir ihtimal; atacağın adımlar sonucu değiştirebilir.",
- "Kök neden":"Bugünkü meselenin altında duran ihtiyaç veya eski alışkanlık burada kendini belli ediyor.",
+ "Kök neden":"Bu konunun kökeninde hem duygusal beklentiler hem de yerleşmiş tepki biçimleri yer alıyor.",
  "Geçmiş etkisi":"Geride kalanların bugünkü kararlarına hangi duyguyla taşındığını anlamana yardım ediyor.",
  "Şimdiki durum":"Geçmişten gelen etkiyle bugün vereceğin karar tam bu noktada buluşuyor.",
  "Yakın olasılık":"Şimdi seçtiğin tutum devam ederse önünde belirebilecek yönü gösteriyor.",
@@ -357,7 +364,7 @@ function reading(spread,topic){
    else if(c.arcana==="Büyük Arkana")meaning+=" Aşk hayatında bu tema, ilişkinin yönünü ve duygusal ihtiyaçlarını daha derinden değerlendirmeye çağırıyor.";
   }
   if(isLove&&c.arcana==="Büyük Arkana"){const majorOverride=loveMajorOverrides[c.name+"|"+orientation];if(majorOverride)meaning=majorOverride;else meaning+=" Aşk hayatında bu kart, duygusal ihtiyaçlarını ve ilişkinin yönünü dürüstçe gözden geçirmeni istiyor.";}
-  if(!isLove){const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";if(spread.length===3){if(!topicFocusAdded){if(c.arcana==="Büyük Arkana"&&domain!=="life"){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}else if(c.arcana==="Küçük Arkana"&&c.suit){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}}}else if(c.arcana==="Büyük Arkana")meaning+=" "+topicLine(c,domain);else if(c.suit&&!topicSuitSeen.has(c.suit)){meaning+=" "+topicLine(c,domain);topicSuitSeen.add(c.suit);}}
+  if(!isLove){const domain=/maddi|para/i.test(focus)?"money":/iş|kariyer/i.test(focus)?"work":"life";if(spread.length===3){if(!topicFocusAdded){if(c.arcana==="Büyük Arkana"&&domain!=="life"){meaning+=" "+topicLine(c,domain,x.orientation);topicFocusAdded=true;}else if(c.arcana==="Küçük Arkana"&&c.suit){meaning+=" "+topicLine(c,domain);topicFocusAdded=true;}}}else if(c.arcana==="Büyük Arkana")meaning+=" "+topicLine(c,domain);else if(c.suit&&(!topicSuitSeen.has(c.suit)||(c.name==="Tılsımlar Yedi"&&x.orientation==="reversed"))){meaning+=" "+topicLine(c,domain,x.orientation);topicSuitSeen.add(c.suit);}}
   return {label:labels[i],card:c,orientation,meaning,role:isLove?(loveRoleText[labels[i]]||"Bu kart, ilişkinin önceki mesajına yeni bir ayrıntı ekliyor."):roleText[labels[i]]||"Bu kart, önceki mesajın üzerine yeni bir ayrıntı ekliyor."};
  });
  const majors=entries.filter(e=>e.card.arcana==="Büyük Arkana").length;
@@ -397,14 +404,14 @@ function reading(spread,topic){
   const bridge=isLove
    ? "İlk kartın açtığı duygusal mesele, geçmiş etkisiyle bugüne taşınmış. Şimdiki durum kartı aranızdaki ihtiyacı görünür kılarken, öneri kartı bunu konuşma ve davranışla nasıl ele alabileceğini gösteriyor. Son kart ise ilişkinin alabileceği yönü anlatıyor; bu ihtimal iki tarafın da tutumuyla şekillenecek."
    : "İlk kartın "+themeOf(first.card)+" teması, geçmiş etkisi kartında bugüne taşınan deneyimle birleşiyor. Şimdiki durum kartı bugün hangi noktada olduğunu gösterirken, öneri kartı bu tabloyu değiştirebilecek en yararlı adımı işaret ediyor. Olası yön kartı ise bu adımın devamında belirebilecek ihtimali anlatıyor; sonuç bugünkü seçimlerinle şekillenebilir.";
-  return "Bu 5 kartlık açılım "+focus+" odağında konunun kök nedeninden başlayıp geçmiş etkisini, bugünkü durumu ve önündeki olası yönü birlikte ele alıyor.\n\n"+paragraphs.join("\n\n")+"\n\n"+pattern+" "+bridge;
+  return "Bu 5 kartlık açılım "+focus+" odağında konunun kök nedeninden başlayıp geçmiş etkisini, bugünkü durumu ve önündeki olası yönü birlikte ele alıyor.\n\n"+paragraphs.join("\n\n")"+\n\n"+bridge+"\n\nBugün tek bir soruya odaklan: Kontrolü bırakıp attığım bu adım gerçekten bana ne kazandırıyor?";
  }
  if(spread.length===7){
   const paragraphs=entries.map(cardLine);
   const bridge=isLove
    ? "Temel enerji kartının anlattığı ihtiyaç, geçmiş deneyim ve dile getirilmeyen duygularla biçimlenmiş. Engel kartı ilişkinin zorlandığı yeri gösterirken, dış etki kartı çevresel koşulları hatırlatıyor. Öneri kartının işaret ettiği yaklaşım, son kartta görünen ihtimali etkileyebilir; bu sonuç iki tarafın seçimleriyle değişebilir."
    : "Temel enerji kartı açılımın ana temasını kuruyor; geçmiş ve bilinçaltı etkiler bu temanın nereden beslendiğini gösteriyor. Engel kartı ilerlemeyi zorlaştıran noktayı, dış etki kartı ise senin kontrolün dışındaki koşulları görünür kılıyor. Öneri kartı bu tablo karşısında atılabilecek tutarlı adımı anlatıyor. Olası sonuç kartı, ilk kartta açılan temanın bu adımlarla hangi yöne dönüşebileceğini gösteriyor.";
-  return "Bu 7 kartlık açılım "+focus+" odağında daha geniş bir hikâye kuruyor: temel enerji, geçmiş, bilinçaltı etki, engel, dış etki, öneri ve olası sonuç.\n\n"+paragraphs.join("\n\n")+"\n\n"+pattern+" "+bridge;
+  return "Bu 7 kartlık açılım "+focus+" odağında daha geniş bir hikâye kuruyor: temel enerji, geçmiş, bilinçaltı etki, engel, dış etki, öneri ve olası sonuç.\n\n"+paragraphs.join("\n\n")"+\n\n"+bridge+"\n\nTüm tablo tek bir netliğe çıkıyor: Hızlanmadan önce hangi sınırını koruman gerektiğini seç.";
  }
  const transitions=["Açılımın ilk katmanında ","Bu çizgide ","Bir sonraki halkada ","Dikkat çeken başka bir etki de ","Kartların önerdiği tutum ","Bütün bunların ışığında ","Olası yön ise "];
  const paragraphs=entries.map((e,i)=>transitions[i%transitions.length]+e.label.toLocaleLowerCase("tr-TR")+" konumundaki "+e.card.name+" kartı "+e.orientation+" konumda: "+e.meaning+" "+e.role);
@@ -413,5 +420,5 @@ function reading(spread,topic){
  :" Kartların ortak mesajı, başlangıçtaki temanın süreç içinde dönüşebileceği; özellikle "+last.card.name+" kartının gösterdiği yönün bugünkü seçimlerinden etkileneceği.";
  return "Bu açılım "+focus+" odağında, kartların birbirini tamamladığı sembolik bir hikâye anlatıyor. "+paragraphs.join(" ")+ " "+pattern+synthesis;
 }
-root.YaPaYCiNTarot=Object.freeze({cards:Object.freeze(cards),draw,reading,positions:Object.freeze(positions)});
+root.YaPaYCiNTarot=Object.freeze({cards:Object.freeze(cards),draw,reading,displayName,positions:Object.freeze(positions)});
 })(typeof globalThis!=="undefined"?globalThis:window);
