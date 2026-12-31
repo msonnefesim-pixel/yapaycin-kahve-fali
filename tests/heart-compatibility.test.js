@@ -14,6 +14,8 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /YaPaYCiNNumerology\.compatibility\(firstDate,secondDate\)/);
   assert.match(page, /numerology-engine\.js\?v=3/);
   assert.match(page, /Kalp uyum haritamızı çıkar/);
+  assert.match(page, /function questionInsight/);
+  assert.match(page, /Evlilikte anlaşabilmeniz için/);
 });
 
 test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
@@ -22,11 +24,12 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(nature >= 0 && heart > nature);
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
-  assert.match(home, /Uygulama sürümü Y214/);
+  assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
+  assert.match(home, /Uygulama sürümü Y215/);
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K001/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K002/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
