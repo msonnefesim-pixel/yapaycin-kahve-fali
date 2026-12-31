@@ -4,6 +4,9 @@ on:
     branches: ["main"]
     paths:
       - "index.html"
+      - "tarot-room.html"
+      - "tarot-engine.js"
+      - "tarot-assets/**"
       - "fortune-memory.js"
       - "secret-room.html"
       - "secret-seal-engine.js"
@@ -93,6 +96,27 @@ jobs:
               png = cairosvg.svg2png(url=preview_svg, output_width=size, output_height=size)
               image = Image.open(BytesIO(png)).convert('RGBA')
               image.save(f'preview/icons/icon-{size}.png', format='PNG', optimize=True)
+          PY
+      - name: Download public-domain Tarot card faces
+        run: |
+          mkdir -p tarot-assets
+          python - <<'PY'
+          import urllib.request
+          from pathlib import Path
+          root = "https://raw.githubusercontent.com/sixseeds/tarot-api/main/cards/"
+          names = [f"ar{i:02d}.jpg" for i in range(22)]
+          for suit in ("wa", "cu", "sw", "pe"):
+              names += [f"{suit}{i:02d}.jpg" for i in range(1, 15)]
+          names += ["back.jpg"]
+          for name in names:
+              url = root + name
+              request = urllib.request.Request(url, headers={"User-Agent": "YaPaYCiN-Tarot-PWA"})
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  data = response.read()
+              if len(data) < 1000:
+                  raise RuntimeError(f"Tarot image is unexpectedly small: {name}")
+              Path("tarot-assets", name).write_bytes(data)
+          print(f"Downloaded {len(names)} Tarot images.")
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v6
