@@ -66,3 +66,6 @@ test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbel
   assert.match(worker, /yapaycin-web-v213/);
   assert.match(worker, /nature-room\.html\?v=D005/);
 });
+
+
+test("Doğa Rehberi son öneriyi tekrar etmez ve ortak dayanıklılık temasını koşullu ekler", () => {\n  const nature = fs.readFileSync(path.join(root, "nature-room.html"), "utf8");\n  assert.match(nature, /Son kartın önerisi: Sadece bu ay kontrol edebileceğin tek bir adımı seç ve ona odaklan\\./);\n  assert.match(nature, /selected\\.every\\(c=>resilienceWords\\.test/);\n  assert.match(nature, /Bu üçlü, sabır ve sadeleşmeyi aynı eksende buluşturuyor\\./);\n  assert.doesNotMatch(nature, /Son kartın önerisi: \"\+lastGuidance/);\n});\n
