@@ -10,9 +10,11 @@ const sw = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
 test('Kalp Uyumu tek, okunabilir anlatı üretir ve yerel numeroloji motorunu kullanır', () => {
   assert.match(page, /function buildNarrative/);
   assert.match(page, /id="fullStory"/);
-  assert.doesNotMatch(page, /id="resultCards"|id="strength"|id="balance"|id="questionCard"/);
+  assert.doesNotMatch(page, /id="resultCards"|id="strength"|id="balance"/);
   assert.match(page, /YaPaYCiNNumerology\.compatibility\(firstDate,secondDate\)/);
   assert.match(page, /function questionInsight/);
+  assert.match(page, /id="questionCard" hidden/);
+  assert.match(page, /id="questionAnswer"/);
   assert.match(page, /function normalizeQuestion/);
   assert.match(page, /pair\.summary/);
   assert.match(page, /pair\.strength/);
@@ -24,7 +26,7 @@ test('Kalp Uyumu tek, okunabilir anlatı üretir ve yerel numeroloji motorunu ku
 test('Kalp Uyumu ilişki türü seçimi olmadan tek anlatım motoru kullanır', () => {
   assert.doesNotMatch(page, /id="relationship"|relationshipFrames|relationText|profiles=/);
   assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight/);
-  assert.match(page, /buildNarrative\(firstName,secondName,pair,question\)/);
+  assert.match(page, /buildNarrative\(firstName,secondName,pair\)/);
   assert.match(page, /Evet, anlaşmanız/);
   assert.match(page, /Numeroloji gerçek duyguları/);
 });
@@ -36,11 +38,11 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y227">Y227</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y228">Y228</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K014/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K015/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -55,12 +57,12 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y227 uygulama sürümü ve önbellek sürümü günceldir', () => {
-  assert.match(page, /<span class="version">K014<\/span>/);
-  assert.match(sw, /yapaycin-web-v211/);
+test('Y228 uygulama sürümü ve önbellek sürümü günceldir', () => {
+  assert.match(page, /<span class="version">K015<\/span>/);
+  assert.match(sw, /yapaycin-web-v212/);
 });
 
-test('Y227 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
+test('Y228 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
   assert.match(page, /tarafında .* teması, .* tarafında ise .* teması öne çıkabilir/);
   assert.match(page, /İletişimde .* için .* yaklaşımı öne çıkabilir/);
   assert.match(page, /Güven ve gelecek planlarında .* için .* önem kazanabilir/);
@@ -73,6 +75,9 @@ test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konu
   assert.match(page, /function questionInsight/);
   assert.match(page, /normalizeQuestion/);
   assert.match(page, /return response;/);
+  assert.match(page, /const answer=question\?questionInsight\(question,firstName,secondName,pair\):""/);
+  assert.match(page, /\$\("questionCard"\)\.hidden=!question/);
+  assert.doesNotMatch(page, /paragraphs\.push\(questionInsight/);
   assert.match(page, /compatibility:\(\)=>yes/);
   assert.match(page, /asıl gösterge zaman içinde kurduğunuz iletişim/);
   assert.doesNotMatch(page, /Sorduğunuz konuya gelirsek/);
@@ -85,5 +90,5 @@ test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konu
   assert.match(page, /key:"communication"/);
   assert.match(page, /sürdürebileceği bir ritim/);
   assert.match(page, /function buildNarrative/);
-  assert.match(page, /<span class="version">K014<\/span>/);
+  assert.match(page, /<span class="version">K015<\/span>/);
 });
