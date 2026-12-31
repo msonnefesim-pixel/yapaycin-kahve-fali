@@ -538,13 +538,22 @@ async function buildQuoteCard(content){
 function getQuoteCard(content){const key=String(content||'');if(!quoteShareCache.has(key))quoteShareCache.set(key,buildQuoteCard(key).catch(error=>{quoteShareCache.delete(key);throw error;}));return quoteShareCache.get(key);}
 function warmQuoteCard(content){if(String(content||'').trim())getQuoteCard(content).catch(()=>{});}
 async function shareQuoteCard(content){
- if(!String(content||'').trim())return;
+ const text=String(content||'').trim();
+ if(!text)return;
+ const shareText=text+'\n\nYaPaYCiN Tarot & Numeroloji';
  try{
-  const card=await getQuoteCard(content),file=new File([card.blob],'yapaycin-guzel-soz.jpg',{type:'image/jpeg'});
-  if(window.YaPaYCiNNative)window.YaPaYCiNNative.shareFortuneCard(card.base64,'image/jpeg');
-  else if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share)await navigator.share({files:[file]});
-  else{const url=URL.createObjectURL(card.blob),a=document.createElement('a');a.href=url;a.download='yapaycin-guzel-soz.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
- }catch(error){if(error.name!=='AbortError')console.error('Paylaşım görseli hazırlanamadı.',error);}
+  const card=await getQuoteCard(text),file=new File([card.blob],'yapaycin-guzel-soz.jpg',{type:'image/jpeg'});
+  if(window.YaPaYCiNNative&&typeof window.YaPaYCiNNative.shareFortuneCard==='function'){window.YaPaYCiNNative.shareFortuneCard(card.base64,'image/jpeg');return;}
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'YaPaYCiN'});return;}
+  if(navigator.share){await navigator.share({title:'YaPaYCiN',text:shareText});return;}
+  if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareText);alert('Paylaşım metni kopyalandı. WhatsApp veya Instagram’da paylaşabilirsin.');return;}
+  const url=URL.createObjectURL(card.blob),a=document.createElement('a');a.href=url;a.download='yapaycin-guzel-soz.jpg';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+ }catch(error){
+  if(error.name==='AbortError')return;
+  console.error('Paylaşım görseli hazırlanamadı.',error);
+  try{if(navigator.share){await navigator.share({title:'YaPaYCiN',text:shareText});return;}if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareText);alert('Paylaşım metni kopyalandı. WhatsApp veya Instagram’da paylaşabilirsin.');return;}}catch(fallbackError){if(fallbackError.name==='AbortError')return;console.error('Metin paylaşımı da başarısız.',fallbackError);}
+  alert('Paylaşım şu anda açılamadı. Lütfen tekrar dene.');
+ }
 }
 warmQuoteCard(document.querySelector("#dailyReading").textContent);
 document.querySelector("#shareDaily").addEventListener("click",()=>shareQuoteCard(document.querySelector("#dailyReading").textContent.trim()));
