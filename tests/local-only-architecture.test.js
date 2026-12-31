@@ -59,7 +59,7 @@ test("quota Durable Object keeps its existing class name and namespace migration
 test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbellek sürümü kullanılır", () => {
   const nature = read("nature-room.html");
   const worker = read("sw.js");
-  assert.match(nature, /<span class="version">D007<\/span>/);
+  assert.match(nature, /<span class="version">D008<\/span>/);
   assert.match(nature, /selected\.map\(c=>c\[2\]\)/);
   assert.match(nature, /Son kartın sana bıraktığı kişisel öneri: /);
   assert.doesNotMatch(nature, /Kartların ortak çağrısı, acele etmeden netleşmen/);
@@ -87,5 +87,5 @@ test("Fal geçmişi Türkçe yerel tarihleri doğru çözer ve Tarot açılım s
   assert.ok(tarot.includes("createdAt:now.toISOString()"));
   assert.ok(tarot.includes('date:now.toLocaleString("tr-TR")'));
   assert.ok(worker.includes("yapaycin-web-v222"));
-  assert.ok(worker.includes("tarot-room.html?v=Y221"));
+  assert.ok(worker.includes("tarot-room.html?v=Y222"));
 });
