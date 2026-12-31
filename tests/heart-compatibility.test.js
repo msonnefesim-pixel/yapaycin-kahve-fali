@@ -13,13 +13,10 @@ test('Kalp Uyumu tek parça anlatı üretir ve yerel numeroloji motorunu kullan�
   assert.doesNotMatch(page, /id="resultCards"|id="strength"|id="balance"|id="questionCard"/);
   assert.match(page, /YaPaYCiNNumerology\.compatibility\(firstDate,secondDate\)/);
   assert.match(page, /function questionInsight/);
-  assert.match(page, /profiles/);
-  assert.match(page, /getting-to-know/);
-  assert.match(page, /friendship/);
-  assert.match(page, /evliliğinizde/);
-  assert.match(page, /[Ff]lört sürecinde/);
-  assert.match(page, /Arkadaşlıkta sağlam bağ/);
-  assert.match(page, /Aile bağında sevgi/);
+  assert.doesNotMatch(page, /id="relationship"|relationshipFrames|relationText|profiles=/);
+  assert.match(page, /buildNarrative\(firstName,secondName,pair,question\)/);
+  assert.match(page, /Birbirinizi daha iyi anlamak için şu soruyla başlayabilirsiniz/);
+  assert.match(page, /Merak ettiğiniz soru/);
   assert.match(page, /nameGenitive/);
   assert.match(page, /fullStory/);
   assert.match(page, /score/);
@@ -51,13 +48,14 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y224 tek parça rapor iki kişinin temalarını, ilişki türünü ve özel soruyu birleştirir', () => {
+test('Y224 tek çatı altında ilişki türü seçmeden iki kişinin temalarını ve özel soruyu birleştirir', () => {
   for (const theme of ['emotion', 'talk', 'trust', 'goal', 'rhythm']) assert.match(page, new RegExp(theme));
   assert.match(page, /function buildNarrative/);
   assert.match(page, /function questionInsight/);
   assert.match(page, /function nameGenitive/);
   assert.match(page, /if\(question\)paragraphs\.push/);
   assert.match(page, /paragraphs\.join/);
-  assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight/);
+  assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight|relationshipFrames|relationText/);
+  assert.doesNotMatch(page, /id="relationship"/);
   assert.match(page, /lastReport=/);
 });
