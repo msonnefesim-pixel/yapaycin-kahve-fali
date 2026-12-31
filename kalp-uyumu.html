@@ -49,7 +49,7 @@ textarea{min-height:76px;resize:vertical}
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="./index.html?v=Y220">← Ana sayfa</a><span class="version">K007</span></div>
+<div class="top"><a class="back" href="./index.html?v=Y221">← Ana sayfa</a><span class="version">K008</span></div>
 <header class="hero">
 <div class="hearts" aria-hidden="true">♡ 💗 ♡</div>
 <p class="kicker">YAPAYCIN · İKİ KALBİN HİKÂYESİ</p>
@@ -122,6 +122,14 @@ function themeFor(number){return numberThemes[number]||numberThemes[reduceNumber
 function reduceNumber(number){let n=Number(number);while(n>9)n=String(n).split("").reduce((sum,d)=>sum+Number(d),0);return n;}
 function tier(score){return score>=4?"high":score===3?"mid":"low";}
 function cleanName(value,fallback){return value.trim().slice(0,40)||fallback;}
+function nameGenitive(name){
+ const vowels=[..."aeıioöuü"];
+ const lastVowel=[...name.toLocaleLowerCase("tr-TR")].reverse().find(ch=>vowels.includes(ch))||"e";
+ const harmony=({a:"ın",ı:"ın",o:"un",u:"un",e:"in",i:"in",ö:"ün",ü:"ün"})[lastVowel];
+ const endsWithVowel=vowels.includes([...name.toLocaleLowerCase("tr-TR")].at(-1));
+ const suffix=endsWithVowel?({a:"nın",ı:"nın",o:"nun",u:"nun",e:"nin",i:"nin",ö:"nün",ü:"nün"})[lastVowel]:harmony;
+ return name+"’"+suffix;
+}
 const relationshipFrames={
  romantic:["romantik yakınlığınızda","konuşmalarınızda","birbirinize alan açarken","gelecek hayallerinizde","günlük planlarınızda"],
  married:["ortak yaşamınızda","günlük kararlarınızda","mahremiyet ve aile sınırlarınızda","ev ve gelecek planınızda","evin günlük ritminde"],
@@ -131,82 +139,60 @@ const relationshipFrames={
 };
 function coupleLens(index,firstName,secondName,relation,pair){
  const a=themeFor(pair.first),b=themeFor(pair.second);
- const frame=(relationshipFrames[relation]||relationshipFrames.romantic)[index];
+ const first=nameGenitive(firstName),second=nameGenitive(secondName);
  const tier=pair.score>=4?0:pair.score===3?1:2;
  const openings=[
-  firstName+"’in "+a.emotion+" eğilimi ile "+secondName+"’in "+b.emotion+" ihtiyacı "+frame+" yakınlığı farklı biçimlerde yaşamanıza neden olabilir. ",
-  firstName+" iletişimde "+a.talk+", "+secondName+" ise "+b.talk+" yönüyle öne çıkabilir; "+frame+" birbirinizi doğru anlamak için konuşma hızınızı ayarlamanız gerekebilir. ",
-  firstName+" güveni "+a.trust+" üzerinden kurmaya yatkınken "+secondName+" için "+b.trust+" daha belirleyici olabilir; "+frame+" güveni hangi davranışların gösterdiğini birlikte tanımlayın. ",
-  firstName+" hedeflere "+a.goal+", "+secondName+" ise "+b.goal+" yaklaşımıyla ilerleyebilir; "+frame+" aynı sonuca farklı yollardan ulaşmayı deneyebilirsiniz. ",
-  firstName+" günlük yaşamda "+a.rhythm+", "+secondName+" ise "+b.rhythm+" eğilimi taşıyabilir; "+frame+" ortak zamanın nasıl düzenleneceği önem kazanır. "
+  first+" "+a.emotion+" eğilimi ile "+second+" "+b.emotion+" ihtiyacı, flörtün başında yakınlaşma hızınızı farklılaştırabilir. ",
+  first+" "+a.talk+", "+second+" "+b.talk+" yönüyle öne çıkabilir. İlk buluşmalarda merak ettiğiniz konuları açıkça sormak yanlış anlamaları azaltır. ",
+  first+" güveni "+a.trust+" üzerinden kurmaya yatkınken "+second+" için "+b.trust+" daha belirleyici olabilir. Flörtte güven, zaman içinde birbirinizi tanıyarak oluşur. ",
+  first+" "+a.goal+", "+second+" "+b.goal+" yaklaşımıyla hareket edebilir. İlişkinin nereye gideceğini konuşurken aynı hızda karar vermek zorunda değilsiniz. ",
+  first+" "+a.rhythm+", "+second+" "+b.rhythm+" temposunu tercih edebilir. Buluşmaların keyifli geçmesi için iki tarafın da rahat ettiği bir düzen bulun. "
  ];
  const insights=[
-  [
-   "Biriniz ilgiyi sık iletişimle, diğeriniz düşünceli küçük davranışlarla gösterebilir.",
-   "Yakınlık beklentileriniz örtüştüğünde birbirinizi rahatlatmanız kolaylaşır.",
-   "İlgi gösterme biçimleriniz farklıysa bunu ilgisizlik olarak yorumlamadan önce sorun."
-  ],
-  [
-   "Biri konuşurken düşüncelerini toparlamak, diğeri hemen yanıt almak isteyebilir.",
-   "Açık sorular, ima edilen anlamların yanlış anlaşılmasını önler.",
-   "Aynı fikirde olmasanız bile önce birbirinizin ne demek istediğini doğru duyduğunuzdan emin olun."
-  ],
-  [
-   "Güven, büyük sözlerden çok zaman içinde gözlenen tutarlı davranışlarla gelişir.",
-   "Herkesin paylaşmak istemediği özel alanlar olabilir; bunlara saygı güveni destekler.",
-   "Bir davranışın sizde nasıl bir güven duygusu oluşturduğunu örneklerle anlatın."
-  ],
-  [
-   "Birlikte yapmak istediğiniz şeyleri seçerken öncelikleriniz aynı sırada olmayabilir.",
-   "Fikir üretmek ve uygulanabilir adımları planlamak birbirini tamamlayabilir.",
-   "Hedefin kendisi kadar kimin neyi üstleneceği ve ne zaman yapılacağı da önemlidir."
-  ],
-  [
-   "Buluşma sıklığı, dinlenme ihtiyacı ve sosyal tempo konusunda aynı beklentide olmayabilirsiniz.",
-   "Planlı zaman ile kendiliğinden gelişen buluşmalara birlikte yer açabilirsiniz.",
-   "Birlikte geçirilen zamanın niteliği, her gün görüşmekten daha önemli olabilir."
-  ]
+  ["İlgi göstermek için bir taraf daha sık yazışmayı, diğeri yüz yüze geçirilen kaliteli zamanı tercih edebilir.","Birbirinizi tanıdıkça hangi davranışların yakın hissettirdiğini keşfedebilirsiniz.","Mesajlara hemen dönmek veya her gün görüşmek tek başına ilginin ölçüsü değildir."],
+  ["Sohbeti yalnızca kendinizi anlatmak için değil, karşınızdakini gerçekten tanımak için de kullanın.","Farklı düşünceler yeni konular açabilir; merakla soru sormak sohbeti canlı tutar.","Sessizlik olduğunda aceleyle doldurmak yerine karşınızdakine düşünme alanı bırakın."],
+  ["Söyledikleriyle yaptıklarının zaman içinde tutarlı olup olmadığını gözlemleyin.","Kişisel bilgileri paylaşma konusunda herkesin kendine ait bir rahatlık sınırı vardır.","Kendinizi güvende hissetmediğiniz bir konuda hızlanmak zorunda değilsiniz."],
+  ["İlk aşamada ortak ilgi alanları bulmak, büyük gelecek kararlarından daha doğal bir başlangıçtır.","Yeni bir etkinlik denemek birbirinizin meraklarını tanımanıza yardımcı olabilir.","İlişkinin adı veya geleceği konusunda aynı anda karar vermek zorunda değilsiniz."],
+  ["Buluşma planı yaparken ikinizin de uygun olduğu günleri dikkate alın.","Bazen planlı bir buluşma, bazen spontane bir etkinlik iyi gelebilir.","Kendi arkadaşlarınıza ve ilgi alanlarınıza zaman ayırmanız tanışma sürecini daha dengeli kılar."]
  ];
  const actions=[
-  relation==="friendship"?"Birbirinize nasıl destek olunmasını istediğinizi sorun; ilgi ve yardımı karşılıklı beklentilere göre gösterin.":"İlgi ve yakınlık beklentinizi açıkça söyleyin; küçük ama samimi bir paylaşım alışkanlığı oluşturun.",
-  "Önemli bir konuşmada sırayla anlatıp dinleyin; emin olmadığınız noktayı varsaymak yerine doğrudan sorun.",
-  relation==="friendship"?"Özel konuşmaların gizliliği, verilen sözler ve kişisel alan konusunda karşılıklı sınırlar belirleyin.":relation==="getting-to-know"?"Güven oluşurken acele etmeyin; kişisel alan, iletişim sıklığı ve paylaşmak istemediğiniz konuları karşılıklı konuşun.":"Mahremiyet, sadakat, kişisel alan ve verilen sözler konusunda ikinizin de kabul ettiği sınırları netleştirin.",
-  relation==="friendship"?"Birlikte yapmak istediğiniz bir etkinlik seçin; planı, zamanı ve masrafları baştan paylaşın.":"Ortak bir hedef seçin; ilk adımı, zamanı ve sorumluluğu birlikte belirleyin.",
-  relation==="friendship"?"Görüşme sıklığını karşılıklı belirleyin; yoğun olduğunuz dönemlerde haberleşme beklentisini netleştirin.":"Buluşma, dinlenme ve sosyal planlar için ikinize de uyan esnek bir ritim oluşturun."
+  "Hoşlandığınızı belli eden küçük ve doğal bir adım atın; karşı tarafın verdiği karşılığı da gözlemleyin.",
+  "Birbirinize sırayla merak ettiğiniz bir soru sorun; cevabı bölmeden dinleyin ve kendi cevabınızı da paylaşın.",
+  "Rahatsız olduğunuz bir davranışı suçlamadan anlatın; kişisel alan ve iletişim sıklığı konusunda beklentinizi netleştirin.",
+  "Şimdilik ikinizin de ilgisini çeken küçük bir etkinlik seçin; ilişkinin geleceğiyle ilgili baskı kurmadan deneyimin tadını çıkarın.",
+  "Bir sonraki buluşmayı birlikte kararlaştırın; gün ve etkinlik konusunda iki tarafın da önerisine yer verin."
  ];
- const scoreLines=[
-  ["Bu farkı erken konuşmak, ilginin yanlış yorumlanmasını önleyebilir.","Ortak ihtiyaçlarınız yakınlık kurmayı kolaylaştırabilir.","Birbirinizin ilgi dilini keşfetmek zamanla daha rahat hissettirebilir."],
-  ["Kısa teyitler konuşmanın yönünü netleştirir.","Ortak bir iletişim zemini kurmanız anlaşmazlıkları hafifletebilir.","Sabırlı dinleme farklı anlatım biçimlerinizi buluşturabilir."],
-  ["Güvenin ölçüsü, sözlerin günlük davranışlarla desteklenmesidir.","Karşılıklı sınırlar net olduğunda güven daha rahat gelişebilir.","Güven beklentilerini somut örneklerle konuşmak belirsizliği azaltır."],
-  ["Küçük bir ortak karar, büyük planlardan önce iyi bir başlangıçtır.","Farklı becerileriniz planı daha dengeli hale getirebilir.","Öncelikleri görünür kılmak beklenti çatışmasını azaltır."],
-  ["Önceden konuşulan planlar son dakika hayal kırıklıklarını azaltır.","Esneklik ve düzen birlikte olduğunda ortak zaman daha keyifli olabilir.","Birlikte zamanın yanında kişisel zamana da yer açmak denge sağlar."]
+ const scoreNotes=[
+  ["Bu farklılık, birbirinizi tanımak için konuşabileceğiniz doğal bir başlangıçtır.","Yakınlaşma konusunda ortak bir tempo yakalamanız kolay olabilir.","Birbirinize alan tanımak, ilginin karşılıklı ve rahat gelişmesine yardımcı olur."],
+  ["Sohbeti karşılıklı merak üzerine kurmanız tanışmayı kolaylaştırır.","Farklı anlatım biçimleriniz konuşmalarınıza çeşitlilik katabilir.","Birbirinizi anlamak için acele etmeden dinlemek iyi bir temel oluşturur."],
+  ["Güven konusunda küçük ve tutarlı davranışlara dikkat edin.","Sınırlarınızı açıkça konuşmanız rahat hissetmenize yardımcı olur.","Birbirinizi tanımak için zamana ihtiyaç duymanız doğaldır."],
+  ["Ortak bir etkinlik seçmek birbirinizi daha yakından tanımanızı sağlar.","Farklı ilgi alanlarınız yeni deneyimler paylaşmanıza imkân verebilir.","Beklentileri zamana yaymak gereksiz baskıyı azaltır."],
+  ["Buluşma planını birlikte yapmak karşılıklı özeni gösterir.","Esnek bir program iki tarafın da rahat etmesini sağlar.","Kendi hayatınıza ayırdığınız zamanı korumak ilişkinin dengesini destekler."]
  ];
- return openings[index]+scoreLines[index][tier]+" "+insights[index][tier]+" "+actions[index];
+ return openings[index]+scoreNotes[index][tier]+" "+insights[index][tier]+" "+actions[index];
 }
 function strengthInsight(firstName,secondName,relation,pair){
  const a=themeFor(pair.first),b=themeFor(pair.second);
- const lead=pair.score>=4?"Birlikte hareket ettiğinizde güçlü yanlarınız birbirini besleyebilir.":pair.score===3?"Farklı yönlerinizi ortak bir amaçta buluşturmanız önemli bir avantaj olabilir.":"Birbirinizden farklı olmanız, yeni bakış açıları kazanmanıza yardımcı olabilir.";
- const relationStrength=relation==="friendship"?"Birlikte gülmek, zor zamanda destek olmak ve ortak ilgi alanları bulmak arkadaşlığınızı besleyebilir.":relation==="getting-to-know"?"Birbirinizi merakla dinlemek ve yeni deneyimlere açık olmak tanışma sürecinizi zenginleştirebilir.":relation==="married"?"Günlük sorumlulukları paylaşmanız ve ortak kararları birlikte almanız ilişkinizin dayanağını güçlendirebilir.":relation==="family"?"Dayanışma ve farklı kuşakların deneyimlerinden yararlanmak aile bağınıza katkı sunabilir.":"Birbirinize gösterdiğiniz ilgi ve birlikte ürettiğiniz güzel anlar yakınlığınızı besleyebilir.";
- return lead+" "+firstName+"’in "+a.core+" yaklaşımı ile "+secondName+"’in "+b.core+" yaklaşımı farklı katkılar sunuyor. "+relationStrength;
+ const first=nameGenitive(firstName),second=nameGenitive(secondName);
+ const lead=pair.score>=4?"Birbirinize yakın yönleriniz, ortak ilgi alanları bulmanızı kolaylaştırabilir.":pair.score===3?"Farklı bakış açılarınız tanışma sürecine merak ve hareket katabilir.":"Birbirinizden farklı olmanız, yeni şeyler keşfetmenize fırsat verebilir.";
+ return lead+" "+first+" "+a.core+" yaklaşımıyla, "+second+" "+b.core+" yaklaşımıyla sohbete ve ortak deneyimlere katkı sunabilir. Birlikte keyif aldığınız küçük şeyleri keşfetmeniz flörtü doğal biçimde ilerletebilir.";
 }
 function balanceInsight(firstName,secondName,relation,pair){
- const a=themeFor(pair.first),b=themeFor(pair.second);
- const opening=pair.score>=4?"Benzer yönleriniz olsa da her konuda aynı tepkiyi vermeniz beklenemez.":pair.score===3?"Fikir ayrılıklarını kişisel bir eleştiri yerine ihtiyaç farkı olarak ele alın.":"Farklı beklentileri bastırmak yerine sakin ve açık biçimde konuşun.";
- const focus=relation==="friendship"?"Arkadaşlıkta destek olmak ile her an ulaşılabilir olmak arasındaki çizgiyi koruyun.":relation==="getting-to-know"?"Tanışma sürecinde yakınlaşma hızını iki tarafın da rahat hissettiği yerde tutun; bir tarafın hazır olmadığı konuda baskı kurmayın.":relation==="married"?"Ortak sorumlulukları paylaşırken kişisel tercih ve dinlenme alanlarını da koruyun.":relation==="family"?"Aileye destek verirken bireysel karar ve özel yaşam alanına saygı gösterin.":"Yakınlık kurarken iki tarafın da kendi ihtiyaçlarını ve sınırlarını korumasına izin verin.";
- return opening+" "+firstName+"’in "+a.core+" ile "+secondName+"’in "+b.core+" beklentisi zaman zaman farklılaşabilir. "+focus+" Uzlaşamadığınız noktada karar vermek için birbirinize zaman tanıyın.";
+ const first=nameGenitive(firstName),second=nameGenitive(secondName);
+ const focus=pair.score>=4?"Birbirinize benzer hissetseniz bile kişisel beklentilerinizi ayrıca konuşun.":pair.score===3?"Farklılıklarınızı değiştirmeye çalışmak yerine birbirinizin rahatlık sınırlarını öğrenin.":"Yakınlaşma hızınız farklıysa bunu bir sorun gibi görmeden ortak bir tempo bulun.";
+ return focus+" "+first+" "+themeFor(pair.first).core+" yaklaşımı ile "+second+" "+themeFor(pair.second).core+" beklentisi bazı konularda ayrışabilir. Buluşma sıklığı, özel alan ve iletişim konusunda karşılıklı rahat ettiğiniz sınırları belirleyin; hazır olmadığınız bir adımı atmak zorunda değilsiniz.";
 }
 function questionInsight(question,firstName,secondName,relation,pair){
  const normalized=question.toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ö/g,"o").replace(/ç/g,"c");
- const a=themeFor(pair.first),b=themeFor(pair.second);
- const personal=firstName+"’in "+a.core+", "+secondName+"’in "+b.core+" yaklaşımı bu konuda farklı katkılar sunabilir. ";
- const relationHint=relation==="friendship"?"Arkadaşlığınızda":relation==="getting-to-know"?"Birbirinizi tanırken":relation==="married"?"Ortak yaşamınızda":relation==="family"?"Aile bağınızda":"Yakınlığınızda";
- const scoreLine=pair.score>=4?"Ortak zemininizden yararlanabilirsiniz. ":pair.score===3?"Ortak noktalarınızı ve ayrıştığınız beklentileri birlikte değerlendirin. ":"Önce farklı beklentileri anlamaya zaman ayırın. ";
- if(/evlilik|evlen|nikah|es ol|ortak yasam|ev ici|butce|para yonet|ailelerle sinir/.test(normalized)||relation==="married")return personal+scoreLine+"Bütçe, ailelerle sınırlar, günlük sorumluluklar veya gelecek planları arasından en çok önem verdiğiniz konuyu seçin. Beklentilerinizi ayrı ayrı yazıp uygulanabilir bir paylaşım üzerinde anlaşın.";
- if(/anlas|iletisim|konus|tartis|kavga/.test(normalized))return personal+scoreLine+"Bir konuşmada önce karşı tarafın sözünü kesmeden dinleyin; sonra duyduğunuzu kendi cümlelerinizle özetleyip doğru anlayıp anlamadığınızı sorun.";
- if(/guven|sadakat|aldat|kiskan/.test(normalized))return personal+scoreLine+relationHint+" güveni etkileyen somut davranışları konuşun. Gizlilik, haberleşme ve kişisel alan konusunda karşılıklı kabul ettiğiniz sınırları belirleyin.";
- if(/gelecek|devam|ayril|uzun vad/.test(normalized))return personal+scoreLine+"Önümüzdeki dönemde birlikte istediğiniz bir şeyi seçin. Bu hedefin sizin için neden önemli olduğunu ve ilk adımı ne zaman atabileceğinizi konuşun.";
- if(/duygu|sevgi|yakin|romantik/.test(normalized))return personal+scoreLine+"İlgi ve yakınlığı hangi davranışlarla hissettiğinizi birbirinize anlatın. Karşı tarafın rahatlık sınırını gözeterek küçük bir ortak alışkanlık belirleyin.";
- return personal+scoreLine+relationHint+" merak ettiğiniz konuyu tek bir somut örnek üzerinden ele alın. Önce ikinizin beklentisini dinleyin, ardından ikinizin de uygulayabileceği küçük bir adım seçin.";
+ const first=nameGenitive(firstName),second=nameGenitive(secondName);
+ const personal=first+" "+themeFor(pair.first).core+" ve "+second+" "+themeFor(pair.second).core+" yaklaşımı, bu soruya farklı bakışlar getirebilir. ";
+ if(/evlilik|evlen|nikah|es ol|ortak yasam|ev ici|butce|para yonet/.test(normalized))return personal+"Flörtün bu aşamasında evlilik veya ortak yaşam konusunda kesin karar vermek yerine, ikinizin uzun vadeli beklentilerini ve zamanlamasını açıkça konuşun.";
+ if(/anlas|iletisim|konus|tartis|kavga/.test(normalized))return personal+"Son konuşmanızdan küçük bir örnek seçin. Biriniz ne anlatmak istediğini, diğeriniz ne anladığını söylesin; sonra yanlış anlaşılmış noktayı birlikte netleştirin.";
+ if(/guven|sadakat|aldat|kiskan/.test(normalized))return personal+"Güven duygunuzu etkileyen davranışı somut biçimde anlatın. İletişim, sosyal çevre ve özel alan konusunda ikinizin de kabul edebileceği sınırları konuşun.";
+ if(/gelecek|devam|ayril|uzun vad|iliski nereye/.test(normalized))return personal+"İlişkinin geleceği hakkında aynı hızda düşünmek zorunda değilsiniz. Önce şu an birbirinizden ne beklediğinizi ve tanışmaya nasıl devam etmek istediğinizi konuşun.";
+ if(/duygu|sevgi|yakin|romantik|hoslan/.test(normalized))return personal+"Hoşlandığınızı hangi davranışlarla belli ettiğinizi ve karşı taraftan nasıl bir ilgi beklediğinizi paylaşın. Küçük, karşılıklı bir adımla başlayın.";
+ if(/bulus|mesaj|yazis|gorus/.test(normalized))return personal+"Mesajlaşma ve buluşma sıklığı için tek taraflı kural koymayın. İkinizin de günlük hayatına uyan bir düzen deneyip nasıl hissettirdiğini konuşun.";
+ return personal+"Birbirinizi daha iyi tanımak için merak ettiğiniz tek bir konuyu seçin. Önce karşı tarafın cevabını dinleyin, sonra kendi düşüncenizi paylaşın; aceleyle sonuç çıkarmayın.";
 }
 function render(){
  const firstName=cleanName($("firstName").value,"Birinci kişi"),secondName=cleanName($("secondName").value,"İkinci kişi");
