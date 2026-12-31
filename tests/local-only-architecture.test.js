@@ -63,8 +63,8 @@ test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbel
   assert.match(nature, /selected\.map\(c=>c\[2\]\)/);
   assert.match(nature, /Son kartın sana bıraktığı kişisel öneri: /);
   assert.doesNotMatch(nature, /Kartların ortak çağrısı, acele etmeden netleşmen/);
-  assert.match(worker, /yapaycin-web-v221/);
-  assert.match(worker, /nature-room\.html\?v=D007/);
+  assert.match(worker, /yapaycin-web-v222/);
+  assert.match(worker, /nature-room\.html\?v=D008/);
 });
 
 
@@ -86,6 +86,6 @@ test("Fal geçmişi Türkçe yerel tarihleri doğru çözer ve Tarot açılım s
   assert.ok(html.includes("Tarot Açılımı · "));
   assert.ok(tarot.includes("createdAt:now.toISOString()"));
   assert.ok(tarot.includes('date:now.toLocaleString("tr-TR")'));
-  assert.ok(worker.includes("yapaycin-web-v221"));
+  assert.ok(worker.includes("yapaycin-web-v222"));
   assert.ok(worker.includes("tarot-room.html?v=Y221"));
 });
