@@ -49,7 +49,7 @@ textarea{min-height:76px;resize:vertical}
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="./index.html?v=Y218">← Ana sayfa</a><span class="version">K005</span></div>
+<div class="top"><a class="back" href="./index.html?v=Y219">← Ana sayfa</a><span class="version">K006</span></div>
 <header class="hero">
 <div class="hearts" aria-hidden="true">♡ 💗 ♡</div>
 <p class="kicker">YAPAYCIN · İKİ KALBİN HİKÂYESİ</p>
@@ -122,38 +122,50 @@ function themeFor(number){return numberThemes[number]||numberThemes[reduceNumber
 function reduceNumber(number){let n=Number(number);while(n>9)n=String(n).split("").reduce((sum,d)=>sum+Number(d),0);return n;}
 function tier(score){return score>=4?"high":score===3?"mid":"low";}
 function cleanName(value,fallback){return value.trim().slice(0,40)||fallback;}
+const relationshipFrames={
+ romantic:["romantik yakınlığınızda","konuşmalarınızda","birbirinize alan açarken","gelecek hayallerinizde","günlük planlarınızda"],
+ married:["ortak yaşamınızda","günlük kararlarınızda","mahremiyet ve aile sınırlarınızda","ev ve gelecek planınızda","evin günlük ritminde"],
+ "getting-to-know":["birbirinizi tanırken","ilk beklentileri konuşurken","güven oluşurken","ilişkinin yönünü düşünürken","buluşma ve iletişim ritminizde"],
+ friendship:["arkadaşlığınızda","fikir ayrılıklarınızda","kişisel alanı korurken","ortak planlarınızda","görüşme sıklığınızda"],
+ family:["aile bağınızda","aile içi konuşmalarda","kişisel sınırları korurken","aile hedeflerinizde","günlük dayanışmada"]
+};
 function coupleLens(index,firstName,secondName,relation,pair){
- const a=themeFor(pair.first),b=themeFor(pair.second),bond=relationFocus[relation]||relationFocus.romantic;
+ const a=themeFor(pair.first),b=themeFor(pair.second);
+ const frame=(relationshipFrames[relation]||relationshipFrames.romantic)[index];
+ const tier=pair.score>=4?0:pair.score===3?1:2;
  const openings=[
-  firstName+"’in "+a.emotion+" eğilimi ile "+secondName+"’in "+b.emotion+" ihtiyacı, "+bond+" içinde farklı yakınlık beklentileri oluşturabilir. ",
-  firstName+" iletişimde "+a.talk+" yönüne, "+secondName+" ise "+b.talk+" yönüne yaslanabilir. ",
-  firstName+" güveni "+a.trust+" ile kurmaya yatkınken "+secondName+" için "+b.trust+" daha belirleyici olabilir. ",
-  firstName+" hedeflere "+a.goal+" yaklaşımıyla, "+secondName+" ise "+b.goal+" yaklaşımıyla ilerleyebilir. ",
-  firstName+" günlük yaşamda "+a.rhythm+" eğilimi taşırken "+secondName+" için "+b.rhythm+" daha doğal olabilir. "
+  firstName+"’in "+a.emotion+" eğilimi ile "+secondName+"’in "+b.emotion+" ihtiyacı "+frame+" farklı beklentiler oluşturabilir. ",
+  firstName+" iletişimde "+a.talk+" yönüne, "+secondName+" ise "+b.talk+" yönüne yaslanabilir; "+frame+" bu farkı konuşma biçiminiz belirler. ",
+  firstName+" güveni "+a.trust+" ile kurmaya yatkınken "+secondName+" için "+b.trust+" daha belirleyici olabilir; "+frame+" güven işaretleriniz aynı görünmeyebilir. ",
+  firstName+" hedeflere "+a.goal+" yaklaşımıyla, "+secondName+" ise "+b.goal+" yaklaşımıyla ilerleyebilir; "+frame+" önceliklerinizi aynı sıraya koymanız gerekmeyebilir. ",
+  firstName+" günlük yaşamda "+a.rhythm+" eğilimi taşırken "+secondName+" için "+b.rhythm+" daha doğal olabilir; "+frame+" tek bir tempo herkese uymayabilir. "
  ];
- const interpretations=[
-  [firstName+"’in sevgisini gösterme biçimi ile "+secondName+"’in sevgiyi hissetme biçimi aynı olmayabilir. Küçük ilgi işaretlerini varsaymak yerine birbirinize doğrudan sorun.",
-   "Duygusal yakınlıkta biriniz somut destekle, diğeriniz hassasiyet ve ilgiyle karşılık arayabilir. İki yöntemi de ilişkinizde görünür kılın.",
-   "Yakınlığınızın güçlenmesi için duyguların yanında günlük ihtiyaçlara da yer açın; birlikte geçirilen zamanın ikinize de iyi gelen şeklini belirleyin."],
-  ["Netlik arayışı ile ince anlamları sezme biçimi karışıklık yaratabilir. Söyleneni tahmin etmek yerine niyeti ve beklentiyi açıkça sorun.",
-   "Biriniz hızlıca çözüme gitmek isterken diğeriniz önce anlaşılmaya ihtiyaç duyabilir. Konuşmaya çözümle değil, dinleyerek başlayın.",
-   "Aynı kelimeye farklı anlam yüklememek için önemli kararları kısa bir özetle teyit edin; varsayımları gerçek kabul etmeyin."],
-  ["Güven, yalnızca sözlerle değil zaman içinde tutarlı davranışlarla da kurulur. İkinizin güven işaretlerini somut örneklerle tarif edin.",
-   "Birinizin alan ihtiyacı diğerine uzaklaşma gibi görünebilir. Mahremiyet ile paylaşım arasındaki sınırı karşılıklı rızayla netleştirin.",
-   "Verilen sözlerin kapsamını ve yerine getirilemeyecek durumlarda nasıl haberleşeceğinizi önceden konuşun; güveni kontrolle karıştırmayın."],
-  ["Biriniz planı ve kaynakları, diğeriniz yönü ve olasılıkları öne çıkarabilir. Önce ortak amacı seçip sonra yöntemi birlikte belirleyin.",
-   "Hedeflerin aynı olması kadar hız ve önceliklerin uyumu da önemlidir. Büyük kararları küçük, ölçülebilir adımlara bölün.",
-   "Para, zaman ve emek paylaşımını görünür hale getirin. Her iki kişinin kişisel hedeflerine de ortak plan içinde yer bırakın."],
-  ["Enerji ve düzen ihtiyacınız farklı zamanlarda öne çıkabilir. Her günü aynı tempoda geçirmek zorunda olmadığınızı kabul edin.",
-   "Biriniz planlı akıştan, diğeriniz esneklikten güç alabilir. Sabit rutinlerle serbest zamanları birlikte dengeleyin.",
-   "Ev ve sosyal yaşamın yükünü tek kişinin alışkanlıklarına göre kurmayın. İşleri, dinlenmeyi ve kişisel zamanı dönüşümlü planlayın."]
- ];
- const scoreLines=[
-  ["Bu hassasiyet, ilginin nasıl gösterildiğini konuştuğunuzda yakınlığa dönüşebilir.","Ortak duygusal ihtiyaçlarınız buluştuğunda birbirinize destek olmanız kolaylaşabilir.","Bu farklılık, birbirinizin sevgi dilini öğrenmeniz için fırsat olabilir."],
-  ["İletişimde aceleyle sonuç çıkarmak yerine anlamı netleştirmek özellikle önemli.","Ortak iletişim zemininiz var; bunu zor konuşmalarda da korumaya çalışın.","Farklı konuşma tarzları, dikkatli dinleme ve açık sorularla birbirini tamamlayabilir."],
-  ["Güvenin sürdürülebilmesi için beklentilerin davranışa nasıl yansıyacağını konuşun.","Güven konusunda ortak ilkeler belirlemek ilişkinizi daha öngörülebilir kılabilir.","Güven anlayışınızdaki farkı açıkça adlandırmak yanlış yorumları azaltabilir."],
-  ["Ortak hedefi belirlemek, farklı yöntemlerinizi aynı yönde kullanmanıza yardım eder.","Hedefleriniz kesiştiğinde planlı iş bölümüyle ilerleme sağlayabilirsiniz.","Öncelik farklarınızı erken konuşmak, sonradan biriken gerilimi azaltabilir."],
-  ["Günlük düzenin sürdürülebilir olması için iki tarafın temposuna da yer açın.","Ortak rutinleriniz kişisel alanı da koruduğunda daha rahat işler.","Esnekliği ve planı birlikte kullanmanız günlük sürtüşmeleri azaltabilir."]
+ const insights=[
+  [
+   "Bu hassasiyet, ilginin nasıl gösterildiğini konuştuğunuzda yakınlığa dönüşebilir.",
+   "Duygusal yakınlıkta biriniz somut destekle, diğeriniz hassasiyet ve ilgiyle karşılık arayabilir.",
+   "Sevgi gösterme ve sevgiyi hissetme biçimleriniz farklı olabilir; bunu eksiklik değil, birbirinizi tanıma fırsatı olarak görün."
+  ],
+  [
+   "İletişimde aceleyle sonuç çıkarmak yerine söylenenin ne anlama geldiğini netleştirmek özellikle önemli.",
+   "Biriniz hızlıca çözüme gitmek isterken diğeriniz önce anlaşılmaya ihtiyaç duyabilir.",
+   "Konuşma hızınız ve ayrıntı ihtiyacınız farklı olabilir; doğru anlaşılmak için kısa teyitler kullanın."
+  ],
+  [
+   "Güvenin sürdürülebilmesi için beklentilerin davranışa nasıl yansıyacağını konuşun.",
+   "Birinizin alan ihtiyacı diğerine uzaklaşma gibi görünebilir; mahremiyet ile paylaşım arasındaki sınırı netleştirin.",
+   "Güven konusunda aynı işareti aramayabilirsiniz; söz, tutarlılık ve açıklığın ikiniz için ne ifade ettiğini tanımlayın."
+  ],
+  [
+   "Ortak hedefi belirlemek, farklı yöntemlerinizi aynı yönde kullanmanıza yardım eder.",
+   "Hedeflerin aynı olması kadar hız ve önceliklerin uyumu da önemlidir.",
+   "Biriniz kaynakları ve uygulanabilirliği, diğeriniz yönü ve olasılıkları önceleyebilir; ikisini de plana dahil edin."
+  ],
+  [
+   "Günlük düzenin sürdürülebilir olması için iki tarafın temposuna da yer açın.",
+   "Biriniz planlı akıştan, diğeriniz esneklikten güç alabilir; sabit rutinlerle serbest zamanı dengeleyin.",
+   "Enerjinizin ve dinlenme ihtiyacınızın aynı anda yükselmesini beklemeyin; ortak ritmi birlikte ayarlayın."
+  ]
  ];
  const actions=[
   "Birbirinize iyi gelen yakınlık biçimini sorun; haftada bir kez beklentilerinizi ve duygularınızı sakin bir zamanda paylaşın.",
@@ -162,8 +174,14 @@ function coupleLens(index,firstName,secondName,relation,pair){
   "Önceliklerinizi ayrı ayrı yazın; ortak hedefleri seçip para, zaman ve sorumluluk paylaşımını somutlaştırın.",
   "Ev işleri, dinlenme ve sosyal planlar için adil bir rutin oluşturun; kişisel zamana da takvimde yer ayırın."
  ];
- const tier=pair.score>=4?0:pair.score===3?1:2;
- return openings[index]+scoreLines[index][tier]+" "+interpretations[index][tier]+" "+actions[index];
+ const scoreLines=[
+  ["İlgi ihtiyacını açıkça dile getirmek, tahminlerden doğan kırgınlıkları azaltabilir.","Ortak duygusal ihtiyaçlarınız buluştuğunda birbirinize destek olmanız kolaylaşabilir.","Farklı sevgi dillerinizi öğrendikçe yakınlığınız daha anlaşılır hale gelebilir."],
+  ["Bir konuşmanın sonunda anlaşılan noktayı teyit etmek yanlış anlamaları önleyebilir.","Ortak iletişim zemininiz var; bunu zor konuşmalarda da korumaya çalışın.","Dikkatli dinleme ve açık sorular, farklı konuşma tarzlarınızı tamamlayabilir."],
+  ["Güveni küçük ve tutarlı davranışlarla beslemek önemlidir.","Güven konusunda ortak ilkeler belirlemek ilişkinizi daha öngörülebilir kılabilir.","Farklı güven ihtiyaçlarını adlandırmak yanlış yorumları azaltabilir."],
+  ["Önce ortak amacı seçmek, farklı yöntemlerinizi aynı yönde kullanmanıza yardım eder.","Hedefleriniz kesiştiğinde planlı iş bölümüyle ilerleme sağlayabilirsiniz.","Öncelikleri ve kaynakları birlikte görünür kılmak gerilimi azaltabilir."],
+  ["Küçük ve sürdürülebilir rutinler günlük hayatı kolaylaştırabilir.","Ortak rutinleriniz kişisel alanı da koruduğunda daha rahat işler.","Esnekliği ve planı birlikte kullanmanız günlük sürtüşmeleri azaltabilir."]
+ ];
+ return openings[index]+scoreLines[index][tier]+" "+insights[index][tier]+" "+actions[index];
 }
 function strengthInsight(firstName,secondName,relation,pair){
  const a=themeFor(pair.first),b=themeFor(pair.second);
