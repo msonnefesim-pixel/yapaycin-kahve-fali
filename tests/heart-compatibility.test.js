@@ -31,14 +31,14 @@ test('Kalp Uyumu ilişki türü seçimi olmadan tek anlatım motoru kullanır', 
   assert.match(page, /Numeroloji gerçek duyguları/);
 });
 
-test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
-  const nature = home.indexOf('id="openNatureGuide"');
+test('Aşk Falı ücretsiz menüde görünür ve premium sütunundan kaldırılmıştır', () => {
+  const free = home.indexOf('<nav class="free-navigation"');
+  const premium = home.indexOf('<nav class="premium-navigation"');
   const heart = home.indexOf('id="openHeartCompatibility"');
-  assert.ok(nature >= 0 && heart > nature);
-  assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
-  assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
-  assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y229">Y229</span>'));
+  assert.ok(free >= 0 && heart > free && heart < premium);
+  assert.ok(home.slice(heart, heart + 180).includes('Aşk Falı'));
+  assert.doesNotMatch(home.slice(premium), /id="openHeartCompatibility"/);
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y230">Y230</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
@@ -57,9 +57,9 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y229 uygulama sürümü ve önbellek sürümü günceldir', () => {
+test('Y230 uygulama sürümü ve önbellek sürümü günceldir', () => {
   assert.match(page, /<span class="version">K015<\/span>/);
-  assert.match(sw, /yapaycin-web-v215/);
+  assert.match(sw, /yapaycin-web-v216/);
 });
 
 test('Y229 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
