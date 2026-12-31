@@ -113,7 +113,7 @@ function nameGenitive(name){
  return clean+"’"+suffix;
 }
 function normalizeQuestion(question){
- return String(question||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9\\s]/g," ").replace(/\\s+/g," ").trim();
+ return String(question||"").toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim();
 }
 function questionInsight(question,firstName,secondName,pair){
  const q=normalizeQuestion(question);
@@ -123,7 +123,7 @@ function questionInsight(question,firstName,secondName,pair){
  const yes=pair.score>=4?"Evet, anlaşmanız ve birbirinizi tamamlamanız için olumlu ortaklıklar var.":pair.score===3?"Evet, anlaşmanız mümkün; bunun için farklı beklentilerinizi açıkça konuşmanız önemli.":"Anlaşmanız mümkün, ancak farklı ihtiyaçlarınızı anlamak ve ortak bir yol bulmak için daha fazla emek vermeniz gerekebilir.";
  const careful="Numeroloji iki kişinin gerçek duygularını veya gelecekteki kararlarını kesin olarak göstermez; en güvenilir işaret günlük davranışlarınız ve açık konuşmanızdır. ";
  if(/anlas|uyum|birbirimizi anla|iyi gider mi|yurur mu/.test(q)){
-  return yes+" "+difference+"Mehmet ve "+secondName+" için en yararlı adım, anlaşamadığınız küçük bir konuyu seçip önce birinizin beklentisini, sonra diğerinizin bakışını bölmeden dinlemek. Sonunda ikinizin de kabul ettiği somut bir çözüm belirleyin.";
+  return yes+" "+difference+firstName+" ve "+secondName+" için en yararlı adım, anlaşamadığınız küçük bir konuyu seçip önce birinizin beklentisini, sonra diğerinizin bakışını bölmeden dinlemek. Sonunda ikinizin de kabul ettiği somut bir çözüm belirleyin.";
  }
  if(/seviyor mu|beni sev|hoslaniyor|duygusu|hisleri|ne hissed/.test(q)){
   return careful+difference+"İlgi ve sevgiyi yalnızca sözlerden değil, tutarlı davranışlardan da değerlendirin. Hazır olduğunuzda beklentinizi açıkça sorun ve cevaba alan tanıyın.";
