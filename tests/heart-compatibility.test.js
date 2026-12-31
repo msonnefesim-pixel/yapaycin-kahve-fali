@@ -69,9 +69,13 @@ test('Y227 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla b
   assert.doesNotMatch(page, /eğilimi taşırken|ihtiyacını daha belirgin yaşayabilir|Uyumunuzu destekleyen taraf,/);
 });
 
-test('Kalp Uyumu özel soruyu aynen gösterir ve konuya göre ayrı yanıt üretir', () => {
+test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konuya göre ayrı yanıt üretir', () => {
   assert.match(page, /function questionInsight/);
-  assert.match(page, /String\(question\|\|""\)\.trim\(\)/);
+  assert.match(page, /normalizeQuestion/);
+  assert.match(page, /return response;/);
+  assert.match(page, /compatibility:\(\)=>yes/);
+  assert.match(page, /asıl gösterge zaman içinde kurduğunuz iletişim/);
+  assert.doesNotMatch(page, /Sorduğunuz konuya gelirsek|String\(question\|\|/);
   assert.match(page, /key:"feelings"/);
   assert.match(page, /key:"trust"/);
   assert.match(page, /key:"separation"/);
