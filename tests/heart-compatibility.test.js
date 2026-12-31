@@ -25,9 +25,8 @@ test('Kalp Uyumu ilişki türü seçimi olmadan tek anlatım motoru kullanır', 
   assert.doesNotMatch(page, /id="relationship"|relationshipFrames|relationText|profiles=/);
   assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight/);
   assert.match(page, /buildNarrative\(firstName,secondName,pair,question\)/);
-  assert.match(page, /Sorduğunuz konuya gelirsek/);
   assert.match(page, /Evet, anlaşmanız/);
-  assert.match(page, /Numeroloji iki kişinin gerçek duygularını/);
+  assert.match(page, /Numeroloji gerçek duyguları/);
 });
 
 test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
@@ -37,11 +36,11 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y226">Y226</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y227">Y227</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K013/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K014/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -56,16 +55,35 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y226 uygulama sürümü ve önbellek sürümü günceldir', () => {
-  assert.match(page, /<span class="version">K013<\/span>/);
-  assert.match(sw, /yapaycin-web-v210/);
+test('Y227 uygulama sürümü ve önbellek sürümü günceldir', () => {
+  assert.match(page, /<span class="version">K014<\/span>/);
+  assert.match(sw, /yapaycin-web-v211/);
 });
 
-test('Y226 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
+test('Y227 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
   assert.match(page, /tarafında .* teması, .* tarafında ise .* teması öne çıkabilir/);
   assert.match(page, /İletişimde .* için .* yaklaşımı öne çıkabilir/);
-  assert.match(page, /Güven konusunda .* için .* daha belirleyici olabilir/);
-  assert.match(page, /Gelecek planlarında .* için .* öne çıkabilir/);
+  assert.match(page, /Güven ve gelecek planlarında .* için .* önem kazanabilir/);
+  assert.match(page, /Güven ve gelecek planlarında/);
   assert.match(page, /Birbirinizi destekleyebileceğiniz yön:/);
   assert.doesNotMatch(page, /eğilimi taşırken|ihtiyacını daha belirgin yaşayabilir|Uyumunuzu destekleyen taraf,/);
+});
+
+test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konuya göre ayrı yanıt üretir', () => {
+  assert.match(page, /function questionInsight/);
+  assert.match(page, /normalizeQuestion/);
+  assert.match(page, /return response;/);
+  assert.match(page, /compatibility:\(\)=>yes/);
+  assert.match(page, /asıl gösterge zaman içinde kurduğunuz iletişim/);
+  assert.doesNotMatch(page, /Sorduğunuz konuya gelirsek/);
+  assert.match(page, /key:"feelings"/);
+  assert.match(page, /key:"trust"/);
+  assert.match(page, /key:"separation"/);
+  assert.match(page, /key:"future"/);
+  assert.match(page, /key:"money"/);
+  assert.match(page, /key:"family"/);
+  assert.match(page, /key:"communication"/);
+  assert.match(page, /sürdürebileceği bir ritim/);
+  assert.match(page, /function buildNarrative/);
+  assert.match(page, /<span class="version">K014<\/span>/);
 });
