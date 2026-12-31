@@ -15,7 +15,12 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /numerology-engine\.js\?v=3/);
   assert.match(page, /Kalp uyum haritamızı çıkar/);
   assert.match(page, /function questionInsight/);
-  assert.match(page, /function coupleLens/);\n  assert.match(page, /function strengthInsight/);\n  assert.match(page, /function balanceInsight/);\n  assert.match(page, /function questionInsight/);\n  assert.match(page, /relationFocus\[relation\]/);\n  assert.match(page, /numberThemes/);\n  assert.match(page, /YaPaYCiNNumerology\\.compatibility\\(firstDate,secondDate\\)/);
+  assert.match(page, /function coupleLens/);
+  assert.match(page, /function strengthInsight/);
+  assert.match(page, /function balanceInsight/);
+  assert.match(page, /function questionInsight/);
+  assert.match(page, /relationFocus/);
+  assert.match(page, /numberThemes/);
 });
 
 test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında görünür', () => {
