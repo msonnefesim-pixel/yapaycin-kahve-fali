@@ -37,11 +37,11 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y225">Y225</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y226">Y226</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K012/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K013/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -56,7 +56,16 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y225 uygulama sürümü ve önbellek sürümü günceldir', () => {
-  assert.match(page, /<span class="version">K012<\/span>/);
-  assert.match(sw, /yapaycin-web-v209/);
+test('Y226 uygulama sürümü ve önbellek sürümü günceldir', () => {
+  assert.match(page, /<span class="version">K013<\/span>/);
+  assert.match(sw, /yapaycin-web-v210/);
+});
+
+test('Y226 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
+  assert.match(page, /tarafında .* teması, .* tarafında ise .* teması öne çıkabilir/);
+  assert.match(page, /İletişimde .* için .* yaklaşımı öne çıkabilir/);
+  assert.match(page, /Güven konusunda .* için .* daha belirleyici olabilir/);
+  assert.match(page, /Gelecek planlarında .* için .* öne çıkabilir/);
+  assert.match(page, /Birbirinizi destekleyebileceğiniz yön:/);
+  assert.doesNotMatch(page, /eğilimi taşırken|ihtiyacını daha belirgin yaşayabilir|Uyumunuzu destekleyen taraf,/);
 });
