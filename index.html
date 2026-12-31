@@ -215,7 +215,7 @@ body{padding:12px 12px 40px}
   
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y233">Y233</span>
+  <span class="version" aria-label="Uygulama sürümü Y234">Y234</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
   <a class="premium-entry nature-premium" id="openNatureGuide" href="./nature-room.html?v=D006"><span>🌿</span><strong>DOĞA REHBERİ</strong><small>Doğa kartlarıyla özel açılım</small><b>›</b></a>
@@ -974,6 +974,7 @@ function renderTarotSpread(){
  const reading=document.querySelector("#tarotReading");
  reading.textContent=name+" için "+selectedSpread+" kartlık özel açılım\n\n"+YaPaYCiNTarot.reading(lastSpread,"genel yaşam");
  reading.hidden=false;
+ document.querySelector("#tarotResultActions").hidden=false;
  const copy=document.querySelector("#copyTarotReading");copy.hidden=false;copy.textContent="📋 Falı kopyala";
 }
 function completePaidTarotOpening(){
@@ -1019,7 +1020,8 @@ document.querySelector("#calculateNumerology").addEventListener("click",()=>{
   const topic=document.querySelector("#numerologyTopic").value,p=YaPaYCiNNumerology.profile(date,year,topic);
   out.textContent="Yaşam yolu sayın: "+p.lifePath+". "+p.meaning+"\n\n"+p.topicLabel+" yorumu: "+p.topicMeaning+"\n\nKişisel yıl sayın ("+year+"): "+p.personalYear+". Bu yılın teması: "+p.yearMeaning+". "+p.yearGuidance;
   out.hidden=false;
- }catch(e){out.textContent=e.message;out.hidden=false;}
+  document.querySelector("#numerologyResultActions").hidden=false;
+ }catch(e){out.textContent=e.message;out.hidden=false;document.querySelector("#numerologyResultActions").hidden=true;}
 });
 document.querySelector("#calculateCompatibility").addEventListener("click",()=>{
  const first=document.querySelector("#birthDate").value,second=document.querySelector("#compatibilityDate").value,out=document.querySelector("#compatibilityResult");
