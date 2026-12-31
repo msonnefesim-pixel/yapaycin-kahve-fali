@@ -39,7 +39,7 @@ textarea{min-height:76px;resize:vertical}
 .score small{font-size:13px;color:#e7c7d3}
 .result-card{margin-top:10px;padding:14px;border:1px solid #75435b;border-radius:14px;background:#1e0e19}
 .result-card h3{margin:0 0 6px;color:#ffc0d1;font-size:15px}
-.result-card p{margin:0;color:#f4e2e9;font-size:13px;line-height:1.8}.story-card p{white-space:pre-line}
+.result-card p{margin:0;color:#f4e2e9;font-size:13px;line-height:1.8}.story-card p{white-space:pre-line}.question-card{border-color:#bd7894;background:linear-gradient(145deg,#3b1930,#25101e)}
 .names{margin:10px 0 0;color:#e8c4d0;font-size:12px}
 .privacy{margin:12px 3px 0;text-align:center;color:#cba9b8;font-size:11px;line-height:1.6}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -49,7 +49,7 @@ textarea{min-height:76px;resize:vertical}
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="./index.html?v=Y227">← Ana sayfa</a><span class="version">K014</span></div>
+<div class="top"><a class="back" href="./index.html?v=Y227">← Ana sayfa</a><span class="version">K015</span></div>
 <header class="hero">
 <div class="hearts" aria-hidden="true">♡ 💗 ♡</div>
 <p class="kicker">YAPAYCIN · İKİ KALBİN HİKÂYESİ</p>
@@ -74,6 +74,7 @@ textarea{min-height:76px;resize:vertical}
 <section class="panel" id="resultPanel" hidden aria-live="polite">
 <div class="result-head"><div class="big">💞</div><p class="kicker">SİZİN ORTAK HARİTANIZ</p><h2>Kalp Uyumu</h2><div class="score" id="score"></div><p class="names" id="names"></p></div>
 <article class="result-card story-card"><h3>💗 Birlikte yazılan hikâyeniz</h3><p id="fullStory"></p></article>
+<article class="result-card question-card" id="questionCard" hidden><h3>💬 Özel sorunuzun cevabı</h3><p id="questionAnswer"></p></article>
 <div class="actions"><button class="secondary" id="share" type="button">Paylaş</button><button class="secondary" id="again" type="button">Yeni uyum haritası</button></div>
 <p class="privacy">Yorum, numeroloji sembollerinden üretilen kişisel farkındalık içeriğidir. İlişkinizin yönünü belirleyen asıl şey karşılıklı iletişim, saygı ve seçimlerinizdir.</p>
 </section>
@@ -160,8 +161,6 @@ function buildNarrative(firstName,secondName,pair,question){
  paragraphs.push("İletişimde "+firstName+" için "+a.talk+", "+secondName+" için ise "+b.talk+" yaklaşımı öne çıkabilir. Birbirinizi dinleyip duyduğunuzu teyit etmeniz, anlaşılmayan noktaları büyümeden açıklığa kavuşturmanıza yardımcı olur.");
  paragraphs.push("Güven ve gelecek planlarında "+firstName+" için "+a.trust+" ve "+a.goal+", "+secondName+" için ise "+b.trust+" ve "+b.goal+" önem kazanabilir. Ortak hedefleri, sorumlulukları ve kişisel sınırları birlikte belirleyin; herkesin aynı tempoda ilerlemesini beklemeyin.");
  paragraphs.push("Birbirinizi destekleyebileceğiniz yön: "+pair.strength+" Dikkat etmeniz gereken nokta: "+pair.balance+" Farklılıklarınızı yarıştırmak yerine ikinize de yer açan kararlar alın.");
- if(question)paragraphs.push(questionInsight(question,firstName,secondName,pair));
- else paragraphs.push("Henüz özel bir soru eklemediniz. Birbirinizi daha iyi anlamak için şu soruyu birlikte yanıtlayın: “Benden hangi davranışı gördüğünde kendini daha çok anlaşılmış hissediyorsun?”");
  return paragraphs.join("\n\n");
 }
 function render(){
@@ -172,9 +171,12 @@ function render(){
   const pair=globalThis.YaPaYCiNNumerology.compatibility(firstDate,secondDate);
   $("score").replaceChildren(document.createTextNode(String(pair.score)),Object.assign(document.createElement("small"),{textContent:" / 5"}));
   $("names").textContent=firstName+" ♥ "+secondName;
-  const story=buildNarrative(firstName,secondName,pair,question);
-  lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+"\nNumeroloji temaları: "+firstName+" "+pair.first+" / "+secondName+" "+pair.second+"\nUyum göstergesi: "+pair.score+"/5\n\n"+story;
+  const story=buildNarrative(firstName,secondName,pair);
+  const answer=question?questionInsight(question,firstName,secondName,pair):"";
   $("fullStory").textContent=story;
+  $("questionAnswer").textContent=answer;
+  $("questionCard").hidden=!question;
+  lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+"\nNumeroloji temaları: "+firstName+" "+pair.first+" / "+secondName+" "+pair.second+"\nUyum göstergesi: "+pair.score+"/5\n\n"+story+(answer?"\n\nÖzel sorunuzun cevabı\n"+answer:"");
   $("resultPanel").hidden=false;$("formPanel").hidden=true;$("status").textContent="";
   $("resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(error){$("status").textContent=error.message||"Uyum haritası hazırlanamadı. Bilgileri kontrol edip tekrar dene.";}
