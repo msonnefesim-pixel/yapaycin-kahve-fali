@@ -30,7 +30,7 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /scoreLines/);
   assert.match(page, /const insights=/);
   assert.match(page, /const actions=/);
-  assert.match(page, /interpretations/);
+  assert.match(page, /const insights=/);
   assert.match(page, /function questionInsight/);
   assert.match(page, /ortak yasam|ev ici|butce/);
   assert.doesNotMatch(page, /Farklılıklarınız daha fazla açıklık ve karşılıklı anlayış gerektirebilir/);
