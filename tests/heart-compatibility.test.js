@@ -38,7 +38,7 @@ test('Aşk Falı ücretsiz menüde görünür ve premium sütunundan kaldırılm
   assert.ok(free >= 0 && heart > free && heart < premium);
   assert.ok(home.slice(heart, heart + 180).includes('Aşk Falı'));
   assert.doesNotMatch(home.slice(premium), /id="openHeartCompatibility"/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y231">Y231</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y232">Y232</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
@@ -57,12 +57,12 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y231 uygulama sürümü ve önbellek sürümü günceldir', () => {
+test('Y232 uygulama sürümü ve önbellek sürümü günceldir', () => {
   assert.match(page, /<span class="version">K016<\/span>/);
-  assert.match(sw, /yapaycin-web-v217/);
+  assert.match(sw, /yapaycin-web-v218/);
 });
 
-test('Y231 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
+test('Y232 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
   assert.match(page, /tarafında .* teması, .* tarafında ise .* teması öne çıkabilir/);
   assert.match(page, /İletişimde .* için .* yaklaşımı öne çıkabilir/);
   assert.match(page, /Güven ve gelecek planlarında .* için .* önem kazanabilir/);
