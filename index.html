@@ -253,7 +253,7 @@ body{padding:12px 12px 40px}
   const tab=document.getElementById(id);if(tab)tab.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();navigate(key);},true);
  }
  const tarotEntry=document.getElementById("openTarotWorld");
- if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html?v=Y218";},true);
+ if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html?v=Y219";},true);
  window.addEventListener("popstate",()=>{const key=Object.keys(routes).find(k=>routes[k][1]===location.hash)||"home";navigate(key);});
 })();
 </script>
@@ -361,7 +361,7 @@ body{padding:12px 12px 40px}
 <script src="./fortune-memory.js?v=Y202"></script>
 <script src="./local-fortune-engine.js?v=Y183"></script>
 <script src="./games.js?v=5"></script>
-<script src="./tarot-engine.js?v=Y218"></script>
+<script src="./tarot-engine.js?v=Y219"></script>
 <script src="./numerology-engine.js?v=3"></script>
 <script src="./fortune-extra-engine.js?v=8"></script>
 <script>

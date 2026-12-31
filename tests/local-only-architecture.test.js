@@ -63,7 +63,7 @@ test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbel
   assert.match(nature, /selected\.map\(c=>c\[2\]\)/);
   assert.match(nature, /Son kartın önerisi: Sadece bu ay kontrol edebileceğin tek bir adımı seç ve ona odaklan\./);
   assert.doesNotMatch(nature, /Kartların ortak çağrısı, acele etmeden netleşmen/);
-  assert.match(worker, /yapaycin-web-v214/);
+  assert.match(worker, /yapaycin-web-v215/);
   assert.match(worker, /nature-room\.html\?v=D006/);
 });
 

@@ -59,7 +59,7 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
 
 test('Y229 uygulama sürümü ve önbellek sürümü günceldir', () => {
   assert.match(page, /<span class="version">K015<\/span>/);
-  assert.match(sw, /yapaycin-web-v214/);
+  assert.match(sw, /yapaycin-web-v215/);
 });
 
 test('Y229 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
