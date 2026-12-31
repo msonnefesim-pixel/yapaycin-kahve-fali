@@ -17,7 +17,7 @@ test('Kalp Uyumu tek parça anlatı üretir ve yerel numeroloji motorunu kullan�
   assert.match(page, /getting-to-know/);
   assert.match(page, /friendship/);
   assert.match(page, /evliliğinizde/);
-  assert.match(page, /flört sürecinde/);
+  assert.match(page, /[Ff]lört sürecinde/);
   assert.match(page, /Arkadaşlıkta sağlam bağ/);
   assert.match(page, /Aile bağında sevgi/);
   assert.match(page, /nameGenitive/);
