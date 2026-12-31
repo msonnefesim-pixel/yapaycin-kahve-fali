@@ -308,13 +308,13 @@ body{padding:12px 12px 40px}
  <label class="tarot-label" for="tarotCustomerName">Adın</label><input id="tarotCustomerName" class="tarot-input" type="text" maxlength="60" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" placeholder="Adını yaz">
  <div class="tarot-spread-picker"><button type="button" class="tarot-spread active" data-count="3">3 Kart<strong>29,99 TL</strong></button><button type="button" class="tarot-spread" data-count="5">5 Kart<strong>49,99 TL</strong></button><button type="button" class="tarot-spread" data-count="7">7 Kart<strong>69,99 TL</strong></button></div>
  <div class="tarot-purchase-summary" id="tarotPurchaseSummary">3 kartlık özel açılım · 29,99 TL</div><button type="button" class="tarot-primary tarot-buy" id="buyTarotSpread" disabled>Google Play ile satın al · 29,99 TL</button><p id="tarotPaymentStatus" class="tarot-help" role="status" aria-live="polite">Google Play ödeme bağlantısı henüz etkinleştirilmedi. Satın alma açıldığında kartların otomatik seçilecek.</p>
- <div id="tarotCards" class="tarot-cards" aria-live="polite"></div><div id="tarotReading" class="tarot-reading" hidden></div><button type="button" class="tarot-primary tarot-copy" id="copyTarotReading" hidden>📋 Falı kopyala</button><p id="tarotCopyStatus" class="tarot-help" role="status" aria-live="polite"></p>
+ <div id="tarotCards" class="tarot-cards" aria-live="polite"></div><div id="tarotReading" class="tarot-reading" hidden></div><div class="tarot-result-actions" id="tarotResultActions" hidden><button type="button" class="tarot-primary" id="emailTarotReading">✉ E-posta ile gönder</button><button type="button" class="tarot-primary" id="shareTarotReading">📤 Tarot falımı paylaş</button></div><button type="button" class="tarot-primary tarot-copy" id="copyTarotReading" hidden>📋 Falı kopyala</button><p id="tarotCopyStatus" class="tarot-help" role="status" aria-live="polite"></p>
  </section>
  <section class="tarot-panel" id="numerologyPanel"><div class="tarot-section-title">🔢 Numeroloji haritam</div><p class="tarot-help">Doğum tarihini gir; yaşam yolu ve kişisel yıl sayını yerel hesaplayalım.</p>
  <label class="tarot-label" for="birthDate">Doğum tarihi</label><input class="tarot-input" type="date" id="birthDate" max="2026-12-26">
  <label class="tarot-label" for="numerologyYear">Hesaplanacak yıl</label><input class="tarot-input" type="number" id="numerologyYear" min="1900" max="2200" value="2026">
  <label class="tarot-label" for="numerologyTopic">Yorum konusu</label><select class="tarot-input" id="numerologyTopic"><option value="general">Genel yaşam</option><option value="love">Aşk ve ilişkiler</option><option value="money">Maddiyat</option><option value="work">İş ve kariyer</option></select>
- <button type="button" class="tarot-primary" id="calculateNumerology">Numeroloji haritamı çıkar</button><div id="numerologyResult" class="tarot-reading" hidden aria-live="polite"></div>
+ <button type="button" class="tarot-primary" id="calculateNumerology">Numeroloji haritamı çıkar</button><div id="numerologyResult" class="tarot-reading" hidden aria-live="polite"></div><div class="tarot-result-actions" id="numerologyResultActions" hidden><button type="button" class="tarot-primary" id="emailNumerology">✉ E-posta ile gönder</button><button type="button" class="tarot-primary" id="shareNumerology">📤 Numeroloji haritamı paylaş</button></div><p id="numerologyActionStatus" class="tarot-help" role="status" aria-live="polite"></p>
  <div class="numerology-compatibility"><div class="tarot-section-title">💞 İki kişinin numeroloji uyumu</div><p class="tarot-help">İki doğum tarihinin yaşam yolu sayılarını karşılaştır.</p><label class="tarot-label" for="compatibilityDate">Diğer kişinin doğum tarihi</label><input class="tarot-input" type="date" id="compatibilityDate"><button type="button" class="tarot-primary" id="calculateCompatibility">Uyumumuzu hesapla</button><div id="compatibilityResult" class="tarot-reading" hidden aria-live="polite"></div></div>
  </section>
  <p class="tarot-note">Deneme sürümünde tüm açılımlar ücretsizdir. Google Billing henüz etkin değil.</p>
@@ -986,7 +986,11 @@ updateTarotPackage();
 document.querySelector("#buyTarotSpread").addEventListener("click",()=>{
  document.querySelector("#tarotPaymentStatus").textContent="Google Play ödeme bağlantısı etkinleştirildiğinde satın alma ve otomatik kart açılımı burada tamamlanacak.";
 });
-document.querySelector("#copyTarotReading").addEventListener("click",async()=>{
+document.querySelector("#emailTarotReading").addEventListener("click",()=>emailReading("Tarot Açılımım",document.querySelector("#tarotReading").textContent,document.querySelector("#tarotCopyStatus")));
+ document.querySelector("#shareTarotReading").addEventListener("click",()=>shareReadingText("Tarot Açılımım",document.querySelector("#tarotReading").textContent,document.querySelector("#tarotCopyStatus")));
+ document.querySelector("#emailNumerology").addEventListener("click",()=>emailReading("Numeroloji Haritam",document.querySelector("#numerologyResult").textContent,document.querySelector("#numerologyActionStatus")));
+ document.querySelector("#shareNumerology").addEventListener("click",()=>shareReadingText("Numeroloji Haritam",document.querySelector("#numerologyResult").textContent,document.querySelector("#numerologyActionStatus")));
+ document.querySelector("#copyTarotReading").addEventListener("click",async()=>{
  const text=document.querySelector("#tarotReading").textContent,button=document.querySelector("#copyTarotReading"),status=document.querySelector("#tarotCopyStatus");
  if(!text.trim())return;
  try{
