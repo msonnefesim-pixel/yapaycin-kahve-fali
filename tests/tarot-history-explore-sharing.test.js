@@ -30,3 +30,13 @@ test('Y233 sürüm ve servis çalışanı önbelleği güncellendi', () => {
   assert.match(sw, /tarot-room\.html\?v=Y221/);
   assert.match(sw, /tarot-engine\.js\?v=Y221/);
 });
+
+test('Tarot ve numeroloji sonuçları oluşunca e-posta/paylaşım düğmeleri görünür', () => {
+  assert.match(index, /#tarotResultActions["']).hidden=false/);
+  assert.match(index, /#numerologyResultActions["']).hidden=false/);
+  assert.match(index, /#numerologyResultActions["']).hidden=true/);
+  assert.match(index, /#emailTarotReading["']).addEventListener/);
+  assert.match(index, /#shareTarotReading["']).addEventListener/);
+  assert.match(index, /#emailNumerology["']).addEventListener/);
+  assert.match(index, /#shareNumerology["']).addEventListener/);
+});
