@@ -58,7 +58,7 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
 });
 
 test('Y228 uygulama sürümü ve önbellek sürümü günceldir', () => {
-  assert.match(page, /<span class="version">K014<\/span>/);
+  assert.match(page, /<span class="version">K015<\/span>/);
   assert.match(sw, /yapaycin-web-v212/);
 });
 
@@ -90,5 +90,5 @@ test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konu
   assert.match(page, /key:"communication"/);
   assert.match(page, /sürdürebileceği bir ritim/);
   assert.match(page, /function buildNarrative/);
-  assert.match(page, /<span class="version">K014<\/span>/);
+  assert.match(page, /<span class="version">K015<\/span>/);
 });
