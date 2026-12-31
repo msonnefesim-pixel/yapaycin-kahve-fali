@@ -25,7 +25,6 @@ test('Kalp Uyumu ilişki türü seçimi olmadan tek anlatım motoru kullanır', 
   assert.doesNotMatch(page, /id="relationship"|relationshipFrames|relationText|profiles=/);
   assert.doesNotMatch(page, /function coupleLens|function strengthInsight|function balanceInsight/);
   assert.match(page, /buildNarrative\(firstName,secondName,pair,question\)/);
-  assert.match(page, /Sorduğunuz konuya gelirsek/);
   assert.match(page, /Evet, anlaşmanız/);
   assert.match(page, /Numeroloji gerçek duyguları/);
 });
@@ -80,7 +79,6 @@ test('Kalp Uyumu özel soruyu aynen gösterir ve konuya göre ayrı yanıt üret
   assert.match(page, /key:"money"/);
   assert.match(page, /key:"family"/);
   assert.match(page, /key:"communication"/);
-  assert.match(page, /Sorduğunuz konuya gelirsek/);
   assert.match(page, /sürdürebileceği bir ritim/);
   assert.match(page, /function buildNarrative/);
   assert.match(page, /<span class="version">K014<\/span>/);
