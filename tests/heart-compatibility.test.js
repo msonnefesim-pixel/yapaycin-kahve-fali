@@ -16,8 +16,8 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /Kalp uyum haritamızı çıkar/);
   assert.match(page, /function coupleLens/);
   assert.match(page, /const relationshipFrames=/);
-  assert.match(page, /Buluşma sıklığı, özel alan ve iletişim konusunda/);
-  assert.match(page, /Buluşmaların keyifli geçmesi/);
+  assert.match(page, /relationshipFrames\[relation\]/);
+  assert.match(page, /romantik ilişkinizde/);
   assert.match(page, /let lastReport=""/);
   assert.match(page, /\$\("calculate"\)\.addEventListener\("click",render\)/);
   assert.match(page, /\$\("share"\)\.addEventListener\("click"/);
@@ -26,10 +26,14 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /function balanceInsight/);
   assert.match(page, /function questionInsight/);
   assert.match(page, /function nameGenitive/);
+  assert.match(page, /flört sürecinizde/);
+  assert.match(page, /evliliğinizde/);
+  assert.match(page, /Evlilikte sevgi kadar güven/);
+  assert.match(page, /suffixByVowel/);
   assert.match(page, /numberThemes/);
   assert.match(page, /scoreNotes/);
   assert.match(page, /const insights=/);
-  assert.match(page, /const actions=/);
+  assert.match(page, /Evlilikte sevgi kadar güven/);
   assert.match(page, /const insights=/);
   assert.match(page, /function questionInsight/);
   assert.match(page, /ortak yasam|ev ici|butce/);
@@ -43,11 +47,11 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
   assert.ok(home.slice(nature, heart).includes('DOĞA REHBERİ'));
   assert.ok(home.slice(heart, heart + 350).includes('KALP UYUMU'));
   assert.doesNotMatch(home.slice(heart, heart + 350), /49,99 TL/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y221">Y221</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y222">Y222</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K008/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K009/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -62,7 +66,7 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y221 Kalp Uyumu raporunun her bölümü iki kişinin sayı temalarını ve ilişki türünü kullanır', () => {
+test('Y222 Kalp Uyumu raporunun her bölümü iki kişinin sayı temalarını ve ilişki türünü kullanır', () => {
   for (const theme of ['emotion', 'talk', 'trust', 'goal', 'rhythm']) assert.match(page, new RegExp(theme));
   assert.match(page, /nameGenitive\(firstName\)/);
   assert.match(page, /nameGenitive\(secondName\)/);
