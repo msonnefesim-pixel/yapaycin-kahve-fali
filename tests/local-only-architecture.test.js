@@ -63,7 +63,7 @@ test("Doğa Rehberi kapanışı seçilen kartlara göre değişir ve yeni önbel
   assert.match(nature, /selected\.map\(c=>c\[2\]\)/);
   assert.match(nature, /Son kartın önerisi: Sadece bu ay kontrol edebileceğin tek bir adımı seç ve ona odaklan\./);
   assert.doesNotMatch(nature, /Kartların ortak çağrısı, acele etmeden netleşmen/);
-  assert.match(worker, /yapaycin-web-v216/);
+  assert.match(worker, /yapaycin-web-v217/);
   assert.match(worker, /nature-room\.html\?v=D006/);
 });
 
@@ -73,4 +73,19 @@ test("Doğa Rehberi ortak dayanıklılık temasını yalnızca üç kartta da va
   assert.match(nature, /selected\.every\(c=>resilienceWords\.test/);
   assert.match(nature, /Bu üçlü, sabır ve sadeleşmeyi aynı eksende buluşturuyor\./);
   assert.doesNotMatch(nature, /Son kartın önerisi: "\+lastGuidance/);
+});
+
+
+test("Fal geçmişi Türkçe yerel tarihleri doğru çözer ve Tarot açılım sayısını kaydeder", () => {
+  const html = read("index.html");
+  const tarot = read("tarot-room.html");
+  const worker = read("sw.js");
+  assert.ok(html.includes("function parseHistoryDate(value)"));
+  assert.ok(html.includes("parsed?"));
+  assert.ok(!html.includes("new Date(item.date).toLocaleString"));
+  assert.ok(html.includes("Tarot Açılımı · "));
+  assert.ok(tarot.includes("createdAt:now.toISOString()"));
+  assert.ok(tarot.includes('date:now.toLocaleString("tr-TR")'));
+  assert.ok(worker.includes("yapaycin-web-v217"));
+  assert.ok(worker.includes("tarot-room.html?v=Y220"));
 });

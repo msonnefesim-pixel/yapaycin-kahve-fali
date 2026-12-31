@@ -215,7 +215,7 @@ body{padding:12px 12px 40px}
   
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y230">Y230</span>
+  <span class="version" aria-label="Uygulama sürümü Y231">Y231</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
   <a class="premium-entry nature-premium" id="openNatureGuide" href="./nature-room.html?v=D006"><span>🌿</span><strong>DOĞA REHBERİ</strong><small>Doğa kartlarıyla özel açılım</small><b>›</b></a>
@@ -254,7 +254,7 @@ body{padding:12px 12px 40px}
   const tab=document.getElementById(id);if(tab)tab.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();navigate(key);},true);
  }
  const tarotEntry=document.getElementById("openTarotWorld");
- if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html?v=Y219";},true);
+ if(tarotEntry)tarotEntry.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();window.location.href="./tarot-room.html?v=Y220";},true);
  window.addEventListener("popstate",()=>{const key=Object.keys(routes).find(k=>routes[k][1]===location.hash)||"home";navigate(key);});
 })();
 </script>
@@ -362,7 +362,7 @@ body{padding:12px 12px 40px}
 <script src="./fortune-memory.js?v=Y202"></script>
 <script src="./local-fortune-engine.js?v=Y183"></script>
 <script src="./games.js?v=5"></script>
-<script src="./tarot-engine.js?v=Y219"></script>
+<script src="./tarot-engine.js?v=Y220"></script>
 <script src="./numerology-engine.js?v=3"></script>
 <script src="./fortune-extra-engine.js?v=8"></script>
 <script>
@@ -1126,11 +1126,12 @@ document.addEventListener("click",event=>{if(!event.target.closest(".fortune-hub
  function showGate(){gate.hidden=false;document.getElementById("localProfileBox").hidden=true;document.getElementById("profileError").hidden=true;nameInput.value=getProfile()?.name||"";}
  document.querySelectorAll(".profile-choice").forEach(b=>b.addEventListener("click",()=>{relation=b.dataset.relation;document.querySelectorAll(".profile-choice").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));}));
  document.getElementById("profileSave").addEventListener("click",()=>{const name=nameInput.value.trim();if(!name){const e=document.getElementById("profileError");e.textContent="Lütfen adını yaz.";e.hidden=false;return;}try{localStorage.setItem(PROFILE_KEY,JSON.stringify({name,relation,updatedAt:new Date().toISOString()}));gate.hidden=true;renderProfile();}catch{const e=document.getElementById("profileError");e.textContent="Cihazında kayıt alanı açılamadı. Tarayıcı depolama ayarlarını kontrol et.";e.hidden=false;}});
- function getLocalHistory(){const items=[];try{const saved=window.YaPaYCiNFalMemory?.getHistory?.("all");if(Array.isArray(saved))saved.forEach(x=>items.push({title:x.kind==="personal"?"Kişiye Özel Fal":"Fal",date:x.createdAt,text:x.reading||""}));}catch{}
- if(!items.length){try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[0])||"[]");if(Array.isArray(raw))raw.forEach(x=>items.push({title:x.kind==="personal"?"Kişiye Özel Fal":"Fal",date:x.createdAt,text:x.reading||""}));}catch{}}
- try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[1])||"[]");if(Array.isArray(raw))raw.forEach(x=>items.push({title:"Tarot Açılımı",date:x.date||x.createdAt,text:x.reading||x.text||""}));}catch{}
- return items.sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))).slice(0,8);}
- function renderProfile(){const p=getProfile();if(!p){showGate();return;}const menu=document.getElementById("localProfileBox");menu.hidden=false;document.getElementById("profileGreeting").textContent=p.name;const list=document.getElementById("profileHistoryList");list.replaceChildren();const items=getLocalHistory();if(!items.length){const empty=document.createElement("div");empty.className="profile-history-item";empty.textContent="Henüz kayıtlı falın yok. Baktırdığın fallar burada görünecek.";list.append(empty);return;}items.forEach(item=>{const row=document.createElement("div");row.className="profile-history-item";const date=item.date?new Date(item.date).toLocaleString("tr-TR",{day:"2-digit",month:"short",year:"numeric"}):"";const excerpt=String(item.text).slice(0,105);row.textContent=item.title+(date?" · "+date:"")+(excerpt?" — "+excerpt:"");list.append(row);});}
+ function parseHistoryDate(value){if(!value)return null;const direct=new Date(value);if(Number.isFinite(direct.getTime()))return direct;const match=String(value).trim().match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:,?\s+)(\d{1,2}):(\d{2})(?::(\d{2}))?$/);if(!match)return null;const parsed=new Date(Number(match[3]),Number(match[2])-1,Number(match[1]),Number(match[4]),Number(match[5]),Number(match[6]||0));return Number.isFinite(parsed.getTime())?parsed:null;}
+ function getLocalHistory(){const items=[];try{const saved=window.YaPaYCiNFalMemory?.getHistory?.("all");if(Array.isArray(saved))saved.forEach(x=>items.push({title:x.kind==="personal"?"Kişiye Özel Fal":"Fal",date:x.createdAt,readingDate:x.createdAt,text:x.reading||"",sortTime:parseHistoryDate(x.createdAt)?.getTime()||0}));}catch{}
+ if(!items.length){try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[0])||"[]");if(Array.isArray(raw))raw.forEach(x=>items.push({title:x.kind==="personal"?"Kişiye Özel Fal":"Fal",date:x.createdAt,readingDate:x.createdAt,text:x.reading||"",sortTime:parseHistoryDate(x.createdAt)?.getTime()||0}));}catch{}}
+ try{const raw=JSON.parse(localStorage.getItem(HISTORY_KEYS[1])||"[]");if(Array.isArray(raw))raw.forEach(x=>{const when=x.createdAt||x.date;items.push({title:"Tarot Açılımı · "+(Number(x.count)||((x.cards||[]).length)||"")+" kart",date:when,readingDate:when,text:x.reading||x.text||"",sortTime:parseHistoryDate(when)?.getTime()||0});});}catch{}
+ return items.sort((a,b)=>b.sortTime-a.sortTime).slice(0,8);}
+ function renderProfile(){const p=getProfile();if(!p){showGate();return;}const menu=document.getElementById("localProfileBox");menu.hidden=false;document.getElementById("profileGreeting").textContent=p.name;const list=document.getElementById("profileHistoryList");list.replaceChildren();const items=getLocalHistory();if(!items.length){const empty=document.createElement("div");empty.className="profile-history-item";empty.textContent="Henüz kayıtlı falın yok. Baktırdığın fallar burada görünecek.";list.append(empty);return;}items.forEach(item=>{const row=document.createElement("div");row.className="profile-history-item";const parsed=parseHistoryDate(item.date);const date=parsed?parsed.toLocaleString("tr-TR",{day:"2-digit",month:"short",year:"numeric"}):"";const excerpt=String(item.text).slice(0,105);row.textContent=item.title+(date?" · "+date:"")+(excerpt?" — "+excerpt:"");list.append(row);});}
  document.getElementById("deleteLocalProfile").addEventListener("click",()=>{if(!confirm("Adın, ilişki tercihin ve bu cihazda saklanan fal geçmişin silinsin mi? Bu işlem geri alınamaz."))return;try{localStorage.removeItem(PROFILE_KEY);HISTORY_KEYS.forEach(k=>localStorage.removeItem(k));localStorage.removeItem("yapaycinPersonalHistoryV1");document.getElementById("localProfileBox").open=false;renderProfile();}catch{alert("Yerel veriler silinirken bir sorun oluştu.");}});
  window.addEventListener("storage",renderProfile);
  window.addEventListener("yapaycin:history-updated",renderProfile);
