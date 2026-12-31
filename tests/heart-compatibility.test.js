@@ -27,7 +27,7 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /function questionInsight/);
   assert.match(page, /function nameGenitive/);
   assert.match(page, /numberThemes/);
-  assert.match(page, /scoreLines/);
+  assert.match(page, /scoreNotes/);
   assert.match(page, /const insights=/);
   assert.match(page, /const actions=/);
   assert.match(page, /const insights=/);
