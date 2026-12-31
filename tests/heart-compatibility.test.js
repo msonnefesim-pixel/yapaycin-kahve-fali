@@ -41,7 +41,7 @@ test('Kalp Uyumu premium sütununda Doğa Rehberi satırının hemen altında g�
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K013/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K014/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
