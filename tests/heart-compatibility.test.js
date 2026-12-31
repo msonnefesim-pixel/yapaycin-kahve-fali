@@ -16,8 +16,8 @@ test('Kalp Uyumu sayfası beş ilişki başlığını ve yerel numeroloji motoru
   assert.match(page, /Kalp uyum haritamızı çıkar/);
   assert.match(page, /function coupleLens/);
   assert.match(page, /const relationshipFrames=/);
-  assert.match(page, /kişisel alan ve iletişim konusunda/);
-  assert.match(page, /buluşma ve iletişim ritminizde/);
+  assert.match(page, /Buluşma sıklığı, özel alan ve iletişim konusunda/);
+  assert.match(page, /Buluşmaların keyifli geçmesi/);
   assert.match(page, /let lastReport=""/);
   assert.match(page, /\$\("calculate"\)\.addEventListener\("click",render\)/);
   assert.match(page, /\$\("share"\)\.addEventListener\("click"/);
