@@ -25,7 +25,7 @@ test('Tarot geçmişi eski ve yeni kayıt biçimlerini güvenli açar', () => {
 test('Y233 sürüm ve servis çalışanı önbelleği güncellendi', () => {
   assert.match(index, /Y233/);
   assert.match(tarot, /Y221/);
-  assert.match(sw, /yapaycin-web-v220/);
+  assert.match(sw, /yapaycin-web-v221/);
   assert.match(sw, /nature-room\.html\?v=D007/);
   assert.match(sw, /tarot-room\.html\?v=Y221/);
   assert.match(sw, /tarot-engine\.js\?v=Y221/);
