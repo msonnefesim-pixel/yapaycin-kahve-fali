@@ -8,6 +8,6 @@
   "theme_color": "#160d2d",
   "lang": "tr",
   "icons": [
-    {"src":"./icons/icon.svg?v=Y240","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+    {"src":"./icons/icon.svg?v=Y241","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
   ]
 }
