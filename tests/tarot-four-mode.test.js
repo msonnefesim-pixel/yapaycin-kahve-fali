@@ -11,8 +11,9 @@ const worker=fs.readFileSync("sw.js","utf8");
 
 test("Dört modlu Tarot ayrı ücretli menü sekmesinde yer alır",()=>{
  assert.match(home,/4 MODLU TAROT/);
+ assert.doesNotMatch(home,/data-fortune="yesno"/);
  assert.match(home,/tarot-four-mode\.html\?v=F001/);
- assert.match(home,/Uygulama sürümü Y236/);
+ assert.match(home,/Uygulama sürümü Y237/);
  assert.match(html,/Günlük Tek Kart/);
  assert.match(html,/Aşk \/ Ex \/ Gelecek/);
  assert.match(html,/Aklındaki Kişi/);
