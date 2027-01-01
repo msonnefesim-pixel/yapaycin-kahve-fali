@@ -7,6 +7,7 @@
 <meta name="description" content="YaPaYCiN Kalp Uyumu — iki kişinin numeroloji temalarıyla çevrimdışı uyum haritası.">
 <title>YaPaYCiN • Kalp Uyumu</title>
 <style>
+.love-history-item{margin:10px 0;padding:12px;border:1px solid #75435b;border-radius:12px;background:#1e0e19}.love-history-item summary{color:#ffc0d1;font-size:13px;font-weight:850;cursor:pointer}.love-history-item p{white-space:pre-wrap;color:#f4e2e9;font-size:12px;line-height:1.7}.love-history-item button{padding:8px 10px;border:1px solid #95627a;border-radius:9px;background:#3b1b31;color:#ffe0e9;font-weight:800;}
 :root{color-scheme:dark;--pink:#ff9ab7;--gold:#f4d79a;--ink:#190b16;--panel:#321528;--line:#82445f;--muted:#e7c7d3}
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{margin:0;min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom));font-family:system-ui,-apple-system,sans-serif;color:#fff4f7;background:radial-gradient(ellipse at 50% -12%,#74334e 0,transparent 48%),linear-gradient(155deg,#321426,#190b16 62%,#100810)}
@@ -49,7 +50,7 @@ textarea{min-height:76px;resize:vertical}
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="./index.html?v=Y230">← Ana sayfa</a><span class="version">K016</span></div>
+<div class="top"><a class="back" href="./index.html?v=Y249">← Ana sayfa</a><span class="version">K017</span></div>
 <header class="hero">
 <div class="hearts" aria-hidden="true">♡ 💗 ♡</div>
 <p class="kicker">YAPAYCIN · İKİ KALBİN HİKÂYESİ</p>
@@ -78,7 +79,7 @@ textarea{min-height:76px;resize:vertical}
 <div class="actions"><button class="secondary" id="share" type="button">Paylaş</button><button class="secondary" id="again" type="button">Yeni uyum haritası</button></div>
 <p class="privacy">Yorum, numeroloji sembollerinden üretilen kişisel farkındalık içeriğidir. İlişkinizin yönünü belirleyen asıl şey karşılıklı iletişim, saygı ve seçimlerinizdir.</p>
 </section>
-<p class="foot">YaPaYCiN • Kalp Uyumu · Çevrimdışı çalışır</p>
+<section class="panel" id="loveHistoryPanel"><h2 class="title">📚 Aşk Falı geçmişim</h2><p class="help">Kalp Uyumu yorumların yalnızca bu cihazda saklanır.</p><div id="loveHistoryList"></div></section><p class="foot">YaPaYCiN • Kalp Uyumu · Çevrimdışı çalışır</p>
 </main>
 <script src="./numerology-engine.js?v=3"></script>
 <script>
@@ -163,6 +164,7 @@ function buildNarrative(firstName,secondName,pair,question){
  paragraphs.push("Birbirinizi destekleyebileceğiniz yön: "+pair.strength+" Dikkat etmeniz gereken nokta: "+pair.balance+" Farklılıklarınızı yarıştırmak yerine ikinize de yer açan kararlar alın.");
  return paragraphs.join("\n\n");
 }
+function renderLoveHistory(){const list=$("loveHistoryList");if(!list)return;list.replaceChildren();let rows=[];try{const v=JSON.parse(localStorage.getItem("yapaycinFreeFortuneHistoryV1_love")||"[]");rows=Array.isArray(v)?v:[];}catch{}if(!rows.length){const e=document.createElement("p");e.className="help";e.textContent="Henüz kayıtlı Aşk Falı yorumun yok.";list.append(e);return;}rows.forEach(item=>{const d=document.createElement("details");d.className="love-history-item";const h=document.createElement("summary");const dt=new Date(item.createdAt);h.textContent=(item.title||"Aşk Falı")+" · "+(Number.isFinite(dt.getTime())?dt.toLocaleString("tr-TR"):"");const p=document.createElement("p");p.textContent=String(item.text||"");d.append(h,p);list.append(d);});}
 function render(){
  const firstName=cleanName($("firstName").value,"Birinci kişi"),secondName=cleanName($("secondName").value,"İkinci kişi");
  const firstDate=$("firstDate").value,secondDate=$("secondDate").value,question=$("question").value.trim();
@@ -177,7 +179,7 @@ function render(){
   $("questionAnswer").textContent=answer;
   $("questionCard").hidden=!question;
   lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+"\nNumeroloji temaları: "+firstName+" "+pair.first+" / "+secondName+" "+pair.second+"\nUyum göstergesi: "+pair.score+"/5\n\n"+story+(answer?"\n\nÖzel sorunuzun cevabı\n"+answer:"");
-  try{const key="yapaycinFreeReadingHistoryV1",rows=JSON.parse(localStorage.getItem(key)||"[]");const safe=Array.isArray(rows)?rows:[];safe.unshift({id:"free-love-"+Date.now().toString(36),type:"love",title:"Aşk Falı · Kalp Uyumu",text:lastReport,createdAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(safe.slice(0,20)));}catch{}
+  try{const key="yapaycinFreeFortuneHistoryV1_love",rows=JSON.parse(localStorage.getItem(key)||"[]");const safe=Array.isArray(rows)?rows:[];safe.unshift({id:"free-love-"+Date.now().toString(36),type:"love",title:"Aşk Falı · Kalp Uyumu",text:lastReport,createdAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(safe.slice(0,20)));renderLoveHistory();}catch{}
   $("resultPanel").hidden=false;$("formPanel").hidden=true;$("status").textContent="";
   $("resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(error){$("status").textContent=error.message||"Uyum haritası hazırlanamadı. Bilgileri kontrol edip tekrar dene.";}
@@ -201,6 +203,7 @@ try{
  const profile=JSON.parse(localStorage.getItem("yapaycinLocalProfileV1")||"null");
  if(profile&&typeof profile.name==="string")$("firstName").value=profile.name.slice(0,40);
 }catch{}
+renderLoveHistory();
 const today=new Date().toISOString().slice(0,10);
 $("firstDate").max=today;$("secondDate").max=today;
 })();
