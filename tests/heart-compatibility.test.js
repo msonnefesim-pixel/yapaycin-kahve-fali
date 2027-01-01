@@ -37,7 +37,7 @@ test('Aşk Falı ücretsiz menüde görünür ve premium sütunundan kaldırılm
   assert.ok(heart >= 0 && heart < premium);
   assert.match(home.slice(heart, heart + 180), /Aşk Falı/);
   assert.doesNotMatch(home.slice(premium), /id="openHeartCompatibility"/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y250">Y250</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y251">Y251</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
@@ -56,9 +56,9 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y250 uygulama sürümü ve önbellek sürümü günceldir', () => {
+test('Y251 uygulama sürümü ve önbellek sürümü günceldir', () => {
   assert.match(page, /<span class="version">K018<\/span>/);
-  assert.match(sw, /yapaycin-web-y250/);
+  assert.match(sw, /yapaycin-web-y251/);
 });
 
 test('Y232 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
