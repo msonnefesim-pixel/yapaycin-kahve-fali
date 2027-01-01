@@ -38,7 +38,7 @@ test("Dört modun butonları ve sonuç alanları eksiksizdir",()=>{
  for(const id of ["daily","love","person","yesno"]){
   assert.match(html,new RegExp('data-mode="'+id+'"'));
   assert.match(html,new RegExp('id="'+id+'Panel"'));
-  assert.match(moduleSource,new RegExp('id="'+id+'Button"'));
+  assert.match(html,new RegExp('id="'+id+'Button"'));
   assert.match(moduleSource,new RegExp('id="'+id+'Result"'));
  }
 });
@@ -48,9 +48,11 @@ test("Günlük kart ve evet-hayır ücretsiz çekimleri günde bir kez saklanır
  assert.match(moduleSource,/const YESNO_KEY=/);
  assert.match(moduleSource,/record\.date===date/);
  assert.match(moduleSource,/Bugünkü ücretsiz hakkını kullandın/);
+ assert.match(moduleSource,/TEST_MODE/);
+ assert.match(moduleSource,/TEST_MODE\?\[\]:\[1,2\]/);
 });
 
 test("Aşk açılımında yalnız ilk yorum ücretsiz, diğer iki kart kilitli gösterilir",()=>{
- assert.match(moduleSource,/renderResult\(\$\("loveResult"\),items,positions,lines,summary,\[1,2\]\)/);
+ assert.match(moduleSource,/renderResult\(\$\("loveResult"\),items,positions,lines,summary,TEST_MODE\?\[\]:\[1,2\]\)/);
  assert.match(moduleSource,/YAYINDA AÇILACAK/);
 });
