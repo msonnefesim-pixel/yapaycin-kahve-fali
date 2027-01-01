@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#160d2d">
+<meta name="description" content="YaPaYCiN Tarot – dört özel kart açılımı">
+<title>YaPaYCiN • Tarot Özel Açılımlar</title>
+<style>
+:root{color-scheme:dark;--gold:#f4d58d;--muted:#d8c9e8;--line:#775b91;--panel:#211331}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:calc(14px + env(safe-area-inset-top)) 14px calc(34px + env(safe-area-inset-bottom));font-family:system-ui,sans-serif;color:#fff7ff;background:radial-gradient(ellipse at 50% -8%,#704477 0,transparent 45%),linear-gradient(155deg,#29123c,#130b20 65%,#0d0816)}
+main{width:min(100%,590px);margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.back,.version{border:1px solid #a98bb9;border-radius:999px;background:#241431;color:var(--gold);padding:8px 12px;font-size:12px;font-weight:800;text-decoration:none}
+.hero,.panel{border:1px solid var(--line);border-radius:21px;background:linear-gradient(145deg,#352044,#1b1029);box-shadow:0 14px 35px #05020a88}
+.hero{text-align:center;padding:23px 17px;margin-bottom:13px}
+.symbol{font-size:30px;letter-spacing:9px;color:var(--gold)}
+.kicker{font-size:10px;letter-spacing:3px;font-weight:900;color:var(--gold)}
+h1{font-size:27px;color:var(--gold);margin:8px 0}
+.hero p,.help{font-size:13px;line-height:1.65;color:var(--muted);margin:0}
+.mode-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.mode-button{min-height:76px;border:1px solid #866b9b;border-radius:13px;background:#241432;color:#f6eafa;padding:11px 9px;text-align:left;font-weight:800;font-size:12px}
+.mode-button small{display:block;color:#c9b6d6;font-weight:500;margin-top:5px;line-height:1.35}
+.mode-button.active{border-color:var(--gold);background:linear-gradient(145deg,#67426c,#352044);box-shadow:0 0 0 1px #f4d58d33}
+.panel{padding:18px 15px;margin:12px 0}
+.panel h2{font-size:20px;color:var(--gold);margin:0 0 7px}
+.label{display:block;margin:13px 0 6px;color:var(--gold);font-size:12px;font-weight:800}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#120b1c;color:#fff;font:15px system-ui}
+.primary{width:100%;padding:14px;border:1px solid #d9bf83;border-radius:12px;background:linear-gradient(110deg,#e6cb8c,#ad8b61);color:#21152a;font-size:14px;font-weight:900;margin-top:13px}
+.primary:disabled{opacity:.48}
+.status{min-height:20px;margin:10px 0 0;color:var(--gold);font-size:12px;line-height:1.5}
+.beta{margin-top:12px;padding:10px 12px;border:1px solid #725d86;border-radius:11px;background:#180f23;color:#cdbbd9;font-size:11px;line-height:1.55}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:15px}
+.card{position:relative;min-width:0;padding:8px 6px 10px;border:1px solid #876c9d;border-radius:13px;background:#140c1e;text-align:center;overflow:hidden}
+.card img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#332044}
+.card img.reversed{transform:rotate(180deg)}
+.card strong{display:block;color:var(--gold);font-size:12px;margin:8px 0 3px}
+.card small{display:block;color:#cbbbd6;font-size:10px}
+.card.locked img{filter:blur(4px) brightness(.45)}
+.lock-label{position:absolute;left:4px;right:4px;top:38%;padding:7px 3px;border-radius:8px;background:#160d20dd;color:#ffe3a3;font-size:10px;font-weight:900}
+.reading{margin-top:13px;padding:13px;border:1px solid #78628a;border-radius:12px;background:#150d20;color:#f2eaf5;font-size:13px;line-height:1.7;white-space:pre-line}
+.quote{margin-top:12px;padding:14px;border:1px solid #d0b477;border-radius:13px;background:linear-gradient(130deg,#392448,#20132e);color:#ffe3a3;text-align:center;font-size:14px;font-weight:800;line-height:1.6}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.secondary{padding:12px;border:1px solid #907aa0;border-radius:11px;background:#2a1b38;color:#f5e8ff;font-weight:800;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:370px){.mode-list{grid-template-columns:1fr}.cards{gap:5px}.card{padding:5px 3px}.card strong{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><a class="back" href="./index.html">← Ana sayfa</a><span class="version">F001 · Y236</span></div>
+<header class="hero"><div class="symbol">✦ ☾ ✧</div><p class="kicker">YAPAYCIN · ÖZEL TAROT</p><h1>Dört Kapı, Dört Açılım</h1><p>78 kartlık desteden niyetine uygun açılımını seç. Kartlar ve yorumlar cihazında, çevrimdışı hazırlanır.</p></header>
+<nav class="mode-list" aria-label="Tarot açılım modları">
+<button class="mode-button active" data-mode="daily" type="button">☀️ Günlük Tek Kart<small>Günün mesajı ve küçük ipuçları</small></button>
+<button class="mode-button" data-mode="love" type="button">💗 Aşk / Ex / Gelecek<small>Geçmiş, şimdi ve olası yön</small></button>
+<button class="mode-button" data-mode="person" type="button">💌 Aklındaki Kişi<small>Senin enerjin ve onun enerjisi</small></button>
+<button class="mode-button" data-mode="yesno" type="button">⚖️ Evet / Hayır<small>Hızlı karar kartı</small></button>
+</nav>
+<section class="panel" id="dailyPanel">
+<h2>☀️ Günün kartı</h2><p class="help">Her gün bir kez yeni kart çekilir. Gün içinde tekrar geldiğinde aynı kartın mesajını görebilirsin.</p>
+<button class="primary" id="dailyButton" type="button">Günün kartını aç</button><p class="status" id="dailyStatus" role="status"></p><div id="dailyResult" hidden></div>
+</section>
+<section class="panel" id="lovePanel" hidden>
+<h2>💗 3 Kartlı Aşk / Ex / Gelecek</h2><p class="help">Üç kart; ilişkinin kök nedenini, bugünkü durumu ve yakın vadede oluşabilecek yönü anlatır.</p>
+<label class="label" for="loveIntent">Niyetini seç</label><select id="loveIntent"><option value="Genel Aşk">Genel Aşk</option><option value="Aklımdaki Kişi">Aklımdaki Kişi</option><option value="Eski Sevgili (Ex)">Eski Sevgili (Ex)</option></select>
+<button class="primary" id="loveButton" type="button">Üç kart çek</button><p class="status" id="loveStatus" role="status"></p><div id="loveResult" hidden></div>
+</section>
+<section class="panel" id="personPanel" hidden>
+<h2>💌 Aklındaki Kişi – 2 Kart</h2><p class="help">Sol kart senin ona karşı duruşunu, sağ kart karşı tarafın enerjisini temsil eder.</p>
+<button class="primary" id="personButton" type="button">İki kart çek</button><p class="status" id="personStatus" role="status"></p><div id="personResult" hidden></div>
+</section>
+<section class="panel" id="yesnoPanel" hidden>
+<h2>⚖️ Evet / Hayır – Hızlı Karar</h2><p class="help">Sorunu içinden netleştir, kartı çek ve kartın yönüne göre mesajını gör.</p>
+<button class="primary" id="yesnoButton" type="button">Karar kartını çek</button><p class="status" id="yesnoStatus" role="status"></p><div id="yesnoResult" hidden></div>
+</section>
+<div class="beta">Beta denemesinde ücretli açılımlar test amacıyla ücretsizdir. Google Play Billing ve ödüllü reklam bağlantısı yayın aşamasında eklenecek; şu anda ödeme alınmaz.</div>
+</main>
+<script src="./tarot-engine.js?v=Y221"></script>
+<script src="./tarot-four-mode.js?v=F001"></script>
+</body></html>
