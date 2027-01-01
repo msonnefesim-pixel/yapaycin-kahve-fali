@@ -13,7 +13,7 @@ test("Dört modlu Tarot ayrı ücretli menü sekmesinde yer alır",()=>{
  assert.match(home,/4 MODLU TAROT/);
  assert.doesNotMatch(home,/data-fortune="yesno"/);
  assert.match(home,/tarot-four-mode\.html\?v=F001/);
- assert.match(home,/Uygulama sürümü Y237/);
+ assert.match(home,/Uygulama sürümü Y238/);
  assert.match(html,/Günlük Tek Kart/);
  assert.match(html,/Aşk \/ Ex \/ Gelecek/);
  assert.match(html,/Aklındaki Kişi/);
@@ -29,7 +29,7 @@ test("Dört modlu Tarot mevcut 78 kartlık yerel motoru kullanır",()=>{
 });
 
 test("Yeni Tarot ekranı ve motoru çevrimdışı önbelleğe eklenir",()=>{
- assert.match(worker,/yapaycin-web-v224/);
+ assert.match(worker,/yapaycin-web-v225/);
  assert.match(worker,/\.\/tarot-four-mode\.html\?v=F001/);
  assert.match(worker,/\.\/tarot-four-mode\.js\?v=F001/);
  assert.doesNotMatch(moduleSource,/fetch\s*\(|XMLHttpRequest|generativelanguage|gemini|gemma/i);
@@ -56,4 +56,6 @@ test("Günlük kart ve evet-hayır ücretsiz çekimleri günde bir kez saklanır
 test("Aşk açılımında yalnız ilk yorum ücretsiz, diğer iki kart kilitli gösterilir",()=>{
  assert.match(moduleSource,/renderResult\(\$\("loveResult"\),items,positions,lines,summary,TEST_MODE\?\[\]:\[1,2\]\)/);
  assert.match(moduleSource,/YAYINDA AÇILACAK/);
+ assert.match(moduleSource,/TEST_MODE\?"Şimdi \/ Mevcut durum: "\+label\(second\)/);
+ assert.match(moduleSource,/TEST_MODE\?"Gelecek \/ Olası sonuç: "\+label\(third\)/);
 });
