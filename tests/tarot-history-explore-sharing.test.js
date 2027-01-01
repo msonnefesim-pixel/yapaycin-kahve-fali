@@ -22,10 +22,10 @@ test('Tarot geçmişi eski ve yeni kayıt biçimlerini güvenli açar', () => {
   assert.match(tarot, /reading\.scrollIntoView/);
 });
 
-test('Y251 sürüm ve servis çalışanı önbelleği güncellendi', () => {
-  assert.match(index, /Y251/);
+test('Y252 sürüm ve servis çalışanı önbelleği güncellendi', () => {
+  assert.match(index, /Y252/);
   assert.match(tarot, /Y222/);
-  assert.match(sw, /yapaycin-web-y251/);
+  assert.match(sw, /yapaycin-web-y252/);
   assert.match(sw, /nature-room\.html\?v=D009/);
   assert.match(sw, /tarot-room\.html\?v=Y222/);
   assert.match(sw, /tarot-engine\.js\?v=Y221/);
