@@ -29,7 +29,7 @@ test("Dört modlu Tarot mevcut 78 kartlık yerel motoru kullanır",()=>{
 });
 
 test("Yeni Tarot ekranı ve motoru çevrimdışı önbelleğe eklenir",()=>{
- assert.match(worker,/yapaycin-web-v223/);
+ assert.match(worker,/yapaycin-web-v224/);
  assert.match(worker,/\.\/tarot-four-mode\.html\?v=F001/);
  assert.match(worker,/\.\/tarot-four-mode\.js\?v=F001/);
  assert.doesNotMatch(moduleSource,/fetch\s*\(|XMLHttpRequest|generativelanguage|gemini|gemma/i);
@@ -40,7 +40,7 @@ test("Dört modun butonları ve sonuç alanları eksiksizdir",()=>{
   assert.match(html,new RegExp('data-mode="'+id+'"'));
   assert.match(html,new RegExp('id="'+id+'Panel"'));
   assert.match(html,new RegExp('id="'+id+'Button"'));
-  assert.match(moduleSource,new RegExp('id="'+id+'Result"'));
+  assert.match(html,new RegExp('id="'+id+'Result"'));
  }
 });
 
