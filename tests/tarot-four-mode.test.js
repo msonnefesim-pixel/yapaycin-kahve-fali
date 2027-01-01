@@ -12,8 +12,8 @@ const worker=fs.readFileSync("sw.js","utf8");
 test("Dört modlu Tarot ayrı ücretli menü sekmesinde yer alır",()=>{
  assert.match(home,/4 MODLU TAROT/);
  assert.doesNotMatch(home,/data-fortune="yesno"/);
- assert.match(home,/tarot-four-mode\.html\?v=F001/);
- assert.match(home,/Uygulama sürümü Y250/);
+ assert.match(home,/tarot-four-mode\.html\?v=F002/);
+ assert.match(home,/Uygulama sürümü Y251/);
  assert.match(html,/Günlük Tek Kart/);
  assert.match(html,/Aşk \/ Ex \/ Gelecek/);
  assert.match(html,/Aklındaki Kişi/);
@@ -29,9 +29,9 @@ test("Dört modlu Tarot mevcut 78 kartlık yerel motoru kullanır",()=>{
 });
 
 test("Yeni Tarot ekranı ve motoru çevrimdışı önbelleğe eklenir",()=>{
- assert.match(worker,/yapaycin-web-y250/);
- assert.match(worker,/\.\/tarot-four-mode\.html\?v=F001/);
- assert.match(worker,/\.\/tarot-four-mode\.js\?v=F001/);
+ assert.match(worker,/yapaycin-web-y251/);
+ assert.match(worker,/\.\/tarot-four-mode\.html\?v=F002/);
+ assert.match(worker,/\.\/tarot-four-mode\.js\?v=F002/);
  assert.doesNotMatch(moduleSource,/fetch\s*\(|XMLHttpRequest|generativelanguage|gemini|gemma/i);
 });
 
