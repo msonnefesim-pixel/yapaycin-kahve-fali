@@ -20,9 +20,9 @@ test("Dört modlu Tarot ayrı ücretli menü sekmesinde yer alır",()=>{
 });
 
 test("Dört modlu Tarot mevcut 78 kartlık yerel motoru kullanır",()=>{
- const sandbox={window:{}};
+ const sandbox={};
  vm.runInNewContext(engineSource,sandbox);
- assert.equal(sandbox.window.YaPaYCiNTarot.cards.length,78);
+ assert.equal(sandbox.YaPaYCiNTarot.cards.length,78);
  assert.match(moduleSource,/window\.YaPaYCiNTarot/);
  assert.match(moduleSource,/Tarot\.draw\(count\)/);
 });
