@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" sizes="any" href="icons/icon.svg?v=Y244">
-<link rel="apple-touch-icon" href="icons/icon.svg?v=Y244">
+<link rel="icon" type="image/png" sizes="any" href="icons/icon.svg?v=Y245">
+<link rel="apple-touch-icon" href="icons/icon.svg?v=Y245">
 <title>YaPaYCiN • Tarot & Numeroloji</title>
 <style>
 :root{color-scheme:dark;--gold:#ffd36a;--purple:#28164a;--muted:#d8c9f0}
@@ -182,7 +182,7 @@ body{padding:12px 12px 40px}
 @media(max-width:360px){.profile-menu>summary{min-height:38px;padding:7px 10px;font-size:12px}.profile-menu-panel{padding:9px}}
 
 \n/* Y213 — kısa ve göze batmayan alt bilgilendirme. */\n.legal-note{max-width:520px;margin:10px auto 0;padding:0 8px;color:#b9a9c9;font:9px/1.4 "Nunito",system-ui,sans-serif;text-align:center;opacity:.72}\n
-/* Y244 — profil menüsünde uzun geçmiş listesini gizle; kayıtlar ayrı geçmiş ekranında kalsın. */
+/* Y245 — profil menüsünde uzun geçmiş listesini gizle; kayıtlar ayrı geçmiş ekranında kalsın. */
 .profile-menu .profile-history{display:none!important}
 </style>
 </head>
@@ -218,7 +218,7 @@ body{padding:12px 12px 40px}
   
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y244">Y244</span>
+  <span class="version" aria-label="Uygulama sürümü Y245">Y245</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
   <a class="premium-entry four-mode-premium" href="./tarot-four-mode.html?v=F001&test=1"><span>✦</span><strong>4 MODLU TAROT</strong><small>Günlük · Aşk · Kişi · Evet/Hayır</small><b>›</b></a>
@@ -304,7 +304,7 @@ body{padding:12px 12px 40px}
 <section class="games-view" id="gamesView" hidden><h3 class="games-heading">🎮 YaPaYCiN Oyun Salonu</h3><p class="games-intro">Biraz eğlenmeye ne dersin? En sevdiğin oyunu seç!</p><div class="game-picker" id="gamePicker"><button class="game-tile" data-game="mines"><span>💣</span><strong>Mayın Tarlası</strong><small>Mayınlara basmadan güvenli kareleri aç.</small></button><button class="game-tile" data-game="snake"><span>🐍</span><strong>Yılan</strong><small>Yemleri topla, büyü ve çarpışma.</small></button><button class="game-tile" data-game="bubble"><span>🎯</span><strong>Bubble Shooter</strong><small>Aynı renk baloncukları nişan alıp patlat.</small></button><button class="game-tile" data-game="colors"><span>🟣</span><strong>Renk Patlatma</strong><small>Yan yana aynı renk topları patlat.</small></button><button class="game-tile" data-game="match3"><span>🍬</span><strong>3'lü Eşleştirme</strong><small>Aynı renkten üç veya daha fazlasını yan yana getir, patlat!</small></button></div><section class="game-stage" id="gameStage" hidden><button class="game-back" id="gameBack">← Oyunlara dön</button><h3 id="gameTitle"></h3><p id="gameHelp" class="game-help"></p><div id="minesPanel" hidden><div class="game-controls"><label>Seviye <select id="mineLevel"><option value="easy">Kolay</option><option value="medium">Orta</option><option value="hard">Zor</option></select></label><span id="mineStatus" class="game-status"></span><button class="game-action" id="mineRestart">Yeniden başlat</button></div><div id="mineBoard" class="mine-board"></div></div><div id="colorsPanel" hidden><div class="game-controls"><span id="colorScore" class="game-status">Puan: 0</span><button class="game-action" id="colorRestart">Yeniden başlat</button></div><div id="colorBoard" class="color-board"></div><p id="colorMessage" class="game-note">En az iki aynı renk topa dokun.</p></div><div id="snakePanel" hidden><div class="game-controls"><span id="snakeScore" class="game-status">Puan: 0</span><span id="snakeBest" class="game-status">Rekor: 0</span><button class="game-action" id="snakeStart">Başlat</button></div><div id="snakeBoard" class="snake-board"></div><div class="snake-pad"><button data-dir="up">⬆️</button><div><button data-dir="left">⬅️</button><button data-dir="down">⬇️</button><button data-dir="right">➡️</button></div></div><p class="game-note">Okları veya ekranda kaydırmayı kullan.</p></div><div id="bubblePanel" hidden><div class="game-controls"><span id="bubbleScore" class="game-status">Puan: 0</span><button class="game-action" id="bubbleRestart">Yeniden başlat</button></div><canvas id="bubbleCanvas" class="bubble-canvas" width="320" height="360" aria-label="Bubble Shooter oyun alanı"></canvas><p id="bubbleMessage" class="game-note">Nişan almak için parmağını sürükle, bırakınca baloncuğu fırlat. Üç aynı renk birleşince patlar!</p></div><div id="match3Panel" hidden><div class="game-controls"><span id="match3Score" class="game-status">Puan: 0</span><span id="match3Moves" class="game-status">Hamle: 0</span><button class="game-action" id="match3Restart">Yeniden başlat</button></div><div id="match3Board" class="match-board"></div><p id="match3Message" class="game-note">Bir taşa dokun, sonra yanındaki taşla yer değiştir. Üç aynı renk yan yana gelince patlar!</p></div></section></section>
 <section class="history-view" id="historyView" hidden>
  <section class="history-panel" id="historyPanel"><h3>📚 Fal Geçmişim</h3><p class="sub">Son 20 falın bu cihazda saklanır.</p><div id="historyList"></div></section>
- <section id="historyDetail" class="result" hidden aria-live="polite"><h3>☕ Geçmişteki falın</h3><div id="historyReading"></div><button type="button" class="card-action" id="backToHistory">← Fal listesine dön</button></section>
+ <section id="historyDetail" class="result" hidden aria-live="polite"><h3>✨ Geçmişteki falın</h3><div id="historyReading"></div><button type="button" class="card-action" id="backToHistory">← Fal listesine dön</button></section>
 </section>
 <section class="tarot-view" id="tarotView" hidden>
  <header class="tarot-hero"><div class="tarot-orbit">✦ ☾ ✧</div><p class="tarot-kicker">YAPAYCIN · ÖZEL AÇILIM</p><h3>Özel Tarot Odası</h3><p>78 kart arasından kartlarını senin için uygulama karıştırıp seçecek. Sen yalnızca adını ve açılım sayını belirle.</p></header>
@@ -461,10 +461,16 @@ function renderPersonalHistory(){
  if(!records.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent="Henüz kişiye özel fal geçmişin yok. İlk yorumun burada görünecek. ☕";list.append(empty);return;}
  records.forEach(item=>{const card=document.createElement("article");card.className="history-item";const date=document.createElement("div");date.className="history-date";date.textContent=YaPaYCiNFalMemory.dateLabel(item,window.YaPaYCinLanguage?.get()||"tr");const preview=document.createElement("p");preview.className="history-preview";const full=String(item.reading||"");preview.textContent=full.slice(0,180)+(full.length>180?"…":"");const actions=document.createElement("div");actions.className="history-actions";const open=document.createElement("button");open.type="button";open.textContent="Falımı aç";open.onclick=()=>{displayFortuneResult({reading:item.reading,sections:item.sections,details:item.details,language:item.language},null,"personal");document.querySelector("#personalResult").scrollIntoView({behavior:"smooth",block:"start"});};const remove=document.createElement("button");remove.type="button";remove.textContent="Sil";remove.onclick=()=>{if(YaPaYCiNFalMemory.removeHistory(item.id))renderPersonalHistory();};const share=document.createElement("button");share.type="button";share.textContent="📤 Paylaş";share.onclick=()=>shareReadingText("Ücretsiz Falım",full);actions.append(open,share,remove);card.append(date,preview,actions);list.append(card);});
 }
+const FREE_HISTORY_KEY="yapaycinFreeReadingHistoryV1";
+function saveFreeReadingHistory(type,title,text){
+ const content=String(text||"").trim();if(!content)return false;
+ try{const rows=JSON.parse(localStorage.getItem(FREE_HISTORY_KEY)||"[]");const safe=Array.isArray(rows)?rows:[];safe.unshift({id:"free-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),type,title:String(title||"Ücretsiz Fal"),text:content,createdAt:new Date().toISOString()});localStorage.setItem(FREE_HISTORY_KEY,JSON.stringify(safe.slice(0,20)));window.dispatchEvent(new Event("yapaycin:history-updated"));return true;}catch{return false;}
+}
+function getFreeReadingHistory(){try{const rows=JSON.parse(localStorage.getItem(FREE_HISTORY_KEY)||"[]");return Array.isArray(rows)?rows:[];}catch{return[];}}
 function renderFortuneHistory(){
- const list=document.querySelector("#historyList");list.replaceChildren();const records=YaPaYCiNFalMemory.getHistory("standard");
- if(!records.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent=window.YaPaYCinLanguage?.get()==="en"?"No saved readings yet. Your first reading will appear here. ☕":"Henüz kayıtlı falın yok. İlk falını hazırladığında burada görünecek. ☕";list.append(empty);return;}
- records.forEach(item=>{const card=document.createElement("article");card.className="history-item";const date=document.createElement("div");date.className="history-date";date.textContent=YaPaYCiNFalMemory.dateLabel(item,window.YaPaYCinLanguage?.get()||"tr");const preview=document.createElement("p");preview.className="history-preview";const full=String(item.reading||"");preview.textContent=full.slice(0,180)+(full.length>180?"…":"");const actions=document.createElement("div");actions.className="history-actions";const open=document.createElement("button");open.type="button";open.textContent=window.YaPaYCinLanguage?.get()==="en"?"Open reading":"Falımı aç";open.onclick=()=>openHistoryItem(item);const remove=document.createElement("button");remove.type="button";remove.textContent=window.YaPaYCinLanguage?.get()==="en"?"Delete":"Sil";remove.onclick=()=>{if(YaPaYCiNFalMemory.removeHistory(item.id))renderFortuneHistory();};const share=document.createElement("button");share.type="button";share.textContent="📤 Paylaş";share.onclick=()=>shareReadingText("Ücretsiz Falım",full);actions.append(open,share,remove);card.append(date,preview,actions);list.append(card);});
+ const list=document.querySelector("#historyList");list.replaceChildren();const records=getFreeReadingHistory();
+ if(!records.length){const empty=document.createElement("p");empty.className="history-empty";empty.textContent="Henüz kayıtlı ücretsiz falın yok. İlk açılımını yaptığında burada göreceksin. ✨";list.append(empty);return;}
+ records.forEach(item=>{const card=document.createElement("article");card.className="history-item";const date=document.createElement("div");date.className="history-date";const parsed=new Date(item.createdAt);date.textContent=(item.title||"Ücretsiz Fal")+" · "+(Number.isFinite(parsed.getTime())?parsed.toLocaleString("tr-TR"):"");const preview=document.createElement("p");preview.className="history-preview";const full=String(item.text||"");preview.textContent=full.slice(0,180)+(full.length>180?"…":"");const actions=document.createElement("div");actions.className="history-actions";const open=document.createElement("button");open.type="button";open.textContent="Falımı aç";open.onclick=()=>{document.querySelector("#historyReading").textContent=full;document.querySelector("#historyDetail").hidden=false;document.querySelector("#historyPanel").hidden=true;};const remove=document.createElement("button");remove.type="button";remove.textContent="Sil";remove.onclick=()=>{const next=getFreeReadingHistory().filter(row=>row.id!==item.id);localStorage.setItem(FREE_HISTORY_KEY,JSON.stringify(next));renderFortuneHistory();};const share=document.createElement("button");share.type="button";share.textContent="📤 Paylaş";share.onclick=()=>shareReadingText(item.title||"Ücretsiz Fal",full);actions.append(open,share,remove);card.append(date,preview,actions);list.append(card);});
 }
 function showAppView(view){
  const comingOpen=view==="coming",tarotOpen=view==="tarot",homeOpen=view==="home",personalOpen=view==="personal",exploreOpen=view==="explore",historyOpen=view==="history",gamesOpen=view==="games",settingsOpen=view==="settings";
@@ -1026,6 +1032,7 @@ document.querySelector("#calculateNumerology").addEventListener("click",()=>{
   out.textContent="Yaşam yolu sayın: "+p.lifePath+". "+p.meaning+"\n\n"+p.topicLabel+" yorumu: "+p.topicMeaning+"\n\nKişisel yıl sayın ("+year+"): "+p.personalYear+". Bu yılın teması: "+p.yearMeaning+". "+p.yearGuidance;
   out.hidden=false;
   document.querySelector("#numerologyResultActions").hidden=false;
+  saveFreeReadingHistory("numerology","Numeroloji",out.textContent);
  }catch(e){out.textContent=e.message;out.hidden=false;document.querySelector("#numerologyResultActions").hidden=true;}
 });
 document.querySelector("#calculateCompatibility").addEventListener("click",()=>{
@@ -1036,6 +1043,7 @@ document.querySelector("#calculateCompatibility").addEventListener("click",()=>{
   const pair=YaPaYCiNNumerology.compatibility(first,second);
   out.textContent="Senin yaşam yolu sayın: "+pair.first+"\nDiğer kişinin yaşam yolu sayısı: "+pair.second+"\n\nNumerolojik uyum: "+pair.score+"/5\n\n"+pair.summary+"\n\nGüçlü yanınız: "+pair.strength+"\n\nDenge noktası: "+pair.balance;
   out.hidden=false;
+  saveFreeReadingHistory("numerology","Numeroloji · İki Kişi Uyumu",out.textContent);
  }catch(error){out.textContent=error.message;out.hidden=false;}
 });
 const savedDay=localStorage.getItem("yapaycinDailyTarotDate");
@@ -1135,6 +1143,8 @@ document.querySelector("#extraFortuneRun").addEventListener("click",()=>{
    appendExtraCard(extraResult,"Üzerinde düşünmen gereken nokta",result.guidance);
   }
   extraResult.hidden=false;
+  const freeTitles={"tarot-one":"Tek Kart Tarot","tarot-two":"İki Kart Tarot",angel:"Melek Kartları",rune:"Rün Falı",astro:"Astroloji",moon:"Ay Falı"};
+  if(["tarot-one","tarot-two","angel","rune","astro","moon"].includes(activeExtraFortune))saveFreeReadingHistory(activeExtraFortune,freeTitles[activeExtraFortune],extraResult.textContent);
  }catch(error){extraResult.textContent=error.message;extraResult.hidden=false;}
 });
 document.querySelector("#fortuneComingBack").addEventListener("click",()=>{showAppView("home");fortunePanel.hidden=false;fortuneToggle.setAttribute("aria-expanded","true");history.replaceState({yapaycinView:"home"},"",location.pathname);window.scrollTo({top:0,behavior:"smooth"});});
