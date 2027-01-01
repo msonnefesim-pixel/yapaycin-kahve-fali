@@ -177,6 +177,7 @@ function render(){
   $("questionAnswer").textContent=answer;
   $("questionCard").hidden=!question;
   lastReport="YaPaYCiN · Kalp Uyumu\n"+firstName+" ♥ "+secondName+"\nNumeroloji temaları: "+firstName+" "+pair.first+" / "+secondName+" "+pair.second+"\nUyum göstergesi: "+pair.score+"/5\n\n"+story+(answer?"\n\nÖzel sorunuzun cevabı\n"+answer:"");
+  try{const key="yapaycinFreeReadingHistoryV1",rows=JSON.parse(localStorage.getItem(key)||"[]");const safe=Array.isArray(rows)?rows:[];safe.unshift({id:"free-love-"+Date.now().toString(36),type:"love",title:"Aşk Falı · Kalp Uyumu",text:lastReport,createdAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(safe.slice(0,20)));}catch{}
   $("resultPanel").hidden=false;$("formPanel").hidden=true;$("status").textContent="";
   $("resultPanel").scrollIntoView({behavior:"smooth",block:"start"});
  }catch(error){$("status").textContent=error.message||"Uyum haritası hazırlanamadı. Bilgileri kontrol edip tekrar dene.";}
