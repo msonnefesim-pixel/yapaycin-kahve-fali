@@ -37,11 +37,11 @@ test('Aşk Falı ücretsiz menüde görünür ve premium sütunundan kaldırılm
   assert.ok(heart >= 0 && heart < premium);
   assert.match(home.slice(heart, heart + 180), /Aşk Falı/);
   assert.doesNotMatch(home.slice(premium), /id="openHeartCompatibility"/);
-  assert.ok(home.includes('aria-label="Uygulama sürümü Y249">Y249</span>'));
+  assert.ok(home.includes('aria-label="Uygulama sürümü Y250">Y250</span>'));
 });
 
 test('Kalp Uyumu çevrimdışı önbelleğe alınır ve harici AI/ağ çağrısı kullanmaz', () => {
-  assert.match(sw, /kalp-uyumu\.html\?v=K017/);
+  assert.match(sw, /kalp-uyumu\.html\?v=K018/);
   assert.doesNotMatch(page, /fetch\s*\(|XMLHttpRequest|gemini|gemma|api\.google/i);
 });
 
@@ -56,9 +56,9 @@ test('mevcut numeroloji motoru aynı ve farklı yaşam yolu sayılarını hesapl
   assert.ok(Number.isInteger(same.first) && Number.isInteger(same.second));
 });
 
-test('Y249 uygulama sürümü ve önbellek sürümü günceldir', () => {
-  assert.match(page, /<span class="version">K017<\/span>/);
-  assert.match(sw, /yapaycin-web-y249/);
+test('Y250 uygulama sürümü ve önbellek sürümü günceldir', () => {
+  assert.match(page, /<span class="version">K018<\/span>/);
+  assert.match(sw, /yapaycin-web-y250/);
 });
 
 test('Y232 anlatım isim ve özellikleri dilbilgisi doğru, doğal kalıplarla birleştirir', () => {
@@ -89,5 +89,5 @@ test('Kalp Uyumu özel soruyu tekrar etmeden yeterli uzunlukta yanıtlar ve konu
   assert.match(page, /key:"communication"/);
   assert.match(page, /sürdürebileceği bir ritim/);
   assert.match(page, /function buildNarrative/);
-  assert.match(page, /<span class="version">K017<\/span>/);
+  assert.match(page, /<span class="version">K018<\/span>/);
 });
