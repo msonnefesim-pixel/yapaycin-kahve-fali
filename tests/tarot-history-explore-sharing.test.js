@@ -23,7 +23,7 @@ test('Tarot geçmişi eski ve yeni kayıt biçimlerini güvenli açar', () => {
 });
 
 test('Y236 sürüm ve servis çalışanı önbelleği güncellendi', () => {
-  assert.match(index, /Y235/);
+  assert.match(index, /Y236/);
   assert.match(tarot, /Y222/);
   assert.match(sw, /yapaycin-web-v223/);
   assert.match(sw, /nature-room\.html\?v=D008/);
