@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="icon" type="image/png" sizes="any" href="icons/icon.svg?v=Y242">
-<link rel="apple-touch-icon" href="icons/icon.svg?v=Y242">
+<link rel="icon" type="image/png" sizes="any" href="icons/icon.svg?v=Y243">
+<link rel="apple-touch-icon" href="icons/icon.svg?v=Y243">
 <title>YaPaYCiN • Tarot & Numeroloji</title>
 <style>
 :root{color-scheme:dark;--gold:#ffd36a;--purple:#28164a;--muted:#d8c9f0}
@@ -182,7 +182,7 @@ body{padding:12px 12px 40px}
 @media(max-width:360px){.profile-menu>summary{min-height:38px;padding:7px 10px;font-size:12px}.profile-menu-panel{padding:9px}}
 
 \n/* Y213 — kısa ve göze batmayan alt bilgilendirme. */\n.legal-note{max-width:520px;margin:10px auto 0;padding:0 8px;color:#b9a9c9;font:9px/1.4 "Nunito",system-ui,sans-serif;text-align:center;opacity:.72}\n
-/* Y242 — profil menüsünde uzun geçmiş listesini gizle; kayıtlar ayrı geçmiş ekranında kalsın. */
+/* Y243 — profil menüsünde uzun geçmiş listesini gizle; kayıtlar ayrı geçmiş ekranında kalsın. */
 .profile-menu .profile-history{display:none!important}
 </style>
 </head>
@@ -197,7 +197,7 @@ body{padding:12px 12px 40px}
   <details class="profile-menu" id="localProfileBox" hidden>
  <summary id="profileGreeting">Mehmet</summary>
  <div class="profile-menu-panel"><p>Fal geçmişin bu cihazda saklanır.</p>
- <div class="profile-history" id="profileHistoryList"><div class="profile-history-item">Henüz kayıtlı falın yok.</div></div><button type="button" class="profile-delete" id="openFreeHistory">📚 Ücretsiz Fal Geçmişim</button>
+ <div class="profile-history" id="profileHistoryList" hidden><div class="profile-history-item">Henüz kayıtlı falın yok.</div></div><button type="button" class="profile-delete" id="openFreeHistory">📚 Ücretsiz Fal Geçmişim</button>
  <button type="button" class="profile-delete" id="deleteLocalProfile">Hesabımı Sil</button></div>
  </details>
   <section class="fortune-hub" aria-label="Fal Dünyası">
@@ -218,7 +218,7 @@ body{padding:12px 12px 40px}
   
  </nav>
  <nav class="premium-navigation" aria-label="Özel bölümler">
-  <span class="version" aria-label="Uygulama sürümü Y242">Y242</span>
+  <span class="version" aria-label="Uygulama sürümü Y243">Y243</span>
   <a class="premium-entry secret-premium" href="./secret-room.html"><span>✧</span><strong>GİZLİ ODA</strong><small>Sır Mührünü keşfet</small><b>›</b></a>
   <button type="button" class="premium-entry tarot-premium" id="openTarotWorld"><span>🃏</span><strong>TAROT DÜNYASI</strong><small>Özel Tarot açılımı</small><b>›</b></button>
   <a class="premium-entry four-mode-premium" href="./tarot-four-mode.html?v=F001&test=1"><span>✦</span><strong>4 MODLU TAROT</strong><small>Günlük · Aşk · Kişi · Evet/Hayır</small><b>›</b></a>
